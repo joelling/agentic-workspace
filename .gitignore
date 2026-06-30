@@ -1,0 +1,32 @@
+# agentic-workspace — what NOT to track.
+#
+# This repo IS the workspace root (the shared framework: harnesses + scripts + glue).
+# Your content repos and the machine-local runtime glue live here at runtime but are not
+# part of the framework, so they are ignored.
+
+# --- Your content (cloned by scripts/bootstrap; each is its own git repo) ---
+/product-context/
+/product-codebase/
+
+# --- Active-harness runtime glue (created/repointed by scripts/harness use) ---
+/.claude
+/.mcp.json
+/CLAUDE.md
+/.harness
+
+# --- Audit trail + credentials (never publish) ---
+/.audit/
+.env
+.env.*
+!.env.example
+
+# --- Your private manifest override (real content-repo URLs) ---
+/workspace.manifest.local.yaml
+
+# --- Internal design docs kept local, not published ---
+/PRD.md
+/multi-repo-agent-workspace-design.md
+/progress.txt
+
+# --- OS cruft ---
+.DS_Store

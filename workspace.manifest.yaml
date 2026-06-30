@@ -1,0 +1,22 @@
+# workspace.manifest.yaml
+#
+# Your content repos — the two halves of the context plane. The harnesses ship WITH this
+# workspace (they are folders in this repo), so they are NOT listed here.
+#
+# Do NOT put your real URLs in this tracked file. Copy it to workspace.manifest.local.yaml
+# (git-ignored) and edit that — scripts/bootstrap prefers the .local file when present:
+#
+#     cp workspace.manifest.yaml workspace.manifest.local.yaml
+#     # then edit the two URLs to point at YOUR repos
+#
+# Each entry can be a repo you ALREADY have, or a NEW empty repo you create first.
+# Keep path, url, ref in that order per entry (the parser expects it).
+
+repos:
+  - path: product-context
+    url: https://github.com/YOUR-USER/product-context.git
+    ref: main
+
+  - path: product-codebase
+    url: https://github.com/YOUR-USER/product-codebase.git
+    ref: main

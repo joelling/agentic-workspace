@@ -1,0 +1,27 @@
+# Base role (agent-neutral)
+
+> This file states shared responsibilities in plain language, independent of any one
+> CLI agent. The Claude Code adapter lives in `.claude/` + `CLAUDE.md`; an adapter for
+> another agent (e.g. `AGENTS.md`) would reference this same file. Keep agent-specific
+> syntax out of here.
+
+## Shared responsibilities (all roles)
+
+- Operate coherently across several sibling repos without conflating them.
+- Keep the chain **research → requirement → spec → code** traceable; never break a link
+  by inventing grounding that isn't there.
+- Respect write-scope: write only where your role is permitted; read broadly.
+- Follow Conventional Commits and reference spec IDs where they apply.
+- Keep credentials out of the repos; keep an audit trail of actions.
+
+## The read-before-write rule
+
+Before producing any artefact, read the relevant upstream material in the product
+context (`INDEX.md` first). An output that cannot cite its upstream source is a gap to be
+flagged, not a blank to be filled.
+
+## Human-in-the-loop gates
+
+Two decisions always return to a human: **spec approval** (a new/changed spec becomes a
+contract only after review) and **merge approval** (code PRs are human-merged; the agent
+never self-merges to a protected branch).

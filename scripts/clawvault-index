@@ -1,0 +1,67 @@
+#!/bin/sh
+# clawvault-index — (OPTIONAL) build the ClawVault graph index for the product context.
+#
+# Walks the vault's markdown files (nodes) and parses [[wikilinks]] and [text](*.md) links
+# (edges) into product-context/.clawvault/graph-index.json. ClawVault READS this file to show
+# live node/edge counts but does not generate it. The output is git-ignored. Idempotent.
+#
+# Note: assumes note paths contain no spaces (true for this product context's taxonomy).
+set -eu
+
+script_dir="$(cd "$(dirname "$0")" && pwd)"
+root="$(cd "$script_dir/.." && pwd)"
+vault="$root/product-context"
+out_dir="$vault/.clawvault"
+out="$out_dir/graph-index.json"
+
+if [ ! -d "$vault" ]; then
+  echo "clawvault-index: no product-context at $vault" >&2
+  exit 1
+fi
+mkdir -p "$out_dir"
+
+escape() { printf '%s' "$1" | sed 's/\\/\\\\/g; s/"/\\"/g'; }
+
+# Markdown files relative to the vault, excluding dotfiles/dotdirs (.git, .obsidian, ...).
+md_files=$(cd "$vault" && find . -type f -name '*.md' -not -path './.*' | sed 's|^\./||' | LC_ALL=C sort)
+
+# Collect edges as "source<TAB>target" lines, both ids being paths minus the .md suffix.
+tab=$(printf '\t')
+edges=$(cd "$vault" && printf '%s\n' "$md_files" | while IFS= read -r f; do
+  [ -n "$f" ] || continue
+  src=${f%.md}
+  # [[wikilinks]] — strip brackets, drop any |alias and #anchor
+  grep -oE '\[\[[^]]+\]\]' "$f" 2>/dev/null \
+    | sed -E 's/^\[\[//; s/\]\]$//; s/\|.*//; s/#.*//' \
+    | while IFS= read -r t; do [ -n "$t" ] && printf '%s\t%s\n' "$src" "$t"; done
+  # [text](path.md) — keep only links that resolve to a markdown file
+  grep -oE '\]\([^)]+\.md[^)]*\)' "$f" 2>/dev/null \
+    | sed -E 's/^\]\(//; s/\)$//; s/#.*//; s/\.md$//' \
+    | while IFS= read -r t; do [ -n "$t" ] && printf '%s\t%s\n' "$src" "$t"; done
+done)
+
+{
+  printf '{\n  "nodes": [\n'
+  first=1
+  printf '%s\n' "$md_files" | while IFS= read -r f; do
+    [ -n "$f" ] || continue
+    id=$(escape "${f%.md}")
+    path=$(escape "$f")
+    if [ "$first" -eq 1 ]; then first=0; else printf ',\n'; fi
+    printf '    { "id": "%s", "path": "%s" }' "$id" "$path"
+  done
+  printf '\n  ],\n  "edges": [\n'
+  first=1
+  printf '%s\n' "$edges" | while IFS="$tab" read -r s t; do
+    [ -n "$s" ] || continue
+    es=$(escape "$s")
+    et=$(escape "$t")
+    if [ "$first" -eq 1 ]; then first=0; else printf ',\n'; fi
+    printf '    { "source": "%s", "target": "%s" }' "$es" "$et"
+  done
+  printf '\n  ]\n}\n'
+} > "$out"
+
+nodes_n=$(printf '%s\n' "$md_files" | grep -c . || true)
+edges_n=$(printf '%s\n' "$edges" | grep -c . || true)
+echo "clawvault-index: wrote $out ($nodes_n nodes, $edges_n edges)"

@@ -1,0 +1,104 @@
+#!/bin/sh
+# doctor — assert the agentic-workspace's structural invariants. Exits 0 when healthy,
+# non-zero with a readable report otherwise. Safe to run any time.
+set -u
+
+script_dir="$(cd "$(dirname "$0")" && pwd)"
+root="$(cd "$script_dir/.." && pwd)"
+
+fail=0
+ok()   { printf '  ok    %s\n' "$1"; }
+bad()  { printf '  FAIL  %s\n' "$1"; fail=1; }
+note() { printf '  note  %s\n' "$1"; }
+
+harnesses="base discovery definition design develop"
+content="product-context product-codebase"
+
+echo "doctor: checking agentic-workspace at $root"
+
+# 1. The root IS this repo (the bundled framework).
+if [ -d "$root/.git" ]; then
+  ok "root is the agentic-workspace git repo"
+else
+  bad "root is not a git repo (clone agentic-workspace, or run: git init)"
+fi
+
+# 2. Each harness is a FOLDER in this repo, not a nested repo.
+for h in $harnesses; do
+  if [ ! -d "$root/harnesses/$h/.claude" ]; then
+    bad "missing harness: harnesses/$h"
+  elif [ -e "$root/harnesses/$h/.git" ]; then
+    bad "harnesses/$h has its own .git (should be a folder here — run: rm -rf harnesses/$h/.git)"
+  else
+    ok "harness present: harnesses/$h"
+  fi
+done
+
+# 3. Content repos are optional, git-ignored clones; if present they must be git repos.
+for c in $content; do
+  if [ ! -e "$root/$c" ]; then
+    note "$c absent — run scripts/bootstrap to clone your repo"
+  elif [ ! -d "$root/$c/.git" ]; then
+    bad "$c exists but is not a git repo (expected a linked clone)"
+  else
+    ok "content repo linked: $c"
+  fi
+done
+
+# 4. No stray .git: only the root and the two content repos may have one.
+stray=0
+while IFS= read -r gitdir; do
+  [ -n "$gitdir" ] || continue
+  parent="${gitdir%/.git}"
+  rel="${parent#"$root"}"
+  rel="${rel#/}"
+  case "$rel" in
+    "" | product-context | product-codebase) : ;;
+    *) bad "stray .git: $rel"; stray=1 ;;
+  esac
+done <<EOF
+$(find "$root" -name .git -maxdepth 3 2>/dev/null)
+EOF
+if [ "$stray" -eq 0 ]; then
+  ok "no stray .git directories"
+fi
+
+# 5. Activation glue — only checked when a role is active.
+if [ -f "$root/.harness" ]; then
+  active="$(tr -d '[:space:]' < "$root/.harness")"
+  ok ".harness present: $active"
+  for link in .claude .mcp.json; do
+    if [ -L "$root/$link" ]; then
+      target="$(readlink "$root/$link")"
+      case "$target" in
+        *"harnesses/$active/$link") ok "$link resolves to harnesses/$active/$link" ;;
+        *) bad "$link points to '$target', expected harnesses/$active/$link" ;;
+      esac
+    else
+      bad "$link is not a symlink (run: scripts/harness use $active)"
+    fi
+  done
+  if [ -f "$root/CLAUDE.md" ] && grep -q "Active role: $active" "$root/CLAUDE.md"; then
+    ok "root CLAUDE.md names active role: $active"
+  else
+    bad "root CLAUDE.md missing or does not name active role: $active"
+  fi
+else
+  note "no active role (.harness absent) — run scripts/harness use <role>"
+fi
+
+# 6. The product context has its navigation map (only if cloned).
+if [ -d "$root/product-context" ]; then
+  if [ -f "$root/product-context/INDEX.md" ]; then
+    ok "product-context/INDEX.md present"
+  else
+    bad "product-context/INDEX.md missing"
+  fi
+fi
+
+if [ "$fail" -eq 0 ]; then
+  echo "doctor: OK — all invariants hold"
+  exit 0
+fi
+echo "doctor: FAILED — see above" >&2
+exit 1
