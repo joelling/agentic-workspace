@@ -1,0 +1,38 @@
+#!/bin/sh
+# sync-base — propagate base control-plane machinery into every role harness.
+#
+# Base is canonical; roles carry copies (the same pattern as the inherited audit hook). Activation
+# symlinks ONLY the active role's .claude, so the cross-cutting skills and shared commands must be
+# present in each role to be available. This copies harnesses/base/.claude/{skills,commands} into
+# each role's .claude. Idempotent; it refreshes the copies and leaves role-specific files untouched.
+set -eu
+
+script_dir="$(cd "$(dirname "$0")" && pwd)"
+root="$(cd "$script_dir/.." && pwd)"
+base="$root/harnesses/base/.claude"
+roles="discovery definition design develop"
+
+for r in $roles; do
+  dst="$root/harnesses/$r/.claude"
+  if [ ! -d "$dst" ]; then
+    echo "sync-base: missing $dst — skipping" >&2
+    continue
+  fi
+  if [ -d "$base/skills" ]; then
+    mkdir -p "$dst/skills"
+    for s in "$base"/skills/*/; do
+      [ -d "$s" ] || continue
+      name=$(basename "$s")
+      rm -rf "$dst/skills/$name"
+      cp -R "$s" "$dst/skills/$name"
+    done
+  fi
+  if [ -d "$base/commands" ]; then
+    mkdir -p "$dst/commands"
+    for c in "$base"/commands/*; do
+      [ -f "$c" ] || continue
+      cp "$c" "$dst/commands/$(basename "$c")"
+    done
+  fi
+  echo "sync-base: refreshed base machinery in harnesses/$r/.claude"
+done

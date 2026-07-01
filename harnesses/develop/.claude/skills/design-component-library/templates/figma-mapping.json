@@ -1,0 +1,23 @@
+{
+  "_provenance": {
+    "artifact": "product-codebase/src/design-system/figma-mapping.json",
+    "generatedBy": "design-component-library",
+    "spec": "SPEC-<area>-<n>",
+    "figmaVersion": "<figma-lib>@v[N]",
+    "built": "[DATE]",
+    "note": "GENERATED — universal Figma↔code bridge. figma-mapping.json is always written and is canonical when Code Connect is absent; Code Connect .figma.tsx is optional enrichment. Regenerated on each Phase B sync."
+  },
+  "framework": "[react|vue|svelte|vanilla|web-components]",
+  "components": [
+    {
+      "cmp": "CMP-001",
+      "figmaComponent": "Button/Primary",
+      "figmaNodeId": "12345:678",
+      "codePath": "components/Button.tsx",
+      "codeConnect": "code-connect/Button.figma.tsx",
+      "spec": "SPEC-<area>-<n>",
+      "status": "active",
+      "syncHash": "abc123"
+    }
+  ]
+}

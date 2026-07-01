@@ -1,0 +1,41 @@
+#!/bin/sh
+# scaffold-context — (OPTIONAL) lay the destination taxonomy into the content planes.
+#
+# Creates the empty folder skeleton the role skills write into, dropping a .gitkeep in each leaf.
+# Idempotent; never overwrites an existing file. It writes into product-context/ and
+# product-codebase/ — YOUR content repos — so run it yourself on a fresh fork once they're cloned.
+# No-op for anything that already exists.
+set -eu
+
+script_dir="$(cd "$(dirname "$0")" && pwd)"
+root="$(cd "$script_dir/.." && pwd)"
+pc="$root/product-context"
+cb="$root/product-codebase"
+
+made=0
+keep() { mkdir -p "$1"; [ -e "$1/.gitkeep" ] || { : > "$1/.gitkeep"; made=$((made + 1)); }; }
+
+if [ -d "$pc" ]; then
+  # research (Discovery)
+  keep "$pc/research/studies"
+  keep "$pc/research/user-models/personas"
+  keep "$pc/research/user-models/empathy-maps"
+  # requirements (Definition)
+  for d in journeys service-blueprints process-flows stories ia; do keep "$pc/requirements/$d"; done
+  # specs + design (Design)
+  keep "$pc/specs"
+  for d in interaction visual content accessibility research governance wireframes prototype foundation-library; do
+    keep "$pc/design/$d"
+  done
+  keep "$pc/design/figma/composition-logs"
+else
+  echo "scaffold-context: no product-context at $pc (run scripts/bootstrap first)" >&2
+fi
+
+if [ -d "$cb" ]; then
+  for d in tokens components code-connect; do keep "$cb/src/design-system/$d"; done
+else
+  echo "scaffold-context: no product-codebase at $cb (run scripts/bootstrap first)" >&2
+fi
+
+echo "scaffold-context: done ($made new .gitkeep markers)"

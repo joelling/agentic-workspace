@@ -1,0 +1,207 @@
+# Design — method index
+
+> **Design role** · spans the **solution** diamond (diverge → converge). Method index for this role.
+> Read-only reference; the per-mode chapters ([07-interaction](07-interaction.md) …
+> [17-foundation-library](17-foundation-library.md)) are the deep SSOTs. Change any chapter through
+> the `workflow-update` skill, which propagates to the SKILL.md files.
+
+## Place in the double-diamond
+
+Design **turns requirements into specs** — the per-screen contracts that drive code — and the design
+artefacts that accompany them. It diverges (interaction, visual, content, a11y exploration) then
+converges (the canvas brief / spec), and runs the Figma library + composition execution.
+
+```
+research/ (Discovery)  →  requirements/ (Definition)  →  specs/ + design/ (you)  →  product-codebase/ (Develop)
+```
+
+**Write-scope: `product-context/specs/` and `product-context/design/`.** `research/` and
+`requirements/` are **read-only**. You do not write `product-codebase/` — Develop does, once a spec
+is approved.
+
+> **The traceability rule (enforced).** A spec must cite its upstream requirement(s). If you cannot
+> trace a spec to a requirement, **flag the gap rather than inventing one.**
+
+## Modes
+
+Grouped by the work they do; all write inside the Design write-scope unless noted.
+
+**Craft layer — design exploration (→ `product-context/design/`):**
+
+| Mode | Produces |
+|---|---|
+| `design-interaction` | Interaction model, state inventory, behavioural specs (given/when/then), error strategy. |
+| `design-visual` | Visual language + brand rationale — colour, typography, spacing (every choice carries a rationale). |
+| `design-content` | Content strategy — voice & tone, terminology, microcopy patterns, content templates. |
+| `design-accessibility` | Accessibility requirements, WCAG AA patterns, ARIA application, keyboard-nav plan, contrast audit. |
+| `design-research` | **Evaluative** research: Phase A scenario scripts + test plan; Phase B findings (`RF-NNN`), persona/story increment flags, governance input. |
+| `design-validation` | Nielsen-10 heuristic evaluation, cognitive walkthroughs, usability test plans, post-build review checklists. |
+| `design-governance` | Design principles (`GP-NNN`) and patterns (`PA-NNN`), versioning, contribution + deprecation policy. |
+
+**Synthesis & the Develop loop:**
+
+| Mode | Produces |
+|---|---|
+| `design-canvas` | The per-screen **spec** (`SPEC-<area>-<n>`, → `product-context/specs/`) — aggregates all upstream into one self-contained contract. First of the four sequential Develop-loop modes. |
+| `design-wireframe` | Clickable ASCII/HTML wireframes for structural validation before Figma. |
+| `design-screen-compose` | Umbrella for the per-sprint Figma pipeline — composes screens from published components per spec; writes append-only composition logs. |
+| `design-prototype` | The coded/interactive prototype + manifest + drift log. |
+
+**Figma library (continuous):**
+
+| Mode | Produces |
+|---|---|
+| `design-foundation-library` | Umbrella for the continuous Figma design system (the 3-file DLS) — tokens, components, inventory, docs, audits, library migration. |
+
+Cross-cutting modes (`design-lint`, `design-query`, `workflow-update`) ride above the role split —
+see [base/process/00-cross-cutting.md](../../base/process/00-cross-cutting.md). Figma-mechanical
+audits live in `figma-audit`; Nielsen heuristics in `design-validation`; cross-role semantic health
+in `design-lint`. Run all three before a library migration; don't duplicate their work.
+
+## Operational lens — Ingest / Query / Lint
+
+Every Design mode is **Ingest** (produces authoritative artefacts), except the three base modes:
+**Query** (`design-query`) and **Lint** (`design-lint`) span all roles, and `figma-audit` is a
+Figma-mechanical lint specific to this role. Run `design-lint` before entering the Figma/Develop
+loop and after any research or governance synthesis.
+
+## Pipeline & ordering
+
+Craft modes are largely parallel and re-enterable; the Develop loop is strictly sequential.
+
+1. **Craft** — `design-interaction`, `design-visual`, `design-content`, `design-accessibility`
+   develop the design language from requirements + research. `design-governance` Phase A initialises
+   the design system; `design-research` Phase A writes test instruments before build.
+2. **Foundation library bootstrap** — once `design-visual` + `design-content` stabilise,
+   `design-foundation-library` Phase A builds the Figma DLS. **HARD GATE before any per-sprint
+   composition.**
+3. **Develop loop (per sprint, sequential):**
+   `design-canvas` (spec) → `design-wireframe` → `design-screen-compose` → `design-prototype`.
+4. **Evaluate & learn** — `design-validation` and `design-research` Phase B feed findings back;
+   `design-governance` Phase B elevates recurring patterns to principles.
+
+### Develop-loop sync (asymmetric)
+
+The spec is authoritative for **intent**. The loop Spec ↔ Figma ↔ Prototype is bidirectional but
+asymmetric: **Spec → Figma** auto-syncs trivial changes (content, state add/remove); **Figma → Spec**
+(via a composition log) **always requires designer approval** — proposed edits are written as a
+commented-out block at the end of the spec, never auto-applied. Rationale: the composition log is
+*evidence*; the spec is *intent*.
+
+### Per-sprint Figma composition order (`design-screen-compose` umbrella)
+
+`figma-connect` (always first — **hard gate**, connection must be healthy) → `figma-handoff` (detect
+designer changes; route new components to the foundation-library parking lot) → `figma-file-setup`
+(one file per sprint, pages per requirement area) → `figma-page-setup` (auto-layout
+Header/Content/Footer frames) → `figma-screen-compose` (Plan → designer review → Execute, per
+screen). Missing components never block: drop a `[MISSING]` placeholder + file a `draft` intake entry.
+
+### Foundation-library sub-skills
+
+`figma-tokens` (3-level token system) · `figma-component` (component creation workflow) ·
+`figma-inventory` (the lifecycle ledger) · `figma-parking-lot` (intake staging) · `figma-audit`
+(mechanical health check) · `figma-docs` (DLS documentation) · `figma-library-mode` (migration to
+published library files).
+
+### Key trigger rules (distilled)
+
+- **Defining how screens behave** → `design-interaction`; **visual direction** → `design-visual`;
+  **labels/microcopy** → `design-content`; **accessibility** → `design-accessibility`.
+- **Test plan + scenarios before build** → `design-research` Phase A. **Usability results need
+  synthesis / persona confidence update** → `design-research` Phase B.
+- **Heuristic/usability evaluation of the design** → `design-validation`.
+- **Codifying principles or patterns** → `design-governance` Phase B (needs ≥3 independent sources;
+  never codify a principle on fewer).
+- **Ready to build (per sprint)** → `design-canvas` → `design-wireframe` → `design-screen-compose`
+  → `design-prototype`.
+- **Tier-3 craft stabilised (visual + content + interaction + a11y first-pass)** →
+  `design-foundation-library` Phase A. **HARD GATE** before per-sprint composition.
+- **Foundation library published / token revised** → triggers the Develop harness's
+  `design-component-library` (code-side mirror) — **SOFT GATE**; prototype falls back if skipped.
+- **Blank Figma file / any UI element being built** → `figma-file-setup` / `figma-component`, never
+  raw `figma_execute`.
+- **A new persona is needed for a screen** → **HARD BLOCK**; Discovery must run first (see the
+  canvas-first depth-of-reach matrix in [13-canvas](13-canvas.md)).
+
+### AC tag vocabulary (shared with Definition)
+
+One vocabulary across the seam. Story-origin AC bullets carried from the story map stay **untagged**.
+Bullets added or enriched here **append** an origin tag: `[BR-NN]`/`[NOTIF-NNN]` originate in
+Definition; `[STATE]`, `[BEHAVIOR]`, `[A11Y]`, `[SPEC]` (gap surfaced during spec synthesis), and
+`[CANVAS]` (decision captured during a canvas-first sketch) are appended here. Tags are in-line
+references resolved by reading the owning file — never copies of its text.
+
+## Where outputs land
+
+| Mode | Output | Create-path |
+|---|---|---|
+| `design-interaction` | Interaction model, states, behaviour, error strategy | `product-context/design/interaction/` |
+| `design-visual` | Visual language, colour/type rationale, brand attributes | `product-context/design/visual/` |
+| `design-content` | Voice & tone, terminology, microcopy, templates | `product-context/design/content/` |
+| `design-accessibility` | Requirements, contrast audit, ARIA, keyboard plan, SR specs | `product-context/design/accessibility/` |
+| `design-research` | Scenario scripts, test plan (A); findings, increment flags, governance input (B) | `product-context/design/research/` |
+| `design-validation` | Heuristic evaluation, test plan, scenarios, review checklist | `product-context/design/research/` |
+| `design-governance` | Principles, patterns, versioning, contribution/deprecation policy | `product-context/design/governance/` |
+| `design-canvas` | Per-screen spec | `product-context/specs/SPEC-<area>-<n>.md` |
+| `design-wireframe` | Wireframes + feedback rounds | `product-context/design/wireframes/` |
+| `design-screen-compose` | Composition logs (+ inventory `draft` rows; commented spec proposals) | `product-context/design/figma/composition-logs/<SCR-NNN>_composition-log.md` |
+| `design-prototype` | Prototype, manifest, drift log | `product-context/design/prototype/` |
+| `design-foundation-library` | Inventory, token notes, DLS references | `product-context/design/foundation-library/` |
+
+> **Inputs (read-only):** `requirements/**` and `research/**` — notably
+> `research/user-models/personas/` (directory) and `research/user-models/behavioral-archetypes.md`.
+> **Research-routed inputs from Discovery** (routing gate → Research) land at
+> `product-context/design/research/` (`design-research`'s create-path) — the agreed hand-off target.
+> **Hands off to:** Develop's `design-component-library`, which mirrors the published Figma library
+> into `product-codebase/src/design-system/` under a spec.
+
+## Validation: two modes, one chapter
+
+[Chapter 11 (Validation)](11-validation.md) covers **both** evaluative modes, kept distinct:
+
+- **`design-validation`** — heuristic evaluation, walkthroughs, usability test plans, post-build
+  review checklists. Runs at any point on whatever artefacts exist.
+- **`design-research`** — two-phase: Phase A writes scenario scripts + a test plan before build;
+  Phase B synthesises completed results into findings (`RF-NNN`) and feeds governance. **Never
+  codifies principles** — that is governance's job.
+
+Both write to `product-context/design/research/` with distinct file names (`validation-test-plan.md`
+vs `test-plan.md`); both skills exist under `.claude/skills/`.
+
+## Gates
+
+| Gate | Kind | Rule |
+|---|---|---|
+| Canvas hard dependencies | hard | No spec without screen inventory, interaction model, visual spec, content terminology — `design-canvas` **BLOCKS** if any is missing. |
+| Spec traceability | hard | Every spec cites its upstream requirement(s); untraceable screen → flag the gap, classify with the depth-of-reach matrix. |
+| Human approval of specs | hard | A human approves a new/changed spec; drafts stay `status: draft`; the agent never self-ratifies a contract. |
+| `figma-connect` healthy | hard | No composition until the plugin connection is confirmed healthy. |
+| Foundation library before composition | hard | `design-foundation-library` Phase A must complete before per-sprint `design-screen-compose`. |
+| Governance evidence | hard | Never codify a `GP-NNN` principle on fewer than 3 independent sources. |
+| New persona during canvas-first | hard (boundary) | HARD BLOCK — Discovery must run first; deeper gaps are hand-offs (propose; the owning role writes). |
+| Code-side mirror | soft | Foundation-library publication triggers Develop's `design-component-library`; prototype falls back if it is skipped. |
+| Wireframe review | soft | Warn before composing a screen whose wireframe review is absent/pending. |
+| Staleness sweep | soft | `scripts/sync-status` before aggregation; a spec aggregates all upstream, so any change can affect it. |
+
+After producing or updating artefacts, run the workspace scripts:
+
+```bash
+scripts/sync-status          # provenance/version staleness sweep over product-context
+scripts/sync-traceability    # research → requirement → spec → code chain integrity
+scripts/sync-composition     # composition log ↔ spec ↔ inventory (screen-compose)
+scripts/clawvault-index      # refresh the [[wikilink]] graph (SPEC-/RF-/GP-/CMP- backlinks)
+```
+
+## Tools (Figma MCP)
+
+Two complementary Figma servers, used by different modes:
+
+- **Official Figma MCP** — wired in this harness's `.mcp.json` (`figma-developer-mcp`, REST-based,
+  read-only). Used for Dev-Mode reads and Code Connect generation (the latter in Develop's
+  `design-component-library`). Prefer the **local** Figma Dev-Mode server for sensitive client data —
+  a remote/cloud server is data egress on regulated accounts.
+- **figma-console plugin MCP** (`mcp__figma-console__*`) — the **write-capable** Plugin API path that
+  every `figma-*` execution skill (composition, foundation-library) needs. It is **not** in the
+  harness `.mcp.json`; it must be connected at the **MCP-host level** (Figma Desktop + the Desktop
+  Bridge plugin). The `figma-connect` skill is always-first in any Figma session: it diagnoses and
+  fixes this wiring before any write.

@@ -91,12 +91,37 @@ time with `scripts/harness use <role>`; `scripts/doctor` asserts the wiring.
 
 ---
 
+## The embedded design method
+
+Each role ships a **library of design-craft skills + process chapters** that *guide · route ·
+create*: the agent knows which mode to run, routes inputs through decision gates (discovery-vs-
+research, canvas-first backward-propagation, the Develop-loop sync rules), and **creates** artefacts
+into the right place in `product-context` / `product-codebase` — from templates, with provenance,
+inside the role's write-scope.
+
+| Role | Skills (invoked by natural language) |
+|---|---|
+| **Discovery** | `design-discovery`, `design-user-models` |
+| **Definition** | `design-journeys`, `design-process-flows`, `design-stories`, `design-ia` |
+| **Design** | `design-interaction/-visual/-content/-accessibility/-research/-validation/-governance/-canvas/-wireframe`, `design-screen-compose` + `figma-*`, `design-foundation-library`, `design-prototype` |
+| **Develop** | `design-component-library` |
+| **All roles** (from base) | `design-lint` · `design-query` · `workflow-update` |
+
+Each role's `process/00-overview.md` is its method index; the per-mode chapters under `process/` are
+the SSOT that the `workflow-update` skill keeps in lockstep with the skills.
+
+---
+
 ## Daily use
 
 ```sh
 scripts/harness use <role>     # recompose the workspace for a role
 scripts/harness status         # show the active role + resolved symlinks
 scripts/doctor                 # assert structural invariants (exits 0 when healthy)
+scripts/sync-base              # refresh base machinery (cross-cutting skills + /commit) into every role
+scripts/scaffold-context       # (optional) lay the destination taxonomy into your content repos
+scripts/sync-status            # provenance/staleness sweep over product-context
+scripts/sync-traceability      # research → requirement → spec → code chain integrity
 scripts/clawvault-index        # (optional) refresh the product-context graph index
 ```
 
@@ -130,9 +155,9 @@ stays clean — just the framework — so it always merges cleanly with upstream
 ```
 agentic-workspace/              ← THIS repo (the shared framework you fork)
 ├── harnesses/                  ← control plane — edit & PR back upstream
-│   ├── base/                   ← shared machinery every role inherits
-│   ├── discovery/ definition/ design/ develop/
-├── scripts/                    ← harness · doctor · bootstrap · clawvault-index
+│   ├── base/                   ← shared machinery + cross-cutting skills every role inherits
+│   ├── discovery/ definition/ design/ develop/   ← each: CLAUDE.md · ROLE.md · process/ · .claude/skills/
+├── scripts/                    ← harness · doctor · bootstrap · sync-base · scaffold-context · sync-* · clawvault-index
 ├── workspace.manifest.yaml     ← template; copy → .local and point at YOUR repos
 ├── CLAUDE.root.template.md     ← how the root context is composed on each switch
 ├── .env.example  ·  README.md

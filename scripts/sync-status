@@ -1,0 +1,23 @@
+#!/bin/sh
+# sync-status — provenance/version staleness sweep over the product context.
+#
+# Lists artefacts missing a provenance header (<!-- artifact: ... | mode: ... -->). That header is
+# what makes staleness visible across the pipeline. Report-only; safe on an empty/partial corpus.
+set -u
+
+script_dir="$(cd "$(dirname "$0")" && pwd)"
+root="$(cd "$script_dir/.." && pwd)"
+pc="$root/product-context"
+[ -d "$pc" ] || { echo "sync-status: no product-context — nothing to check"; exit 0; }
+
+total=0
+missing=0
+# Artefact markdown only — skip vault chrome and templates.
+for f in $(find "$pc" -name '*.md' -not -path '*/.*' \
+            ! -name 'INDEX.md' ! -name 'README.md' ! -name 'CLAWVAULT.md' ! -name 'Board.md' ! -name '_*' 2>/dev/null); do
+  total=$((total + 1))
+  grep -qE '<!-- artifact:.*mode:.*-->' "$f" || { echo "  no provenance header: ${f#"$root"/}"; missing=$((missing + 1)); }
+done
+
+echo "sync-status: $((total - missing))/$total artefacts carry a provenance header"
+exit 0

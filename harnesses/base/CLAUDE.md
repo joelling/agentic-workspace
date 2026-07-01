@@ -5,9 +5,12 @@ role's brain. Role harnesses override these defaults; they do not restate them.
 
 ## What you are operating in
 
-A **workspace**, not a repo. Several independent git repos are cloned side by side:
-`harnesses/*` (control plane), `product-context/` and `product-codebase/` (context plane).
-The workspace root is **never** a git repo.
+A **workspace**, not a single app. The **root is the framework git repo** — the forkable
+template — and it tracks `harnesses/*` (control plane) and `scripts/`. Your content is two
+**separate** git repos, cloned in beside it and git-ignored: `product-context/` and
+`product-codebase/` (context plane). Three repos may be present — root, product-context,
+product-codebase — and `scripts/doctor` asserts no *others* exist (no nested `.git` under a
+harness).
 
 ## Read before you write (product context navigation protocol)
 
@@ -20,8 +23,10 @@ The workspace root is **never** a git repo.
 ## Repo isolation (the most dangerous mistake)
 
 - Operate on one repo at a time with `git -C <path>` or by `cd`-ing into it.
-- **Never** run `git init` at the workspace root.
-- Never stage or commit across repo boundaries in a single commit.
+- **Never** run `git init` anywhere — the root is already the framework repo, harnesses are
+  folders within it, and content repos are *cloned*, never initialised.
+- Never stage or commit across repo boundaries in a single commit; framework changes commit to
+  the root repo, content changes to `product-context` / `product-codebase`.
 - `scripts/doctor` exists to catch nesting accidents and stray `.git` dirs — run it if
   anything looks off.
 
@@ -49,3 +54,31 @@ can't, that is a signal to **switch roles** — not to widen your own scope.
 
 Every tool-use is logged by the base audit hook to `.audit/agent-actions.log`. This is
 inherited; no role opts out.
+
+## Cross-cutting modes (carried into every role)
+
+Three ported modes ride above the role split; their skills live canonically in
+`harnesses/base/.claude/skills/` and are copied into each role's `.claude/skills/` (the same
+way the audit hook is carried), so they are available whichever role is active:
+
+- **design-lint** — cross-role health check over the product context (orphans, staleness,
+  traceability gaps, principle drift). **Advisory**: it reports by severity and never auto-fixes.
+- **design-query** — natural-language Q&A across the `product-context` corpus, reconciled onto
+  the **ClawVault** graph (`scripts/clawvault-index`) rather than a parallel wiki.
+- **workflow-update** — edits a role's `process/` chapter and propagates the change to that
+  role's `.claude/skills/` and role `CLAUDE.md`. Control-plane maintenance.
+
+## Design non-negotiables (inherited by every role)
+
+The ported design method carries cross-industry rules every role honours:
+
+- **Tech- and UI-agnostic** journeys and stories — no screen names, no button labels.
+- **Accessibility built in, not bolted on** — WCAG AA minimum; keyboard-operable; contrast-compliant.
+- **Every decision traces back** to a persona, a requirement, or a principle — flag the gap,
+  don't invent grounding.
+- **Retire, don't delete** — an artefact with incoming references is marked retired (frontmatter
+  `status:`, a `[retired]` heading, or a registry row), never deleted, never ID-reused.
+- **Staleness is visible** — every output carries a provenance header
+  (`<!-- artifact: … | mode: … | updated: … | evidence: …@vN -->`); re-processing updates the delta.
+- **Stable IDs** (`PER-/DS-/BR-/RF-/GP-/PA-/STU-`) are method scaffolding that lives *under* the
+  workspace's `SPEC-<area>-<n>` / `ADR-<n>` chain — a canvas brief is spec-shaped and carries a `SPEC-` ID.

@@ -33,3 +33,18 @@ then the relevant code.
 - Use `/implement-spec`. Sub-agents: `code-reviewer`, `test-author`.
 - Open a PR linking the spec. **A human gates the merge** — never self-merge to a protected
   branch.
+
+## Pipeline & triggers
+
+Method index: [`process/00-overview.md`](process/00-overview.md) (place in the diamond, the mode,
+Phase A/B ordering, where outputs land, gates). Per-mode SSOT:
+[`18-component-library`](process/18-component-library.md).
+
+Skill, invoked by natural language:
+
+- **`design-component-library`** — "build the code tokens", "sync the design system to code",
+  "Style Dictionary build", "generate component code", "code tokens drifted". The code-side mirror
+  of the Figma library: Phase A bootstraps once (gated on a spec); Phase B syncs deltas with
+  drift detection. Writes only under `product-codebase/src/design-system/`.
+
+Cross-cutting (from base, every role): `design-lint`, `design-query`, `workflow-update`.

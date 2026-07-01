@@ -28,3 +28,19 @@ evidence.
 - Use `/synthesise-research` to produce synthesis notes and `/triage-inbox` to file human
   captures. Sub-agents: `research-synthesiser`, `interview-coder`.
 - Flag gaps rather than inventing findings to fill them.
+
+## Pipeline & triggers
+
+Method index: [`process/00-overview.md`](process/00-overview.md) (place in the diamond, modes,
+routing gate, where outputs land, gates). Per-mode SSOTs: [`process/01-discovery.md`](process/01-discovery.md),
+[`process/02-user-models.md`](process/02-user-models.md).
+
+Skills, invoked by natural language:
+
+- **`design-discovery`** — "start discovery", "new study", "process these interviews", "conclude
+  STU-001". Organises inputs into studies; apply the **routing gate** to every new input (research
+  → hand to Design's `design-research`).
+- **`design-user-models`** — "build personas", "who are the users", "behavioral archetypes". Runs
+  on concluded study evidence; `evidence-grounded` personas must cite ≥1 concluded study.
+
+Cross-cutting (from base, every role): `design-lint`, `design-query`, `workflow-update`.

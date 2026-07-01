@@ -1,0 +1,21 @@
+#!/bin/sh
+# sync-composition — validate Figma composition logs against their spec.
+#
+# Each log under product-context/design/figma/composition-logs/ is per-screen append-only evidence
+# of a screen-composition run; it should reference the spec (canvas brief) it was composed from.
+# Report-only; safe before any logs exist.
+set -u
+
+script_dir="$(cd "$(dirname "$0")" && pwd)"
+root="$(cd "$script_dir/.." && pwd)"
+logs="$root/product-context/design/figma/composition-logs"
+[ -d "$logs" ] || { echo "sync-composition: no composition logs yet"; exit 0; }
+
+n=0
+orphan=0
+find "$logs" -name '*.md' 2>/dev/null | while IFS= read -r f; do
+  grep -qiE 'SPEC-|specs/' "$f" || echo "  composition log without a spec reference: ${f#"$root"/}"
+done
+
+echo "sync-composition: done (report-only; flag any lines above)"
+exit 0

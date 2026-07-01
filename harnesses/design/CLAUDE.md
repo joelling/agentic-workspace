@@ -33,3 +33,35 @@ that accompany them. Figma is available in this harness.
 - Use `/draft-spec`. Sub-agents: `spec-writer`, `design-critic`.
 - **A human approves a new/changed spec before it becomes a contract.**
 - Prefer the **local** Figma MCP for sensitive client data — a remote server is data egress.
+
+## Pipeline & triggers
+
+Method index: [`process/00-overview.md`](process/00-overview.md) (place in the diamond, modes, the
+Develop loop, AC tag vocabulary, where outputs land, gates, tools). Per-mode SSOTs: chapters
+[`07`](process/07-interaction.md)–[`17`](process/17-foundation-library.md).
+
+Skills, invoked by natural language:
+
+- **Craft (→ `design/`):** `design-interaction` ("interaction model", "states"), `design-visual`
+  ("visual language", "colour rationale"), `design-content` ("voice & tone", "microcopy"),
+  `design-accessibility` ("WCAG", "ARIA", "keyboard nav"), `design-research` ("scenario scripts",
+  "synthesise usability results"), `design-validation` ("heuristic evaluation", "design review"),
+  `design-governance` ("design principles", "pattern library").
+- **Synthesis / Develop loop:** `design-canvas` ("canvas brief", "screen spec" → `specs/`) →
+  `design-wireframe` ("wireframe") → `design-screen-compose` ("compose screen" — Figma umbrella) →
+  `design-prototype` ("build the prototype").
+- **Figma library:** `design-foundation-library` ("design system", "tokens", "Figma library" —
+  umbrella over `figma-tokens/-component/-inventory/-parking-lot/-audit/-docs/-library-mode`).
+- **Figma execution sub-skills:** `figma-connect` (always first), `figma-handoff`, `figma-file-setup`,
+  `figma-page-setup`, `figma-screen-compose`.
+
+Cross-cutting (from base, every role): `design-lint`, `design-query`, `workflow-update`.
+
+## Tools
+
+- **Official Figma MCP** — wired in this harness's `.mcp.json` (REST-based, read-only). Used for
+  Dev-Mode / Code-Connect reads. Prefer the **local** server for sensitive client data.
+- **figma-console plugin MCP** (`mcp__figma-console__*`) — the **write-capable** Plugin API the
+  `figma-*` execution skills require. It is **not** in `.mcp.json`; connect it at the **host level**
+  (Figma Desktop + the Desktop Bridge plugin). The **`figma-connect`** skill is always-first in any
+  Figma session — it diagnoses and fixes this wiring before any write.

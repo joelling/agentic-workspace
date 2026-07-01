@@ -1,0 +1,196 @@
+---
+name: design-process-flows
+description: >
+  Maps business-process logic — decision branches, business rules, system boundaries, and
+  exception paths — as UI-agnostic swimlane diagrams plus a structured business-rules register.
+  Sits between journey mapping (experiential) and story mapping + IA (structural); run it after
+  journeys and user models exist, before stories and IA. Creates into
+  product-context/requirements/process-flows/ and the canonical business-rules-register.md.
+  Triggers on: "process flows", "business logic", "decision tree", "branching logic", "business
+  rules", "exception paths", "process mapping", "swimlane", "workflow diagram", "flow diagram",
+  "logic layer", "rules register", "conditional logic", "system boundaries", or when complex
+  conditional logic must be captured before IA or interaction design begins.
+---
+
+# Process Flows — the business-logic layer
+
+> **Definition role · write-scope `product-context/requirements/**` only.** Surfaces constraints in
+> the Definition phase, before any screen structure is committed.
+
+## Purpose
+
+Map how processes actually work — the decision branches, business rules, system boundaries, and
+exception paths that sit underneath the user experience. This is the logic layer between user
+journeys (experiential) and information architecture (structural).
+
+## The mental model
+
+A process flow sits between a user journey and an interaction model:
+
+- **User journey** — what the user experiences (emotional arc, touchpoints, pain)
+- **Process flow** — how the process works (decision logic, rules, actor responsibilities)
+- **Interaction model** (later, in Design) — how screens behave (states, transitions, errors)
+
+The journey provides the happy-path spine. Process flows add the logic on top — parallel system
+actions, decision branches, business-rule constraints, and the exception paths invisible in a
+journey map. Each flow has three layers: **actor lanes** (who performs each step), **decision
+nodes** (branching logic with explicit conditions), and the **business-rules register** (the rules
+governing each decision, with source traceability).
+
+## Dependency check (warn if missing, ask before proceeding)
+
+All inputs read-only under `product-context/`:
+
+- [ ] `requirements/journeys/` — journey outputs exist (the happy-path spine)
+- [ ] `research/user-models/jtbd.md` — jobs-to-be-done scope each flow to one job
+- [ ] `research/domain-glossary.md` — canonical terms for entities and states
+
+## Workflow
+
+### Step 0 — alignment & staleness
+
+1. **Value alignment.** If `research/value-framework.md` exists, verify each flow traces to a
+   vision element, driver, or value lever. Flag any output whose purpose is unclear.
+2. **Staleness.** Run `scripts/sync-status`. If journeys or user models changed since the last
+   run, report the change class and ask: re-process the delta, or continue?
+
+### Step 1 — Identify flows
+
+From the journeys, identify distinct end-to-end processes. Scope each flow to a single JTBD — one
+job, one flow. Name flows `[Actor] [verb]` ("User submits request", "Admin reviews application").
+Present the confirmed list before mapping.
+
+### Step 2 — Map each flow
+
+Produce one file per flow at `product-context/requirements/process-flows/<flow-slug>.md` (provenance
+header first), containing:
+
+- **2a — Happy path.** Trace the linear happy-path steps from the journey. Keep steps UI/tech-agnostic.
+- **2b — Actor lanes.** Assign each step to **User | System | External | Admin/Operator**. Steps in
+  the System / External / Admin lanes are invisible to the user but must be designed for — they
+  generate states, delays, and failure modes.
+- **2c — Decision nodes.** For every branch: write the decision question (yes/no or enumerated),
+  list **all** branches, name the condition for each. Do not collapse or simplify — every branch in
+  the real process must be mapped, including the ones nobody wants to talk about.
+- **2d — Exception paths.** For every decision node, map every non-happy-path branch. Exception
+  paths reveal missing screens, states, error/recovery flows, and scope decisions downstream.
+- **2e — Mermaid swimlane** (see Diagram format).
+
+### Step 3 — Business-rules register (canonical, SSOT)
+
+Append every decision node's rules to the single canonical register at
+`product-context/requirements/process-flows/business-rules-register.md` (provenance header first).
+This file is the **source of truth** for business rules across the whole `requirements/` view —
+stories and IA cite it by ID; nothing copies its text.
+
+```markdown
+### BR-14 — <rule name>
+BR-14 [[BR-14]] · Flow: <flow> · Step: <step>
+- **Condition:** <logic statement, in domain-glossary terms>
+- **Outcome:** <what happens when the condition is met>
+- **Source:** <stakeholder | document | regulatory requirement | technical constraint>
+- **Cited by:** DS-017 [[DS-017]]
+```
+
+Rules **without a Source** are flagged as assumptions and must be validated before IA begins.
+
+### Step 4 — Flow index
+
+Create `product-context/requirements/process-flows/index.md` (provenance header first) listing every
+flow with: brief description, primary actor, JTBD reference, and rule count.
+
+### Step 5 — Validate upstream coverage
+
+Cross-reference before closing out:
+
+- Every journey pain point addressable within the process logic?
+- Every JTBD has a flow?
+- Every entity and state name present in the domain glossary?
+- Exception paths requiring user action flagged for IA?
+
+Flag gaps and route back to the upstream mode — **do not resolve them here**.
+
+### Step 6 — close out
+
+1. Stamp/refresh provenance headers on every changed file.
+2. Run `scripts/sync-traceability` (chain integrity) and report downstream staleness (stories, IA).
+3. Apply the ClawVault `[[wikilink]]` overlay; `scripts/clawvault-index` indexes the new edges.
+
+## Diagram format
+
+```mermaid
+flowchart TD
+    subgraph User
+        A[Action step] --> B{Decision question?}
+        B -->|Condition A| C[Next step — happy path]
+        B -->|Condition B| D[Exception path step]
+    end
+    subgraph System
+        C --> E[Automated system action]
+        D --> F[System error handling]
+    end
+    subgraph External
+        E --> G[Third-party service call]
+    end
+```
+
+## Routing gate (where each output lands)
+
+| Output | Create-path (inside Definition write-scope) |
+|---|---|
+| Per-flow diagram + narrative | `requirements/process-flows/<flow-slug>.md` |
+| Business-rules register (single canonical file) | `requirements/process-flows/business-rules-register.md` |
+| Flow index | `requirements/process-flows/index.md` |
+
+Create parent dirs on first write. Never write outside `product-context/requirements/`.
+
+## Acceptance-criteria enrichment (downstream, no BRD)
+
+There is **no generated BRD spreadsheet** in this workspace. The aggregated, UI-agnostic
+requirements view lives natively in `product-context/requirements/`: the story map
+(`requirements/stories/story-map.md`), this register, and the IA files together are the SSOT.
+
+So instead of enriching a spreadsheet: for each story affected by a business rule, the
+**`design-stories`** mode appends one AC bullet to that story in `story-map.md` of the form
+`<condition> → <outcome> [BR-NN] [[BR-NN]]`. `[BR-NN]` is a **foreign key, not a copy** — the rule
+text lives only here, in the register. Record in this register's `Cited by:` line which stories
+reference each rule, so the link is walkable in both directions.
+
+## Output checklist
+
+- [ ] `requirements/process-flows/index.md` — flow inventory with JTBD references
+- [ ] One `requirements/process-flows/<flow-slug>.md` per flow, each with:
+  - [ ] Mermaid flowchart with actor swimlanes
+  - [ ] All decision nodes with explicit branch conditions
+  - [ ] Exception paths at the same fidelity as the happy path
+- [ ] `requirements/process-flows/business-rules-register.md` — all rules (BR-NN, condition,
+      outcome, source, cited-by); assumptions (no source) flagged
+- [ ] Upstream validation complete, gaps flagged
+- [ ] Provenance headers and ClawVault overlay applied
+
+## Rules
+
+- **UI- and tech-agnostic** — no button names, screen names, or implementation patterns. Describe
+  what happens, not how a screen does it.
+- **Every decision node is exhaustive** — all branches documented. An undocumented branch is a
+  design gap, not a scope decision.
+- **Business rules have sources** — every rule traces to a stakeholder input, document, or known
+  constraint. Sourceless rules are assumptions, flagged for validation.
+- **One flow per JTBD** — if a flow spans multiple jobs, split it.
+- **Domain-glossary terms only** — canonical terms for all entities and states; no new terminology
+  without a glossary update (a gap to hand back to Discovery).
+- **Exception paths are first-class** — diagram them and register their rules at happy-path fidelity.
+- **BR-NN IDs are stable.** Once assigned, a `BR-NN` is permanent. Split → retire the original with
+  a note pointing to its successors; merge → keep the surviving ID and note the retired one. Stories,
+  the IA notifications catalog, and `scripts/sync-traceability` depend on stable rule IDs.
+- **Retire, don't delete** — a superseded rule is marked retired in place (heading keeps the ID with
+  a `[retired — see BR-NN]` note); its ID is never reused.
+- **Traceability chain** — this register and these flows are requirements Design's
+  `SPEC-<area>-<n>` specs cite; keep the research → requirement → spec chain walkable.
+
+## Coupling note
+
+Process flows and the business-rules register are tightly coupled artefacts consumed together
+downstream — they stay one mode. Only consider splitting if designers routinely revise rules
+without re-mapping flows (independent re-invocation); see the base/Design skill-architecture
+reference for the split/merge criteria.

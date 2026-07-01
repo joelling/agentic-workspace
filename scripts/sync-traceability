@@ -1,0 +1,30 @@
+#!/bin/sh
+# sync-traceability — assert the research -> requirement -> spec -> code chain stays walkable.
+#
+# Report-only structural pass: lists artefacts that do not cite their upstream. The richer
+# semantic check runs in the design-lint skill on top of this. Safe on an empty/partial corpus.
+set -u
+
+script_dir="$(cd "$(dirname "$0")" && pwd)"
+root="$(cd "$script_dir/.." && pwd)"
+pc="$root/product-context"
+[ -d "$pc" ] || { echo "sync-traceability: no product-context — nothing to check"; exit 0; }
+
+issues=0
+
+# Every spec must cite at least one requirement.
+if [ -d "$pc/specs" ]; then
+  find "$pc/specs" -name '*.md' ! -name '_*' 2>/dev/null | while IFS= read -r f; do
+    grep -qiE 'requirements/|DS-[0-9]|story|REQ-' "$f" || echo "  spec without upstream requirement: ${f#"$root"/}"
+  done
+fi
+
+# Every requirement must cite at least one research note.
+if [ -d "$pc/requirements" ]; then
+  find "$pc/requirements" -name '*.md' ! -name '_*' 2>/dev/null | while IFS= read -r f; do
+    grep -qiE 'research/|PER-[0-9]|STU-[0-9]|finding' "$f" || echo "  requirement without upstream research: ${f#"$root"/}"
+  done
+fi
+
+echo "sync-traceability: done (report-only; flag any lines above with the owning role)"
+exit 0

@@ -8,5 +8,17 @@ README (base machinery is copied into each role; behaviour is inherited via the 
 root `CLAUDE.md`). The only differences here are the write-scope (`requirements/`), the
 sub-agent (`requirement-mapper`), and the command (`/draft-requirement`).
 
+## Skills & process
+
+- **`design-journeys`** — journey maps, service blueprints, task flows → `requirements/journeys/…`, `requirements/service-blueprints/…`.
+- **`design-process-flows`** — process logic + business-rules register → `requirements/process-flows/…`.
+- **`design-stories`** — story map, walking skeleton, release slices → `requirements/stories/…`.
+- **`design-ia`** — screen inventory, sitemap, navigation, RBAC, data dictionary, notifications → `requirements/ia/…`.
+
+Process chapters: [`00-overview`](process/00-overview.md) (method index) ·
+[`03-journeys`](process/03-journeys.md) · [`04-process-flows`](process/04-process-flows.md) ·
+[`05-stories`](process/05-stories.md) · [`06-ia`](process/06-ia.md). Cross-cutting
+`design-lint` / `design-query` / `workflow-update` are inherited from base.
+
 MCP credentials are per-harness via `${GITHUB_TOKEN}` (workspace-root `.env.example`), never
 committed. Prefer local MCP for sensitive client data.

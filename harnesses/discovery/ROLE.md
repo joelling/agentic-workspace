@@ -8,6 +8,14 @@
 Explore the problem space (the diverge half of the problem diamond): synthesise research,
 code qualitative material, surface needs and jobs-to-be-done.
 
+Two modes carry the method (Claude Code adapter: `.claude/skills/`):
+
+- **`design-discovery`** — process raw inputs (interviews, surveys, documents) into structured
+  research, organised by **study** (objective → cleaned inputs → synthesis → outcome), plus
+  project context (stakeholder map, glossary, value framework, competitive analysis, design brief).
+- **`design-user-models`** — personas, empathy maps, jobs-to-be-done, and behavioral archetypes,
+  each grounded in discovery evidence with an explicit confidence tier.
+
 ## Reads
 
 Broadly, for grounding: the whole product context (`INDEX.md` first) and the codebase
@@ -24,7 +32,9 @@ Write requirements, specs, design artefacts, or code. Invent findings without ev
 
 ## Workflows
 
-- Synthesise raw inputs into research notes with provenance.
+- Synthesise raw inputs into research notes with provenance, organised by study.
+- Build user models (personas, empathy maps, JTBD, behavioral archetypes) from study evidence.
+- Apply the routing gate to every new input (evaluative inputs hand off to Design research).
 - Triage human inbox captures into structured research notes, then clear the inbox.
 
 ## Hand-off

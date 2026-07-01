@@ -3,6 +3,15 @@
 The **Discovery** role harness — diverge half of the problem diamond. Writes research
 synthesis to `product-context/research/`; reads everything else read-only.
 
+## Skills & process
+
+- **`design-discovery`** — study-driven processing of raw inputs into research → `research/studies/…` + project context.
+- **`design-user-models`** — personas, empathy maps, JTBD, behavioral archetypes → `research/user-models/…`.
+
+Process chapters: [`00-overview`](process/00-overview.md) (method index) ·
+[`01-discovery`](process/01-discovery.md) · [`02-user-models`](process/02-user-models.md).
+Cross-cutting `design-lint` / `design-query` / `workflow-update` are inherited from base.
+
 ## This is the harness template
 
 Definition, Design, and Develop follow the **same layout** as this harness, differing only

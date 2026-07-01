@@ -6,6 +6,13 @@
 
 Converge the solution space: implement approved specs in the codebase.
 
+One ported mode carries a specialised workflow (Claude Code adapter: `.claude/skills/`):
+
+- **`design-component-library`** — the code-side mirror of the Figma design system: Style Dictionary
+  code tokens (generated from Figma variables, never authored), framework components re-implementing
+  published Figma components, and the `figma-mapping.json` Figma↔code bridge. Phase A bootstraps once
+  under a spec; Phase B syncs deltas with drift detection.
+
 ## Reads
 
 `product-context/specs/` (read-only) and `product-codebase/` (conventions + existing code).
@@ -22,7 +29,8 @@ switch to Design to amend it.
 ## Workflows
 
 Implement a spec on a spec-named branch, reference the spec ID in commits, cover acceptance
-criteria with tests, open a PR linking the spec.
+criteria with tests, open a PR linking the spec. The design-system mirror is generated from the
+upstream Figma library — tokens are generated, never authored; Figma is authoritative for any drift.
 
 ## Human-in-the-loop
 
