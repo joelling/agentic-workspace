@@ -254,16 +254,17 @@ The code library's entries become part of the queryable corpus picked up by `scr
 | Spacing | v8 | drift detected |
 ```
 
-## Figma MCP options
+## Figma MCP
 
-Phase B reads from Figma to detect drift. Two complementary servers:
+Phase B reads from Figma to detect drift. This harness is wired for **figma-console MCP**
+(`figma-console-mcp`, in this harness's `.mcp.json`) — the plugin-based server (Figma Desktop +
+Desktop Bridge, no rate limits) used for **both** variable extraction during the token build and
+Code Connect context. `FIGMA_TOKEN` (from `.env`) is optional — used only for the REST fallback;
+local Desktop-Bridge operations need no token.
 
-- **figma-console MCP** — variable extraction during the token build (plugin-based, no rate limits).
-- **Official Figma MCP** — Code Connect generation when available (REST-based, integrates with the
-  Code Connect CLI).
-
-This is the one mode that benefits from both servers being connected. MCP servers are scoped per
-harness via this harness's `.mcp.json`; credentials come from environment variables, never literals.
+The REST-based Official Figma MCP is an optional add-on for teams that drive Code Connect through
+the Code Connect CLI; it is **not** wired by default. MCP servers are scoped per harness via this
+harness's `.mcp.json`; credentials come from environment variables, never literals.
 
 ## Templates (co-located)
 
