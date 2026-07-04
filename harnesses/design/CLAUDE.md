@@ -59,9 +59,10 @@ Cross-cutting (from base, every role): `design-lint`, `design-query`, `workflow-
 
 ## Tools
 
-- **Official Figma MCP** — wired in this harness's `.mcp.json` (REST-based, read-only). Used for
-  Dev-Mode / Code-Connect reads. Prefer the **local** server for sensitive client data.
-- **figma-console plugin MCP** (`mcp__figma-console__*`) — the **write-capable** Plugin API the
-  `figma-*` execution skills require. It is **not** in `.mcp.json`; connect it at the **host level**
-  (Figma Desktop + the Desktop Bridge plugin). The **`figma-connect`** skill is always-first in any
-  Figma session — it diagnoses and fixes this wiring before any write.
+- **figma-console MCP** (`mcp__figma-console__*`) — wired in this harness's `.mcp.json`
+  (`figma-console-mcp`): the **write-capable** Plugin API the `figma-*` execution skills require,
+  driving Figma **Desktop** over the Desktop Bridge plugin (WebSocket transport). `FIGMA_TOKEN`
+  (from `.env`) is optional — used only for the REST fallback; local Desktop-Bridge operations need
+  no token. The **`figma-connect`** skill is always-first in any Figma session — it confirms this
+  connection (and which file is active) before any write. Prefer the **local** bridge for sensitive
+  client data — a remote/cloud Figma server is data egress.
