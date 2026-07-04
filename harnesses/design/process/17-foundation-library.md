@@ -144,6 +144,11 @@ When `figma-tokens` revises a token value:
 - **The library is the durable artefact.** Sprint files are disposable — never store reusable components in them.
 - **Every reusable element is a component** (`createComponent`, not `createFrame`).
 - **Zero hardcoded values** in any library component.
+- **Text styles bind, they don't hardcode.** Every text style binds its font family / weight / size
+  to Typography variables (`fontFamily` + `font-weight` are STRING style-names; size is FLOAT) so the
+  typeface, weight, and scale cascade from a single variable edit. Line-height / letter-spacing bind
+  only when modelled as per-size **px** tokens — Figma resolves bound line/letter values as absolute
+  pixels. See `figma-tokens` → *Binding text styles to variables*.
 - **All library frames use auto-layout.**
 - **All components bind only to tokens published in `Foundation – <Project> DLS`.**
 - **Variable collections follow the 8 numbered convention** (06/07/08 reserved — 06 = Motion).

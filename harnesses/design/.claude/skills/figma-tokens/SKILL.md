@@ -178,12 +178,14 @@ pressed(0.12), scrim(0.5)}`.
 
 ## Modular typography system
 
-Each font style is a composition of 6 independent token references — no monolithic text style.
+Each font style is a composition of independent token references. In Figma this is realised by
+**binding each field of the text style to the matching variable** (see *Binding text styles to
+variables*), so no field holds a literal value — change the token, every style re-flows.
 
 | Attribute | Token pattern | Example |
 |---|---|---|
 | Font family | `typeface/family-{family}` | `typeface/family-sans` |
-| Font weight | `font-weight/{N}` | `font-weight/400` |
+| Font weight | `font-weight/{name}` (STRING style-name) | `font-weight/bold` → `"Bold"` |
 | Font size | `font-{category}/{category}-size_{N}` | `font-header/header-size_44` |
 | Line-height density | `line-height-density/{density}` | `line-height-density/narrow` |
 | Paragraph spacing | `paragraph-spacing/{size}` | `paragraph-spacing/xs` |
@@ -280,9 +282,58 @@ Figma Styles are separate from Variables. Variables hold individual values; Styl
 design properties (text formatting, paint fills, effects, layout grids). Both must exist in the
 Foundation DLS file.
 
-> **Important:** Styles do NOT bind to Variables automatically. Text styles store explicit font
-> values; effect-style colours are raw rgba() unless manually coded to reference a variable colour.
-> This is a Figma limitation — document the values from tokens, but they are statically set.
+> **Text styles DO bind to variables — bind them (the cascade).** A text style's font fields are
+> individually bindable to Typography variables via `textStyle.setBoundVariable(field, variable)`,
+> so changing one variable (e.g. the typeface) re-flows every style that references it. This is the
+> whole point of the token system — a text style that stores literal font values is a missed
+> binding, not the intended end state. Bind `fontFamily`, `fontStyle`, and `fontSize` on every text
+> style. (Effect-style colours still can't bind — those stay documented literals; see Effect Styles.)
+
+### Binding text styles to variables (the cascade)
+
+Verified against the figma-console Desktop Bridge (plugin ≥ 1.34). The bindable text fields and the
+variable **type each one requires**:
+
+| Text-style field | Variable type | Token group | Notes |
+|---|---|---|---|
+| `fontFamily` | **STRING** | `typeface/family-*` | value = exact family name, e.g. `"JetBrains Mono"` |
+| `fontStyle` | **STRING** | `font-weight/*` | value = exact Figma **style name** — `"Regular"`, `"Medium"`, `"Bold"`, `"Semi Bold"` — **NOT** a number |
+| `fontSize` | FLOAT | `font-*/*-size_*` | px value; binds cleanly |
+| `lineHeight` | FLOAT | see caveat | ⚠️ resolves as **absolute PIXELS** when bound |
+| `letterSpacing` | FLOAT | see caveat | ⚠️ resolves as **absolute PIXELS** when bound |
+| `paragraphSpacing` | FLOAT | `paragraph-spacing/*` | px value; binds cleanly |
+
+**Weight is a STRING, never a FLOAT.** `setBoundVariable('fontStyle', v)` throws
+`variable of resolved type 'FLOAT' cannot be bound to 'fontStyle'` if `v` is numeric. The
+`font-weight/*` variables must therefore hold the **Figma style-name string** ("Regular" / "Medium" /
+"Semi Bold" / "Bold"). Keep the numeric CSS weight (400/500/600/700) as a code-side mapping in the
+DTCG export, not as the Figma variable value. This is why the naming convention lists `font-weight/*`
+as STRING.
+
+**Bound `lineHeight` and `letterSpacing` resolve as absolute PIXELS**, not as a multiplier / em /
+percent. Binding a multiplier line-height variable (`1.5`) yields `1.5px`; binding an em tracking
+variable (`0.14`) yields `0.14px` — both visually broken. To make line-height / letter-spacing
+cascade, model them as **per-size pixel** tokens (the `Line height <Category>/line-height_*` px
+convention) and bind those; otherwise **leave line-height and letter-spacing static** and bind only
+family / weight / size. Do **not** bind multiplier or em tokens to these two fields.
+
+**The resolved (family + style) pair must be a real, loadable font at bind time.** Load every needed
+weight first (`figma.loadFontAsync`). If a family lacks the style a weight token names — e.g. this
+project's JetBrains Mono has no *Semi Bold*, Caveat ships only *Regular* + *Bold* — the pair won't
+resolve; substitute the nearest available style in the token value and record the substitution.
+
+```js
+// Bind one text style to family / weight / size variables.
+// vFamily, vWeight are STRING variables; vSize is FLOAT.
+await figma.loadFontAsync({ family: 'JetBrains Mono', style: 'Bold' }); // resolved pair must be loadable
+style.setBoundVariable('fontFamily', vFamily);
+style.setBoundVariable('fontStyle',  vWeight);
+style.setBoundVariable('fontSize',   vSize);
+```
+
+> **Gotcha:** `figma.variables.createVariable(name, collection, type)` requires the collection
+> **node** (from `getVariableCollectionByIdAsync`) — passing the collection **id string** throws
+> *"Cannot call createVariable with a collection id in incremental mode"* on the Desktop Bridge.
 
 ### Text Styles (27 total)
 
@@ -367,10 +418,14 @@ primitives is a significant effort).
 Run after completing all 8 variable collections (Phase 1):
 1. Load `<Sans>` + `<Mono>` fonts (`await figma.loadFontAsync(...)` per weight).
 2. Create all 27 text styles in a single `figma_execute` block.
-3. Create all 4 effect styles.
-4. Create all 3 grid styles.
-5. Screenshot the styles panel to verify.
-6. Create paint styles on demand per topic page.
+3. **Bind each text style to its Typography variables** — `fontFamily`, `fontStyle`, `fontSize`
+   (and `paragraphSpacing`) via `setBoundVariable` (see *Binding text styles to variables* above).
+   A text style left with literal font values is unfinished. Verify by reading back
+   `textStyle.boundVariables` and confirm changing a variable re-flows the styles.
+4. Create all 4 effect styles.
+5. Create all 3 grid styles.
+6. Screenshot the styles panel to verify.
+7. Create paint styles on demand per topic page.
 
 ---
 

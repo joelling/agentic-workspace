@@ -52,8 +52,18 @@
     }
     ```
 16. **`cornerRadius` does NOT support `setBoundVariable`** — use individual corners instead: `topLeftRadius`, `topRightRadius`, `bottomLeftRadius`, `bottomRightRadius`.
-17. **`createVariable` accepts a collection object or ID string** — either works.
-18. **Set `variable.scopes` explicitly** — never leave as `ALL_SCOPES`. Background: `FRAME_FILL, SHAPE_FILL`. Text: `TEXT_FILL`. Border: `STROKE_COLOR`. Spacing: `GAP`. Radii: `CORNER_RADIUS`. Primitives: `[]` (hidden from picker).
+17. **`createVariable` needs the collection NODE, not an ID string.** In incremental mode (Desktop
+    Bridge) passing the id throws *"Cannot call createVariable with a collection id in incremental
+    mode"*. Fetch it first: `const col = await figma.variables.getVariableCollectionByIdAsync(id)`.
+18. **Set `variable.scopes` explicitly** — never leave as `ALL_SCOPES`. Background: `FRAME_FILL, SHAPE_FILL`. Text: `TEXT_FILL`. Border: `STROKE_COLOR`. Spacing: `GAP`. Radii: `CORNER_RADIUS`. Font family: `FONT_FAMILY`. Font style/weight: `FONT_STYLE`. Font size: `FONT_SIZE`. Line height: `LINE_HEIGHT`. Letter spacing: `LETTER_SPACING`. Primitives: `[]` (hidden from picker).
+19. **Text styles bind to variables** via `textStyle.setBoundVariable(field, variable)`. Type rules:
+    `fontFamily` and `fontStyle` need a **STRING** variable (style-name, e.g. `"Bold"`) — a FLOAT
+    weight throws *"variable of resolved type 'FLOAT' cannot be bound to 'fontStyle'"*. `fontSize`,
+    `lineHeight`, `letterSpacing`, `paragraphSpacing` need FLOAT. The resolved (family+style) pair
+    must be a real loadable font at bind time — `loadFontAsync` it first.
+20. **Bound `lineHeight`/`letterSpacing` resolve as absolute PIXELS**, not multiplier/em/percent — a
+    `1.5` multiplier becomes `1.5px`, `0.14em` becomes `0.14px`. Bind only per-size **pixel** tokens
+    to these two fields, or leave them static. Never bind a multiplier/em token to line/letter spacing.
 
 ---
 
