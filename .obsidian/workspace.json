@@ -1,0 +1,209 @@
+{
+  "main": {
+    "id": "a182edea222107f8",
+    "type": "split",
+    "children": [
+      {
+        "id": "74d1e6dd359c9d54",
+        "type": "tabs",
+        "children": [
+          {
+            "id": "27995aa01c42dd77",
+            "type": "leaf",
+            "state": {
+              "type": "graph",
+              "state": {},
+              "icon": "lucide-git-fork",
+              "title": "Graph view"
+            }
+          }
+        ]
+      }
+    ],
+    "direction": "vertical"
+  },
+  "left": {
+    "id": "58b18abdba66e9c1",
+    "type": "split",
+    "children": [
+      {
+        "id": "3ef5767186a5090d",
+        "type": "tabs",
+        "children": [
+          {
+            "id": "4b9a63645532af4b",
+            "type": "leaf",
+            "state": {
+              "type": "file-explorer",
+              "state": {
+                "sortOrder": "alphabetical",
+                "autoReveal": false
+              },
+              "icon": "lucide-folder-closed",
+              "title": "Files"
+            }
+          },
+          {
+            "id": "49e74d9453ac3afe",
+            "type": "leaf",
+            "state": {
+              "type": "search",
+              "state": {
+                "query": "",
+                "matchingCase": false,
+                "explainSearch": false,
+                "collapseAll": false,
+                "extraContext": false,
+                "sortOrder": "alphabetical"
+              },
+              "icon": "lucide-search",
+              "title": "Search"
+            }
+          },
+          {
+            "id": "318c87a9616eaed6",
+            "type": "leaf",
+            "state": {
+              "type": "bookmarks",
+              "state": {},
+              "icon": "lucide-bookmark",
+              "title": "Bookmarks"
+            }
+          }
+        ]
+      }
+    ],
+    "direction": "horizontal",
+    "width": 214.5
+  },
+  "right": {
+    "id": "9430ae4772e4ab13",
+    "type": "split",
+    "children": [
+      {
+        "id": "705487afaf86b8f6",
+        "type": "tabs",
+        "children": [
+          {
+            "id": "9dd251dcb8a08eca",
+            "type": "leaf",
+            "state": {
+              "type": "backlink",
+              "state": {
+                "collapseAll": false,
+                "extraContext": false,
+                "sortOrder": "alphabetical",
+                "showSearch": false,
+                "searchQuery": "",
+                "backlinkCollapsed": false,
+                "unlinkedCollapsed": true
+              },
+              "icon": "links-coming-in",
+              "title": "Backlinks"
+            }
+          },
+          {
+            "id": "117669ef93ef0e07",
+            "type": "leaf",
+            "state": {
+              "type": "outgoing-link",
+              "state": {
+                "linksCollapsed": false,
+                "unlinkedCollapsed": true
+              },
+              "icon": "links-going-out",
+              "title": "Outgoing links"
+            }
+          },
+          {
+            "id": "84f97fad6cd0bd1f",
+            "type": "leaf",
+            "state": {
+              "type": "tag",
+              "state": {
+                "sortOrder": "frequency",
+                "useHierarchy": true,
+                "showSearch": false,
+                "searchQuery": ""
+              },
+              "icon": "lucide-tags",
+              "title": "Tags"
+            }
+          },
+          {
+            "id": "f990e84a02f56ab0",
+            "type": "leaf",
+            "state": {
+              "type": "all-properties",
+              "state": {
+                "sortOrder": "frequency",
+                "showSearch": false,
+                "searchQuery": ""
+              },
+              "icon": "lucide-archive",
+              "title": "All properties"
+            }
+          },
+          {
+            "id": "f2bed837bcba9f86",
+            "type": "leaf",
+            "state": {
+              "type": "outline",
+              "state": {
+                "followCursor": false,
+                "showSearch": false,
+                "searchQuery": ""
+              },
+              "icon": "lucide-list",
+              "title": "Outline"
+            }
+          }
+        ]
+      }
+    ],
+    "direction": "horizontal",
+    "width": 300,
+    "collapsed": true
+  },
+  "left-ribbon": {
+    "hiddenItems": {
+      "switcher:Open quick switcher": false,
+      "graph:Open graph view": false,
+      "canvas:Create new canvas": false,
+      "daily-notes:Open today's daily note": false,
+      "templates:Insert template": false,
+      "command-palette:Open command palette": false,
+      "bases:Create new base": false
+    }
+  },
+  "active": "27995aa01c42dd77",
+  "lastOpenFiles": [
+    "product-context/design/foundation-library/TOKENS.md",
+    "product-context/requirements/ia/screen-inventory.md",
+    "product-context/requirements/ia/sitemap.md",
+    "product-context/requirements/ia/rbac.md",
+    "product-context/requirements/ia/prototype-validation.md",
+    "product-context/requirements/ia/notifications.md",
+    "product-context/requirements/ia/navigation-model.md",
+    "product-context/requirements/ia/data-dictionary.md",
+    "product-context/requirements/process-flows/index.md",
+    "product-context/requirements/stories/release-slices.md",
+    "product-context/requirements/stories/walking-skeleton.md",
+    "product-context/requirements/stories/story-map.md",
+    "product-context/requirements/process-flows/mark-habit-done.md",
+    "product-context/requirements/journeys/weekly-glow-ritual-journey.md",
+    "product-context/requirements/journeys/guardian-onboarding-journey.md",
+    "product-context/requirements/journeys/guardian-daily-confirmation-journey.md",
+    "product-context/requirements/journeys/child-daily-loop-journey.md",
+    "product-context/requirements/journeys/task-flows/switch-between-modes.md",
+    "product-context/requirements/journeys/task-flows/redeem-a-reward.md",
+    "product-context/requirements/journeys/task-flows/invite-and-join-second-guardian.md",
+    "product-context/requirements/journeys/task-flows/guardian-creates-habit.md",
+    "product-context/requirements/journeys/task-flows/guardian-confirms-completion.md",
+    "product-context/requirements/journeys/task-flows/graduate-a-habit.md",
+    "product-context/requirements/journeys/task-flows/child-marks-habit-done.md",
+    "product-context/requirements/service-blueprints/household-onboarding-blueprint.md",
+    "product-context/requirements/process-flows/data-export-delete.md",
+    "product-context/requirements/journeys/task-flows"
+  ]
+}
