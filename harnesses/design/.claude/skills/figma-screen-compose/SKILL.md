@@ -66,9 +66,10 @@ prior-art pitfall lists ([Figma's own skill](https://github.com/figma/mcp-server
   variables on the published component. Do not override with raw values.
 - **Parent/child layout model.** No absolute x/y. Sections become `child` blocks inside the `parent`
   content frame; **gap and all four paddings bind to a variable on every frame, including zero**;
-  content `child` → `child gap` + L/R `child padding` + T/B `parent padding`; distribution is
-  grow + align, never spacer frames. Canonical definition: `process/15-screen-compose.md`; binding
-  mechanics: `_figma-api-rules.md` › *Parent/child layout binding*.
+  content `child` → `child gap` + L/R `child padding` + T/B `parent padding`; tight runs of ≥2 loose
+  texts wrap in a `grandchild` (gap `grandchild gap`, padding 0); distribution is grow + align, never
+  spacer frames. Canonical definition: `process/15-screen-compose.md`; binding mechanics:
+  `_figma-api-rules.md` › *Parent/child layout binding*.
 - **Linked-library token discovery.** Query linked-library variable collections, not just local.
   `getLocalVariableCollectionsAsync()` alone is the canonical trap — agents conclude "no variables
   exist" when only local was checked.
@@ -209,7 +210,9 @@ exist first.
 Bind gap + all four paddings on each `child` — set `layoutAlign='STRETCH'` / `layoutGrow` / bindings
 **after** appending into `parent` (see `_figma-api-rules.md` › *Parent/child layout binding*).
 Distribution (centre / pin-to-bottom) is grow + align on a content `child`, **never** a spacer frame.
-**Do not skip creating the block frame first.**
+Within a `child`, wrap runs of ≥2 loose text nodes (title+subtitle, hero copy) in a **`grandchild`**
+frame (gap `grandchild gap`, padding 0) — the L3 tight-cluster tier. **Do not skip creating the block
+frame first.**
 
 ### B.2 — Optional: place [ANNOTATION] Stories sidebar
 

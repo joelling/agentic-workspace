@@ -118,7 +118,8 @@ The mechanics an agent must honour when creating or retrofitting a screen frame 
    `{ type: 'VARIABLE_ALIAS', id }` — fall back to that on a type error.
 3. **Role → token:** screen root → `spacing/0` on gap + 4 paddings; `parent` → `spacing/parent gap` +
    `spacing/parent padding` ×4; content `child` → `spacing/child gap`, L/R `spacing/child padding`,
-   **T/B `spacing/parent padding`**; grouping `child` → `spacing/child gap`, padding `spacing/0`.
+   **T/B `spacing/parent padding`**; `grandchild` (tight text cluster) → `spacing/grandchild gap`,
+   padding `spacing/grandchild padding` (0).
 4. **`layoutAlign = 'STRETCH'` and `layoutGrow` are set AFTER `appendChild` into the parent** (the
    FILL-after-append rule, #8). Build the `child` frame → move content into it → append it to
    `parent` → *then* stretch / grow / align / bind. Re-assert `layoutAlign = 'STRETCH'` on inner
@@ -129,6 +130,12 @@ The mechanics an agent must honour when creating or retrofitting a screen frame 
    `primaryAxisAlignItems` rather than overriding it.
 6. **Don't `resize()` a frame you want to hug** — it locks the axis to FIXED. Set
    `primaryAxisSizingMode` / `counterAxisSizingMode` instead.
+7. **Grandchild clustering (L3).** Within a `child`, wrap every run of **≥2 consecutive `TEXT`
+   nodes** into a `grandchild` frame (VERTICAL, hug height, STRETCH width, gap =
+   `spacing/grandchild gap`, padding = `spacing/grandchild padding`). Inherit the `child`'s
+   `counterAxisAlignItems` so text alignment is preserved; re-assert `layoutAlign = 'STRETCH'` on
+   wrapped texts that filled width. Component instances are **never** clustered — L3 is text-only,
+   and applied only where a cluster exists.
 
 ```js
 // Reusable bind — variable objects fetched once by id.

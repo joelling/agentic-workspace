@@ -135,9 +135,10 @@ Two tiers: a **primitive scale** and the **parent/child layout semantics** that 
 breakpoints (Lg, Md, Sm):** values decrease at smaller breakpoints (e.g. `spacing_size_56` → 56 at
 Lg, 40 at Md, 32 at Sm).
 
-**Parent/child layout semantics** — the four tokens that drive the parent/child layout model (see
-`process/15-screen-compose.md`). Each is a **semantic alias** onto a primitive; every layout frame in
-every screen binds its gap/padding to one of these (or `spacing_size_0`), never to a raw number:
+**Parent/child layout semantics** — the six tokens that drive the parent → child → grandchild layout
+model (see `process/15-screen-compose.md`). Each is a **semantic alias** onto a primitive; every
+layout frame in every screen binds its gap/padding to one of these (or `spacing_size_0`), never to a
+raw number:
 
 | Token | Aliases → | Governs |
 |---|---|---|
@@ -145,12 +146,14 @@ every screen binds its gap/padding to one of these (or `spacing_size_0`), never 
 | `spacing/parent padding` | a primitive step | `parent` padding (all sides) **and** each content `child`'s vertical (T/B) padding |
 | `spacing/child gap` | a primitive step | gap between items inside a `child` |
 | `spacing/child padding` | a primitive step | a content `child`'s horizontal (L/R) padding |
+| `spacing/grandchild gap` | a small primitive | gap inside a `grandchild` tight text cluster (tightest tier) |
+| `spacing/grandchild padding` | `spacing_size_0` | a `grandchild`'s padding — clusters add no inset |
 
 Tune the two base primitives so `parent padding + child padding` = the intended horizontal content
 inset and `2 × parent padding` = the intended vertical rhythm. Because they are aliases, retuning one
 primitive re-spaces every screen at once. (Lumo currently: parent gap → `spacing/0`, parent padding →
-`spacing/10`, child gap → `spacing/14`, child padding → `spacing/14`; see
-`foundation-library/TOKENS.md` for live values.)
+`spacing/10`, child gap → `spacing/14`, child padding → `spacing/14`, grandchild gap → `spacing/8`,
+grandchild padding → `spacing/0`; see `foundation-library/TOKENS.md` for live values.)
 
 ### 04 Typography
 

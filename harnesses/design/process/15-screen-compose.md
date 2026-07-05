@@ -26,21 +26,25 @@ continues. Resolution is `design-foundation-library`'s responsibility, not this 
 
 ## The parent/child layout model
 
-Every screen is a strict **parent → child** auto-layout tree in which **all spacing binds to a
-variable — including zero**. This is the house layout contract: it makes global rhythm tunable from a
-handful of tokens and leaves no raw spacing number anywhere in the frame tree.
+Every screen is a strict **parent → child → grandchild** auto-layout tree in which **all spacing
+binds to a variable — including zero**. This is the house layout contract: it makes global rhythm
+tunable from a handful of tokens and leaves no raw spacing number anywhere in the frame tree. Three
+standardised nesting levels, tightest gap innermost.
 
-**Structure.** The artboard/device frame holds three kinds of node:
+**Structure.** The artboard/device frame holds:
 
 - **Chrome** — status bar, home indicator, nav bar: untouched published components, siblings of
   `parent`, never wrapped by it.
-- **`parent`** — the single content region between the chrome (the frame formerly called `body` /
-  `Content`). Named literally `parent`.
-- **`child`** — semantic content blocks inside `parent` (header · form · actions · footnote …). A
-  `child` may nest further `child`s to bind a tight cluster (e.g. a title + subtitle pair). `parent`
-  contains **only** `child` frames; every leaf element lives inside some `child`.
+- **`parent`** (L1) — the single content region between the chrome (the frame formerly called
+  `body` / `Content`). Named literally `parent`.
+- **`child`** (L2) — semantic content blocks inside `parent` (header · form · actions · footnote …).
+  `parent` contains **only** `child` frames; every leaf element lives inside some `child`.
+- **`grandchild`** (L3) — a tight cluster of **≥2 loose text atoms** inside a `child` (a
+  title+subtitle header, a hero copy group). The tightest tier. Component internals are out of scope
+  (a Card / Input owns its own spacing) — L3 governs only the loose text the *screen* composes.
+  Applied where a cluster exists, **not** forced on every `child`.
 
-**Four semantic spacing tokens** (aliases onto the primitive scale, tuned per project):
+**Six semantic spacing tokens** (aliases onto the primitive scale, tuned per project):
 
 | Token | Governs |
 |---|---|
@@ -48,6 +52,8 @@ handful of tokens and leaves no raw spacing number anywhere in the frame tree.
 | `spacing/parent padding` | `parent` padding (all sides) **and** every content `child`'s vertical (T/B) padding |
 | `spacing/child gap` | gap between items inside a `child` |
 | `spacing/child padding` | a content `child`'s horizontal (L/R) padding |
+| `spacing/grandchild gap` | gap between atoms inside a `grandchild` cluster (tightest tier) |
+| `spacing/grandchild padding` | a `grandchild`'s padding — aliases `spacing/0` (clusters add no inset) |
 
 **Role → token binding:**
 
@@ -55,12 +61,13 @@ handful of tokens and leaves no raw spacing number anywhere in the frame tree.
 - **`parent`** → gap = `parent gap`; padding ×4 = `parent padding`.
 - **content `child`** → gap = `child gap`; L/R = `child padding`; **T/B = `parent padding`** — vertical
   rhythm stays governed by one token; horizontal inset is the child's own.
-- **grouping `child`** (a pure cluster, no inset) → gap = `child gap`; padding = `spacing/0`.
+- **`grandchild`** (tight text cluster) → gap = `grandchild gap`; padding = `grandchild padding` (0).
 
-This makes the geometry a function of two base values: horizontal content inset =
-`parent padding + child padding`; vertical rhythm (screen margins and between-block) =
-`2 × parent padding`. Set the two base primitives so those match the design's intended gutters; every
-screen re-breathes at once when they change.
+This makes the geometry a function of a few base values: horizontal content inset =
+`parent padding + child padding`; vertical margins/between-block = `2 × parent padding`; and a
+**three-tier gap ladder** — `grandchild gap` (intra-cluster, tightest) < `child gap` (items in a
+block) < `2 × parent padding` (between blocks). Set the base primitives so those match the design's
+intended gutters; every screen re-breathes at once when they change.
 
 **Distribution is grow + align, never spacer frames.** Never insert empty frames to push content
 around. To centre or pin, give the content `child` `layoutGrow = 1` and set its
@@ -70,8 +77,9 @@ around. To centre or pin, give the content `child` `layoutGrow = 1` and set its
 
 > **Retrofitting an old `body` screen:** rename `body` → `parent`; segment its children into `child`
 > blocks at the designer's own region boundaries (where grow-spacers sat); delete every spacer;
-> reproduce their distribution with grow + align. Content, components and composition are preserved —
-> only the spacing conforms to the tokens.
+> reproduce their distribution with grow + align; wrap every run of ≥2 loose text nodes in a `child`
+> into a `grandchild`. Content, components and composition are preserved — only the spacing conforms
+> to the tokens.
 
 ## Position in the pipeline
 
@@ -189,9 +197,10 @@ upstream updated, report what's stale and ask whether to re-compose affected scr
 
 - **Library instances only** — published `Components – <Project> DLS`. No local or parking-lot draft components.
 - **Zero hardcoded values** — inherited from variables on published components.
-- **Parent/child layout model** — every screen is a `parent → child` auto-layout tree; **gap and all
-  four paddings bind to a variable on every frame, including zero**; distribution is grow + align,
-  never spacer frames. See [The parent/child layout model](#the-parentchild-layout-model).
+- **Parent/child layout model** — every screen is a `parent → child → grandchild` auto-layout tree;
+  **gap and all four paddings bind to a variable on every frame, including zero**; tight text clusters
+  (≥2 loose texts) wrap in a `grandchild`; distribution is grow + align, never spacer frames. See
+  [The parent/child layout model](#the-parentchild-layout-model).
 - **Every reusable element is a component, not a frame.**
 - **One file per sprint.** Pages map to requirement areas.
 - **Linked-library token discovery** — never rely on local-only variable queries.
