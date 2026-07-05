@@ -24,6 +24,55 @@ When composition discovers a component the library does not yet have, the workfl
 it drops a `[MISSING]` placeholder, files an intake entry to `design-foundation-library`, and
 continues. Resolution is `design-foundation-library`'s responsibility, not this mode's.
 
+## The parent/child layout model
+
+Every screen is a strict **parent → child** auto-layout tree in which **all spacing binds to a
+variable — including zero**. This is the house layout contract: it makes global rhythm tunable from a
+handful of tokens and leaves no raw spacing number anywhere in the frame tree.
+
+**Structure.** The artboard/device frame holds three kinds of node:
+
+- **Chrome** — status bar, home indicator, nav bar: untouched published components, siblings of
+  `parent`, never wrapped by it.
+- **`parent`** — the single content region between the chrome (the frame formerly called `body` /
+  `Content`). Named literally `parent`.
+- **`child`** — semantic content blocks inside `parent` (header · form · actions · footnote …). A
+  `child` may nest further `child`s to bind a tight cluster (e.g. a title + subtitle pair). `parent`
+  contains **only** `child` frames; every leaf element lives inside some `child`.
+
+**Four semantic spacing tokens** (aliases onto the primitive scale, tuned per project):
+
+| Token | Governs |
+|---|---|
+| `spacing/parent gap` | gap between `child` blocks inside `parent` |
+| `spacing/parent padding` | `parent` padding (all sides) **and** every content `child`'s vertical (T/B) padding |
+| `spacing/child gap` | gap between items inside a `child` |
+| `spacing/child padding` | a content `child`'s horizontal (L/R) padding |
+
+**Role → token binding:**
+
+- **screen root** → gap + all four paddings = `spacing/0` (a *declared* zero, never an unset default).
+- **`parent`** → gap = `parent gap`; padding ×4 = `parent padding`.
+- **content `child`** → gap = `child gap`; L/R = `child padding`; **T/B = `parent padding`** — vertical
+  rhythm stays governed by one token; horizontal inset is the child's own.
+- **grouping `child`** (a pure cluster, no inset) → gap = `child gap`; padding = `spacing/0`.
+
+This makes the geometry a function of two base values: horizontal content inset =
+`parent padding + child padding`; vertical rhythm (screen margins and between-block) =
+`2 × parent padding`. Set the two base primitives so those match the design's intended gutters; every
+screen re-breathes at once when they change.
+
+**Distribution is grow + align, never spacer frames.** Never insert empty frames to push content
+around. To centre or pin, give the content `child` `layoutGrow = 1` and set its
+`primaryAxisAlignItems`: `CENTER` for a centred hero, `MIN` to hold content at the top so a trailing
+`child` pins to the bottom. (Where a screen centred content via the old `body`'s own
+`primaryAxisAlignItems`, preserve that — don't override an alignment the source already carried.)
+
+> **Retrofitting an old `body` screen:** rename `body` → `parent`; segment its children into `child`
+> blocks at the designer's own region boundaries (where grow-spacers sat); delete every spacer;
+> reproduce their distribution with grow + align. Content, components and composition are preserved —
+> only the spacing conforms to the tokens.
+
 ## Position in the pipeline
 
 ```
@@ -140,7 +189,9 @@ upstream updated, report what's stale and ask whether to re-compose affected scr
 
 - **Library instances only** — published `Components – <Project> DLS`. No local or parking-lot draft components.
 - **Zero hardcoded values** — inherited from variables on published components.
-- **Parent and child auto-layout everywhere** — no absolute positioning.
+- **Parent/child layout model** — every screen is a `parent → child` auto-layout tree; **gap and all
+  four paddings bind to a variable on every frame, including zero**; distribution is grow + align,
+  never spacer frames. See [The parent/child layout model](#the-parentchild-layout-model).
 - **Every reusable element is a component, not a frame.**
 - **One file per sprint.** Pages map to requirement areas.
 - **Linked-library token discovery** — never rely on local-only variable queries.

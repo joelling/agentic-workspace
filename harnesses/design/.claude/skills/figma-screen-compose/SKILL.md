@@ -64,7 +64,11 @@ prior-art pitfall lists ([Figma's own skill](https://github.com/figma/mcp-server
   **never** parking-lot (`staged`/`audited`) components.
 - **No hardcoded values.** Every fill / spacing / radius / typography value is inherited from
   variables on the published component. Do not override with raw values.
-- **Parent and child auto-layout everywhere.** No absolute x/y. Hug vs fill per breakpoint per spec.
+- **Parent/child layout model.** No absolute x/y. Sections become `child` blocks inside the `parent`
+  content frame; **gap and all four paddings bind to a variable on every frame, including zero**;
+  content `child` → `child gap` + L/R `child padding` + T/B `parent padding`; distribution is
+  grow + align, never spacer frames. Canonical definition: `process/15-screen-compose.md`; binding
+  mechanics: `_figma-api-rules.md` › *Parent/child layout binding*.
 - **Linked-library token discovery.** Query linked-library variable collections, not just local.
   `getLocalVariableCollectionsAsync()` alone is the canonical trap — agents conclude "no variables
   exist" when only local was checked.
@@ -185,21 +189,27 @@ Render plan + gap report. Four exits:
 
 ## Phase B — Execute (mutates Figma)
 
-### B.1 — Create the per-screen wrapper frame first
+### B.1 — Create the `child` block frames first
 
-Inside the artboard's Content sub-frame, **before any other mutation**:
+Each plan `[SECTION]` becomes a **`child` block** inside the `parent` content frame (from
+`figma-page-setup`). Create the `child` frame(s) **before any other mutation** — reparenting across
+`figma_execute` boundaries silently fails, so the frame that will hold a section's instances must
+exist first.
 
 ```
-[SECTION] {ScreenID} — Composition Wrapper
+[child] {SectionName}          (one per section — role name is literally "child")
   Auto-layout: vertical
-  Width: fill container
-  Height: hug contents
-  Padding: 0
-  Gap: semantic/spacing/lg
+  Width: fill container (STRETCH — set after appendChild into parent)
+  Height: hug contents (or layoutGrow=1 for the block that absorbs slack)
+  Gap:     spacing/child gap
+  Padding: L/R spacing/child padding · T/B spacing/parent padding
+           (a pure grouping cluster instead binds padding to spacing/0)
 ```
 
-This is the parent for everything Phase B places. **Do not skip this step.** Reparenting later
-(across `figma_execute` boundaries) silently fails.
+Bind gap + all four paddings on each `child` — set `layoutAlign='STRETCH'` / `layoutGrow` / bindings
+**after** appending into `parent` (see `_figma-api-rules.md` › *Parent/child layout binding*).
+Distribution (centre / pin-to-bottom) is grow + align on a content `child`, **never** a spacer frame.
+**Do not skip creating the block frame first.**
 
 ### B.2 — Optional: place [ANNOTATION] Stories sidebar
 

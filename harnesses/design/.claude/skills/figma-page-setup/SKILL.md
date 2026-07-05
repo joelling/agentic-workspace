@@ -62,27 +62,31 @@ For each breakpoint frame:
   Fill: semantic/color/background/primary
 ```
 
-Inside each artboard frame, create three sub-frames:
+Inside each artboard frame, create the chrome frames plus the `parent` content region. The content
+region follows the **parent/child layout model** (canonical definition:
+`process/15-screen-compose.md`) — `figma-screen-compose` fills it with `child` blocks.
 
 ```
-[FRAME] Header
+[FRAME] Header            (chrome — sibling of parent, not inside it)
   Auto-layout: horizontal
   Width: fill container, Height: fixed (e.g. 64px for desktop)
   Padding: semantic/spacing/md (left + right)
 
-[FRAME] Content
+[FRAME] parent            (the single content region — role name is literally "parent")
   Auto-layout: vertical
-  Width: fill container, Height: hug contents
-  Padding: semantic/spacing/xl (top + bottom), semantic/spacing/2xl (left + right)
-  Gap: semantic/spacing/lg
+  Width: fill container, Height: fill container (grows between Header and Footer)
+  Gap:     spacing/parent gap
+  Padding: spacing/parent padding (all four sides)
 
-[FRAME] Footer
+[FRAME] Footer            (chrome — sibling of parent, not inside it)
   Auto-layout: horizontal
   Width: fill container, Height: fixed (e.g. 80px)
   Padding: semantic/spacing/md
 ```
 
-All values must reference variables — no hardcoded numbers.
+The artboard root itself binds gap + all four paddings to `spacing/0` (a declared zero). **Every
+auto-layout frame binds gap and all four paddings to a variable — including zero. No hardcoded
+numbers, and no unset defaults.**
 
 ---
 
@@ -166,6 +170,6 @@ This skill participates in the per-sprint Develop sync loop. Before setting up a
 
 ## Handoff to figma-screen-compose
 
-When this skill completes (Header / Content / Footer / STAGING frames exist with auto-layout and
-variable bindings), `figma-screen-compose` takes over to place published-library component instances
-into the Content frame per the spec.
+When this skill completes (Header / `parent` / Footer / STAGING frames exist with auto-layout and
+variable bindings — every gap and padding bound, including zero), `figma-screen-compose` takes over
+to fill the `parent` frame with `child` blocks of published-library component instances per the spec.

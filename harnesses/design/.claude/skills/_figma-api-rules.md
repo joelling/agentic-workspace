@@ -105,6 +105,48 @@ Run through before submitting any `figma_execute` code:
 
 ---
 
+## Parent/child layout binding (screen composition)
+
+Screens follow the **parent/child layout model** (canonical definition: `process/15-screen-compose.md`).
+The mechanics an agent must honour when creating or retrofitting a screen frame tree:
+
+1. **Bind gap AND all four paddings on every auto-layout frame you create — even when the value is
+   zero** (bind `spacing/0`). No raw spacing number survives in the frame tree.
+2. **Bind with `node.setBoundVariable(field, variable)`** — `field` ∈ `itemSpacing`, `paddingTop`,
+   `paddingRight`, `paddingBottom`, `paddingLeft`; `variable` is a Variable object (fetch by id
+   first). Binding sets the resolved value automatically. Older Desktop-Bridge builds want a
+   `{ type: 'VARIABLE_ALIAS', id }` — fall back to that on a type error.
+3. **Role → token:** screen root → `spacing/0` on gap + 4 paddings; `parent` → `spacing/parent gap` +
+   `spacing/parent padding` ×4; content `child` → `spacing/child gap`, L/R `spacing/child padding`,
+   **T/B `spacing/parent padding`**; grouping `child` → `spacing/child gap`, padding `spacing/0`.
+4. **`layoutAlign = 'STRETCH'` and `layoutGrow` are set AFTER `appendChild` into the parent** (the
+   FILL-after-append rule, #8). Build the `child` frame → move content into it → append it to
+   `parent` → *then* stretch / grow / align / bind. Re-assert `layoutAlign = 'STRETCH'` on inner
+   full-width items (buttons, inputs) that carried it before the move.
+5. **No spacer frames.** Delete empty structural frames; reproduce their distribution with
+   `layoutGrow = 1` + `primaryAxisAlignItems` (`CENTER` centred, `MIN` top-with-pinned-footer) on a
+   real content `child`. Preserve an alignment the source `body` already carried on
+   `primaryAxisAlignItems` rather than overriding it.
+6. **Don't `resize()` a frame you want to hug** — it locks the axis to FIXED. Set
+   `primaryAxisSizingMode` / `counterAxisSizingMode` instead.
+
+```js
+// Reusable bind — variable objects fetched once by id.
+function setBV(n, field, v) {
+  try { n.setBoundVariable(field, v); }
+  catch (e) { n.setBoundVariable(field, { type: 'VARIABLE_ALIAS', id: v.id }); }
+}
+function bindSpace(n, { gap, t, r, b, l }) {
+  if (gap) setBV(n, 'itemSpacing', gap);
+  if (t)   setBV(n, 'paddingTop', t);
+  if (r)   setBV(n, 'paddingRight', r);
+  if (b)   setBV(n, 'paddingBottom', b);
+  if (l)   setBV(n, 'paddingLeft', l);
+}
+```
+
+---
+
 ## HUG enforcement pattern
 
 When creating component sets with `combineAsVariants`, all frames default to FIXED sizing at 100px. Run this enforcement pass before AND after `combineAsVariants`:
