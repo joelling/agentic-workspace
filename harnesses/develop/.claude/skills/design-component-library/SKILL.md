@@ -58,6 +58,24 @@ Component-method scaffolding keeps the source toolchain's stable IDs (`CMP-` per
 local bookkeeping device in the manifest, but top-level traceability rides the workspace chain:
 **research → requirement → spec → code**. Each code component traces to the spec it implements.
 
+## Spec-originated principles you consume (read, don't reinvent)
+
+When you implement any spec that mutates server state, two cross-cutting principles are **already
+decided upstream** — read them from the spec, don't re-derive:
+
+- **Offline-write policy** — the spec classes each mutating op as **unconditional** (never newly
+  refusable → *queue* offline + optimistic UI) or **refusable** (a balance/token/availability flag
+  can decline it → *block* offline). Read the class from `[[product-context/specs/ARCHITECTURE.md]]`
+  (offline §); honour it, don't reclassify in code.
+- **RPC idempotency** — every side-effecting write must apply **exactly once** under retry/offline
+  replay: a **natural status-gate** where the state machine allows, else a **client-supplied
+  idempotency key**. Required *regardless* of block-vs-queue (an online timeout-retry double-applies
+  too). Which op needs which guard is carried by the spec's exception register (`EXC-NN` rows) —
+  implement the mechanics it names.
+
+If the spec is silent on an op's class or guard, that is a spec gap → **flag it and switch to Design
+to amend the spec** (asymmetry rule); don't decide it in code.
+
 ## Dependency check
 
 - **Upstream (read-only):** the Figma foundation library, owned by the **Design** harness. Its

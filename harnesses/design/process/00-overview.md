@@ -42,7 +42,7 @@ Grouped by the work they do; all write inside the Design write-scope unless note
 
 | Mode | Produces |
 |---|---|
-| `design-canvas` | The per-screen **spec** (`SPEC-<area>-<n>`, → `product-context/specs/`) — aggregates all upstream into one self-contained contract. First of the four sequential Develop-loop modes. |
+| `design-canvas` | The per-screen **spec** (`SPEC-<area>-<n>`, → `product-context/specs/`) — aggregates all upstream into one self-contained contract; also the per-slice **sprint manifest** (a frozen transitive closure over the requirement FK graph). First of the four sequential Develop-loop modes. |
 | `design-wireframe` | Clickable ASCII/HTML wireframes for structural validation before Figma. |
 | `design-screen-compose` | Umbrella for the per-sprint Figma pipeline — composes screens from published components per spec; writes append-only composition logs. |
 | `design-prototype` | The coded/interactive prototype + manifest + drift log. |
@@ -77,6 +77,10 @@ Craft modes are largely parallel and re-enterable; the Develop loop is strictly 
    composition.**
 3. **Develop loop (per sprint, sequential):**
    `design-canvas` (spec) → `design-wireframe` → `design-screen-compose` → `design-prototype`.
+   Two spec granularities meet here: the per-slice **sprint manifest** (a frozen transitive closure
+   over the requirement FK graph — see [13-canvas](13-canvas.md)) *selects and freezes*; the
+   per-screen **specs** are its leaves. `design-screen-compose`'s unit of work is the sprint, so the
+   manifest is the object that unit consumes.
 4. **Evaluate & learn** — `design-validation` and `design-research` Phase B feed findings back;
    `design-governance` Phase B elevates recurring patterns to principles.
 
@@ -126,10 +130,17 @@ published library files).
 ### AC tag vocabulary (shared with Definition)
 
 One vocabulary across the seam. Story-origin AC bullets carried from the story map stay **untagged**.
-Bullets added or enriched here **append** an origin tag: `[BR-NN]`/`[NOTIF-NNN]` originate in
-Definition; `[STATE]`, `[BEHAVIOR]`, `[A11Y]`, `[SPEC]` (gap surfaced during spec synthesis), and
+Bullets added or enriched here **append** an origin tag: `[BR-NN]`/`[EXC-NN]`/`[NOTIF-NNN]` originate
+in Definition; `[STATE]`, `[BEHAVIOR]`, `[A11Y]`, `[SPEC]` (gap surfaced during spec synthesis), and
 `[CANVAS]` (decision captured during a canvas-first sketch) are appended here. Tags are in-line
 references resolved by reading the owning file — never copies of its text.
+
+> **Cardinality across the register seam.** These register FKs attach to a story at different
+> altitudes — only one becomes an AC: an **exception**'s user-visible outcome → an acceptance
+> criterion, keyed `[EXC-NN]` (mechanics stay in the exception register); an **integration** → a
+> *dependency edge* (`depends-on INT-NN`), never an AC; a **data-flow** → an *entity reference*
+> (`moves-data DF-NN`), never an AC. This keeps the story spine tech-agnostic while making a story's
+> real dependencies walkable for the sprint snapshot.
 
 ## Where outputs land
 
@@ -175,6 +186,8 @@ vs `test-plan.md`); both skills exist under `.claude/skills/`.
 | Canvas hard dependencies | hard | No spec without screen inventory, interaction model, visual spec, content terminology — `design-canvas` **BLOCKS** if any is missing. |
 | Spec traceability | hard | Every spec cites its upstream requirement(s); untraceable screen → flag the gap, classify with the depth-of-reach matrix. |
 | Human approval of specs | hard | A human approves a new/changed spec; drafts stay `status: draft`; the agent never self-ratifies a contract. |
+| Sprint-snapshot coverage | hard | A frozen sprint closure flags any pulled story lacking EXC/INT/DF analysis as **not build-ready**; later-slice fixes are excluded, not silently pulled. |
+| Offline-write classification | hard | Every mutating operation a spec sanctions is classed unconditional (queue) / refusable (block); idempotency of side-effecting writes is required regardless (status-gate else client key). |
 | `figma-connect` healthy | hard | No composition until the plugin connection is confirmed healthy. |
 | Foundation library before composition | hard | `design-foundation-library` Phase A must complete before per-sprint `design-screen-compose`. |
 | Governance evidence | hard | Never codify a `GP-NNN` principle on fewer than 3 independent sources. |
@@ -190,6 +203,8 @@ scripts/sync-status          # provenance/version staleness sweep over product-c
 scripts/sync-traceability    # research → requirement → spec → code chain integrity
 scripts/sync-composition     # composition log ↔ spec ↔ inventory (screen-compose)
 scripts/clawvault-index      # refresh the [[wikilink]] graph (SPEC-/RF-/GP-/CMP- backlinks)
+scripts/snapshot-slice       # (forthcoming) freeze a release slice into a sprint manifest — the
+                             # transitive FK closure + a coverage audit; assemble by hand until it lands
 ```
 
 ## Tools (Figma MCP)

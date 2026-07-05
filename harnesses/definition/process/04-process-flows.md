@@ -95,6 +95,42 @@ For every decision node, add a rule entry to the single canonical register at
 
 Rules without a source are flagged as assumptions and must be validated before IA begins.
 
+### Step 6b — Write the exception register (twin of the business-rules register)
+
+The business-rules register says what happens on a *decision*; the **exception register** says what
+happens when a step **fails, is refused, or cannot complete** — the non-happy-path behaviour the
+exception paths (Step 5) imply. It is a single canonical, flat, foreign-keyed register — same
+discipline as the business-rules register — at
+`requirements/process-flows/exception-register.md`, one row per exception:
+
+- **Exception** — unique, stable ID (`EXC-01`, `EXC-02`…)
+- **Flow · node** — the flow and decision node that raises it (distinguishes rows in the flat table)
+- **Trigger** — the condition that raises the exception (domain-glossary terms)
+- **Kind** — `business` (a rule refuses) · `security` (an authorisation boundary trips) ·
+  `integration` (an `[INT-NN]` dependency fails) · `system` (transient/internal failure)
+- **User-visible outcome → AC** — the outcome the user sees, which becomes a story acceptance
+  criterion foreign-keyed `[EXC-NN]` (see the cardinality rule below)
+- **Recovery / mechanics** — retry, idempotency, lock behaviour; these stay **here**, never in the story
+- **Governs / raised-by** — the flow node and/or `[INT-NN]` that raises it
+- **Renders-on** — the screen (`SCR-NNN`) that surfaces it, or a `gap:screen` flag
+- **Cited by** — the stories (`DS-NNN`) that own its user-visible outcome
+- **Status** — `handled` (behaviour + screen both defined) · `gap:screen` (behaviour defined, no
+  render surface yet) · `gap:spec` (handling unspecified)
+
+**Cardinality rule (keeps the story spine tech-agnostic).** An exception's **user-visible outcome →
+a story acceptance criterion**, foreign-keyed `[EXC-NN]` (`when <exception> → <outcome> [EXC-NN]`);
+its **mechanics stay in the register**, never in the story. This is the exception twin of the
+`[BR-NN]` AC rule — an integration is a *dependency edge* not an AC, and a data-flow an *entity
+reference* not an AC (both owned by `design-ia`); an exception is the one that lands as AC.
+
+**Open items (`OH-N`).** An exception whose handling is unspecified (`gap:spec`) is logged as an
+open handling item `OH-N`, each **routed to the SSOT that must resolve it** (an `ARCHITECTURE.md §`,
+`design-content`, `design-interaction`, …) with a recommended default — flag, don't silently invent.
+
+`EXC-NN` IDs are stable and retired in place, never deleted or reused (same as `BR-NN`); apply the
+ClawVault `[[wikilink]]` overlay to every `EXC-NN`. **Per-flow verticals extend the one shared
+register** — a new flow appends `EXC-NN` rows; it never forks a second register.
+
 ### Step 7 — Validate upstream coverage
 
 Before completing, cross-reference: every journey pain point addressable within the process logic;
@@ -107,6 +143,7 @@ back to the upstream mode; do not resolve them here.
 |---|---|
 | `requirements/process-flows/<flow-slug>.md` | One per flow: Mermaid swimlane (actor lanes, decision nodes, exception paths) + narrative |
 | `requirements/process-flows/business-rules-register.md` | Single canonical register — the SSOT for business rules |
+| `requirements/process-flows/exception-register.md` | Single canonical register — the SSOT for non-happy-path behaviour (`EXC-NN`); twin of the business-rules register |
 | `requirements/process-flows/index.md` | Flow inventory: description, primary actor, JTBD reference, rule count |
 
 Every file opens with a provenance header. Diagram template:
@@ -131,7 +168,7 @@ flowchart TD
 
 | Mode | What process flows provides |
 |---|---|
-| `design-stories` | Business rules and exception paths reveal hidden backbone activities and scope constraints; stories cite rules by `[BR-NN]` |
+| `design-stories` | Business rules and exception paths reveal hidden backbone activities and scope constraints; stories cite rules by `[BR-NN]` and exception outcomes by `[EXC-NN]` |
 | `design-ia` | Every exception path requiring user action needs a screen; rule outcomes define content types and notification triggers |
 | Design (interaction) | Decision nodes become state-inventory items; each branch is a behavioural-spec trigger |
 | Design (content) | Rule outcomes drive error messages, confirmation copy, conditional label logic |
@@ -139,12 +176,13 @@ flowchart TD
 ## The aggregated requirements view (no BRD, no spreadsheet)
 
 There is **no generated BRD spreadsheet** in this workspace. The aggregated, UI-agnostic
-requirements view lives natively in `product-context/requirements/`: the story map, this business-
-rules register, and the IA files together are the source of truth. Acceptance criteria are enriched
-in place in `requirements/stories/story-map.md` — for each story a rule affects, `design-stories`
-appends an AC bullet `<condition> → <outcome> [BR-NN] [[BR-NN]]`. `[BR-NN]` is a **foreign key, not
-a copy** — the rule text lives only in this register. Record the citing stories in each rule's
-`Cited by` line so the link is walkable both ways.
+requirements view lives natively in `product-context/requirements/`: the story files, this business-
+rules register, the exception register, and the IA files together are the source of truth.
+Acceptance criteria are enriched in place on each story — for a rule, `design-stories` appends
+`<condition> → <outcome> [BR-NN] [[BR-NN]]`; for an exception, `when <exception> → <outcome>
+[EXC-NN] [[EXC-NN]]`. Both are **foreign keys, not copies** — the rule text lives only in the
+business-rules register, the exception mechanics only in the exception register. Record the citing
+stories in each rule's / each exception's `Cited by` line so the link is walkable both ways.
 
 ## Rules
 
@@ -155,11 +193,16 @@ a copy** — the rule text lives only in this register. Record the citing storie
   constraint. Sourceless rules are flagged as assumptions.
 - **One flow per JTBD.** If a flow spans multiple jobs, split it.
 - **Domain-glossary terms only.** No new terminology without a glossary update (a gap for Discovery).
-- **Exception paths are first-class.** They belong in the main diagram and the register, at happy-
-  path fidelity.
-- **BR-NN IDs are stable.** Once assigned, permanent. Split → retire the original with a pointer to
-  successors; merge → keep the survivor and note the retired one. Stories, the notifications catalog,
-  and `scripts/sync-traceability` depend on stable rule IDs.
+- **Exception paths are first-class.** They belong in the main diagram, the business-rules register,
+  and the exception register, at happy-path fidelity.
+- **The exception register is the twin of the business-rules register.** Every non-happy-path
+  behaviour gets an `EXC-NN` row; its user-visible outcome becomes a story AC `[EXC-NN]`, its
+  mechanics stay in the register, and any unspecified handling is logged as an `OH-N` open item
+  routed to the SSOT that must resolve it. Per-flow verticals **extend the one shared register**,
+  never fork it.
+- **BR-NN / EXC-NN IDs are stable.** Once assigned, permanent. Split → retire the original with a
+  pointer to successors; merge → keep the survivor and note the retired one. Stories, the
+  notifications catalog, and `scripts/sync-traceability` depend on stable rule and exception IDs.
 - **Retire, don't delete.** A superseded rule is marked retired in place; its ID is never reused.
 - Apply the **ClawVault `[[wikilink]]` overlay** to every `BR-NN`/`DS-NNN` mention.
 

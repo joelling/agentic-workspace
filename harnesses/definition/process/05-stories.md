@@ -59,11 +59,67 @@ what it defers.
 **5. Cut release slices.** Draw horizontal lines across the map. Each slice adds incremental value.
 Define which slices constitute MVP — the MVP boundary lives in `release-slices.md`.
 
-**6. Author AC in `story-map.md`.** `story-map.md` is the **canonical source for both the stories
-and their acceptance criteria**. There is no generated rendering to keep in sync — it is read
-directly. For each story capture the stable DS-NNN ID, the backbone epic, the full "As a … I want
-… so that …" text, and acceptance criteria as bullets (one testable requirement each, UI-agnostic).
-Story-origin bullets carry no source tag; downstream-enriched bullets carry an inline source tag.
+**6. Author the story files (the SSOT) + `story-map.md` (the index).** Each story is **one rich file**
+at `requirements/stories/<DS-NNN>.md` — that file is the SSOT for the story. `story-map.md` is
+demoted to an **index/inventory**: backbone, task decomposition, and one row per story (ID + title +
+epic + slice + status + link to the file), no per-story detail duplicated. Each story file carries:
+
+- the stable `DS-NNN` ID, backbone epic, slice, per-story **status**, and persona;
+- the full "As a … I want … so that …" statement;
+- **acceptance criteria** as bullets (one testable requirement each, UI-agnostic), foreign-keyed
+  `[BR-NN]` for a rule and `[EXC-NN]` for an exception's user-visible outcome — mechanics stay in
+  their registers;
+- **edges** (not AC — for the snapshot closure): `depends-on` other stories and integrations
+  (`INT-NN`), `moves-data` (`DF-NN`), `renders-on` (`SCR-NNN`);
+- an **INVEST audit** (Independent / Negotiable / Valuable / Estimable / Small / Testable) — the
+  required quality gate (see below);
+- a provenance header and an upstream trace (no ungrounded AC).
+
+Story-origin AC bullets carry no source tag; downstream-enriched bullets carry an inline source tag.
+
+**Per-story status can differ within one flow.** Two stories sharing a JTBD/flow may sit at
+different statuses (e.g. one `ready`, its sibling `blocked` pending a patch) — status is a
+per-story judgement, recorded in the story file and mirrored in the index row.
+
+### The INVEST audit (required quality gate)
+
+Every story file carries an INVEST audit — a short table judging **Independent, Negotiable,
+Valuable, Estimable, Small, Testable**, each with a verdict and a one-line note, closing with an
+**audit outcome** (`ready` / `partial` / `blocked`). A story that fails Estimable or Testable is not
+build-ready; flag it (with a recommended split or the blocker) rather than passing it through. The
+audit outcome is what the index row's status reflects.
+
+### How INVEST and the story-mapping method interlock (one ruleset, not two)
+
+INVEST is **not a second checklist bolted onto the map** — in a story map each INVEST letter is a
+*read-out of a mapping rule*, so the two are a single method. This resolves the two places they
+appear to conflict:
+
+- **Independent, in a mapped backlog, does NOT mean zero-dependency.** The backbone, the walking
+  skeleton, and the release slices deliberately *create* ordering and dependency — that is the method
+  working, not a defect. A story is "Independent" when its dependencies are **explicit** (declared as
+  `depends-on` edges) and **acyclic**, and it adds a **distinct increment**. A walking-skeleton story
+  is not independently *releasable* but is independently *identifiable and prioritisable* — record it
+  `⚠ partial — bundled in slice N`, never fail it.
+- **Estimable is the bridge to the per-flow vertical.** A story whose exceptions / integrations /
+  data-flows are not yet mapped (vertical un-walked, or an open `OH-`/`AP-` parameter) is **not
+  Estimable** — its scope is unknown. So `Estimable ✓` ⟺ the vertical is walked and its `[EXC]`/
+  `INT`/`DF` edges are complete. This is the *same* judgement the sprint-snapshot coverage audit makes
+  at slice level ("a story lacking EXC/INT/DF is not build-ready"); INVEST-Estimable is that check at
+  the single-story level.
+
+| INVEST | Is a read-out of… | `✓` when |
+|---|---|---|
+| **Independent** | the map's dependency structure | `depends-on` edges explicit & acyclic; adds a distinct increment (bundled-in-a-slice is `⚠ partial`, not a fail) |
+| **Negotiable** | the cardinality rule | AC state outcomes; mechanics live in the registers |
+| **Valuable** | "no enabler stories" | the story is a user goal, not a schema/enabler folded into AC |
+| **Estimable** | the per-flow vertical | vertical walked — `[EXC]`/`INT`/`DF` edges complete, no open `OH-`/`AP-` |
+| **Small** | backbone → task → story decomposition | one user goal at the **leaf** (judge INVEST at the `DS-NNN`, never a backbone activity or task) |
+| **Testable** | AC-with-foreign-keys | every AC is a checkable obligation and its `[BR]`/`[EXC]`/`[NOTIF]` resolve |
+
+**Audit outcome** aggregates the six and must agree with the story's slice + the snapshot coverage
+audit: `ready` (all ✓, vertical walked) · `partial` (Independent/Small `⚠` but shippable in its
+slice) · `blocked` (Estimable or Testable fails — a vertical or a decision is open).
 
 ### Acceptance-criteria language rules
 
@@ -82,26 +138,35 @@ validate the national-ID format").
 
 ### Foreign-key tags in AC bullets
 
-Downstream modes enrich AC by appending bullets with an inline source tag at the end of the bullet.
-Each tag is a **reference, not a copy** — the referenced text lives only in its owning file.
+Downstream modes and the registers enrich AC by appending bullets with an inline source tag at the
+end of the bullet. Each tag is a **reference, not a copy** — the referenced text lives only in its
+owning file.
 
 | Tag | Resolves to | Owner |
 |---|---|---|
 | `[BR-NN]` | business rule in `requirements/process-flows/business-rules-register.md` | `design-process-flows` |
+| `[EXC-NN]` | exception's user-visible outcome in `requirements/process-flows/exception-register.md` (mechanics stay there) | `design-process-flows` |
 | `[NOTIF-NNN]` | notification in `requirements/ia/notifications.md` | `design-ia` |
 | `[STATE]` / `[BEHAVIOR]` | interaction state / behavioural spec | Design (interaction) |
 | `[A11Y]` | accessibility pattern in `design/accessibility/` | Design (accessibility) |
 | `[SPEC]` | gap surfaced during spec synthesis | Design (canvas → spec) |
 
+**Cardinality (the one rule that keeps the story spine tech-agnostic):** an **exception → an AC**
+(`[EXC-NN]`); an **integration → a `depends-on` edge** (`[INT-NN]`), never AC; a **data-flow → a
+`moves-data` edge** (`[DF-NN]`), never AC. Only exceptions and rules land as AC; integrations and
+data-flows are edges the snapshot closure walks.
+
 Example AC bullets:
 - `The user receives confirmation [NOTIF-012] [[NOTIF-012]] once submission completes`
 - `Submission is rejected when the account balance is below the threshold [BR-07] [[BR-07]]`
+- `When the item is no longer available → inform the user and offer another [EXC-01] [[EXC-01]]`
 
 ## Outputs
 
 | File | What it contains |
 |---|---|
-| `requirements/stories/story-map.md` | Canonical source for stories AND acceptance criteria — backbone, task decomposition, all stories prioritised vertically |
+| `requirements/stories/<DS-NNN>.md` | **SSOT per story** — statement, AC (with `[BR-NN]`/`[EXC-NN]` FKs), edges (`depends-on`/`moves-data`/`renders-on`), INVEST audit, provenance |
+| `requirements/stories/story-map.md` | **Index/inventory** — backbone, task decomposition, one row per story (ID, title, epic, slice, status, link) |
 | `requirements/stories/walking-skeleton.md` | Thinnest end-to-end slice identified |
 | `requirements/stories/release-slices.md` | Incremental release slices with the MVP boundary |
 
@@ -119,21 +184,30 @@ Every file opens with a provenance header.
   successors; merge → keep the survivor. Design's `SPEC-<area>-<n>` specs and
   `scripts/sync-traceability` depend on stable IDs.
 - If upstream spec-style user stories exist, decompose them into finer-grained design stories.
-- **`story-map.md` is the SSOT for stories and AC** — no generated rendering exists; edit it
-  directly.
-- **`[BR-NN]`/`[NOTIF-NNN]` are foreign keys, not copies.** Reference by ID; the text lives only in
-  its owning file.
+- **The per-story file `<DS-NNN>.md` is the SSOT for that story** (statement, AC, edges, INVEST
+  audit, provenance); **`story-map.md` is the index/inventory** — one row per story, no duplicated
+  detail. Edit the story file directly; keep the index row in step.
+- **Every story carries an INVEST audit** — the required quality gate; a story failing Estimable or
+  Testable is flagged as not build-ready (with a recommended split/blocker), not passed through.
+- **Per-story status can differ within one flow** — status is a per-story judgement; two stories in
+  one JTBD may be `ready` and `blocked` respectively.
+- **`[BR-NN]`/`[EXC-NN]`/`[NOTIF-NNN]` are foreign keys, not copies.** Reference by ID; the text
+  lives only in its owning file. Integrations (`[INT-NN]`) and data-flows (`[DF-NN]`) are **edges,
+  not AC**.
 - **Retire, don't delete** — a superseded story keeps its ID with a `retired — see DS-NNN` note on
-  its row.
-- Apply the **ClawVault `[[wikilink]]` overlay** to every `DS-NNN`/`BR-NN`/`PER-NNN`/`NOTIF-NNN`
-  mention.
+  its index row and in its file heading.
+- Apply the **ClawVault `[[wikilink]]` overlay** to every
+  `DS-NNN`/`BR-NN`/`EXC-NN`/`INT-NN`/`DF-NN`/`SCR-NNN`/`PER-NNN`/`NOTIF-NNN` mention.
 
 ## The aggregated requirements view (no BRD)
 
-There is **no generated BRD spreadsheet**. `story-map.md` is itself the aggregated, UI-agnostic
+There is **no generated BRD spreadsheet**. The per-story files are the aggregated, UI-agnostic
 requirements view for stories and acceptance criteria — read directly, never rendered into a
-spreadsheet. The IA files (`rbac.md`, `notifications.md`, `data-dictionary.md`) and the business-
-rules register complete that view alongside it.
+spreadsheet; `story-map.md` indexes them. The IA files (`rbac.md`, `notifications.md`,
+`data-dictionary.md`, `integration-register.md`, `data-flows.md`) and the business-rules and
+exception registers complete that view alongside them. A **sprint spec is a frozen transitive
+closure over the foreign-key graph from a release slice** — a Design/synthesis concern, not authored
+here; Definition's job is to keep every story file's FK edges complete so that closure can be walked.
 
 ## Feeds into
 

@@ -112,11 +112,51 @@ Figma execution against a spec; proposals from composition are written as **comm
 the end of the spec** — never auto-applied. Each spec carries a `<!-- sync-hash: … -->`, updated after
 every resolution.
 
+## The sprint snapshot — two spec granularities, reconciled
+
+A per-screen spec is the leaf. A **sprint spec is a frozen transitive closure** over the requirement
+foreign-key graph, cut from a **release slice**. The two are not rivals — the sprint spec is a
+**manifest** that *selects and freezes*; the per-screen specs are its **leaves**. `design-screen-compose`
+already treats the **sprint** (not the screen) as its unit of work — one Figma file per sprint, pages
+per requirement area — so the manifest is the spec-plane object that unit needs.
+
+**How the closure is produced.** From a release slice (`requirements/stories/release-slices.md`), walk
+the story files' foreign keys — `[BR-NN]`/`[EXC-NN]` on acceptance criteria, `depends-on(INT-NN)`,
+`moves-data(DF-NN)`, `renders-on(SCR-NNN)`, `depends-on(DS-NNN)` — to their transitive closure across
+the business-rules / exception / integration / data-flow registers, then **freeze** that set. The
+walk is tooled by `scripts/snapshot-slice` (**forthcoming** — promoted separately; until it lands,
+assemble the closure by hand from the story files' edges). A fix gated to a *later* slice is left out:
+the closure pulls architecture patches **by slice**, so a Slice-0 snapshot never drags in a Slice-1
+fix (e.g. an `auto`-mode idempotency patch that only DS-014 needs).
+
+**The closure also audits coverage.** A story pulled into the slice whose file lacks EXC / INT / DF
+analysis is flagged **not build-ready** — the manifest is a readiness gate, not just an inventory.
+Frozen means frozen: the manifest records the register versions it closed over, so a later register
+edit shows as drift against the snapshot rather than silently changing a sprint mid-flight.
+
+## Offline-write policy — a spec principle Design carries
+
+Every **mutating operation** a spec sanctions is classified for offline behaviour, and the choice is
+recorded in the spec (and, where it needs a schema/RPC, flagged as an architecture patch for approval —
+Design owns `specs/`, so `ARCHITECTURE.md` edits are in-scope but gated):
+
+| Class | Test | Offline behaviour |
+|---|---|---|
+| **Unconditional** | No server state can *newly refuse* it (a report always counts, at most a no-op) | **Queue** locally; replay on reconnect; celebrate optimistically |
+| **Refusable** | A balance / token / availability flag can decline it, and that state can change offline | **Block** — require connectivity; deferring the check risks a stale decision surfacing later as a confusing reversal |
+
+**Idempotency of any side-effecting write is required regardless of block vs queue** — an online
+timeout-then-retry can double-apply either class. Prefer a **natural status-gate** where the state
+machine already has one (`if status = 'confirmed' then return`); else a **client-supplied idempotency
+key**. Naming the class is a spec decision; the mechanics (retry, key, lock) live in the exception
+register / architecture patch, not in the story AC.
+
 ## Outputs
 
 | File | Contains |
 |---|---|
-| `product-context/specs/SPEC-<area>-<n>.md` | one complete spec per screen, following `_TEMPLATE.md`; states/frames as sections |
+| `product-context/specs/SPEC-<area>-<n>.md` | one complete spec per screen, following `_TEMPLATE.md`; states/frames as sections — the **leaf** |
+| sprint manifest (per release slice) | the **frozen transitive closure** over the requirement FK graph for a slice — selects the leaf specs, records the register versions closed over, and flags stories lacking EXC/INT/DF analysis as not build-ready (via `scripts/snapshot-slice`, forthcoming) |
 
 ## ClawVault overlay
 
@@ -136,6 +176,12 @@ graph node — "where does PER-03 appear?" returns every spec that cites it.
 - Specs are self-contained — pull information in, don't link out.
 - Conflicting upstream artefacts → flag and resolve before Figma.
 - **A human approves the spec.** Drafts stay `status: draft`.
+- **A sprint spec is a frozen closure, not a hand-picked list** — cut it from a release slice by
+  walking story FKs to their transitive closure; freeze the register versions; leave later-slice
+  fixes out. Flag any pulled story lacking EXC/INT/DF analysis as not build-ready.
+- **Classify every mutating operation for offline** (unconditional → queue / refusable → block) and
+  record it in the spec; idempotency of side-effecting writes is required regardless (status-gate
+  else client key). Name the class; keep the mechanics in the register/patch, not the story AC.
 
 ## Feeds into
 

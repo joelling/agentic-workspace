@@ -33,6 +33,12 @@ then the relevant code.
 - Use `/implement-spec`. Sub-agents: `code-reviewer`, `test-author`.
 - Open a PR linking the spec. **A human gates the merge** — never self-merge to a protected
   branch.
+- For any spec that mutates server state, **consume two spec-originated principles — don't
+  reinvent them**: the **offline-write policy** (unconditional → queue / refusable → block, from
+  `[[product-context/specs/ARCHITECTURE.md]]`) and **RPC idempotency** (a natural status-gate where
+  the state machine allows, else a client-supplied idempotency key — from the spec's exception
+  register `EXC-NN` rows), which prevents double-apply on retry/offline-replay. Spec silent on
+  either? Flag the gap and switch to Design to amend it.
 
 ## Pipeline & triggers
 

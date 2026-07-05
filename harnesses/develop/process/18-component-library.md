@@ -78,6 +78,25 @@ code**. Each code component traces to the spec it implements; a decision about t
 that needs a rationale is recorded as an `ADR-<n>` (in `product-context/decisions/`, by the role
 that owns it — not here).
 
+## Two spec-originated principles you consume (read, don't reinvent)
+
+Greenfield today, but when Develop implements any spec that mutates server state, two cross-cutting
+principles **already decided upstream** apply — read them from the spec, don't re-derive them:
+
+- **Offline-write policy** — each mutating operation is classed in the spec as **unconditional**
+  (server state can never newly refuse it → *queue* offline + optimistic UI) or **refusable** (a
+  balance/token/availability flag can decline it → *block* offline, require connectivity). The
+  classification lives in `[[product-context/specs/ARCHITECTURE.md]]` (offline §); honour it, don't
+  reclassify in code.
+- **RPC idempotency** — every side-effecting write must apply **exactly once** under retry or
+  offline replay: prefer a **natural status-gate** where the state machine allows it, else a
+  **client-supplied idempotency key**. Required *regardless* of block-vs-queue — an online
+  timeout-retry can double-apply either way. Which operations need which guard is carried by the
+  spec's exception register (`EXC-NN` rows); implement the mechanics it names, don't invent your own.
+
+If the spec is silent on an operation's class or its idempotency guard, that is a spec gap — **flag
+it and switch to Design to amend the spec**, per the asymmetry rule; don't decide it in code.
+
 ## Code Connect is optional; the JSON manifest is universal
 
 Not every Figma plan includes Code Connect. The bridge is two layers:

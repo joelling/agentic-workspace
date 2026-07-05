@@ -5,10 +5,14 @@ description: >
   contract that drives the Develop loop. Aggregates IA, stories, interaction, visual, content, and
   accessibility into one self-contained, spec-shaped document per screen. First of the four
   sequential Develop-loop modes (canvas → wireframe → screen-compose → prototype). Creates specs
-  into product-context/specs/. Triggers on: "canvas brief", "screen brief", "design to canvas",
+  into product-context/specs/. Also owns the per-slice sprint manifest — a frozen transitive closure
+  over the requirement FK graph — and carries the offline-write policy (unconditional→queue /
+  refusable→block) into specs. Triggers on: "canvas brief", "screen brief", "design to canvas",
   "translate to UI", "build screen", "compose screen", "prepare for figma", "screen spec", "spec
-  this screen", "aggregate design", "synthesis", or when ready to turn design decisions into an
-  executable contract. Hard dependencies — needs IA, interaction, visual, and content artefacts.
+  this screen", "aggregate design", "synthesis", "sprint spec", "sprint manifest", "snapshot the
+  slice", "freeze the slice", "release slice closure", "build-ready", "offline write", "queue or
+  block offline", or when ready to turn design decisions into an executable contract. Hard
+  dependencies — needs IA, interaction, visual, and content artefacts.
 ---
 
 # Design-to-Spec Synthesis — the bridge to Develop
@@ -213,6 +217,45 @@ are the canonical evidence of Figma execution against a spec. When composition s
 contradiction, the proposal is written as a **commented-out block at the end of the spec** — never
 auto-applied. Update the sync hash after every resolution.
 
+## The sprint snapshot — manifest selects, per-screen specs are leaves
+
+There are two spec granularities and they reconcile cleanly:
+
+- a **per-screen spec** is the **leaf** (this mode's default output);
+- a **sprint spec is a frozen transitive closure** over the requirement foreign-key graph, cut from a
+  **release slice** — a **manifest** that *selects and freezes* the leaf specs. `design-screen-compose`
+  already works one **sprint** at a time (one Figma file per sprint, pages per requirement area), so
+  the manifest is the spec-plane object that unit consumes.
+
+**Producing the closure (via `scripts/snapshot-slice`, forthcoming — do it by hand until it lands):**
+
+1. Start from the **release slice** (`requirements/stories/release-slices.md`).
+2. Walk each story file's foreign keys to their transitive closure — `[BR-NN]`/`[EXC-NN]` on
+   acceptance criteria, `depends-on(INT-NN)`, `moves-data(DF-NN)`, `renders-on(SCR-NNN)`,
+   `depends-on(DS-NNN)` — across the business-rules / exception / integration / data-flow registers.
+3. **Freeze** the set and record the **register versions** it closed over (a later register edit then
+   reads as drift against the snapshot, not a silent mid-sprint change).
+4. **Pull architecture patches by slice** — a fix gated to a *later* slice is left out (e.g. an
+   `auto`-mode idempotency patch only DS-014/Slice-1 needs is absent from a Slice-0 snapshot).
+5. **Audit coverage:** any pulled story whose file lacks EXC / INT / DF analysis is flagged **not
+   build-ready**. The manifest is a readiness gate, not just an inventory.
+
+## Offline-write policy — a spec principle carried into every spec
+
+Classify every **mutating operation** a spec sanctions, and record the class in the spec:
+
+| Class | Test | Offline behaviour |
+|---|---|---|
+| **Unconditional** | No server state can *newly refuse* it (a report always counts, at most a no-op) | **Queue** locally; replay on reconnect; celebrate optimistically |
+| **Refusable** | A balance / token / availability flag can decline it, and that state can change offline | **Block** — require connectivity; a deferred check risks a stale decision surfacing later as a confusing reversal |
+
+**Idempotency of any side-effecting write is required regardless of block vs queue** — an online
+timeout-then-retry can double-apply either class. Prefer a **natural status-gate** where the state
+machine already has one (`if status = 'confirmed' then return`); else a **client-supplied idempotency
+key**. Name the class in the spec; keep the mechanics (retry, key, lock) in the exception register /
+architecture patch, not in the story AC. Where the class needs a schema/RPC change, write it as an
+`ARCHITECTURE.md` patch for approval (Design owns `specs/`, so this is in-scope but gated).
+
 ## ClawVault overlay
 
 Specs are the densest stable-ID aggregation site — they cite `DS-NNN`, `BR-NN`, `PER-NNN`, screens,
@@ -232,6 +275,8 @@ that cites it.
 - [ ] Acceptance criteria are objectively checkable
 - [ ] All cross-references verified; `scripts/sync-traceability` returns clean
 - [ ] Spec is self-contained — buildable from the document alone; `status: draft` pending human approval
+- [ ] Every mutating operation classified unconditional (queue) / refusable (block); idempotency mechanism named (status-gate or client key)
+- [ ] (Sprint manifest only) closure frozen from a release slice, register versions recorded, later-slice fixes excluded, and any story lacking EXC/INT/DF analysis flagged not build-ready
 
 ## Rules
 
@@ -244,3 +289,9 @@ that cites it.
 - When upstream artefacts conflict, flag and resolve before proceeding to Figma.
 - Components flagged "needs creation" are built via `figma-component` before the screen is assembled.
 - **A human approves the spec.** Drafts stay `status: draft`; the agent never self-ratifies a contract.
+- **A sprint spec is a frozen closure, not a hand-picked list.** Cut it from a release slice by
+  walking story FKs to their transitive closure; freeze the register versions; leave later-slice
+  fixes out; flag any pulled story lacking EXC/INT/DF analysis as **not build-ready**.
+- **Classify every mutating operation for offline** — unconditional → queue, refusable → block —
+  and record it in the spec. Idempotency of side-effecting writes is required regardless (status-gate
+  else client key). Name the class; keep mechanics in the register/patch, not the story AC.

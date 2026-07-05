@@ -30,6 +30,11 @@ that accompany them. Figma is available in this harness.
 - Start from `product-context/specs/_TEMPLATE.md`; assign a stable `SPEC-<area>-<n>` ID.
 - Lead with user / customer / citizen outcomes; state accessibility expectations.
 - Write objective, checkable acceptance criteria.
+- Classify every mutating operation for offline: unconditional → queue, refusable → block;
+  idempotency of side-effecting writes required regardless (status-gate else client key).
+- A sprint spec is a **frozen FK-closure** over a release slice — it selects+freezes the per-screen
+  specs, pulls architecture patches by slice, and flags stories lacking EXC/INT/DF analysis as not
+  build-ready.
 - Use `/draft-spec`. Sub-agents: `spec-writer`, `design-critic`.
 - **A human approves a new/changed spec before it becomes a contract.**
 - Prefer the **local** Figma MCP for sensitive client data — a remote server is data egress.
@@ -47,9 +52,10 @@ Skills, invoked by natural language:
   `design-accessibility` ("WCAG", "ARIA", "keyboard nav"), `design-research` ("scenario scripts",
   "synthesise usability results"), `design-validation` ("heuristic evaluation", "design review"),
   `design-governance` ("design principles", "pattern library").
-- **Synthesis / Develop loop:** `design-canvas` ("canvas brief", "screen spec" → `specs/`) →
-  `design-wireframe` ("wireframe") → `design-screen-compose` ("compose screen" — Figma umbrella) →
-  `design-prototype` ("build the prototype").
+- **Synthesis / Develop loop:** `design-canvas` ("canvas brief", "screen spec" → `specs/`; also the
+  per-slice "sprint manifest" — a frozen FK-closure over a release slice) → `design-wireframe`
+  ("wireframe") → `design-screen-compose` ("compose screen" — Figma umbrella) → `design-prototype`
+  ("build the prototype").
 - **Figma library:** `design-foundation-library` ("design system", "tokens", "Figma library" —
   umbrella over `figma-tokens/-component/-inventory/-parking-lot/-audit/-docs/-library-mode`).
 - **Figma execution sub-skills:** `figma-connect` (always first), `figma-handoff`, `figma-file-setup`,

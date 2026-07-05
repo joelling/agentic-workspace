@@ -20,6 +20,13 @@ harness).
    write code you cannot trace to a spec.
 3. If the grounding does not exist, **flag the gap** — do not invent it to fill a hole.
 
+## Clarify, question, and surface consequences (every role)
+
+Before acting, flag missing info, conflicts, and any **new consequence** a decision creates —
+always **paired with a recommendation**, never a bare question. When a decision spawns a new
+edge or consequence, **name it** rather than silently implementing. (Extends "flag the gap,
+don't invent" — that guards grounding; this guards the blast radius of acting on it.)
+
 ## Repo isolation (the most dangerous mistake)
 
 - Operate on one repo at a time with `git -C <path>` or by `cd`-ing into it.
@@ -82,3 +89,6 @@ The ported design method carries cross-industry rules every role honours:
   (`<!-- artifact: … | mode: … | updated: … | evidence: …@vN -->`); re-processing updates the delta.
 - **Stable IDs** (`PER-/DS-/BR-/RF-/GP-/PA-/STU-`) are method scaffolding that lives *under* the
   workspace's `SPEC-<area>-<n>` / `ADR-<n>` chain — a canvas brief is spec-shaped and carries a `SPEC-` ID.
+- **Cross-cutting concerns attach by reference, not copy.** They live in **registers** (`BR` rules,
+  `EXC` exceptions, `INT` integrations, `DF` data-flows, plus `NOTIF` / `SCR` / `FLD`) and hang off the
+  UI-agnostic story spine by **foreign key** — reference not copy, retire not delete, `[[wikilink]]` overlay.

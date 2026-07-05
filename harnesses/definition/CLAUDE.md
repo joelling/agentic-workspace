@@ -25,6 +25,16 @@ any solution.
 - Every requirement cites the research it derives from; a requirement with no upstream
   research is a **gap to flag**, not a blank to fill.
 - Keep requirements atomic and testable so Design can turn each into a spec.
+- **Work per-flow verticals** — one JTBD at a time through process-flows → stories → IA; each
+  vertical **extends** the shared registers (`BR-/EXC-/INT-/DF-NN`), never forks them, and produces
+  the story file(s) + any architecture feedback.
+- **Cardinality (keeps the story spine tech-agnostic):** an exception → a story **AC** (`[EXC-NN]`);
+  an integration → a **`depends-on` edge** (`[INT-NN]`); a data-flow → a **`moves-data` edge**
+  (`[DF-NN]`). Integrations and data-flows are never AC.
+- **INVEST ⟺ mapping is one ruleset**, not two — each INVEST letter is a read-out of a mapping rule:
+  *Independent* means explicit acyclic `depends-on` (not zero-deps — the backbone/skeleton create
+  intended deps); *Estimable* ⟺ the per-flow vertical is walked (the snapshot coverage audit at
+  single-story level). The audit outcome must agree with the story's slice.
 - Use `/draft-requirement`. Sub-agent: `requirement-mapper`.
 
 ## Pipeline & triggers
@@ -37,11 +47,16 @@ ordering, AC tag vocabulary, where outputs land, gates). Per-mode SSOTs: [`03-jo
 Skills, invoked by natural language:
 
 - **`design-journeys`** — "map the journey", "service blueprint", "task flow". Tech/UI-agnostic.
-- **`design-process-flows`** — "process flow", "business rules", "exception paths". Register every
-  rule with a source.
-- **`design-stories`** — "story map", "user stories", "release slices", "MVP scope". Canonical SSOT
-  for stories **and** acceptance criteria (no BRD).
-- **`design-ia`** — "information architecture", "screen inventory", "sitemap", "RBAC", "navigation".
-  `screen-inventory.md` (`SCR-NNN`) is the SSOT for the screen list.
+- **`design-process-flows`** — "process flow", "business rules", "exception paths", "exception
+  register". Register every rule with a source; register every non-happy-path behaviour as `EXC-NN`
+  (the rules register's twin) — its user-visible outcome becomes a story AC `[EXC-NN]`, mechanics
+  stay in the register.
+- **`design-stories`** — "story map", "user stories", "story file", "INVEST audit", "release
+  slices", "MVP scope". Each `stories/<DS-NNN>.md` is the **SSOT per story** (AC with `[BR]`/`[EXC]`
+  FKs, `depends-on`/`moves-data`/`renders-on` edges, INVEST audit); `story-map.md` is the index.
+- **`design-ia`** — "information architecture", "screen inventory", "sitemap", "RBAC", "navigation",
+  "integration register", "data flows". `screen-inventory.md` (`SCR-NNN`) is the SSOT for the screen
+  list; IA also owns the **integration register** (`INT-NN`; agnostic requirement + `Binds to`
+  `ARCHITECTURE.md`) and **data-flows** (`DF-NN`; lifecycles + CRUD × role matrix — data in motion).
 
 Cross-cutting (from base, every role): `design-lint`, `design-query`, `workflow-update`.
