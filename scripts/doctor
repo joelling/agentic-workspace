@@ -96,6 +96,27 @@ if [ -d "$root/product-context" ]; then
   fi
 fi
 
+# 7. No stray scaffold in the product context. A real method folder always carries
+#    content or a .gitkeep; a bare-empty top-level dir is clutter left by an external
+#    tool (e.g. `clawvault setup`'s PARA categories: tasks/, backlog/, agents/, …).
+#    Advisory only — never fails doctor; git can't track empty dirs, so a pull won't
+#    clear them and each machine must prune its own.
+if [ -d "$root/product-context" ]; then
+  strays=""
+  for d in "$root"/product-context/*/; do
+    [ -d "$d" ] || continue
+    if [ -z "$(find "$d" -type f 2>/dev/null | head -n 1)" ]; then
+      strays="$strays $(basename "$d")"
+    fi
+  done
+  if [ -n "$strays" ]; then
+    note "stray empty dir(s) in product-context:$strays"
+    note "  → remove with:  (cd product-context && rmdir$strays)"
+  else
+    ok "no stray empty dirs in product-context"
+  fi
+fi
+
 if [ "$fail" -eq 0 ]; then
   echo "doctor: OK — all invariants hold"
   exit 0
