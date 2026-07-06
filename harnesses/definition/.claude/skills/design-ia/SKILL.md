@@ -64,6 +64,13 @@ to `product-context/requirements/ia/screen-inventory.md` (provenance header firs
 **authoritative junction table** for story-to-screen mapping — `scripts/sync-traceability` and
 Design's specs consume its `Stories served` lines.
 
+> **Shared-write field — `figma-readiness`.** Each screen row also carries a **`figma-readiness`**
+> field (+ a Figma frame pointer) — the live SSOT for whether a screen is built in Figma
+> (`not-started` → `placeholder` → `partial` → `ready`). It is **shared-write**: Design's
+> `design-canvas` readiness handshake sets it, though the rest of the row is yours. `/spec-now` gates
+> the next release slice on it (only `ready` passes). Don't hand-maintain a separate Figma-realisation
+> table — this field retired it; composition logs are evidence, not readiness.
+
 ```markdown
 ### SCR-004 — <Screen Name>
 SCR-004 [[SCR-004]]

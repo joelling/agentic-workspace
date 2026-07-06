@@ -36,6 +36,12 @@ Composition is **assembly**, not **fabrication**. The published Figma library (o
 `design-canvas` into `product-context/specs/`) supplies the assembly instructions. This mode
 places the parts into per-sprint working files and records what got built.
 
+**One of two peer paths — not the only one.** A screen can equally be designed **by a human
+directly in Figma** (Figma-first), which `design-canvas` indexes via its readiness handshake; the
+designer chooses per screen and may switch mid-flow. This mode is the **automate-it** path. Either
+way, screen readiness is the `figma-readiness` field on the screen-inventory row — the composition
+log is evidence, never a readiness source.
+
 The unit of work is a **sprint**, not a screen. One working file per sprint; pages within the
 file map to the requirement areas / story-map epics the sprint covers; screens within pages are
 composed from their specs in walking-skeleton order.

@@ -18,6 +18,13 @@ guidance* (research, requirements, specs, design rationale); `product-codebase/`
 inform each other; they must not overlap. A value that can live in code, lives in code — not mirrored
 into context.
 
+**Reference the richer SSOT; never mirror it.** That code rule is one case of a general one:
+`product-context/` markdown must not re-maintain a source of truth a more comprehensive tool already
+owns. **Token values live in code; UI definition lives in Figma** (layout, visual language, component
+structure). The markdown *points* to that source — a token name, or a Figma frame by its canonical name
+and file id, resolved live via the figma-console MCP — and keeps only what the tool cannot hold: intent,
+rationale, behaviour, acceptance criteria, traceability. Reference not copy, retire not duplicate.
+
 ## Read before you write (product context navigation protocol)
 
 1. **Read `product-context/INDEX.md` first.** It is the map of what lives where.

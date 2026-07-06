@@ -16,6 +16,12 @@ Screen composition is *assembly*, not *fabrication*. The Figma library (owned by
 authored by `design-canvas`) supplies the assembly instructions. This mode places the parts into
 per-sprint working files and records what got built.
 
+**This is one of two peer paths to a ready screen — not the only one.** A screen can equally be
+designed **by a human directly in Figma** (Figma-first), which `design-canvas` then indexes via its
+readiness handshake (13-canvas *Two paths to a ready screen*). The designer chooses per screen and may
+switch mid-flow; neither path is privileged. This mode is the **automate-it** option — reach for it to
+have the system assemble from the spec, not when a designer is hand-crafting the frames.
+
 The unit of work is a **sprint**, not a screen. One Figma working file per sprint. Pages within the
 file map to the **requirement areas** the sprint covers (the `requirements/` folder, by area).
 Screens within pages are composed from their specs in walking-skeleton order.
@@ -176,6 +182,10 @@ rest of the per-sprint loop must honour:
 
 Rationale: the composition log is *evidence*; the spec is *intent*. Auto-merging trivial Figma drift
 back into the spec erodes its role as the single source of truth.
+
+The composition log is **evidence and history, never a readiness source.** Screen readiness is the
+`figma-readiness` field on the `screen-inventory.md` row — set by the `design-canvas` readiness
+handshake whichever path built the screen — and that field, not the log, is what `/spec-now` gates on.
 
 ## Wireframe review gate
 

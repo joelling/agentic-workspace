@@ -1,4 +1,4 @@
-<!-- artifact: product-context/specs/SPEC-<area>-<n>.md | mode: design-canvas | updated: [DATE] | evidence: screen-inventory.md@vN, interaction-model.md@vN, visual-language.md@vN, terminology.md@vN -->
+<!-- artifact: product-context/specs/SPEC-<area>-<n>.md | mode: design-canvas | updated: [DATE] | evidence: screen-inventory.md@vN (canonical frame + figma-readiness), interaction-model.md@vN, terminology.md@vN -->
 <!-- sync-hash: [HASH — stamped on create; updated after every Develop-loop resolution] -->
 
 <!--
@@ -8,9 +8,11 @@
   │ and fill every [BRACKETED] slot. A [GATE] comment marks a hard rule —      │
   │ leaving that slot empty means the spec is NOT build-ready.                  │
   │                                                                            │
-  │ The spec must be SELF-CONTAINED: pull the relevant information IN from     │
-  │ upstream artefacts — do not just link out. A reader builds the screen from │
-  │ this document alone.                                                        │
+  │ SELF-CONTAINED FOR THE CONTRACT, NOT THE PIXELS. Pull the behavioural /    │
+  │ traceability / accessibility / offline content IN — a reader builds the    │
+  │ CONTRACT from this document alone. VISUAL TRUTH IS FIGMA: point to the     │
+  │ frame (## Figma reference), do not transcribe layout or visual prose.      │
+  │ The reader opens Figma for the pixels.                                     │
   └────────────────────────────────────────────────────────────────────────────┘
 -->
 
@@ -21,6 +23,8 @@ status: draft            # [GATE] stays `draft` until a HUMAN approves. The agen
 owner: [name / role]
 area: [functional area, e.g. MNP]
 slice: [release slice this screen belongs to, e.g. 0 — optional]
+figma_frame: [canonical frame name — MUST match the screen-inventory row; resolved live via figma-console]
+figma_file: [Figma file id, e.g. OtAjkyYUwgP6vISUjTFFDg]
 see_also: []             # ClawVault wikilinks only, e.g. [[PER-001]], [[DS-011]]
 ---
 
@@ -42,15 +46,27 @@ see_also: []             # ClawVault wikilinks only, e.g. [[PER-001]], [[DS-011]
 - **Primary persona / serving archetype** — [PER-NNN [[PER-NNN]] — from IA + user models]
 - **Entry / exit points** — [how the user arrives / leaves — from IA]
 
+## Figma reference
+
+<!-- [GATE] The visual source of truth. Point here; do NOT re-describe layout or visual style in this
+     spec. The frame name MUST match the canonical name on the screen-inventory row (that row also carries
+     `figma-readiness`). Node ids are session-scoped and go stale — store the NAME + file id, and resolve
+     to a live node through the figma-console MCP at access time. If the bridge is down, prompt to open
+     the Figma Desktop Bridge (figma-connect) rather than guessing. -->
+
+- **Frame:** `[canonical frame name]` — file `[figma_file]` · readiness: `[figma-readiness from screen-inventory]`
+- **Resolve:** figma-console MCP (by name); open the Desktop Bridge if not connected.
+
 ## Frame inventory
 
-<!-- [GATE] mandatory. Every state/frame to visualize, numbered 1.1, 1.2, … States are sections
-     of THIS file, not separate specs. -->
+<!-- [GATE] mandatory. Every state/frame to reason about, numbered 1.1, 1.2, … States are sections of
+     THIS file, not separate specs. Name the state + its condition and point to its Figma frame; do NOT
+     re-describe the pixels — that is what the frame is for. -->
 
-| # | Frame | Figma node | Description |
-|---|-------|-----------|-------------|
-| 1.1 | [Screen — State A (default)] | [node if known] | [what this frame shows] |
-| 1.2 | [Screen — State B (e.g. empty / loading / error)] | | |
+| # | State | Condition (when shown) | Figma frame |
+|---|-------|------------------------|-------------|
+| 1.1 | [Default] | [entry / happy path] | [frame name] |
+| 1.2 | [e.g. empty / loading / error] | [condition] | [frame name] |
 
 ## Traceability
 
@@ -75,17 +91,18 @@ see_also: []             # ClawVault wikilinks only, e.g. [[PER-001]], [[DS-011]
 |-----------|-----------|---------|
 | [design/interaction/…] | [component] | DS-NNN |
 
-## Behaviour
+## Behaviour & accessibility (the contract)
 
-<!-- Pull each sub-section IN from its owning artefact. This is the buildable body. -->
+<!-- The buildable contract — everything Figma CANNOT hold. Layout and visual are the ## Figma reference,
+     not prose here. Pull each sub-section IN from its owning artefact. -->
 
-- **Layout & content hierarchy** — [primary / secondary / tertiary / actions — from IA]
+- **States** — [frame · condition · what changes · user action — from state-inventory]. Cross-references
+  the Frame inventory above.
 - **Components needed** — [category · exists? · variants — from interaction model + IA. Flag any
-  "needs creation": it is built via `figma-component` before the screen is assembled.]
-- **States** — [frame · condition · what is shown · user action — from state-inventory]
-- **Content specification** — [element → label/text → source. Every string comes from
-  `design/content/`. If it says "Save changes", Figma uses "Save changes".]
-- **Visual specification** — [density · key tokens · special treatments — from visual-language]
+  "needs creation": it is built via `figma-component` before the screen is assembled. This is a build-gate,
+  keep it as a checkable list even though the component's visual lives in the Figma library.]
+- **Content specification** — [element → label/text → **`design/content/` source**. Strings live in
+  `design/content/` (their SSOT); Figma renders them. Cite the source, don't restate the string as canon.]
 - **Accessibility specification** — [tab order · ARIA landmarks · key patterns · SR flow — from
   design/accessibility/. WCAG AA is the floor; keyboard-operable; contrast-compliant.]
 - **Behavioural specifications** — given/when/then for each key interaction:
@@ -125,7 +142,7 @@ see_also: []             # ClawVault wikilinks only, e.g. [[PER-001]], [[DS-011]
 
 ## Notes for implementation
 
-- **Breakpoints / responsive** — [notes]
+- **Breakpoints / responsive** — [notes; the Figma frame is authoritative for the visual at each breakpoint]
 - **Architecture references** — [offline class + idempotency approach above map onto which
   `specs/ARCHITECTURE.md` decisions (RLS, RPC, schema); cite them rather than restate]
 - **product-codebase/ pointers** — [modules the Develop role will touch, if known]
@@ -135,8 +152,9 @@ see_also: []             # ClawVault wikilinks only, e.g. [[PER-001]], [[DS-011]
   ── AFTER WRITING ────────────────────────────────────────────────────────────
   • Cross-reference check (design-canvas Step 3): every story id exists in the story map;
     no orphans; every cited BR listed; every Host:-matching interaction spec listed;
-    every component existing-or-flagged; every content string sourced; every state matches
-    the state inventory.
+    every component existing-or-flagged; every content string sourced to design/content/;
+    every state matches the state inventory; the ## Figma reference RESOLVES to a live frame
+    through the figma-console bridge (frame name matches the screen-inventory row).
   • Run  scripts/sync-status  (staleness) and  scripts/sync-traceability  (chain integrity —
     must return 0 errors / 0 warnings).
   • Leave  status: draft  until a HUMAN approves. Then it becomes a contract for Develop.

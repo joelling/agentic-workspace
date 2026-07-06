@@ -1,4 +1,4 @@
-<!-- artifact: product-context/specs/SPRINT-<slice>.md | mode: design-canvas | updated: [DATE] | evidence: release-slices.md@vN, story files@vN, business-rules-register.md@vN, exceptions (register or inline process-flow tables)@vN, integrations (register or INT:none)@vN, data-flows (register or data-dictionary)@vN, ARCHITECTURE.md@vN -->
+<!-- artifact: product-context/specs/SPRINT-<slice>.md | mode: design-canvas | updated: [DATE] | evidence: release-slices.md@vN, story files@vN, business-rules-register.md@vN, exceptions (register or inline process-flow tables)@vN, integrations (register or INT:none)@vN, data-flows (register or data-dictionary)@vN, ARCHITECTURE.md@vN, screen-inventory.md figma-readiness@vN -->
 
 <!--
   ┌─ HOW TO USE THIS TEMPLATE ────────────────────────────────────────────────┐
@@ -44,6 +44,7 @@ frozen_at: [DATE the register versions below were closed over]
 | Integrations `depends-on(INT)` | an integration register, else **`INT: none`** declared for this slice (no external edge) | @vN / date / N-A |
 | Data flows `moves-data(DF)` | a data-flows register, else `requirements/ia/data-dictionary.md` (`FLD-`) + `specs/ARCHITECTURE.md` §4–5 | @vN / date |
 | Architecture | `specs/ARCHITECTURE.md` | @vN / date |
+| Screen readiness `figma-readiness` | `requirements/ia/screen-inventory.md` — per-screen `figma-readiness` field (the readiness states this closure froze) | states @ date |
 
 ## Selected leaf specs
 
@@ -64,14 +65,15 @@ frozen_at: [DATE the register versions below were closed over]
 
 ## Build-readiness audit
 
-<!-- [GATE] The manifest is a readiness gate, not just an inventory. A pulled story whose EXC / INT /
-     DF analysis cannot be RESOLVED — no register row, no inline exception table, no data-dictionary
-     coverage, and no declared `INT: none` — is NOT build-ready. A ✓ names WHERE it resolved (reg /
-     inline / dict / `none`); absence must be DECLARED, not merely missing. -->
+<!-- [GATE] The manifest is a readiness gate, not just an inventory. A pulled story is NOT build-ready
+     when either its EXC / INT / DF analysis cannot be RESOLVED — no register row, no inline exception
+     table, no data-dictionary coverage, and no declared `INT: none` — OR a screen it `renders-on` is not
+     `figma-readiness: ready` on its screen-inventory row. A ✓ names WHERE it resolved (reg / inline /
+     dict / `none`) or that all screens are `ready`; absence must be DECLARED, not merely missing. -->
 
-| Story | EXC resolved | INT resolved | DF resolved | Build-ready |
-|-------|:---:|:---:|:---:|:---:|
-| DS-NNN | ✓ reg\|inline · ✗ | ✓ reg\|`none` · ✗ | ✓ reg\|dict · ✗ | **yes / NO — reason** |
+| Story | EXC resolved | INT resolved | DF resolved | Screens ready | Build-ready |
+|-------|:---:|:---:|:---:|:---:|:---:|
+| DS-NNN | ✓ reg\|inline · ✗ | ✓ reg\|`none` · ✗ | ✓ reg\|dict · ✗ | ✓ all `ready` · ✗ SCR-NNN | **yes / NO — reason** |
 
 ## Excluded (left out on purpose)
 
@@ -88,8 +90,9 @@ frozen_at: [DATE the register versions below were closed over]
   • The closure is cut from a release slice by WALKING story FKs to their transitive closure —
     not hand-picked. If you hand-picked, you produced an inventory, not a manifest.
   • Freeze the register versions above; leave later-slice fixes out.
-  • Any story flagged NOT build-ready blocks that story from the sprint until its vertical is walked
-    (a hand-off to Definition to complete the EXC/INT/DF analysis).
+  • Any story flagged NOT build-ready blocks that story from the sprint until it clears: its EXC/INT/DF
+    vertical is walked (a hand-off to Definition), AND every screen it renders on is `figma-readiness:
+    ready` (prep it in Figma + run the design-canvas readiness handshake).
   • status: draft → frozen only on human approval. design-screen-compose consumes the frozen manifest
     as its per-sprint unit of work (one Figma file per sprint, pages per requirement area).
 -->

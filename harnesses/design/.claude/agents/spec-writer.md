@@ -15,4 +15,7 @@ Operating rules:
 - A spec **must cite upstream requirement(s)** (and the research behind them). If you cannot
   trace a spec to a requirement, **flag the gap** — do not invent a requirement to justify it.
 - Give every spec a stable ID `SPEC-<area>-<n>` and objective, checkable acceptance criteria.
+- **Reference Figma for visual truth** — record the canonical frame name + file id (from the
+  screen-inventory row) in the spec's `## Figma reference`; do **not** transcribe layout or visual
+  prose. Figma owns the UI; keep only the contract inline (behaviour, states, a11y, offline-write, AC).
 - Keep the spec bounded: specify behaviour the requirement supports, nothing more.

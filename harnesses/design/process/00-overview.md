@@ -42,7 +42,7 @@ Grouped by the work they do; all write inside the Design write-scope unless note
 
 | Mode | Produces |
 |---|---|
-| `design-canvas` | The per-screen **spec** (`SPEC-<area>-<n>`, → `product-context/specs/`) — aggregates all upstream into one self-contained contract; also the per-slice **sprint manifest** (a frozen transitive closure over the requirement FK graph). First of the four sequential Develop-loop modes. |
+| `design-canvas` | The per-screen **spec** (`SPEC-<area>-<n>`, → `product-context/specs/`) — a thin, Figma-*referencing* contract (behaviour/AC/a11y/offline; visual points to the frame); maintains the `figma-readiness` index; also the per-slice **sprint manifest** (a frozen transitive closure over the requirement FK graph). Heads the Develop loop; Figma-first (human designs) and AI-compose are **peer paths**. |
 | `design-wireframe` | Clickable ASCII/HTML wireframes for structural validation before Figma. |
 | `design-screen-compose` | Umbrella for the per-sprint Figma pipeline — composes screens from published components per spec; writes append-only composition logs. |
 | `design-prototype` | The coded/interactive prototype + manifest + drift log. |
@@ -75,12 +75,15 @@ Craft modes are largely parallel and re-enterable; the Develop loop is strictly 
 2. **Foundation library bootstrap** — once `design-visual` + `design-content` stabilise,
    `design-foundation-library` Phase A builds the Figma DLS. **HARD GATE before any per-sprint
    composition.**
-3. **Develop loop (per sprint, sequential):**
+3. **Develop loop (per sprint):**
    `design-canvas` (spec) → `design-wireframe` → `design-screen-compose` → `design-prototype`.
-   Two spec granularities meet here: the per-slice **sprint manifest** (a frozen transitive closure
-   over the requirement FK graph — see [13-canvas](13-canvas.md)) *selects and freezes*; the
-   per-screen **specs** are its leaves. `design-screen-compose`'s unit of work is the sprint, so the
-   manifest is the object that unit consumes.
+   A screen reaches Figma by **either of two peer paths** — a designer builds it directly (Figma-first,
+   which `design-canvas` indexes via its readiness handshake), or `design-screen-compose` assembles it
+   from the spec. Neither is privileged; the designer chooses per screen. Two spec granularities meet
+   here: the per-slice **sprint manifest** (a frozen transitive closure over the requirement FK graph
+   — see [13-canvas](13-canvas.md); produced by [`/spec-now`](../.claude/commands/spec-now.md))
+   *selects and freezes*; the per-screen **specs** are its leaves. `design-screen-compose`'s unit of
+   work is the sprint, so the manifest is the object that unit consumes.
 4. **Evaluate & learn** — `design-validation` and `design-research` Phase B feed findings back;
    `design-governance` Phase B elevates recurring patterns to principles.
 
@@ -118,6 +121,10 @@ published library files).
   never codify a principle on fewer).
 - **Ready to build (per sprint)** → `design-canvas` → `design-wireframe` → `design-screen-compose`
   → `design-prototype`.
+- **Snapshot the next slice for implementation** → [`/spec-now`](../.claude/commands/spec-now.md):
+  gate on `figma-readiness` + EXC/INT/DF resolution, then freeze `SPRINT-<slice>`.
+- **A designer says screens are ready in Figma** → `design-canvas` readiness handshake — verify via
+  the figma-console bridge, set `figma-readiness` on the `screen-inventory.md` row (shared-write).
 - **Tier-3 craft stabilised (visual + content + interaction + a11y first-pass)** →
   `design-foundation-library` Phase A. **HARD GATE** before per-sprint composition.
 - **Foundation library published / token revised** → triggers the Develop harness's
@@ -159,7 +166,7 @@ references resolved by reading the owning file — never copies of its text.
 | `design-research` | Scenario scripts, test plan (A); findings, increment flags, governance input (B) | `product-context/design/research/` |
 | `design-validation` | Heuristic evaluation, test plan, scenarios, review checklist | `product-context/design/research/` |
 | `design-governance` | Principles, patterns, versioning, contribution/deprecation policy | `product-context/design/governance/` |
-| `design-canvas` | Per-screen spec | `product-context/specs/SPEC-<area>-<n>.md` |
+| `design-canvas` | Per-screen spec; sprint manifest; the `figma-readiness` index (shared-write on `screen-inventory.md` rows) | `product-context/specs/SPEC-<area>-<n>.md`, `SPRINT-<slice>.md` |
 | `design-wireframe` | Wireframes + feedback rounds | `product-context/design/wireframes/` |
 | `design-screen-compose` | Composition logs (+ inventory `draft` rows; commented spec proposals) | `product-context/design/figma/composition-logs/<SCR-NNN>_composition-log.md` |
 | `design-prototype` | Prototype, manifest, drift log | `product-context/design/prototype/` |
@@ -189,10 +196,10 @@ vs `test-plan.md`); both skills exist under `.claude/skills/`.
 
 | Gate | Kind | Rule |
 |---|---|---|
-| Canvas hard dependencies | hard (greenfield) | No spec without screen inventory, interaction model, content terminology — `design-canvas` **BLOCKS** if any is missing. **Style is not a hard dep** — visual truth is Figma, values are code; the spec cites `FOUNDATION.md` + Figma (non-blocking). **Escape hatch (design-ahead):** when built Figma frames already realise the screens, the interaction/content/a11y deps may be **reverse-derived** from the realised design (honour the variance log) instead of blocking. |
+| Canvas dependencies | soft | Only the **requirement citation** is non-negotiable (see *Spec traceability*). Interaction model, content terminology, and visual **enrich** the spec and are noted-if-thin, never a block — visual truth is Figma (the spec points to the frame), values are code. When built Figma frames realise the screens (`figma-readiness: ready`), the interaction/content/a11y contract is **reverse-derived** from the realised design (honour the variance log). Only a genuinely un-realised *and* un-prototyped screen with a thin input is a real gap — flag it, don't fabricate. |
 | Spec traceability | hard | Every spec cites its upstream requirement(s); untraceable screen → flag the gap, classify with the depth-of-reach matrix. |
 | Human approval of specs | hard | A human approves a new/changed spec; drafts stay `status: draft`; the agent never self-ratifies a contract. |
-| Sprint-snapshot coverage | hard | A frozen sprint closure flags any pulled story whose EXC/INT/DF analysis cannot be **resolved** — register row, inline process-flow exception table, data-dictionary coverage, or a declared `INT: none` — as **not build-ready**; absence must be declared, not merely missing. Later-slice fixes are excluded, not silently pulled. |
+| Sprint-snapshot coverage | hard | A frozen sprint closure flags a pulled story **not build-ready** when either its EXC/INT/DF analysis cannot be **resolved** — register row, inline process-flow exception table, data-dictionary coverage, or a declared `INT: none` — **or** a screen it renders on is not `figma-readiness: ready`; absence must be declared, not merely missing. Later-slice fixes are excluded, not silently pulled. |
 | Offline-write classification | hard | Every mutating operation a spec sanctions is classed unconditional (queue) / refusable (block); idempotency of side-effecting writes is required regardless (status-gate else client key). |
 | `figma-connect` healthy | hard | No composition until the plugin connection is confirmed healthy. |
 | Foundation library before composition | hard | `design-foundation-library` Phase A must complete before per-sprint `design-screen-compose`. |
@@ -200,7 +207,7 @@ vs `test-plan.md`); both skills exist under `.claude/skills/`.
 | New persona during canvas-first | hard (boundary) | HARD BLOCK — Discovery must run first; deeper gaps are hand-offs (propose; the owning role writes). |
 | Code-side mirror | soft | Foundation-library publication triggers Develop's `design-component-library`; prototype falls back if it is skipped. |
 | Wireframe review | soft | Warn before composing a screen whose wireframe review is absent/pending. |
-| Staleness sweep | soft | `scripts/sync-status` before aggregation; a spec aggregates all upstream, so any change can affect it. |
+| Staleness sweep | soft | `scripts/sync-status` before authoring; a spec draws on upstream, so any change can affect it. |
 
 After producing or updating artefacts, run the workspace scripts:
 
