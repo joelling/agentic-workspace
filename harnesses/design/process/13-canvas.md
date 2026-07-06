@@ -32,12 +32,26 @@ to compile a single document the construction crew (Figma) can follow without re
 |---|---|---|
 | Screen inventory | screen list, story-to-screen mapping | `requirements/ia/screen-inventory.md` |
 | Interaction model | states, behaviours, patterns | `product-context/design/interaction/interaction-model.md` |
-| Visual spec | tokens, hierarchy, density | `product-context/design/visual/visual-language.md` |
 | Content terminology | labels, microcopy | `product-context/design/content/terminology.md` |
+
+**Style is not a hard dependency.** Visual truth lives in **Figma** (the source of truth for detailed
+UI) and token **values** in **code** (`product-codebase/src/design-system/`); a spec's visual section
+**cites `design/foundation-library/FOUNDATION.md` guidance + the Figma frame + token names** — it never
+waits on a prose visual doc. If Figma/Foundation is thin, note the gap and proceed; do not block.
 
 Soft deps enrich the spec (personas, archetypes, story map, business rules, process flows, state
 inventory, behavioural spec, error strategy, microcopy, ARIA application, keyboard-nav plan, contrast
 audit, review checklist). Missing ones are noted.
+
+**Reverse-derive escape hatch (design-ahead).** The hard block above assumes **greenfield** — craft
+before Figma. When a **validated prototype or built Figma frames already realise these screens**
+(evidenced by the screen inventory's *Figma realisation & reconciliation* table), the interaction /
+content / accessibility craft-deps may instead be **reverse-derived from the realised design**: the
+craft artefacts become a synthesis *output* of this pass, not a precondition, and the block does not
+fire. (**Style/visual is not among them** — it is Figma-sourced and non-blocking, per *Style is not a
+hard dependency* above; you do not reverse-derive a prose visual doc.) Honour the inventory's
+**variance log** — inherit the *corrected* intent (e.g. V1–V10), never the prototype's raw mistakes.
+The gate stays HARD for true greenfield, where there is no realised design to derive from.
 
 ## Process
 
@@ -85,15 +99,17 @@ When the traceability block can't be filled without fabricating story ids, class
 
 | Gap type | Depth of reach | Action — lands at |
 |---|---|---|
+| Realised design exists, craft docs don't | design (craft) + spec | **Reverse-derive** — synthesise interaction/visual/content from the realised design (screen-inventory realisation table + variance log), then the spec. In-scope; not a block. |
 | AC gap only — behaviour in story map | spec only | **Auto** — add the acceptance criterion to the spec; no new story id |
 | Missing story — not story-mapped | requirements + spec | **Flag to Definition** — propose `DS-NNN`; Definition writes; designer approves |
 | Missing journey stage | requirements (journey) + spec | **Flag to Definition** — propose a stage; designer approves |
 | New persona behaviour / entry path | research + requirements + spec | **Flag to Discovery + Definition** — modifies validated findings; designer approves |
 | New persona entirely | **HARD BLOCK** | Discovery must run first |
 
-Only the AC-gap case is an in-scope write (lands in the spec). Everything deeper is a hand-off across
-the role boundary — propose it; the owning role writes it. Propagation stops when every spec story id
-exists in the story map and `scripts/sync-traceability` returns 0 errors / 0 warnings.
+The AC-gap and reverse-derive cases are in-scope writes (the spec; and the craft artefacts under
+`design/` — both Design's write-scope). Everything deeper is a hand-off across the role boundary —
+propose it; the owning role writes it. Propagation stops when every spec story id exists in the story
+map and `scripts/sync-traceability` returns 0 errors / 0 warnings.
 
 ## Develop-loop sync
 
@@ -125,15 +141,33 @@ per requirement area — so the manifest is the spec-plane object that unit need
 **How the closure is produced.** From a release slice (`requirements/stories/release-slices.md`), walk
 the story files' foreign keys — `[BR-NN]`/`[EXC-NN]` on acceptance criteria, `depends-on(INT-NN)`,
 `moves-data(DF-NN)`, `renders-on(SCR-NNN)`, `depends-on(DS-NNN)` — to their transitive closure across
-the business-rules / exception / integration / data-flow registers, then **freeze** that set. The
+the analysis that carries each edge (see *Resolving a register FK* below), then **freeze** that set. The
 walk is tooled by `scripts/snapshot-slice` (**forthcoming** — promoted separately; until it lands,
 assemble the closure by hand from the story files' edges). A fix gated to a *later* slice is left out:
 the closure pulls architecture patches **by slice**, so a Slice-0 snapshot never drags in a Slice-1
 fix (e.g. an `auto`-mode idempotency patch that only DS-014 needs).
 
-**The closure also audits coverage.** A story pulled into the slice whose file lacks EXC / INT / DF
-analysis is flagged **not build-ready** — the manifest is a readiness gate, not just an inventory.
-Frozen means frozen: the manifest records the register versions it closed over, so a later register
+**Resolving a register FK.** The gate is on the **analysis**, not on a file of a particular name. Each
+edge resolves to its owning analysis in priority order: a **dedicated register where one exists**, else
+the **inline carrier** that holds the same analysis, else an **explicit `N/A` declaration**. Concretely:
+
+| Edge | Resolves to (in priority order) |
+|---|---|
+| `[BR-NN]` business rule | the business-rules register (canonical for this method) |
+| `[EXC-NN]` exception | a dedicated exception register **where one exists**, else the inline *Decision nodes & exception paths* table in each `requirements/process-flows/<flow>.md` (exceptions are often **flow-local** — co-located with the decision node they guard is at least as traceable as a decontextualised register) |
+| `moves-data(DF-NN)` data flow | a data-flows register, else `requirements/ia/data-dictionary.md` (`FLD-` rows) + `specs/ARCHITECTURE.md` §4–5 |
+| `depends-on(INT-NN)` integration | an integration register, else an explicit **`INT: none`** where the product has no external edge for this slice |
+
+`INT: none` is a **first-class recorded resolution**, not a missing file — a local-first product with a
+single backend legitimately has near-zero integration edges. The point is that the absence is *declared*,
+not silently omitted.
+
+**The closure also audits coverage.** A story pulled into the slice whose EXC / INT / DF analysis
+**cannot be resolved** — no register row, no inline exception table, no data-dictionary coverage, and
+no explicit `INT: none` declaration — is flagged **not build-ready**; the manifest is a readiness gate,
+not just an inventory. Absence must be **declared** (an `N/A` with a reason), never merely *missing* — a
+silent gap reads as "covered" when it is not; the declaration is the line between rigour and ceremony.
+Frozen means frozen: the manifest records the register/artefact versions it closed over, so a later
 edit shows as drift against the snapshot rather than silently changing a sprint mid-flight.
 
 ## Offline-write policy — a spec principle Design carries
@@ -158,7 +192,7 @@ register / architecture patch, not in the story AC.
 | File | Contains |
 |---|---|
 | `product-context/specs/SPEC-<area>-<n>.md` | one complete spec per screen, following `design-canvas/templates/spec.tpl.md`; states/frames as sections — the **leaf** |
-| `product-context/specs/SPRINT-<slice>.md` | the **frozen transitive closure** over the requirement FK graph for a slice — from `design-canvas/templates/sprint-manifest.tpl.md`; selects the leaf specs, records the register versions closed over, and flags stories lacking EXC/INT/DF analysis as not build-ready (walked by hand until `scripts/snapshot-slice` lands) |
+| `product-context/specs/SPRINT-<slice>.md` | the **frozen transitive closure** over the requirement FK graph for a slice — from `design-canvas/templates/sprint-manifest.tpl.md`; selects the leaf specs, records the register/artefact versions closed over, and flags stories whose EXC/INT/DF analysis cannot be resolved (register, inline flow exception table, data-dictionary, or a declared `INT: none`) as not build-ready (walked by hand until `scripts/snapshot-slice` lands) |
 
 ## ClawVault overlay
 
@@ -171,7 +205,10 @@ graph node — "where does PER-03 appear?" returns every spec that cites it.
 
 ## Rules
 
-- **Hard dependencies are non-negotiable** — no spec without screen inventory, interaction, visual, content.
+- **Hard dependencies are non-negotiable (greenfield)** — no spec without screen inventory,
+  interaction, visual, content. **Exception (design-ahead):** when realised design (validated
+  prototype / built Figma frames) exists, the craft deps may be reverse-derived from it (honour the
+  variance log) rather than blocking.
 - The spec is the **single source of truth** for Figma execution.
 - **One spec per screen.** Frame inventory and traceability are mandatory.
 - **Cite upstream — never invent it.** Untraceable screen → flag the gap, classify with the matrix.
@@ -179,8 +216,10 @@ graph node — "where does PER-03 appear?" returns every spec that cites it.
 - Conflicting upstream artefacts → flag and resolve before Figma.
 - **A human approves the spec.** Drafts stay `status: draft`.
 - **A sprint spec is a frozen closure, not a hand-picked list** — cut it from a release slice by
-  walking story FKs to their transitive closure; freeze the register versions; leave later-slice
-  fixes out. Flag any pulled story lacking EXC/INT/DF analysis as not build-ready.
+  walking story FKs to their transitive closure; freeze the register/artefact versions; leave
+  later-slice fixes out. Flag any pulled story whose EXC/INT/DF analysis cannot be resolved (register
+  row, inline process-flow exception table, data-dictionary coverage, or a declared `INT: none`) as not
+  build-ready — absence must be declared, not merely missing.
 - **Classify every mutating operation for offline** (unconditional → queue / refusable → block) and
   record it in the spec; idempotency of side-effecting writes is required regardless (status-gate
   else client key). Name the class; keep the mechanics in the register/patch, not the story AC.

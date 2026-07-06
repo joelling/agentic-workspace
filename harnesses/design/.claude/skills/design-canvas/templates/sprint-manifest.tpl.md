@@ -1,12 +1,13 @@
-<!-- artifact: product-context/specs/SPRINT-<slice>.md | mode: design-canvas | updated: [DATE] | evidence: release-slices.md@vN, story files@vN, business-rules-register.md@vN, exception-register.md@vN, integration-register.md@vN, data-flows.md@vN, ARCHITECTURE.md@vN -->
+<!-- artifact: product-context/specs/SPRINT-<slice>.md | mode: design-canvas | updated: [DATE] | evidence: release-slices.md@vN, story files@vN, business-rules-register.md@vN, exceptions (register or inline process-flow tables)@vN, integrations (register or INT:none)@vN, data-flows (register or data-dictionary)@vN, ARCHITECTURE.md@vN -->
 
 <!--
   ┌─ HOW TO USE THIS TEMPLATE ────────────────────────────────────────────────┐
   │ A sprint manifest is a FROZEN transitive closure over the requirement       │
   │ foreign-key graph, cut from ONE release slice. It is NOT a hand-picked list.│
   │ It SELECTS + FREEZES the per-screen leaf specs a sprint builds, and it is a  │
-  │ READINESS GATE: a pulled story lacking EXC/INT/DF analysis is flagged        │
-  │ not build-ready.                                                            │
+  │ READINESS GATE: a pulled story whose EXC/INT/DF analysis cannot be RESOLVED  │
+  │ (register row, inline flow exception table, data-dictionary, or a declared   │
+  │ INT: none) is flagged not build-ready — absence must be DECLARED, not missing.│
   │                                                                            │
   │ Tooling: scripts/snapshot-slice (forthcoming) walks the closure. Until it   │
   │ lands, produce it BY HAND per the procedure in design-canvas / 13-canvas.   │
@@ -30,16 +31,19 @@ frozen_at: [DATE the register versions below were closed over]
 
 ## Frozen register versions
 
-<!-- [GATE] Record the version of every register this closure walked. FROZEN MEANS FROZEN: a later
-     edit to any of these then reads as DRIFT against this snapshot, not a silent mid-sprint change. -->
+<!-- [GATE] Record the version of every analysis this closure walked. Each edge resolves to a
+     dedicated REGISTER where one exists, else the INLINE carrier that holds the analysis, else a
+     declared N/A. FROZEN MEANS FROZEN: a later edit to any of these then reads as DRIFT against this
+     snapshot, not a silent mid-sprint change. Use @vN if the artefact carries a version, else its
+     provenance-header date. -->
 
-| Register | Path | Version frozen |
-|----------|------|----------------|
-| Business rules | `requirements/process-flows/business-rules-register.md` | @vN |
-| Exceptions | `requirements/process-flows/exception-register.md` | @vN |
-| Integrations | `requirements/ia/integration-register.md` | @vN |
-| Data flows | `requirements/ia/data-flows.md` | @vN |
-| Architecture | `specs/ARCHITECTURE.md` | @vN |
+| Analysis | Resolves to (register · else inline carrier · else declared N/A) | Version / date frozen |
+|----------|-----------------------------------------------------------------|-----------------------|
+| Business rules `[BR]` | `requirements/process-flows/business-rules-register.md` | @vN / date |
+| Exceptions `[EXC]` | a dedicated exception register **where one exists**, else the inline *Decision nodes & exception paths* table in each `requirements/process-flows/<flow>.md` | @vN / date |
+| Integrations `depends-on(INT)` | an integration register, else **`INT: none`** declared for this slice (no external edge) | @vN / date / N-A |
+| Data flows `moves-data(DF)` | a data-flows register, else `requirements/ia/data-dictionary.md` (`FLD-`) + `specs/ARCHITECTURE.md` §4–5 | @vN / date |
+| Architecture | `specs/ARCHITECTURE.md` | @vN / date |
 
 ## Selected leaf specs
 
@@ -60,12 +64,14 @@ frozen_at: [DATE the register versions below were closed over]
 
 ## Build-readiness audit
 
-<!-- [GATE] The manifest is a readiness gate, not just an inventory. A pulled story whose file lacks
-     EXC / INT / DF analysis (its per-flow vertical is not walked) is NOT build-ready. -->
+<!-- [GATE] The manifest is a readiness gate, not just an inventory. A pulled story whose EXC / INT /
+     DF analysis cannot be RESOLVED — no register row, no inline exception table, no data-dictionary
+     coverage, and no declared `INT: none` — is NOT build-ready. A ✓ names WHERE it resolved (reg /
+     inline / dict / `none`); absence must be DECLARED, not merely missing. -->
 
-| Story | EXC analysed | INT analysed | DF analysed | Build-ready |
+| Story | EXC resolved | INT resolved | DF resolved | Build-ready |
 |-------|:---:|:---:|:---:|:---:|
-| DS-NNN | ✓ / ✗ | ✓ / ✗ | ✓ / ✗ | **yes / NO — reason** |
+| DS-NNN | ✓ reg\|inline · ✗ | ✓ reg\|`none` · ✗ | ✓ reg\|dict · ✗ | **yes / NO — reason** |
 
 ## Excluded (left out on purpose)
 

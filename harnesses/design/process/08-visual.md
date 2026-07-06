@@ -4,9 +4,12 @@
 
 ## Why this matters
 
-Visual design establishes **why** specific visual choices were made — so that when tokens are created,
-they carry intent, not arbitrary values. A palette without rationale is a set of hex codes. A palette
-with rationale ("this blue conveys clinical trust at AA contrast") is a design-system foundation.
+Visual design establishes **why** specific visual choices were made — the **Foundation style guidance**
+that gives the tokens their intent. It is **value-free**: the visual truth lives in **Figma** (the
+source of truth for detailed UI) and the token **values** in **code**
+(`product-codebase/src/design-system/`). This mode writes the *rationale and rules*, not the hex codes —
+a palette with rationale ("this blue conveys trust at AA contrast") is a foundation; the hex behind it
+lives in Figma and code.
 
 ## The mental model
 
@@ -46,42 +49,43 @@ the full step scale per hue; the dark-mode strategy.
 **4. Define the visual language.** Spacing philosophy (4px/8px grid, density, named mathematical
 scale); elevation/depth; border radius; iconography; grid & layout.
 
-## Token handoff
+## Token handoff — via Figma, into code
 
-The rationale feeds the Develop role's token build, which produces a 3-level system (Primitives →
-Semantic → Component). For the handoff to be unambiguous:
+The rationale here gives the tokens their **intent**; it does **not** enumerate values. Values are set
+in **Figma** (the 3-tier `component → semantic → primitive` variable system — the visual SoT) and
+compiled in **code** (`product-codebase/src/design-system/` — the DTCG source + Style-Dictionary build,
+refreshed from Figma). Hand off *intent*, not tables:
 
-- **Colour → primitives.** Define the full step scale per hue (each step = one primitive). State the
-  **dark-mode inversion rule** (step 100 light ↔ step 10 dark; mid-range 40–60 shared or adjusted —
-  document exceptions; pure white/black anchors don't invert). Include a table mapping each semantic
-  role (background, surface, border, text, interactive, success, warning, error, info) to its
-  light-mode and dark-mode step.
-- **Typography → primitive + semantic.** Each named style is built from **6 independent tokens**:
-  family, weight, size, line height, paragraph spacing, letter spacing. Document all six per style,
-  named to match the semantic token names (`text/body/default`, `text/heading/h1`).
-- **Spacing / visual language → primitives.** Express the spacing scale as a named sequence
-  (`space-1 = 4px` …). Name every discrete radius / elevation / grid value, even if there are two or three.
+- **Colour.** Name each semantic role and *why* (e.g. "reward = gold, love = blossom; chrome stays
+  neutral"), and the dark-mode intent. The step scales + hex live in Figma/code.
+- **Typography.** Name each style's role and hierarchy; the family/weight/size values bind in Figma.
+- **Spacing / layout.** State the density philosophy + the parent/child layout model (see
+  `FOUNDATION.md`); the px live in Figma/code.
 
 ## Outputs
 
 | File | Contains |
 |---|---|
-| `product-context/design/visual/brand-attributes.md` | personality spectrum, visual principles |
-| `product-context/design/visual/color-rationale.md` | palette + rationale, WCAG contrast, dark-mode strategy |
-| `product-context/design/visual/typography-rationale.md` | fonts, type scale (6 properties), hierarchy |
-| `product-context/design/visual/visual-language.md` | spacing, elevation, radius, iconography, grid |
+| `product-context/design/foundation-library/FOUNDATION.md` | the single **Foundation style-guidance** doc — brand attributes + colour / typography / spacing / iconography **rationale and rules**, value-free. Colour rationale notes WCAG contrast intent; the values live in Figma + code. |
+
+> **`design/visual/` is retired** as an output location — its four rationale files consolidate into the
+> one value-free `FOUNDATION.md` (the design-context "Foundation"). Overlap removed on purpose.
 
 ## Rules
 
+- **Value-free.** State the rationale and the token *name/rule*, never the hex/px — values live in
+  Figma (SoT) + code. If a line here carries a literal value, it is in the wrong plane.
 - Every colour choice needs a rationale — "it looks good" is not sufficient.
-- All text colours note WCAG contrast. Min 4.5:1 body, 3:1 large/UI.
-- The spacing scale must be mathematical (multiples of 4 or 8).
+- All colour rationale notes WCAG contrast intent. Min 4.5:1 body, 3:1 large/UI.
+- The spacing scale is deliberate (mathematical *or* hand-tuned) — document the logic; don't force a grid the product doesn't use.
 - Typography considers screen rendering, licensing, and tool availability.
 - Dark mode is a defined strategy, not a colour invert.
 - Visual choices trace back to brand attributes — resolve contradictions.
 
 ## Feeds into
 
-- **Token build (Develop)** — colour, type, and spacing become tokens (see Token handoff)
-- **[Accessibility](10-accessibility.md)** — palette needs contrast auditing
-- **[Canvas → Spec](13-canvas.md)** — visual specs inform density and token usage per screen
+- **Figma variables + token build (code, Develop)** — the rationale gives the Figma variables + the
+  Style-Dictionary build their intent (see Token handoff); values live there, not here
+- **[Foundation library](17-foundation-library.md)** — `FOUNDATION.md` is its style-guidance input
+- **[Accessibility](10-accessibility.md)** — colour rationale needs contrast auditing
+- **[Canvas → Spec](13-canvas.md)** — Foundation guidance informs density + token *naming* per screen (non-blocking; Figma is the visual truth)

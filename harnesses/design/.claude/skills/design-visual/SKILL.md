@@ -1,27 +1,38 @@
 ---
 name: design-visual
 description: >
-  Establishes the visual language and brand expression — colour rationale, typography rationale,
-  spacing philosophy, iconography, visual hierarchy — the WHY behind every token value. Answers
-  why these colours/type/spacing so that token creation knows what to build. Creates artefacts
-  into product-context/design/visual/. Triggers on: "visual design", "brand", "colour palette",
-  "typography", "visual language", "moodboard", "look and feel", "aesthetic", "brand attributes",
-  "colour rationale", "spacing philosophy", "density", "iconography". Reads requirements/research
-  read-only; feeds the spec's visual section and downstream token work.
+  Establishes the visual language and brand expression — colour, typography, spacing rationale,
+  iconography, visual hierarchy — the WHY behind every token value, as **value-free Foundation
+  guidance**. The visual truth lives in Figma; the token values in code. Creates the single
+  product-context/design/foundation-library/FOUNDATION.md. Triggers on: "visual design", "brand",
+  "colour palette", "typography", "visual language", "moodboard", "look and feel", "aesthetic",
+  "brand attributes", "colour rationale", "spacing philosophy", "density", "iconography". Reads
+  requirements/research read-only; feeds the Foundation library, the Figma variables, and the spec's
+  (non-blocking) visual section.
 ---
 
-# Visual Design — brand & visual language
+# Visual Design — brand & visual language (Foundation guidance)
 
 > **Quick reference**
-> - **Purpose:** Establish visual language — the WHY behind token values.
+> - **Purpose:** Establish visual language — the WHY behind token values, as value-free guidance.
 > - **Inputs (read-only):** design brief / personas (`research/`), IA (`requirements/`) — soft deps.
-> - **Outputs:** brand attributes, colour rationale, typography rationale, visual language → `product-context/design/visual/`.
-> - **Hard rules:** every colour choice needs a rationale; all text colours need WCAG contrast ratios; the spacing scale must be mathematical.
-> - **Common mistake:** choosing colours without documenting WCAG contrast — failures found later force rework.
+> - **Output:** one value-free `product-context/design/foundation-library/FOUNDATION.md` (brand +
+>   colour/type/spacing rationale). Figma holds the visuals; code holds the values.
+> - **Hard rules:** every colour choice needs a rationale; colour rationale notes WCAG contrast intent;
+>   **value-free** — state the token name/rule, never the hex/px.
+> - **Common mistake:** transcribing values into this plane — a hex or px here means it belongs in
+>   Figma / code instead.
 
-> **Write-scope.** Writes only to `product-context/design/visual/`. `research/` and
-> `requirements/` are read-only. The rationale here feeds the **spec's** visual section and the
-> Develop role's token build — it does not itself set tokens.
+> **Write-scope.** Writes the value-free `product-context/design/foundation-library/FOUNDATION.md`
+> (`design/` is Design's scope). `research/` and `requirements/` are read-only. The rationale here gives
+> the Figma variables + the Develop token build their intent — it does not set token values, and
+> carries no hex/px (those live in Figma + code).
+
+## The three planes
+
+Visual truth lives in **Figma** (source of truth for detailed UI). Token **values** live in **code**
+(`product-codebase/src/design-system/` — DTCG + Style-Dictionary, refreshed from Figma). This mode
+writes **guidance** — the rationale and rules that give the tokens intent. Never a hex, never a px.
 
 ## Dependency check
 
@@ -39,75 +50,66 @@ Soft inputs (warn if missing, don't block) — read-only:
 2. **Staleness sweep.** Run `scripts/sync-status`. If upstream changed, report the delta
    (additive / corrective / structural) and ask: re-process or proceed? Process the delta incrementally.
 
-## Workflow
+## Workflow — compose FOUNDATION.md, section by section
+
+Each step writes a **section** of the one `foundation-library/FOUNDATION.md`; none writes values.
 
 ### Step 1 — brand attributes
-
 Position the product on personality spectrums (playful↔serious, casual↔formal, simple↔complex,
 bold↔restrained, warm↔cool), each with a rationale tied to domain and users. Derive 3–5 visual
-principles. Create `product-context/design/visual/brand-attributes.md`.
+principles. → the **Brand attributes** section.
 
 ### Step 2 — colour rationale
-
-Every colour choice answers "why?". Document the primary palette (interactive, background, surface,
-text) with rationale; semantic colours (success/warning/error/info) **with WCAG contrast ratios**;
-domain-specific colours if any; the full step scale per hue (maps to primitive tokens); and the
-**dark-mode strategy** (not just "invert" — shifted backgrounds, adjusted contrast, mirrored steps).
-Create `product-context/design/visual/color-rationale.md`.
-
-> Include a table mapping each semantic role (background, surface, border, text, interactive,
-> success, warning, error, info) to its **light-mode step and dark-mode step** — the dark-mode
-> inversion rule the token build depends on.
+Every colour choice answers "why?". Name each semantic role (interactive, background, surface, text;
+success/warning/error/info) and its rationale, **with WCAG contrast intent**, plus the **dark-mode
+strategy** (not just "invert" — shifted backgrounds, adjusted contrast). Name the roles, not the hex —
+the step scales + hex live in Figma / code. → the **Colour rationale** section.
 
 ### Step 3 — typography rationale
+Choose fonts (headings, body, data) with rationale; describe the type scale's logic and hierarchy, and
+each named style's role. The family/weight/size **values** bind in Figma; name the roles here, not the
+px. → the **Typography** section.
 
-Choose fonts (headings, body, monospace/data) with rationale; define the type scale (sizes, line
-heights, use cases). The token system builds each named style from **6 independent properties** —
-font family, weight, size, line height, paragraph spacing, letter spacing — so document all six for
-every named style (e.g. Body/Default, Heading/H1), not just size and weight. Name styles to match
-the semantic token names that will appear downstream (e.g. `text/body/default`). Create
-`product-context/design/visual/typography-rationale.md`.
+### Step 4 — spacing, layout & iconography
+Define the spacing philosophy (grid or hand-tuned — document the logic, don't force a grid the product
+doesn't use), the parent/child layout model, elevation/radius intent, and iconography (style, stroke,
+source). Name the scale roles; the px live in Figma / code. → the **Spacing & layout** + **Iconography**
+sections.
 
-### Step 4 — visual language
-
-Define the rest: spacing philosophy (4px or 8px grid, density, **named** mathematical scale —
-`space-1 = 4px` …), elevation/depth, border radius scale, iconography (style, size grid, stroke,
-source), grid & layout (columns, gutter, max width, breakpoints). Name every discrete value, even if
-there are only two or three. Create `product-context/design/visual/visual-language.md`.
-
-## Create — paths & provenance
+## Create — path & provenance
 
 Stamp a provenance header on first write; bump the delta on re-processing:
 
 ```
-<!-- artifact: product-context/design/visual/color-rationale.md | mode: design-visual | updated: <DATE> | evidence: design-brief.md@vN, personas/@vN -->
+<!-- artifact: product-context/design/foundation-library/FOUNDATION.md | mode: design-visual | updated: <DATE> | evidence: design-brief.md@vN, personas/@vN, Figma OtAjkyYUwgP6vISUjTFFDg -->
 ```
 
-Create parent dirs on first write. Never write outside `product-context/design/**`.
+Create parent dirs on first write. Never write outside `product-context/design/**`. **Value-free:** no
+hex/px — cite the token name and its rule.
 
-## Bridge to the spec, tokens & accessibility
+## Bridge to Figma, tokens & accessibility
 
-| Visual artefact | Consumed by | How |
+| Guidance | Consumed by | How |
 |---|---|---|
-| Colour scale + semantic colours | Develop token build (`design-system/tokens`) | `primitive/color/*`, `semantic/color/*` |
-| Type scale (6 properties) | token build | primitive + semantic type tokens |
-| Spacing / radius / elevation | token build | `semantic/spacing/*`, `semantic/radius/*` |
-| Dark-mode strategy | token build | Light/Dark mode in the Semantic collection |
+| Colour roles + rationale | Figma variables → Develop token build (`design-system/tokens`) | intent for `primitive/color/*`, `semantic/color/*` (values set in Figma) |
+| Type roles + hierarchy | Figma variables → token build | intent for the type styles (values bind in Figma) |
+| Spacing / radius / layout | Figma variables → token build | intent for `semantic/spacing/*` etc. (px in Figma/code) |
+| Dark-mode strategy | Figma variables → token build | the Light/Dark intent for the Semantic collection |
 | Colour combinations | `design-accessibility` | every text colour audited for contrast |
-| Density + key tokens | spec §Visual (per screen) | which tokens apply where |
+| Density + token naming | spec §Visual (per screen, **non-blocking**) | which tokens apply where |
 
 ## Output checklist
 
-- [ ] `product-context/design/visual/brand-attributes.md` — personality spectrum, visual principles
-- [ ] `product-context/design/visual/color-rationale.md` — palette + rationale, WCAG contrast noted, dark-mode strategy
-- [ ] `product-context/design/visual/typography-rationale.md` — fonts, type scale (6 properties), hierarchy
-- [ ] `product-context/design/visual/visual-language.md` — spacing, elevation, radius, iconography, grid
+- [ ] `product-context/design/foundation-library/FOUNDATION.md` — one value-free style-guidance doc:
+      **Brand attributes** · **Colour rationale** (WCAG intent) · **Typography** (roles + hierarchy) ·
+      **Spacing & layout** (philosophy + parent/child model) · **Iconography**. No hex/px — values in Figma + code.
 
 ## Rules
 
+- **Value-free** — state the rationale and the token *name/rule*, never the hex/px; values live in Figma (SoT) + code.
 - Every colour choice needs a rationale — "it looks good" is not sufficient. Tie it to a brand attribute, accessibility, or domain meaning.
-- All text colours note their WCAG contrast against their intended background. Min 4.5:1 body, 3:1 large text / UI.
-- The spacing scale must be mathematical (multiples of 4 or 8) — no arbitrary values.
+- All colour rationale notes WCAG contrast intent against its intended background. Min 4.5:1 body, 3:1 large text / UI.
+- The spacing scale is deliberate (mathematical *or* hand-tuned) — document the logic; don't force a grid the product doesn't use.
 - Typography selections consider screen rendering, licensing, and availability in the design tool.
 - Dark mode is a defined strategy, not a colour invert.
 - Visual decisions trace back to brand attributes — resolve any contradiction.

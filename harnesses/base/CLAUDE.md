@@ -12,6 +12,12 @@ template — and it tracks `harnesses/*` (control plane) and `scripts/`. Your co
 product-codebase — and `scripts/doctor` asserts no *others* exist (no nested `.git` under a
 harness).
 
+**Code lives only in `product-codebase`.** Never duplicate app code — including compiled design-token
+values (DTCG / CSS / Tailwind / JS) — into `product-context`. `product-context/` holds *information and
+guidance* (research, requirements, specs, design rationale); `product-codebase/` holds code. They
+inform each other; they must not overlap. A value that can live in code, lives in code — not mirrored
+into context.
+
 ## Read before you write (product context navigation protocol)
 
 1. **Read `product-context/INDEX.md` first.** It is the map of what lives where.

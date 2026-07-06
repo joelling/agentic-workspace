@@ -27,8 +27,12 @@ This mode does not own per-sprint screen building — that is `design-screen-com
 
 ## This is the Figma side of the design system
 
-The Figma-side design system (DLS files, tokens, components, inventory) is this mode's surface and
-lives under `product-context/design/foundation-library/`. The **code-side mirror** — Style-Dictionary
+This mode's **context-plane surface** — the style **guidance** (`FOUNDATION.md`) and the component/token
+**inventory** — lives under `product-context/design/foundation-library/`. The token **values** do not:
+they live in **Figma** (the visual source of truth) and in **code** (`product-codebase/src/design-system/`
+— the DTCG source + Style-Dictionary build). Do not keep a hand-maintained value mirror in this plane,
+and do not duplicate the code exports here — code lives only in `product-codebase`. The **code-side
+mirror** — Style-Dictionary
 tokens, coded components, Code Connect, the `figma-mapping.json` bridge — is the **Develop harness's
 `design-component-library`** and is **out of this harness's scope**. This mode *references* the bridge
 and *triggers* the code mirror after publication; it never builds the code side, and Figma is always
@@ -37,7 +41,7 @@ the source of truth for that mirror, never the reverse.
 ## Position in the architecture
 
 ```
-visual + content direction ──► design-foundation-library Phase A (bootstrap)
+Foundation + content guidance ──► design-foundation-library Phase A (bootstrap)
                                         │ publishes
                                         ▼
                             ┌──────────────────────────┐
@@ -60,7 +64,7 @@ designer-override intake ──────┘
 Triggered by completion of `design-visual` and `design-content`.
 
 ### Inputs
-- `product-context/design/visual/visual-language.md` — colour, typography, spacing, iconography rationale
+- `product-context/design/foundation-library/FOUNDATION.md` — style guidance (colour/type/spacing rationale, token architecture); the visual truth is Figma, the values are code
 - `product-context/design/content/terminology.md` — canonical labels, voice/tone (informs documentation pages)
 - `product-context/design/governance/` — versioning, contribution rules, deprecation policy from `design-governance`
 
@@ -159,8 +163,8 @@ When `figma-tokens` revises a token value:
 ## Outputs
 
 - 3 DLS files (published Figma libraries)
+- `product-context/design/foundation-library/FOUNDATION.md` — style **guidance** (value-free); the token source of truth is Figma + code
 - `product-context/design/foundation-library/inventory.md` — component & token lifecycle log
-- `product-context/design/foundation-library/token-notes.md` — token source-of-truth notes
 - `product-context/design/foundation-library/dls-references.md` — DLS file/page references
 - Documentation pages within the Foundation DLS (token tables, usage guides)
 
@@ -185,7 +189,7 @@ scripts/sync-traceability    # research → requirement → spec → code chain 
 
 | Mode | Relationship |
 |---|---|
-| `design-visual` | Hard upstream for Phase A — colour/typography/spacing rationale becomes tokens |
+| `design-visual` | Upstream for Phase A — writes `FOUNDATION.md` style guidance; token values are set in Figma, not derived from prose |
 | `design-content` | Hard upstream for Phase A — terminology informs docs and component TEXT defaults |
 | `design-governance` | Lateral — reads the versioning/deprecation framework; feeds recurring-pattern signals back |
 | `design-canvas` | Lateral — specs reference library components; absence triggers Phase B intake |

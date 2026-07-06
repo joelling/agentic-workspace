@@ -17,7 +17,7 @@ semantic structure, keyboard operability, screen-reader announcements, and contr
 
 ## Inputs
 
-- `product-context/design/visual/color-rationale.md` — colours to audit for contrast
+- `product-context/design/foundation-library/FOUNDATION.md` (+ Figma variables) — colour roles to audit for contrast
 - `product-context/design/interaction/interaction-model.md` — interactions need keyboard equivalents
 - `requirements/ia/navigation-model.md` — navigation needs a keyboard plan (read-only)
 

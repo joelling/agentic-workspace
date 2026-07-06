@@ -35,8 +35,9 @@ that accompany them. Figma is available in this harness.
 - Classify every mutating operation for offline: unconditional → queue, refusable → block;
   idempotency of side-effecting writes required regardless (status-gate else client key).
 - A sprint spec is a **frozen FK-closure** over a release slice — it selects+freezes the per-screen
-  specs, pulls architecture patches by slice, and flags stories lacking EXC/INT/DF analysis as not
-  build-ready.
+  specs, pulls architecture patches by slice, and flags stories whose EXC/INT/DF analysis cannot be
+  resolved (a register, an inline process-flow exception table, the data-dictionary, or a declared
+  `INT: none`) as not build-ready.
 - Use `/draft-spec`. Sub-agents: `spec-writer`, `design-critic`.
 - **A human approves a new/changed spec before it becomes a contract.**
 - Prefer the **local** Figma MCP for sensitive client data — a remote server is data egress.

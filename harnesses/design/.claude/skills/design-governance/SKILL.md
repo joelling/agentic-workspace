@@ -24,7 +24,7 @@ description: >
 ## Dependency check
 
 **Phase A** — soft (warn if missing):
-- `product-context/design/visual/visual-language.md` — the visual rules governance enforces
+- `product-context/design/foundation-library/FOUNDATION.md` — the style-guidance rules governance enforces
 - component inventory (from Figma or design artefacts) — for naming-authority categories
 
 **Phase B** — synthesis sources (report what's available, proceed with what exists):

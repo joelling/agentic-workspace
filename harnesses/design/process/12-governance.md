@@ -27,7 +27,7 @@ Codify the recurring convention here; route the singular decision to an ADR.
 
 ## Inputs
 
-**Phase A:** `product-context/design/visual/visual-language.md`; component inventory.
+**Phase A:** `product-context/design/foundation-library/FOUNDATION.md` (style guidance); component inventory.
 **Phase B (report what's available, proceed with what exists):**
 
 | Source | What governance extracts |

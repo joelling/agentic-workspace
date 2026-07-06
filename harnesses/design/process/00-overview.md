@@ -31,7 +31,7 @@ Grouped by the work they do; all write inside the Design write-scope unless note
 | Mode | Produces |
 |---|---|
 | `design-interaction` | Interaction model, state inventory, behavioural specs (given/when/then), error strategy. |
-| `design-visual` | Visual language + brand rationale — colour, typography, spacing (every choice carries a rationale). |
+| `design-visual` | Foundation **style guidance** — colour/typography/spacing rationale (value-free; the visual truth is Figma, the values are code). |
 | `design-content` | Content strategy — voice & tone, terminology, microcopy patterns, content templates. |
 | `design-accessibility` | Accessibility requirements, WCAG AA patterns, ARIA application, keyboard-nav plan, contrast audit. |
 | `design-research` | **Evaluative** research: Phase A scenario scripts + test plan; Phase B findings (`RF-NNN`), persona/story increment flags, governance input. |
@@ -141,13 +141,19 @@ references resolved by reading the owning file — never copies of its text.
 > *dependency edge* (`depends-on INT-NN`), never an AC; a **data-flow** → an *entity reference*
 > (`moves-data DF-NN`), never an AC. This keeps the story spine tech-agnostic while making a story's
 > real dependencies walkable for the sprint snapshot.
+>
+> **Resolving a register FK.** Each edge resolves to its owning analysis — a **dedicated register
+> where one exists**, else the **inline carrier** (`[EXC]` → the process-flow *Decision nodes &
+> exception paths* table; `moves-data(DF)` → the data-dictionary `FLD-` rows + `ARCHITECTURE.md`),
+> else an explicit **`INT: none`** where the product has no external edge. The readiness gate is on
+> the *analysis*, not on a file of a given name; a declared `N/A` is a resolution, a silent absence is not.
 
 ## Where outputs land
 
 | Mode | Output | Create-path |
 |---|---|---|
 | `design-interaction` | Interaction model, states, behaviour, error strategy | `product-context/design/interaction/` |
-| `design-visual` | Visual language, colour/type rationale, brand attributes | `product-context/design/visual/` |
+| `design-visual` | Foundation **style guidance** (brand + colour/type/spacing rationale, value-free) | `product-context/design/foundation-library/FOUNDATION.md` |
 | `design-content` | Voice & tone, terminology, microcopy, templates | `product-context/design/content/` |
 | `design-accessibility` | Requirements, contrast audit, ARIA, keyboard plan, SR specs | `product-context/design/accessibility/` |
 | `design-research` | Scenario scripts, test plan (A); findings, increment flags, governance input (B) | `product-context/design/research/` |
@@ -183,10 +189,10 @@ vs `test-plan.md`); both skills exist under `.claude/skills/`.
 
 | Gate | Kind | Rule |
 |---|---|---|
-| Canvas hard dependencies | hard | No spec without screen inventory, interaction model, visual spec, content terminology — `design-canvas` **BLOCKS** if any is missing. |
+| Canvas hard dependencies | hard (greenfield) | No spec without screen inventory, interaction model, content terminology — `design-canvas` **BLOCKS** if any is missing. **Style is not a hard dep** — visual truth is Figma, values are code; the spec cites `FOUNDATION.md` + Figma (non-blocking). **Escape hatch (design-ahead):** when built Figma frames already realise the screens, the interaction/content/a11y deps may be **reverse-derived** from the realised design (honour the variance log) instead of blocking. |
 | Spec traceability | hard | Every spec cites its upstream requirement(s); untraceable screen → flag the gap, classify with the depth-of-reach matrix. |
 | Human approval of specs | hard | A human approves a new/changed spec; drafts stay `status: draft`; the agent never self-ratifies a contract. |
-| Sprint-snapshot coverage | hard | A frozen sprint closure flags any pulled story lacking EXC/INT/DF analysis as **not build-ready**; later-slice fixes are excluded, not silently pulled. |
+| Sprint-snapshot coverage | hard | A frozen sprint closure flags any pulled story whose EXC/INT/DF analysis cannot be **resolved** — register row, inline process-flow exception table, data-dictionary coverage, or a declared `INT: none` — as **not build-ready**; absence must be declared, not merely missing. Later-slice fixes are excluded, not silently pulled. |
 | Offline-write classification | hard | Every mutating operation a spec sanctions is classed unconditional (queue) / refusable (block); idempotency of side-effecting writes is required regardless (status-gate else client key). |
 | `figma-connect` healthy | hard | No composition until the plugin connection is confirmed healthy. |
 | Foundation library before composition | hard | `design-foundation-library` Phase A must complete before per-sprint `design-screen-compose`. |

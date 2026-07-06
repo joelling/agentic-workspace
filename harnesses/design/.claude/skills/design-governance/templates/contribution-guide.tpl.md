@@ -41,7 +41,7 @@ New categories require approval from: [fill]
 
 ## Quality gate
 
-<!-- PROJECT-SPECIFIC: fill based on product-context/design/visual/visual-language.md rules -->
+<!-- PROJECT-SPECIFIC: fill based on product-context/design/foundation-library/FOUNDATION.md rules -->
 Before a component enters the library it must pass:
 - [ ] `figma-audit` — zero violations
 - [ ] All states from the `design-interaction` state inventory represented

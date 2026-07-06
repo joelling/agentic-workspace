@@ -32,7 +32,7 @@ description: >
 ## Quick reference
 
 - **Purpose:** aggregate all upstream artefacts into a per-screen spec.
-- **Inputs (hard):** screen inventory, interaction model, visual spec, content terminology. **(soft):** personas, stories, business rules, states, a11y, validation.
+- **Inputs (hard):** screen inventory, interaction model, content terminology. **(soft / non-blocking):** Foundation style guidance + Figma (the visual truth), personas, stories, business rules, states, a11y, validation.
 - **Output:** `product-context/specs/SPEC-<area>-<n>.md` — one self-contained spec per screen, states/frames as sections.
 - **Hard rules:** HARD BLOCK if a hard dependency is missing. The spec must be self-contained, cite its upstream requirement(s), and carry frame inventory + traceability + acceptance criteria. One spec per screen.
 - **Common mistake:** linking to upstream artefacts instead of pulling the relevant information into the spec — the spec must stand alone.
@@ -56,13 +56,25 @@ Unlike other design modes, this one **blocks** if these are missing:
 |---|---|---|
 | Screen inventory | screen list, story-to-screen mapping | `requirements/ia/screen-inventory.md` |
 | Interaction model | states, behaviours, patterns | `product-context/design/interaction/interaction-model.md` |
-| Visual spec | tokens, hierarchy, density | `product-context/design/visual/visual-language.md` |
 | Content terminology | labels, microcopy | `product-context/design/content/terminology.md` |
+
+**Style is not a hard dependency** — visual truth is **Figma**, token values are **code**
+(`product-codebase/src/design-system/`); the spec cites `design/foundation-library/FOUNDATION.md` +
+the Figma frame + token names. Non-blocking: if thin, note the gap and proceed.
 
 Soft dependencies (used if available, warned if missing): personas + archetypes (`research/`);
 story map + business-rules register + process flows (`requirements/`); state inventory, behavioural
 spec, error strategy (`design/interaction/`); microcopy (`design/content/`); ARIA application,
 keyboard-nav plan, contrast audit (`design/accessibility/`); review checklist (`design/research/`).
+
+**Reverse-derive escape hatch (design-ahead).** This hard block assumes **greenfield**. When a
+validated prototype or built Figma frames already realise these screens (see the screen inventory's
+*Figma realisation & reconciliation* table), the interaction / content / accessibility deps may be
+**reverse-derived from the realised design** rather than blocking — the craft artefacts become a
+synthesis *output* of this pass. (**Style/visual is not reverse-derived as prose** — it is
+Figma-sourced and non-blocking, per *Style is not a hard dependency* above.) Honour the inventory's
+**variance log** (inherit the corrected intent, not the prototype's raw mistakes). The block stays HARD
+for true greenfield, where there is no realised design to derive from.
 
 ## Step 0 — ground, traceability & staleness
 
@@ -191,15 +203,17 @@ Classify with the **depth-of-reach matrix** and land the change at the right pla
 
 | Gap type | Depth of reach | Action — lands at |
 |---|---|---|
+| Realised design exists, craft docs don't | design (craft) + spec | **Reverse-derive** — synthesise interaction/visual/content from the realised design (screen-inventory realisation table + variance log), then the spec. In-scope; not a block. |
 | AC gap only — behaviour exists in story map | spec only | **Auto** — add the acceptance criterion to the spec; no new story id |
 | Missing story — behaviour not story-mapped | requirements + spec | **Flag to Definition** — propose a new `DS-NNN`; Definition owns the write; designer approves |
 | Missing journey stage — behaviour not in journey | requirements (journey) + spec | **Flag to Definition** — propose a stage addition; designer approves |
 | New persona behaviour / entry path | research (user models) + requirements + spec | **Flag to Discovery + Definition** — modifies validated user-model findings; designer approves |
 | New persona entirely | **HARD BLOCK** | Discovery must run first; designer unblocks after discovery |
 
-Only the AC-gap case is an in-scope write (it lands in the spec). Everything deeper is a hand-off
-across the role boundary — propose it; the owning role writes it. Propagation stops when every spec
-story id exists in the story map and `scripts/sync-traceability` returns 0 errors / 0 warnings.
+The AC-gap and reverse-derive cases are in-scope writes (the spec; and the craft artefacts under
+`design/` — both Design's write-scope). Everything deeper is a hand-off across the role boundary —
+propose it; the owning role writes it. Propagation stops when every spec story id exists in the story
+map and `scripts/sync-traceability` returns 0 errors / 0 warnings.
 
 ## Develop-loop sync
 
@@ -238,13 +252,18 @@ closure automatically; until it lands, fill the scaffold **by hand** via these s
 1. Start from the **release slice** (`requirements/stories/release-slices.md`).
 2. Walk each story file's foreign keys to their transitive closure — `[BR-NN]`/`[EXC-NN]` on
    acceptance criteria, `depends-on(INT-NN)`, `moves-data(DF-NN)`, `renders-on(SCR-NNN)`,
-   `depends-on(DS-NNN)` — across the business-rules / exception / integration / data-flow registers.
+   `depends-on(DS-NNN)`. Each FK resolves to its owning analysis — a **dedicated register where one
+   exists**, else the **inline carrier** (`[EXC]` → the process-flow *Decision nodes & exception paths*
+   table; `moves-data(DF)` → data-dictionary `FLD-` rows + `ARCHITECTURE.md`), else an explicit
+   **`INT: none`** where there is no external edge. The gate is on the analysis, not a file of a given name.
 3. **Freeze** the set and record the **register versions** it closed over (a later register edit then
    reads as drift against the snapshot, not a silent mid-sprint change).
 4. **Pull architecture patches by slice** — a fix gated to a *later* slice is left out (e.g. an
    `auto`-mode idempotency patch only DS-014/Slice-1 needs is absent from a Slice-0 snapshot).
-5. **Audit coverage:** any pulled story whose file lacks EXC / INT / DF analysis is flagged **not
-   build-ready**. The manifest is a readiness gate, not just an inventory.
+5. **Audit coverage:** any pulled story whose EXC / INT / DF analysis cannot be **resolved** —
+   register row, inline exception table, data-dictionary coverage, or a declared `INT: none` — is
+   flagged **not build-ready**. Absence must be declared, not merely missing. The manifest is a
+   readiness gate, not just an inventory.
 
 ## Offline-write policy — a spec principle carried into every spec
 
@@ -282,11 +301,11 @@ that cites it.
 - [ ] All cross-references verified; `scripts/sync-traceability` returns clean
 - [ ] Spec is self-contained — buildable from the document alone; `status: draft` pending human approval
 - [ ] Every mutating operation classified unconditional (queue) / refusable (block); idempotency mechanism named (status-gate or client key)
-- [ ] (Sprint manifest only) closure frozen from a release slice, register versions recorded, later-slice fixes excluded, and any story lacking EXC/INT/DF analysis flagged not build-ready
+- [ ] (Sprint manifest only) closure frozen from a release slice, register/artefact versions recorded, later-slice fixes excluded, and any story whose EXC/INT/DF analysis cannot be resolved (register / inline / declared `INT: none`) flagged not build-ready
 
 ## Rules
 
-- **Hard dependencies are non-negotiable.** No spec without screen inventory, interaction, visual, and content artefacts — it would be guesswork.
+- **Hard dependencies are non-negotiable for greenfield.** No spec without screen inventory, interaction, visual, and content artefacts — it would be guesswork. **Exception (design-ahead):** when realised design (validated prototype / built Figma frames) exists, the craft hard-deps may be reverse-derived from it — honouring the variance log — rather than blocking; the craft artefacts are then a synthesis output of the canvas pass.
 - The spec is the **single source of truth** for Figma execution. If it says "Save changes", Figma uses "Save changes".
 - **One spec per screen.** States/frames are sections, named `SPEC-<area>-<n>.md`.
 - **Frame inventory and traceability are mandatory.** No spec without them.
@@ -296,8 +315,10 @@ that cites it.
 - Components flagged "needs creation" are built via `figma-component` before the screen is assembled.
 - **A human approves the spec.** Drafts stay `status: draft`; the agent never self-ratifies a contract.
 - **A sprint spec is a frozen closure, not a hand-picked list.** Cut it from a release slice by
-  walking story FKs to their transitive closure; freeze the register versions; leave later-slice
-  fixes out; flag any pulled story lacking EXC/INT/DF analysis as **not build-ready**.
+  walking story FKs to their transitive closure; freeze the register/artefact versions; leave
+  later-slice fixes out; flag any pulled story whose EXC/INT/DF analysis cannot be resolved (register
+  row, inline exception table, data-dictionary, or a declared `INT: none`) as **not build-ready** —
+  absence declared, not merely missing.
 - **Classify every mutating operation for offline** — unconditional → queue, refusable → block —
   and record it in the spec. Idempotency of side-effecting writes is required regardless (status-gate
   else client key). Name the class; keep mechanics in the register/patch, not the story AC.
