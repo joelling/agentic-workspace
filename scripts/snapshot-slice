@@ -1,0 +1,172 @@
+#!/usr/bin/env python3
+"""
+snapshot-slice — the deterministic FK-closure walker for a release slice.
+
+Given a release slice, walk the foreign-key graph across the canonical requirements corpus and emit
+the transitive closure + a build-readiness audit, pinned at each artefact's current version. This is
+the *tool* the `/spec-now` command (harnesses/design) calls: spec-now applies the readiness GATE and
+writes the frozen `SPRINT-<slice>.md` (human-frozen); this script only computes the closure — it never
+writes a manifest or ratifies a slice.
+
+What it demonstrates:
+  1. A sprint closure is a graph WALK, not a hand-picked inventory.
+  2. The walk AUDITS coverage — a story with no EXC/INT/DF edges is *unanalysed*, not "clean"; a screen
+     without `figma-readiness: ready` is not build-ready. Absence is reported, never assumed away.
+  3. Slices are CUMULATIVE — Slice N pulls Slice 0..N (release-slices.md uses one `**Stories:**` line
+     for Slice 0 and `**Adds:**` bullets for later slices).
+
+Usage:
+  scripts/snapshot-slice [slice]     # slice: "0" | "Slice 0" | "1" ... (default: 0)
+  scripts/snapshot-slice 1 --json    # machine-readable closure for spec-now
+"""
+import re, os, sys, json
+
+ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+REQ  = os.path.join(ROOT, "product-context", "requirements")
+ARCH = os.path.join(ROOT, "product-context", "specs", "ARCHITECTURE.md")
+
+TOKEN = re.compile(r"\b((?:BR|EXC|NOTIF|INT|DF|SCR|FLD|DS)-\d+)\b")
+
+def read(p):
+    try:
+        return open(p, encoding="utf-8").read()
+    except FileNotFoundError:
+        return ""
+
+def updated_of(text, default="?"):
+    m = re.search(r"updated:\s*([0-9]{4}-[0-9]{2}-[0-9]{2})", text)
+    return m.group(1) if m else default
+
+# ---- canonical sources ---------------------------------------------------
+slices_txt  = read(f"{REQ}/stories/release-slices.md")
+screens_txt = read(f"{REQ}/ia/screen-inventory.md")
+datadict    = read(f"{REQ}/ia/data-dictionary.md")
+arch_txt    = read(ARCH)
+
+FREEZE_SET = {
+    "requirements/stories/release-slices.md":            slices_txt,
+    "requirements/ia/screen-inventory.md":               screens_txt,
+    "requirements/ia/data-dictionary.md":                datadict,
+    "requirements/process-flows/business-rules-register.md": read(f"{REQ}/process-flows/business-rules-register.md"),
+    "requirements/process-flows/exception-register.md":  read(f"{REQ}/process-flows/exception-register.md"),
+    "requirements/ia/integration-register.md":           read(f"{REQ}/ia/integration-register.md"),
+    "requirements/ia/data-flows.md":                     read(f"{REQ}/ia/data-flows.md"),
+    "requirements/ia/notifications.md":                  read(f"{REQ}/ia/notifications.md"),
+}
+def arch_version():
+    m = re.search(r"#\s*Lumo\s*—\s*Architecture.*?\((v[0-9.]+)\)", arch_txt)
+    return m.group(1) if m else "v?"
+
+# ---- slice -> CUMULATIVE seed stories ------------------------------------
+def slice_index(name):
+    m = re.search(r"(\d+)", str(name))
+    return int(m.group(1)) if m else 0
+
+def stories_in_section(idx):
+    m = re.search(rf"^##\s*Slice\s*{idx}\b.*$", slices_txt, re.M)
+    if not m:
+        return []
+    nxt = re.search(r"\n##\s", slices_txt[m.end():])
+    section = slices_txt[m.end(): m.end() + nxt.start()] if nxt else slices_txt[m.end():]
+    out = []                                  # Slice 0 = "**Stories:**"; later = "**Adds:**" bullets
+    for d in re.findall(r"DS-\d+", section):
+        if d not in out:
+            out.append(d)
+    return out
+
+def seed_stories(name):                        # cumulative: Slice N = Slice 0..N
+    seen, out = set(), []
+    for i in range(slice_index(name) + 1):
+        for d in stories_in_section(i):
+            if d not in seen:
+                seen.add(d); out.append(d)
+    return out
+
+# ---- reverse edges: screen -> stories, screen -> fields ------------------
+story_screens, screen_fields = {}, {}
+for m in re.finditer(r"### (SCR-\d+).*?(?=\n### |\Z)", screens_txt, re.S):
+    scr, body = m.group(1), m.group(0)
+    served = re.search(r"\*\*Stor(?:ies|y)(?: served)?:\*\*\s*(.+)", body)
+    if served:
+        for ds in re.findall(r"DS-\d+", served.group(1)):
+            story_screens.setdefault(ds, set()).add(scr)
+def screen_ready(scr):                         # spec-now's readiness SSOT (set by the design-canvas handshake)
+    m = re.search(rf"### {scr}\b.*?(?=\n### |\Z)", screens_txt, re.S)
+    body = m.group(0) if m else ""
+    r = re.search(r"figma-readiness:\s*(\w+)", body)
+    return r.group(1) if r else None           # None = field not populated → NOT ready
+for line in datadict.splitlines():
+    if line.strip().startswith("| FLD-"):
+        fld = re.match(r"\|\s*(FLD-\d+)", line).group(1)
+        for scr in re.findall(r"SCR-\d+", line):
+            screen_fields.setdefault(scr, set()).add(fld)
+
+# ---- walk the closure ----------------------------------------------------
+slice_name = sys.argv[1] if len(sys.argv) > 1 and not sys.argv[1].startswith("-") else "0"
+as_json = "--json" in sys.argv
+seeds = seed_stories(slice_name)
+
+closure, per_story = {t: set() for t in "DS BR EXC INT DF SCR FLD NOTIF".split()}, {}
+for ds in seeds:
+    content = read(f"{REQ}/stories/{ds}.md")
+    prov = f"stories/{ds}.md" if content else "(MISSING story file)"
+    refs = {t: set() for t in "BR EXC INT DF SCR FLD NOTIF".split()}
+    for tok in TOKEN.findall(content):
+        t = tok.split("-")[0]
+        if tok != ds and t in refs:
+            refs[t].add(tok)
+    refs["SCR"] |= story_screens.get(ds, set())           # reverse edge from the inventory
+    for scr in refs["SCR"]:
+        refs["FLD"] |= screen_fields.get(scr, set())
+    per_story[ds] = {"prov": prov, "refs": refs}
+    for t, ids in refs.items():
+        closure[t] |= ids
+closure["DS"] = set(seeds)
+
+# ---- build-readiness audit ----------------------------------------------
+analysed   = [ds for ds in seeds if per_story[ds]["refs"]["EXC"] or per_story[ds]["refs"]["INT"] or per_story[ds]["refs"]["DF"]]
+happy_only = [ds for ds in seeds if ds not in analysed]
+scr_ready  = {s: screen_ready(s) for s in closure["SCR"]}
+not_ready  = sorted(s for s, r in scr_ready.items() if r != "ready")
+
+freeze = {name: updated_of(txt) for name, txt in FREEZE_SET.items() if txt}
+freeze["specs/ARCHITECTURE.md"] = arch_version()
+build_ready = not happy_only and not not_ready
+
+# ---- emit ----------------------------------------------------------------
+def _key(s): return (s.split("-")[0], int(s.split("-")[1]))
+def line(ids): return ", ".join(sorted(ids, key=_key)) or "—"
+
+if as_json:
+    print(json.dumps({
+        "slice": slice_name, "seeds": seeds, "build_ready": build_ready,
+        "closure": {t: sorted(v, key=_key) for t, v in closure.items()},
+        "happy_path_only": happy_only, "screens_not_ready": not_ready,
+        "freeze": freeze,
+    }, indent=2))
+    sys.exit(0)
+
+L = [f"snapshot-slice  «Slice {slice_index(slice_name)}»  ({len(seeds)} cumulative seed stories)",
+     f"  build-ready: {'YES' if build_ready else 'NO'}"]
+L.append("\n  closure: " + " · ".join(f"{len(closure[t])} {t}" for t in "DS BR EXC INT DF SCR FLD NOTIF".split()))
+L.append(f"\n  ⚠ NOT build-ready — reasons:") if not build_ready else None
+if happy_only:
+    L.append(f"    • {len(happy_only)}/{len(seeds)} stories are happy-path-only (no EXC/INT/DF vertical walked): {line(happy_only)}")
+    L.append(f"      → hand each unwalked story's vertical to Definition before the slice can freeze.")
+if not_ready:
+    L.append(f"    • {len(not_ready)} screens are not `figma-readiness: ready`: {line(not_ready)}")
+    L.append(f"      → prep in Figma, then run the design-canvas readiness handshake to mark each `ready`.")
+L.append("\n  per-story closure:")
+for ds in seeds:
+    r = per_story[ds]["refs"]
+    tag = "" if ds in analysed else "  ⚠ happy-path only"
+    L.append(f"    {ds}{tag}  ({per_story[ds]['prov']})")
+    for t, lab in [("BR","rules"),("EXC","exc"),("INT","int"),("DF","df"),("SCR","scr"),("FLD","fld"),("NOTIF","notif")]:
+        if r[t]:
+            L.append(f"        {lab}: {line(r[t])}")
+L.append("\n  freeze set (pinned versions — the closure is frozen against these):")
+for name, v in sorted(freeze.items()):
+    L.append(f"    {name} @ {v}")
+L.append("\n  NOTE: this is the deterministic closure only. /spec-now applies the readiness gate and writes")
+L.append("        product-context/specs/SPRINT-<slice>.md (status: draft → a human freezes it).")
+print("\n".join(x for x in L if x is not None))
