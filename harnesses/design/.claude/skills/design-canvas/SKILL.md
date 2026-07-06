@@ -18,8 +18,9 @@ description: >
 # Design-to-Spec Synthesis — the bridge to Develop
 
 > **The canvas brief *is* the spec.** In this workspace the per-screen canvas brief is authored as a
-> **spec** at `product-context/specs/SPEC-<area>-<n>.md`, following `specs/_TEMPLATE.md`, carrying a
-> stable `SPEC-` id, and citing its upstream requirement(s). The source toolchain's rule — "the
+> **spec** at `product-context/specs/SPEC-<area>-<n>.md`, following the shipped scaffold
+> `templates/spec.tpl.md`, carrying a stable `SPEC-` id, and citing its upstream requirement(s). The
+> source toolchain's rule — "the
 > canvas brief is the single source of truth for intent" — maps exactly onto the workspace rule:
 > **the spec is the source of truth, not the code.** The brief's frame inventory, traceability
 > block, and section body are preserved *inside* the spec (see the shape below).
@@ -80,8 +81,9 @@ keyboard-nav plan, contrast audit (`design/accessibility/`); review checklist (`
 ### Step 1 — assign the spec id & select screen(s)
 
 From `screen-inventory.md`, pick the screen(s) to spec. Assign a stable `SPEC-<area>-<n>` id (area =
-the functional area, e.g. `MNP`). Copy `product-context/specs/_TEMPLATE.md` as the starting shape.
-**One spec per screen** — states/frames are sections within the file.
+the functional area, e.g. `MNP`). Copy the co-located scaffold `templates/spec.tpl.md` →
+`product-context/specs/SPEC-<area>-<n>.md` as the starting shape. **One spec per screen** —
+states/frames are sections within the file.
 
 ### Step 2 — compose the spec
 
@@ -150,8 +152,10 @@ owner: <name/role>
 <Breakpoint notes; pointers to product-codebase/ modules; edge cases.>
 ```
 
-Write to `product-context/specs/SPEC-<area>-<n>.md`. Because it follows `_TEMPLATE.md`, the spec is
-**self-contained** — a reader builds the screen from it alone. Pull information in; don't just link.
+Write to `product-context/specs/SPEC-<area>-<n>.md`. Because it follows `templates/spec.tpl.md`, the
+spec is **self-contained** — a reader builds the screen from it alone. Pull information in; don't just
+link. The scaffold carries every hard gate as a fillable slot (traceability, offline-write
+classification, AC-tag vocabulary, `status: draft`) — an empty `[GATE]` slot means not build-ready.
 
 ### Step 3 — cross-reference check
 
@@ -227,7 +231,9 @@ There are two spec granularities and they reconcile cleanly:
   already works one **sprint** at a time (one Figma file per sprint, pages per requirement area), so
   the manifest is the spec-plane object that unit consumes.
 
-**Producing the closure (via `scripts/snapshot-slice`, forthcoming — do it by hand until it lands):**
+**Producing the closure.** Start from the co-located scaffold `templates/sprint-manifest.tpl.md` →
+`product-context/specs/SPRINT-<slice>.md`. `scripts/snapshot-slice` (forthcoming) will walk the
+closure automatically; until it lands, fill the scaffold **by hand** via these steps:
 
 1. Start from the **release slice** (`requirements/stories/release-slices.md`).
 2. Walk each story file's foreign keys to their transitive closure — `[BR-NN]`/`[EXC-NN]` on
@@ -268,7 +274,7 @@ that cites it.
 
 ## Output checklist
 
-- [ ] `product-context/specs/SPEC-<area>-<n>.md` — one complete spec per screen, following `_TEMPLATE.md`
+- [ ] `product-context/specs/SPEC-<area>-<n>.md` — one complete spec per screen, following `templates/spec.tpl.md`
 - [ ] Upstream block cites the requirement(s) and research the spec derives from
 - [ ] Frame inventory lists all frames to visualize
 - [ ] Traceability block maps stories, business rules, flow steps, interaction specs

@@ -204,7 +204,8 @@ scripts/sync-traceability    # research → requirement → spec → code chain 
 scripts/sync-composition     # composition log ↔ spec ↔ inventory (screen-compose)
 scripts/clawvault-index      # refresh the [[wikilink]] graph (SPEC-/RF-/GP-/CMP- backlinks)
 scripts/snapshot-slice       # (forthcoming) freeze a release slice into a sprint manifest — the
-                             # transitive FK closure + a coverage audit; assemble by hand until it lands
+                             # transitive FK closure + a coverage audit; until it lands, fill
+                             # design-canvas/templates/sprint-manifest.tpl.md by hand (procedure in 13-canvas)
 ```
 
 ## Tools (Figma MCP)

@@ -12,7 +12,8 @@ does that aggregation once, into a self-contained **spec** per screen.
 ## The canvas brief *is* the spec
 
 In this workspace the per-screen canvas brief is authored as a **spec** at
-`product-context/specs/SPEC-<area>-<n>.md`, following `specs/_TEMPLATE.md`, carrying a stable `SPEC-`
+`product-context/specs/SPEC-<area>-<n>.md`, following the shipped scaffold
+`design-canvas/templates/spec.tpl.md`, carrying a stable `SPEC-`
 id, and citing its upstream requirement(s). The source toolchain's rule — "the canvas brief is the
 single source of truth for intent" — maps exactly onto the workspace rule: **the spec is the source
 of truth, not the code.** The brief's frame inventory, traceability block, and section body are
@@ -46,7 +47,8 @@ a spec aggregates all upstream, so any change can affect it; report the delta an
 sections. Run the backward-propagation check (below).
 
 **1. Assign the spec id + select screens.** From `screen-inventory.md`, pick screen(s); assign a
-stable `SPEC-<area>-<n>` id (area = functional area). Copy `specs/_TEMPLATE.md`. One spec per screen.
+stable `SPEC-<area>-<n>` id (area = functional area). Copy the co-located scaffold
+`design-canvas/templates/spec.tpl.md` → `product-context/specs/SPEC-<area>-<n>.md`. One spec per screen.
 
 **2. Compose the spec**, pulling from all upstream artefacts. The body keeps the brief's structure
 inside the template:
@@ -155,8 +157,8 @@ register / architecture patch, not in the story AC.
 
 | File | Contains |
 |---|---|
-| `product-context/specs/SPEC-<area>-<n>.md` | one complete spec per screen, following `_TEMPLATE.md`; states/frames as sections — the **leaf** |
-| sprint manifest (per release slice) | the **frozen transitive closure** over the requirement FK graph for a slice — selects the leaf specs, records the register versions closed over, and flags stories lacking EXC/INT/DF analysis as not build-ready (via `scripts/snapshot-slice`, forthcoming) |
+| `product-context/specs/SPEC-<area>-<n>.md` | one complete spec per screen, following `design-canvas/templates/spec.tpl.md`; states/frames as sections — the **leaf** |
+| `product-context/specs/SPRINT-<slice>.md` | the **frozen transitive closure** over the requirement FK graph for a slice — from `design-canvas/templates/sprint-manifest.tpl.md`; selects the leaf specs, records the register versions closed over, and flags stories lacking EXC/INT/DF analysis as not build-ready (walked by hand until `scripts/snapshot-slice` lands) |
 
 ## ClawVault overlay
 

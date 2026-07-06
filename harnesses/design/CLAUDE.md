@@ -27,7 +27,9 @@ that accompany them. Figma is available in this harness.
 
 ## How you work
 
-- Start from `product-context/specs/_TEMPLATE.md`; assign a stable `SPEC-<area>-<n>` ID.
+- Start from the shipped scaffold `.claude/skills/design-canvas/templates/spec.tpl.md`; copy it to
+  `product-context/specs/SPEC-<area>-<n>.md` and assign a stable `SPEC-<area>-<n>` ID. (A per-slice
+  sprint manifest starts from `templates/sprint-manifest.tpl.md`.)
 - Lead with user / customer / citizen outcomes; state accessibility expectations.
 - Write objective, checkable acceptance criteria.
 - Classify every mutating operation for offline: unconditional → queue, refusable → block;
