@@ -16,6 +16,10 @@ made=0
 keep() { mkdir -p "$1"; [ -e "$1/.gitkeep" ] || { : > "$1/.gitkeep"; made=$((made + 1)); }; }
 
 if [ -d "$pc" ]; then
+  # shared, cross-role folders — an intake buffer Discovery triages, and the
+  # ADR home decisions are recorded into (proposed by any role, shared-write).
+  keep "$pc/inbox"
+  keep "$pc/decisions"
   # research (Discovery)
   keep "$pc/research/studies"
   keep "$pc/research/user-models/personas"
