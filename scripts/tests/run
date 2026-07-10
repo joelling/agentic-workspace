@@ -1,0 +1,79 @@
+#!/bin/sh
+# tests/run — regression harness for scripts/graph-compile against the fixture vault.
+#
+# The fixture (scripts/tests/fixture-vault/) exercises every extraction shape in
+# harnesses/base/GRAPH-SCHEMA.md and seeds two error-severity defects in DS-002.md.
+# Checks, on a temp copy (the tracked fixture is never written to):
+#   1. graph.json matches expected-graph.json (generated_at/source_commit normalized)
+#   2. the ClawVault projection matches the legacy clawvault-index output byte-for-byte
+#   3. --check exits non-zero on the seeded defects, zero once they are fixed
+#   4. --index rewrites only between the markers and is idempotent
+# Exits 0 when all pass.
+set -u
+
+script_dir="$(cd "$(dirname "$0")" && pwd)"
+root="$(cd "$script_dir/../.." && pwd)"
+compile="$root/scripts/graph-compile"
+fixture="$script_dir/fixture-vault"
+
+tmp="$(mktemp -d)"
+trap 'rm -rf "$tmp"' EXIT
+cp -R "$fixture" "$tmp/vault"
+
+fail=0
+ok()  { printf '  ok    %s\n' "$1"; }
+bad() { printf '  FAIL  %s\n' "$1"; fail=1; }
+
+# 1. typed graph matches the blessed expectation (volatile fields normalized)
+GRAPH_COMPILE_STAMP=fixture "$compile" --vault "$tmp/vault" >/dev/null
+if python3 - "$tmp/vault/.graph/graph.json" "$script_dir/expected-graph.json" <<'EOF'
+import json, sys
+def norm(p):
+    g = json.load(open(p))
+    g["generated_at"] = g["source_commit"] = None
+    return g
+sys.exit(0 if norm(sys.argv[1]) == norm(sys.argv[2]) else 1)
+EOF
+then ok "graph.json matches expected-graph.json"
+else bad "graph.json diverges from expected-graph.json (diff against scripts/tests/expected-graph.json)"; fi
+
+# 2. ClawVault projection parity with the legacy clawvault-index format
+if diff -q "$tmp/vault/.clawvault/graph-index.json" "$script_dir/expected-clawvault-index.json" >/dev/null; then
+  ok "ClawVault projection byte-identical to legacy clawvault-index output"
+else
+  bad "ClawVault projection diverges from expected-clawvault-index.json"
+fi
+
+# 3. --check fails on the seeded defects, passes once fixed
+if "$compile" --vault "$tmp/vault" --check >/dev/null 2>&1; then
+  bad "--check exited 0 despite seeded error-severity defects"
+else
+  ok "--check exits non-zero on seeded defects"
+fi
+story="$tmp/vault/requirements/stories/DS-002.md"
+sed -i.bak -e 's/per \[BR-01\]$/per [BR-01] [[BR-01]]/' \
+           -e 's/BR-99 \[\[BR-99\]\]/BR-01 [[BR-01]]/' "$story" && rm -f "$story.bak"
+if "$compile" --vault "$tmp/vault" --check >/dev/null 2>&1; then
+  ok "--check exits 0 after the seeded defects are fixed"
+else
+  bad "--check still failing after defects fixed"
+fi
+
+# 4. --index touches only the marked block and is idempotent
+before_pre="$(sed -n '1,/graph:begin/p' "$tmp/vault/INDEX.md")"
+out1="$("$compile" --vault "$tmp/vault" --index)"
+out2="$("$compile" --vault "$tmp/vault" --index)"
+after_pre="$(sed -n '1,/graph:begin/p' "$tmp/vault/INDEX.md")"
+[ "$before_pre" = "$after_pre" ] && ok "--index leaves content outside the markers untouched" \
+                                 || bad "--index modified content outside the markers"
+case "$out2" in
+  *"already fresh"*) ok "--index is idempotent (second run: already fresh)" ;;
+  *) bad "--index second run not idempotent: $out2" ;;
+esac
+
+if [ "$fail" -eq 0 ]; then
+  echo "tests/run: OK — graph-compile matches the fixture expectations"
+  exit 0
+fi
+echo "tests/run: FAILED — see above" >&2
+exit 1

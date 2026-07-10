@@ -1,0 +1,106 @@
+# Graph schema — the typed vocabulary of the product-context knowledge graph
+
+> **What this is.** The product context already *is* a knowledge graph: every stable ID is a
+> node, every reference between artefacts is an edge. This file is the human-readable single
+> source of truth for that vocabulary. Its machine twin is `scripts/graph-schema.json`, which
+> `scripts/graph-compile` loads — and graph-compile is the **only** tool that parses these
+> shapes out of markdown. Nothing else may regex the corpus for structure.
+>
+> **The graph is a cache, never a source.** `graph-compile` writes
+> `product-context/.graph/graph.json` (typed nodes/edges/diagnostics) and the ClawVault
+> projection `.clawvault/graph-index.json`. Both are derived, git-ignored, and regenerated at
+> session start. When the graph and the markdown disagree, **the markdown wins** — the graph is
+> stale; rebuild it.
+
+## Node kinds
+
+| Prefix | Kind | ID pattern | Home (register or directory) | Defined by |
+|---|---|---|---|---|
+| `DS` | story | `DS-NNN` | `requirements/stories/DS-NNN.md` | its own file |
+| `BR` | business-rule | `BR-NN` | `requirements/process-flows/business-rules-register.md` | register heading/row |
+| `EXC` | exception | `EXC-NN` | `requirements/process-flows/exception-register.md` | register heading/row |
+| `INT` | integration | `INT-NN` | `requirements/ia/integration-register.md` | register heading/row |
+| `DF` | data-flow | `DF-NN` | `requirements/ia/data-flows.md` | register heading/row |
+| `NOTIF` | notification | `NOTIF-NN` | `requirements/ia/notifications.md` | register heading/row |
+| `SCR` | screen | `SCR-NNN` | `requirements/ia/screen-inventory.md` | `### SCR-NNN` block |
+| `FLD` | field | `FLD-NN` | `requirements/ia/data-dictionary.md` | `\| FLD-NN \|` row |
+| `PER` | persona | `PER-NN` | `research/user-models/personas/` | its own file |
+| `STU` | study | `STU-NNN` | `research/studies/` | its own folder/file |
+| `RF` | research-finding | `RF-NN` | `design/research/research-findings.md` | register heading/row |
+| `GP` | guiding-principle | `GP-NN` | `design/governance/design-principles.md` | register heading/row |
+| `PA` | pattern | `PA-NN` | `design/governance/` | register heading/row |
+| `SPEC` | spec | `SPEC-<area>-<n>` | `specs/` | its own file |
+| `ADR` | decision | `ADR-<n>` | `decisions/` | its own file |
+
+Every markdown file in the vault is additionally a `document` node (id = path minus `.md`).
+An ID defined by its own file collapses to one node (the entity ID, carrying the path).
+
+**Non-node tokens.** Prefixes in `ignore_prefixes` (`LNT`, `ISO`, `RFC`, `SHA`, `UTF`, `WCAG`,
+`CVE`, `EN`, `SPRINT`) look like IDs but are not graph nodes; anything else ID-shaped and
+unknown raises an `unknown-token` diagnostic instead of silently minting a node kind.
+
+## Edge kinds and their extraction anchors
+
+| Kind | Extraction anchor (in the markdown) | Typical endpoints |
+|---|---|---|
+| `depends-on` | a `**Depends on:**` line | story → integration |
+| `moves-data` | a `**Moves data:**` line | story → data-flow |
+| `renders-on` | a `**Renders on:**` line | story → screen |
+| `constrained-by` | bracketed FK `[BR-NN]` (acceptance-criteria convention) | story → business-rule |
+| `handles-exception` | bracketed FK `[EXC-NN]` (acceptance-criteria convention) | story → exception |
+| `serves` | `**Stories served:**` line inside a `### SCR-NNN` block | screen → story |
+| `collects` | `SCR-NN` appearing on a `\| FLD-NN \|` data-dictionary row | screen → field |
+| `cites` | any `STU-`/`RF-` reference, or a link into `research/` | requirement/spec → research |
+| `supersedes` | `superseded_by` / `merged_into` / `supersedes` retirement pointers | successor → retired |
+| `mentions` | **fallback** — any other ID reference | anything → anything |
+
+`mentions` is deliberate: prose the schema doesn't model degrades to an *untyped* edge, never to
+an invisible one. New conventions can be promoted from `mentions` to a typed kind later without
+losing history.
+
+## The dual-representation rule
+
+Every stable-ID reference appears **twice on the same line**: the plain ID (`DS-017`) is the
+foreign key scripts read; the adjacent `[[DS-017]]` wikilink is the edge Obsidian/ClawVault
+traverse. `graph-compile` records which forms it saw on each edge (`rep: fk | wikilink | both`)
+and raises `fk-without-wikilink` / `wikilink-without-fk` diagnostics when the two drift — the
+first mechanical enforcement this invariant has had.
+
+## Diagnostics
+
+| Code | Meaning |
+|---|---|
+| `dangling-target` | reference to an ID no register or file defines |
+| `fk-without-wikilink` | plain ID with no adjacent `[[wikilink]]` |
+| `wikilink-without-fk` | `[[wikilink]]` with no adjacent plain ID |
+| `unknown-token` | ID-shaped token whose prefix the schema doesn't know |
+| `missing-provenance` | artefact without a `<!-- artifact: … \| mode: … -->` header |
+| `missing-updated` | provenance header without an `updated: YYYY-MM-DD` field |
+| `retired-still-cited` | non-`supersedes` edge pointing at a retired node |
+
+**Severity is directory-scoped** so drafting stays cheap: in `requirements/` and `specs/`
+(canonical registers), the reference-integrity codes (`dangling-target`, `fk-without-wikilink`,
+`wikilink-without-fk`, `unknown-token`) are **errors** — `graph-compile --check` exits non-zero.
+Everywhere else (`research/`, `inbox/`, `decisions/`, `design/`) every finding is advisory.
+
+## Where the outputs live (and why they are git-ignored)
+
+- `product-context/.graph/graph.json` — the typed index (nodes, edges, diagnostics).
+- `product-context/.clawvault/graph-index.json` — untyped projection ClawVault/Obsidian read.
+- Content repos should ignore both: add `.graph/` and `.clawvault/` to
+  `product-context/.gitignore`.
+
+Committing a derived index is how parallel representations rot (the retired `WIKI/` +
+`.backlinks.json` subsystem is this workspace's own precedent). The only *pinned* graphs in git
+are freeze points — `/spec-now`'s `SPRINT-<slice>.md` manifests under `product-context/specs/`.
+
+## Evolving this schema
+
+1. Edit this file and `scripts/graph-schema.json` together; bump `schema_version` on any shape
+   change.
+2. **Alias-deprecate, never remove**: an old token/label stays recognized (mapped to its
+   successor) and raises a migration diagnostic; IDs are never reused (retire-don't-delete).
+3. Propagate with the `workflow-update` skill when a change touches role process chapters or
+   skills; run `scripts/sync-base` after editing base skills.
+4. Downstream readers of `graph.json` are insulated: adding a node/edge kind changes these two
+   files only.
