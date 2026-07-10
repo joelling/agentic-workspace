@@ -1,0 +1,928 @@
+<title>The Agentic Workspace Playbook</title>
+<style>
+/* ============================================================================
+   The Agentic Workspace Playbook — engineering-ledger treatment
+   Palette: blue-biased neutrals · electric-indigo accent (the chain / control
+   plane) · restrained ochre for context-plane callouts. Mono utility face for
+   labels, IDs and code — true to a subject built from scripts and stable IDs.
+   ========================================================================== */
+
+:root {
+  --sans: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+  --mono: ui-monospace, "JetBrains Mono", "SFMono-Regular", "SF Mono", Menlo, Consolas, "Liberation Mono", monospace;
+
+  /* light theme (default) */
+  --paper:      #eef0f4;
+  --card:       #ffffff;
+  --card-2:     #f6f7f9;
+  --ink:        #171a21;
+  --ink-soft:   #454b57;
+  --ink-faint:  #6b7280;
+  --line:       #dcdfe6;
+  --line-soft:  #e7e9ef;
+  --accent:     #3a4ee8;      /* electric indigo — the chain */
+  --accent-ink: #2a3ac2;
+  --accent-wash:#eceefe;
+  --context:    #a9660a;      /* ochre — "your content" / context plane */
+  --context-wash:#f7efe1;
+  --good:       #0f8a5f;
+  --shadow:     0 1px 2px rgba(20,23,33,.05), 0 8px 28px -12px rgba(20,23,33,.14);
+  --shadow-rail:0 0 0 1px var(--line);
+  --maxread:    68ch;
+}
+
+@media (prefers-color-scheme: dark) {
+  :root {
+    --paper:      #0c0e13;
+    --card:       #14171f;
+    --card-2:     #191d27;
+    --ink:        #e7e9ef;
+    --ink-soft:   #b0b6c2;
+    --ink-faint:  #7d8496;
+    --line:       #262b37;
+    --line-soft:  #1e222c;
+    --accent:     #7c8cff;
+    --accent-ink: #97a4ff;
+    --accent-wash:#1a1e33;
+    --context:    #d69a4a;
+    --context-wash:#231c11;
+    --good:       #46c08a;
+    --shadow:     0 1px 2px rgba(0,0,0,.3), 0 12px 34px -14px rgba(0,0,0,.6);
+    --shadow-rail:0 0 0 1px var(--line);
+  }
+}
+/* explicit toggle wins in both directions */
+:root[data-theme="light"] {
+  --paper:#eef0f4; --card:#ffffff; --card-2:#f6f7f9; --ink:#171a21; --ink-soft:#454b57;
+  --ink-faint:#6b7280; --line:#dcdfe6; --line-soft:#e7e9ef; --accent:#3a4ee8; --accent-ink:#2a3ac2;
+  --accent-wash:#eceefe; --context:#a9660a; --context-wash:#f7efe1; --good:#0f8a5f;
+  --shadow:0 1px 2px rgba(20,23,33,.05), 0 8px 28px -12px rgba(20,23,33,.14);
+}
+:root[data-theme="dark"] {
+  --paper:#0c0e13; --card:#14171f; --card-2:#191d27; --ink:#e7e9ef; --ink-soft:#b0b6c2;
+  --ink-faint:#7d8496; --line:#262b37; --line-soft:#1e222c; --accent:#7c8cff; --accent-ink:#97a4ff;
+  --accent-wash:#1a1e33; --context:#d69a4a; --context-wash:#231c11; --good:#46c08a;
+  --shadow:0 1px 2px rgba(0,0,0,.3), 0 12px 34px -14px rgba(0,0,0,.6);
+}
+
+* { box-sizing: border-box; }
+html { scroll-behavior: smooth; }
+@media (prefers-reduced-motion: reduce) { html { scroll-behavior: auto; } }
+
+body { margin: 0; }
+
+.app {
+  background: var(--paper);
+  color: var(--ink);
+  font-family: var(--sans);
+  font-size: 16px;
+  line-height: 1.62;
+  -webkit-font-smoothing: antialiased;
+  display: grid;
+  grid-template-columns: 288px minmax(0, 1fr);
+  min-height: 100vh;
+}
+
+.skip {
+  position: absolute; left: -9999px; top: 0; z-index: 100;
+  background: var(--accent); color: #fff; padding: .6rem 1rem; border-radius: 0 0 8px 0;
+}
+.skip:focus { left: 0; }
+
+/* ---- rail ---------------------------------------------------------------- */
+.rail {
+  position: sticky; top: 0; align-self: start; height: 100vh;
+  background: var(--card);
+  border-right: 1px solid var(--line);
+  display: flex; flex-direction: column;
+  padding: 1.4rem 1rem 1rem;
+  overflow-y: auto;
+}
+.rail-head { display: flex; align-items: center; gap: .7rem; padding: 0 .4rem 1.1rem; }
+.brand-mark {
+  font-family: var(--mono); font-size: 1.1rem; letter-spacing: -2px;
+  color: var(--accent);
+  background: var(--accent-wash);
+  width: 40px; height: 40px; border-radius: 10px;
+  display: grid; place-items: center;
+  box-shadow: inset 0 0 0 1px var(--line);
+}
+.brand-text { display: flex; flex-direction: column; line-height: 1.2; }
+.brand-title { font-weight: 680; font-size: .95rem; letter-spacing: -.01em; }
+.brand-sub {
+  font-family: var(--mono); font-size: .68rem; text-transform: uppercase;
+  letter-spacing: .16em; color: var(--ink-faint); margin-top: .15rem;
+}
+
+.toc { flex: 1; }
+.toc ol { list-style: none; margin: 0; padding: 0; counter-reset: none; }
+.toc li { margin: 1px 0; }
+.toc a {
+  display: grid; grid-template-columns: 2.1rem 1fr; align-items: baseline; gap: .1rem;
+  padding: .42rem .5rem; border-radius: 8px;
+  text-decoration: none; color: var(--ink-soft);
+  border: 1px solid transparent;
+  transition: background .15s, color .15s, border-color .15s;
+}
+.toc a:hover { background: var(--card-2); color: var(--ink); }
+.toc a.active {
+  background: var(--accent-wash); color: var(--accent-ink);
+  border-color: color-mix(in srgb, var(--accent) 30%, transparent);
+}
+.toc-num {
+  font-family: var(--mono); font-size: .74rem; color: var(--ink-faint);
+  font-variant-numeric: tabular-nums;
+}
+.toc a.active .toc-num { color: var(--accent); }
+.toc-title { font-size: .86rem; line-height: 1.35; }
+
+.rail-foot {
+  font-family: var(--mono); font-size: .64rem; color: var(--ink-faint);
+  text-align: center; padding: .9rem .3rem .2rem; margin-top: .6rem;
+  border-top: 1px dashed var(--line); letter-spacing: .02em;
+}
+.rail-foot .arw { color: var(--accent); }
+
+/* ---- main / topbar ------------------------------------------------------- */
+.main { min-width: 0; }
+.topbar {
+  position: sticky; top: 0; z-index: 20;
+  display: flex; align-items: center; justify-content: space-between; gap: 1rem;
+  padding: .7rem clamp(1rem, 4vw, 3rem);
+  background: color-mix(in srgb, var(--paper) 82%, transparent);
+  backdrop-filter: saturate(140%) blur(10px);
+  border-bottom: 1px solid var(--line);
+}
+.chain {
+  display: flex; align-items: center; gap: .5rem; flex-wrap: wrap;
+  font-family: var(--mono); font-size: .68rem; letter-spacing: .08em;
+  text-transform: uppercase; color: var(--ink-faint);
+}
+.chain i { color: var(--accent); font-style: normal; font-size: .6rem; }
+.chain span:last-of-type { color: var(--accent-ink); }
+
+.menu-btn, .theme-btn {
+  font-family: var(--mono); font-size: .72rem; letter-spacing: .04em;
+  color: var(--ink-soft); background: var(--card); cursor: pointer;
+  border: 1px solid var(--line); border-radius: 8px; padding: .4rem .7rem;
+  display: inline-flex; align-items: center; gap: .4rem;
+  transition: border-color .15s, color .15s, background .15s;
+}
+.menu-btn:hover, .theme-btn:hover { border-color: var(--accent); color: var(--accent-ink); }
+.menu-btn { display: none; }
+.theme-ico { color: var(--accent); font-size: .95rem; }
+
+/* ---- content ------------------------------------------------------------- */
+.content {
+  padding: clamp(1.4rem, 4vw, 3.4rem) clamp(1rem, 5vw, 4rem) 4rem;
+  max-width: calc(var(--maxread) + 6rem);
+  margin: 0 auto;
+}
+.chapter { padding-top: 1.2rem; scroll-margin-top: 74px; }
+.chapter + .chapter { margin-top: .5rem; }
+
+h1, h2, h3 { text-wrap: balance; line-height: 1.18; letter-spacing: -.018em; color: var(--ink); }
+h1 {
+  font-size: clamp(1.7rem, 1.1rem + 2.4vw, 2.5rem); font-weight: 720;
+  margin: .3rem 0 1.1rem;
+}
+.chapter > h1 { position: relative; padding-bottom: .7rem; }
+.chapter > h1::after {
+  content: ""; position: absolute; left: 0; bottom: 0; width: 3.2rem; height: 3px;
+  background: var(--accent); border-radius: 3px;
+}
+h2 {
+  font-size: 1.32rem; font-weight: 660; margin: 2.4rem 0 .7rem;
+  padding-top: 1.2rem; border-top: 1px solid var(--line-soft);
+}
+h3 { font-size: 1.05rem; font-weight: 660; margin: 1.6rem 0 .5rem; color: var(--ink); }
+
+p { margin: 0 0 1rem; max-width: var(--maxread); color: var(--ink-soft); }
+p, li { overflow-wrap: break-word; }
+strong { color: var(--ink); font-weight: 660; }
+em { color: var(--ink); }
+
+a { color: var(--accent-ink); text-decoration: none; border-bottom: 1px solid color-mix(in srgb, var(--accent) 34%, transparent); }
+a:hover { border-bottom-color: var(--accent); }
+:focus-visible { outline: 2px solid var(--accent); outline-offset: 3px; border-radius: 3px; }
+
+ul, ol { max-width: var(--maxread); margin: 0 0 1rem; padding-left: 1.3rem; color: var(--ink-soft); }
+li { margin: .32rem 0; }
+li > ul { margin-top: .3rem; margin-bottom: .2rem; }
+ol { list-style: none; counter-reset: item; padding-left: 0; }
+ol > li {
+  counter-increment: item; position: relative; padding-left: 2.1rem; margin: .5rem 0;
+}
+ol > li::before {
+  content: counter(item, decimal-leading-zero); position: absolute; left: 0; top: .05rem;
+  font-family: var(--mono); font-size: .74rem; color: var(--accent);
+  font-variant-numeric: tabular-nums;
+  background: var(--accent-wash); border-radius: 5px; padding: .05rem .35rem;
+  box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--accent) 22%, transparent);
+}
+ul { list-style: none; padding-left: 1.25rem; }
+ul > li { position: relative; }
+ul > li::before {
+  content: "▪"; position: absolute; left: -1.15rem; top: -.02rem;
+  color: var(--accent); font-size: .7rem;
+}
+ul > li > ul > li::before { content: "–"; color: var(--ink-faint); }
+
+/* inline code + citations */
+code {
+  font-family: var(--mono); font-size: .84em;
+  background: var(--card-2); color: var(--ink);
+  padding: .1rem .38rem; border-radius: 5px;
+  border: 1px solid var(--line-soft);
+  overflow-wrap: anywhere;
+}
+code.cite {
+  background: transparent; border: none; color: var(--ink-faint);
+  padding: 0; font-size: .82em;
+}
+code.cite::before { content: "⌁ "; color: var(--accent); opacity: .8; }
+
+/* code blocks / ASCII diagrams */
+pre {
+  background: var(--card); color: var(--ink);
+  border: 1px solid var(--line); border-radius: 12px;
+  padding: 1rem 1.15rem; margin: 1.2rem 0; overflow-x: auto;
+  box-shadow: var(--shadow);
+  position: relative;
+}
+pre::before {
+  content: ""; position: absolute; left: 0; top: 0; bottom: 0; width: 3px;
+  background: var(--accent); border-radius: 12px 0 0 12px;
+}
+pre code {
+  background: none; border: none; padding: 0; font-size: .82rem; line-height: 1.6;
+  color: var(--ink-soft); white-space: pre; display: block;
+}
+
+/* blockquotes = citations from the source files */
+blockquote {
+  margin: 1.3rem 0; padding: .9rem 1.15rem;
+  background: var(--card-2); border-radius: 10px;
+  border: 1px solid var(--line-soft); border-left: 3px solid var(--accent);
+}
+blockquote p { margin: 0; color: var(--ink); font-size: .97rem; }
+blockquote footer {
+  margin-top: .55rem; font-family: var(--mono); font-size: .72rem;
+  color: var(--ink-faint); letter-spacing: .01em;
+}
+blockquote footer code.cite { color: var(--accent-ink); }
+
+/* tables */
+.tablewrap {
+  overflow-x: auto; margin: 1.3rem 0;
+  border: 1px solid var(--line); border-radius: 12px;
+  box-shadow: var(--shadow); background: var(--card);
+}
+table { border-collapse: collapse; width: 100%; font-size: .87rem; min-width: 32rem; }
+thead th {
+  text-align: left; font-family: var(--mono); font-size: .68rem; text-transform: uppercase;
+  letter-spacing: .08em; color: var(--ink-faint); font-weight: 600;
+  padding: .7rem .9rem; background: var(--card-2);
+  border-bottom: 1px solid var(--line); white-space: nowrap;
+}
+tbody td { padding: .6rem .9rem; border-bottom: 1px solid var(--line-soft); color: var(--ink-soft); vertical-align: top; }
+tbody tr:last-child td { border-bottom: none; }
+tbody tr:hover { background: color-mix(in srgb, var(--accent) 4%, transparent); }
+td strong { color: var(--ink); }
+
+hr { border: none; border-top: 1px solid var(--line); margin: 2.6rem 0; }
+
+.pagefoot { margin-top: 3rem; padding-top: 1.4rem; border-top: 1px solid var(--line); }
+.pagefoot p { font-size: .85rem; color: var(--ink-faint); max-width: var(--maxread); }
+
+.rail-scrim { display: none; }
+
+/* ---- responsive ---------------------------------------------------------- */
+@media (max-width: 880px) {
+  .app { grid-template-columns: 1fr; }
+  .rail {
+    position: fixed; left: 0; top: 0; z-index: 60; width: 284px; height: 100vh;
+    transform: translateX(-102%); transition: transform .24s ease;
+    box-shadow: 0 0 40px rgba(0,0,0,.3);
+  }
+  .app.nav-open .rail { transform: translateX(0); }
+  .menu-btn { display: inline-flex; }
+  .chain { display: none; }
+  .rail-scrim {
+    display: block; position: fixed; inset: 0; z-index: 55; background: rgba(0,0,0,.42);
+    opacity: 0; pointer-events: none; transition: opacity .24s;
+  }
+  .app.nav-open ~ .rail-scrim { opacity: 1; pointer-events: auto; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .rail, .rail-scrim { transition: none; }
+}
+
+</style>
+
+<a class="skip" href="#ch00">Skip to content</a>
+
+<div class="app" id="top">
+  <aside class="rail">
+    <div class="rail-head">
+      <div class="brand-mark" aria-hidden="true">◆◆</div>
+      <div class="brand-text">
+        <span class="brand-title">Agentic Workspace</span>
+        <span class="brand-sub">The Playbook</span>
+      </div>
+    </div>
+    <nav class="toc" aria-label="Chapters">
+      <ol>
+        <li><a href="#ch00" data-target="ch00"><span class="toc-num">·</span><span class="toc-title">The Agentic Workspace Playbook</span></a></li>
+<li><a href="#ch01" data-target="ch01"><span class="toc-num">1</span><span class="toc-title">What the Agentic Workspace Is</span></a></li>
+<li><a href="#ch02" data-target="ch02"><span class="toc-num">2</span><span class="toc-title">Why It&#x27;s Built This Way</span></a></li>
+<li><a href="#ch03" data-target="ch03"><span class="toc-num">3</span><span class="toc-title">Architecture Deep-Dive</span></a></li>
+<li><a href="#ch04" data-target="ch04"><span class="toc-num">4</span><span class="toc-title">Getting Started (Onboarding)</span></a></li>
+<li><a href="#ch05" data-target="ch05"><span class="toc-num">5</span><span class="toc-title">The Four Harnesses in Depth</span></a></li>
+<li><a href="#ch06" data-target="ch06"><span class="toc-num">6</span><span class="toc-title">The Embedded Design Method</span></a></li>
+<li><a href="#ch07" data-target="ch07"><span class="toc-num">7</span><span class="toc-title">Operating It Day-to-Day</span></a></li>
+<li><a href="#ch08" data-target="ch08"><span class="toc-num">8</span><span class="toc-title">When to Use What (Decision Guide)</span></a></li>
+<li><a href="#ch09" data-target="ch09"><span class="toc-num">9</span><span class="toc-title">Operating &amp; Management Playbook</span></a></li>
+<li><a href="#ch10" data-target="ch10"><span class="toc-num">10</span><span class="toc-title">Contributing &amp; Extending</span></a></li>
+<li><a href="#ch11" data-target="ch11"><span class="toc-num">11</span><span class="toc-title">Reference &amp; Glossary</span></a></li>
+      </ol>
+    </nav>
+    <div class="rail-foot">
+      research&nbsp;<span class="arw">→</span>&nbsp;requirement&nbsp;<span class="arw">→</span>&nbsp;spec&nbsp;<span class="arw">→</span>&nbsp;code
+    </div>
+  </aside>
+
+  <div class="main">
+    <header class="topbar">
+      <button class="menu-btn" id="menuBtn" aria-label="Toggle chapters">≡ Chapters</button>
+      <div class="chain" aria-hidden="true">
+        <span>Discovery</span><i>◇</i><span>Definition</span><i>◇</i><span>Design</span><i>◆</i><span>Develop</span>
+      </div>
+      <button class="theme-btn" id="themeBtn" aria-label="Toggle light or dark theme">
+        <span class="theme-ico">◐</span><span class="theme-label">Theme</span>
+      </button>
+    </header>
+
+    <main class="content">
+      <section id="ch00" class="chapter">
+<h1>The Agentic Workspace Playbook</h1>
+<blockquote><p>A product-enablement, onboarding, and operating guide for the Agentic Workspace — the forkable framework for running a CLI coding agent coherently across a product's whole lifecycle. This playbook goes deeper than the <code class="cite"><code>README.md</code></code>: it explains <strong>what</strong> the workspace is, <strong>why</strong> it is architected the way it is, <strong>how</strong> to use it, and <strong>when</strong> to reach for which role, mode, and script.</p></blockquote>
+<p>The <code>README.md</code> is the two-minute pitch and the quick-start card. This playbook is the manual you read once to build a real mental model, then keep open as a reference. Nothing here is invented — every claim traces to a file already in the repo, cited inline, the same way the framework asks its own artefacts to trace to their sources.</p>
+<hr>
+<h2>Who this is for</h2>
+<div class="tablewrap"><table><thead><tr><th>You are…</th><th>Start here</th><th>Then read</th></tr></thead><tbody><tr><td><strong>New to the workspace</strong> — want to understand it and get running</td><td><a href="#ch01">01 What it is</a> → <a href="#ch04">04 Onboarding</a></td><td><a href="#ch05">05 Roles</a>, <a href="#ch07">07 Daily use</a></td></tr><tr><td><strong>A practitioner</strong> — using it to do research/design/build work</td><td><a href="#ch08">08 When to use what</a></td><td><a href="#ch05">05 Roles</a>, <a href="#ch06">06 Method</a>, <a href="#ch07">07 Daily use</a></td></tr><tr><td><strong>A lead / operator</strong> — managing a team, a corpus, quality</td><td><a href="#ch09">09 Operating &amp; management</a></td><td><a href="#ch02">02 Why</a>, <a href="#ch03">03 Architecture</a></td></tr><tr><td><strong>A contributor</strong> — improving the framework itself</td><td><a href="#ch10">10 Contributing &amp; extending</a></td><td><a href="#ch03">03 Architecture</a>, <a href="#ch06">06 Method</a></td></tr><tr><td><strong>In a hurry</strong> — need one fact</td><td><a href="#ch11">11 Reference &amp; glossary</a></td><td>—</td></tr></tbody></table></div>
+<hr>
+<h2>Chapter map</h2>
+<ol><li><strong><a href="#ch01">What it is</a></strong> — the mental model: a framework, not an app; the two-plane split; fork the framework, bring your own content; the double diamond.</li><li><strong><a href="#ch02">Why it's built this way</a></strong> — the problem of ungrounded agent output, and the design theses that answer it (traceability, asymmetric write-scope, reference-don't-mirror, human-in-the-loop). The lineage of the method.</li><li><strong><a href="#ch03">Architecture deep-dive</a></strong> — repos, composition by symlink + <code>@</code>-import, write-scope enforced in permissions, MCP wiring, the audit hook, the compiled knowledge-graph layer, the ID grammar, and the sprint-closure walker.</li><li><strong><a href="#ch04">Getting started (onboarding)</a></strong> — the end-to-end first run, the "just looking" path, a first-session walkthrough, and troubleshooting.</li><li><strong><a href="#ch05">The four harnesses in depth</a></strong> — Discovery, Definition, Design, Develop: identity, scope, modes, gates, and where each writes.</li><li><strong><a href="#ch06">The embedded design method</a></strong> — skills-as-modes, the artefact chain, the registers and foreign keys, the Develop loop, and the Figma bridge.</li><li><strong><a href="#ch07">Operating it day-to-day</a></strong> — switching roles, invoking skills, the slash commands, the maintenance scripts, commits, and the two human gates.</li><li><strong><a href="#ch08">When to use what</a></strong> — a decision guide: pick the role, pick the mode, and pass the routing gates.</li><li><strong><a href="#ch09">Operating &amp; management playbook</a></strong> — running the workspace for a team: health checks, readiness gates, sprint snapshots, governance, secrets, and quality.</li><li><strong><a href="#ch10">Contributing &amp; extending</a></strong> — improving harnesses, propagating process changes, and adapting to other agents.</li><li><strong><a href="#ch11">Reference &amp; glossary</a></strong> — IDs, registers, scripts, skills, file map, anti-patterns, and FAQ.</li></ol>
+<hr>
+<h2>How this playbook relates to the rest of the repo</h2>
+<ul><li>The <strong><code class="cite"><code>README.md</code></code></strong> is the entry point and quick start.</li><li>The framework-root <strong><code class="cite"><code>ARCHITECTURE.md</code></code></strong> is a plain-language explainer of the workspace's design decisions — the two planes, the compiled knowledge graph, and how it grows. This playbook goes wider (onboarding, roles, operating); <code>ARCHITECTURE.md</code> goes deep on the <em>why</em> of the structure.</li><li>The per-role <strong><code>process/00-overview.md</code></strong> files (e.g. <code class="cite"><code>harnesses/design/process/00-overview.md</code></code>) are the authoritative <strong>method indices</strong> — the single source of truth (SSOT) for each role's modes, gates, and output paths. This playbook summarises and connects them; where they disagree, the <code>process/</code> chapters win, and are changed only through the <code>workflow-update</code> skill.</li><li>The <strong><code>SKILL.md</code></strong> files under each <code>harnesses/&lt;role&gt;/.claude/skills/</code> are the operational instructions the agent actually loads. This playbook tells you <em>which</em> to reach for and <em>why</em>; the SKILL files tell the agent <em>how</em>.</li></ul>
+<blockquote><p>Reading convention: <strong>role</strong> means one of the four harnesses (Discovery/Definition/Design/Develop); <strong>mode</strong> means a skill invoked by natural language; <strong>script</strong> means a <code>scripts/*</code> command you run in the shell.</p></blockquote>
+</section><section id="ch01" class="chapter">
+<h1>1 · What the Agentic Workspace Is</h1>
+<h2>In one sentence</h2>
+<p>The Agentic Workspace is a <strong>forkable workspace for running a CLI coding agent (e.g. Claude Code) coherently across a product's whole lifecycle — Discovery → Definition → Design → Develop — with role-scoped guardrails and a traceable chain from research to shipped code</strong> (<code class="cite"><code>README.md</code></code>:1–5).</p>
+<h2>The most important mental shift: it is a framework, not an app</h2>
+<p>The single most common misunderstanding is to treat this repo as an application. It is not. The base house rules open by naming exactly what you are operating in:</p>
+<blockquote><p>"A <strong>workspace</strong>, not a single app. The <strong>root is the framework git repo</strong> — the forkable template</p><footer>— and it tracks <code>harnesses/*</code> (control plane) and <code>scripts/</code>."</footer><footer>— <code class="cite"><code>harnesses/base/CLAUDE.md</code></code></footer></blockquote>
+<p>There is no server to start, no build to run, no <code>package.json</code>. The whole product is <strong>Markdown instruction files + POSIX <code>sh</code> scripts + JSON/YAML config</strong>. What it produces is not compiled output — it is <em>disciplined agent behaviour</em>. You "run" it by activating a role and then launching your CLI agent from the workspace root.</p>
+<h2>The two planes</h2>
+<p>The architecture rests on one idea: separate <strong>how the agent behaves</strong> from <strong>what it works on</strong>.</p>
+<ul><li><strong>Control plane — the harnesses</strong> (this repo). Role-specific operating environments that govern <em>how</em> the agent behaves: its instructions, sub-agents, commands, hooks, permissions, and MCP wiring. These are <strong>shared</strong> — you fork them and send improvements back upstream.</li><li><strong>Context plane — your content</strong> (your repos). <em>What</em> the agent reads and produces: <code>product-context</code> (your knowledge base / source of intent) and <code>product-codebase</code> (your code). These are <strong>yours</strong> — you bring your own and link them in. (<code class="cite"><code>README.md</code></code>:7–14)</li></ul>
+<pre><code>          CONTROL PLANE (shared, forked)          CONTEXT PLANE (yours, git-ignored)
+        ┌──────────────────────────────┐       ┌──────────────────────────────────┐
+        │  harnesses/  +  scripts/      │  ───▶ │  product-context/  (knowledge)   │
+        │  the framework you fork       │       │  product-codebase/ (code)        │
+        └──────────────────────────────┘       └──────────────────────────────────┘
+             HOW the agent behaves                    WHAT it reads &amp; produces</code></pre>
+<p>The governing rule, stated as a banner in the README:</p>
+<blockquote><p><strong>You fork the framework; you bring your own content.</strong> No single harness writes freely to both the knowledge base and the codebase — that asymmetry keeps the chain <em>research → requirement → spec → code</em> traceable. (<code class="cite"><code>README.md</code></code>:16–18)</p></blockquote>
+<p>Why this matters is the subject of <a href="#ch02">Chapter 2</a>; how it is enforced is <a href="#ch03">Chapter 3</a>. For now, hold the shape: <strong>framework you share, content you own, and a deliberate wall between them.</strong></p>
+<h2>The double diamond: four roles</h2>
+<p>The lifecycle is modelled as a <strong>double diamond</strong> — diverge then converge on the <em>problem</em>, then diverge then converge on the <em>solution</em>. Each half-diamond is a <strong>role</strong> (a "harness"):</p>
+<div class="tablewrap"><table><thead><tr><th>Role</th><th>Diamond</th><th>Writes to</th><th>Reads</th><th>MCP</th></tr></thead><tbody><tr><td><strong>Discovery</strong></td><td>Problem · diverge</td><td><code>product-context/research/</code></td><td>everything (read-only)</td><td>GitHub</td></tr><tr><td><strong>Definition</strong></td><td>Problem · converge</td><td><code>product-context/requirements/</code></td><td>research</td><td>GitHub</td></tr><tr><td><strong>Design</strong></td><td>Solution · diverge→converge</td><td><code>product-context/specs/</code> · <code>design/</code></td><td>requirements, research</td><td>GitHub, Figma</td></tr><tr><td><strong>Develop</strong></td><td>Solution · converge</td><td><code>product-codebase/</code></td><td>specs (context read-only)</td><td>GitHub</td></tr></tbody></table></div>
+<p>— <code class="cite"><code>README.md</code></code>:82–90</p>
+<p>Read the "Writes to" column top-to-bottom: <strong>write-scope shifts left-to-right, from the knowledge base toward the codebase.</strong> You occupy one role at a time and switch with a single command (<code>scripts/harness use &lt;role&gt;</code>). Each role reads broadly but writes narrowly — a Discovery agent can read the whole corpus but may only <em>write</em> research; a Develop agent may only write code.</p>
+<h2>What it ships with</h2>
+<p>Even before you bring any content, the forked repo is a fully worked example:</p>
+<ul><li><strong>Five harnesses</strong> — <code>base</code> (shared machinery every role inherits) plus the four roles.</li><li><strong>~50 skills</strong> — the embedded design-craft method, invoked by natural language (see <a href="#ch06">Chapter 6</a>).</li><li><strong>A dozen scripts</strong> — role switching, health checks, content bootstrap, and corpus maintenance (see <a href="#ch07">Chapter 7</a>).</li></ul>
+<blockquote><p>"New to it and just want to look around? The shipped <code>harnesses/</code> are fully populated, so you can read the roles and scripts before bringing any content." (<code class="cite"><code>README.md</code></code>:75–76)</p></blockquote>
+<h2>What it is <em>not</em></h2>
+<ul><li><strong>Not an application</strong> — no runtime, no deploy target of its own; your code lives in <code>product-codebase</code>.</li><li><strong>Not a content store</strong> — your research/specs/code never live in this repo; they are separate, git-ignored repos brought in at runtime.</li><li><strong>Not a single mega-prompt</strong> — behaviour is composed from small, role-scoped files at activation time (Chapter 3), not one monolithic instruction blob.</li><li><strong>Not agent-locked</strong> — the Claude Code adapter lives in <code>.claude/</code> + <code>CLAUDE.md</code>, but each role's responsibilities are also stated agent-neutrally in a <code>ROLE.md</code>, so another agent could adapt to the same roles (<code class="cite"><code>harnesses/base/ROLE.md</code></code>:3–6).</li></ul>
+<hr>
+</section><section id="ch02" class="chapter">
+<h1>2 · Why It's Built This Way</h1>
+<p>Every unusual decision in this workspace is an answer to one problem. This chapter states the problem, then walks each design thesis and the mechanism that delivers it. If you only read one chapter to understand the <em>philosophy</em>, read this one.</p>
+<h2>The problem: epistemic debt</h2>
+<p>A capable coding agent, left unconstrained across a whole product lifecycle, will happily invent a requirement to justify a spec, rewrite a spec to match code it already wrote, or copy a value into prose where it promptly rots. The result is <strong>decisions everyone relies on but no one can trace</strong> — what the Design harness calls <em>epistemic debt</em>:</p>
+<blockquote><p>"Ungrounded specs are how a team accumulates epistemic debt — decisions everyone relies on but no one can trace." — <code class="cite"><code>harnesses/design/CLAUDE.md</code></code></p></blockquote>
+<p>The workspace exists to make that debt structurally hard to take on. Its answer is a single invariant — an <strong>enforced chain</strong> — plus a set of supporting rules.</p>
+<h2>The core invariant: research → requirement → spec → code</h2>
+<p>Every artefact must trace to the one upstream of it, and no link may be forged by invention:</p>
+<blockquote><p>"Ground every output in something traceable. Do not infer a requirement you cannot trace to research; do not write a spec you cannot trace to a requirement; do not write code you cannot trace to a spec. If the grounding does not exist, <strong>flag the gap</strong> — do not invent it to fill a hole." — <code class="cite"><code>harnesses/base/CLAUDE.md</code></code></p></blockquote>
+<p>"Flag the gap, don't invent it" is the load-bearing sentence of the entire framework. Everything below is machinery to keep that sentence true.</p>
+<h2>The design theses</h2>
+<h3>Thesis 1 — Asymmetric write-scope keeps the chain honest</h3>
+<p>If one agent could write both the knowledge base and the codebase, it could quietly close any gap by editing whichever end was convenient. So write-scope is <strong>split by role and shifted left-to-right</strong>: Discovery writes only research, Definition only requirements, Design only specs/design, Develop only code. Reading is broad; writing is narrow.</p>
+<blockquote><p>"Each role may write only to its designated target(s). Reading the product context is broad; writing it is narrow and role-scoped. If you need to write somewhere your role can't, that is a signal to <strong>switch roles</strong> — not to widen your own scope." — <code class="cite"><code>harnesses/base/CLAUDE.md</code></code></p></blockquote>
+<p>The sharpest edge of this is the <strong>asymmetry rule</strong> in Develop: code can be written, but the spec that governs it cannot.</p>
+<blockquote><p>"If a spec is wrong, switch to the Design harness to amend it — do not diverge silently in code. The spec is the source of truth; implementation that quietly contradicts it breaks traceability. Amending the spec creates a traceable change; diverging in code hides one." — <code class="cite"><code>harnesses/develop/CLAUDE.md</code></code></p></blockquote>
+<p><strong>Why not just prompt the agent to behave?</strong> Because a prompt is a hope. Here the scope is a mechanical guarantee — enforced in each harness's <code>.claude/settings.json</code> deny-lists (Chapter 3), so the wall holds even when the model would rather cut through it.</p>
+<h3>Thesis 2 — Reference the richer SSOT; never mirror it</h3>
+<p>A fact copied into Markdown is a fact that will drift. So the workspace forbids duplicating any source of truth a more capable tool already owns:</p>
+<blockquote><p>"<strong>Reference the richer SSOT; never mirror it.</strong> … Token values live in code; UI definition lives in Figma (layout, visual language, component structure). The markdown <em>points</em> to that source … and keeps only what the tool cannot hold: intent, rationale, behaviour, acceptance criteria, traceability. Reference not copy, retire not duplicate." — <code class="cite"><code>harnesses/base/CLAUDE.md</code></code></p></blockquote>
+<p>This is why specs are <strong>thin, Figma-referencing contracts</strong>: the spec names the frame and file id, and holds only behaviour, states, accessibility, and acceptance criteria inline. Each fact has exactly one home — code, Figma, or a register — and everything else points at it.</p>
+<p>The same thesis governs the <strong>knowledge graph</strong>: rather than store the corpus's relationships in a separate database (a second copy that would need syncing forever), the workspace <em>compiles</em> them from the markdown into a derived, git-ignored index — <strong>the graph is a cache, never a source; when the graph and the markdown disagree, the markdown wins</strong> (<code class="cite"><code>harnesses/base/CLAUDE.md</code></code>, <code class="cite"><code>ARCHITECTURE.md</code></code>). The workspace has the scar of a retired parallel wiki index to prove why: two representations of the same knowledge always drift (<a href="#ch03">Chapter 3</a>).</p>
+<h3>Thesis 3 — Retire, don't delete; make staleness visible</h3>
+<p>Traceability is worthless if links silently vanish. Two rules protect the graph over time:</p>
+<ul><li><strong>Retire, don't delete</strong> — an artefact with incoming references is marked retired (via frontmatter <code>status:</code>, a <code>[retired]</code> heading, or a registry row), never deleted, never ID-reused.</li><li><strong>Staleness is visible</strong> — every output carries a provenance header <code>&lt;!-- artifact: … | mode: … | updated: … | evidence: …@vN --&gt;</code>; re-processing updates the delta. (<code class="cite"><code>harnesses/base/CLAUDE.md</code></code>)</li></ul>
+<p>Together they mean a reader can always see how fresh an artefact is and follow every pointer to something that still exists. (The <code>scripts/sync-status</code> and <code>scripts/sync-retirement</code> passes check exactly these.)</p>
+<h3>Thesis 4 — Stable IDs and foreign keys, not copied text</h3>
+<p>Cross-cutting concerns (business rules, exceptions, integrations, data-flows) attach to the UI-agnostic story spine <strong>by foreign key</strong>, resolved by reading the owning file — never by copying its text:</p>
+<blockquote><p>"Cross-cutting concerns attach by reference, not copy. They live in <strong>registers</strong> (<code>BR</code> rules, <code>EXC</code> exceptions, <code>INT</code> integrations, <code>DF</code> data-flows …) and hang off the UI-agnostic story spine by <strong>foreign key</strong> — reference not copy, retire not delete, <code>[[wikilink]]</code> overlay." — <code class="cite"><code>harnesses/base/CLAUDE.md</code></code></p></blockquote>
+<p>This is what lets a "sprint" be computed as a <em>graph walk that audits its own coverage</em> rather than a hand-picked list (see <code>snapshot-slice</code> in <a href="#ch03">Chapter 3</a>).</p>
+<h3>Thesis 5 — Humans hold the two irreversible gates</h3>
+<p>The agent does a great deal, but two decisions always return to a person:</p>
+<blockquote><p>"Two decisions always return to a human: <strong>spec approval</strong> (a new/changed spec becomes a contract only after review) and <strong>merge approval</strong> (code PRs are human-merged; the agent never self-merges to a protected branch)." — <code class="cite"><code>harnesses/base/ROLE.md</code></code></p></blockquote>
+<p>A spec is a <em>contract</em>; code merged to a protected branch is <em>shipped</em>. Both are expensive to unwind, so both are gated by a human. The agent proposes; the human ratifies.</p>
+<h3>Thesis 6 — Agent-neutral core, thin adapters</h3>
+<p>The role responsibilities are written twice: once agent-neutrally in <code>ROLE.md</code>, once as a Claude Code adapter in <code>.claude/</code> + <code>CLAUDE.md</code>. The neutral file deliberately keeps agent-specific syntax out so a different agent (say, one reading an <code>AGENTS.md</code>) could reference the same role definitions (<code class="cite"><code>harnesses/base/ROLE.md</code></code>:3–6). The method is not locked to one vendor's CLI.</p>
+<h3>Thesis 7 — Clarify and surface consequences, always paired with a recommendation</h3>
+<p>Grounding guards <em>where facts come from</em>; this rule guards <em>the blast radius of acting on them</em>:</p>
+<blockquote><p>"Before acting, flag missing info, conflicts, and any <strong>new consequence</strong> a decision creates — always <strong>paired with a recommendation</strong>, never a bare question. When a decision spawns a new edge or consequence, <strong>name it</strong> rather than silently implementing." — <code class="cite"><code>harnesses/base/CLAUDE.md</code></code></p></blockquote>
+<p>The agent is not a silent executor and not a passive question-asker; it names consequences and recommends a default.</p>
+<h2>Where the method came from (lineage)</h2>
+<p>The design method is not improvised — it was <strong>ported</strong>, file by file, from a predecessor repo (<code>design-process-harness-v3</code>) into this two-plane workspace. The port is documented in <code class="cite"><code>harnesses/PORT-AUDIT.md</code></code>, which records every source file's disposition (<strong>port-as-is / port-and-adapt / retire</strong>) with a rationale, the de-branding conventions applied, and the outcomes of four independent read-only audits — structural conformance, gap/coverage, write-scope isolation, and de-branding — all reported <strong>PASS</strong>. That ledger is the closest thing to a strategy document: it shows the current shape is a deliberate refactor of an older monolith into role-scoped, forkable, traceable planes.</p>
+<h2>The payoff</h2>
+<p>Put the theses together and you get a workspace where:</p>
+<ul><li>every artefact can name its upstream, or is flagged as a gap;</li><li>no value lives in two places to drift apart;</li><li>nothing with references disappears, and everything shows its age;</li><li>a release slice can be <em>computed</em> and its coverage <em>audited</em>, not guessed;</li><li>and the two decisions that are expensive to reverse always pass through a human.</li></ul>
+<p>That is the whole point: <strong>speed of an agent, with the auditability of a disciplined team.</strong></p>
+<hr>
+</section><section id="ch03" class="chapter">
+<h1>3 · Architecture Deep-Dive</h1>
+<p>This chapter explains the machinery: how three repos stay isolated, how a role is composed at activation, how write-scope is enforced, how the corpus becomes a graph, and how a sprint is computed. It is the "how the theses in <a href="#ch02">Chapter 2</a> are actually delivered" chapter.</p>
+<h2>Topology: three repos, one wall</h2>
+<pre><code>agentic-workspace/              ← THIS repo (the shared framework you fork)
+├── harnesses/                  ← control plane — edit &amp; PR back upstream
+│   ├── base/                   ← shared machinery + cross-cutting skills every role inherits
+│   ├── discovery/ definition/ design/ develop/   ← each: CLAUDE.md · ROLE.md · process/ · .claude/skills/
+├── scripts/                    ← harness · doctor · bootstrap · sync-base · sync-* · graph-compile · snapshot-slice
+├── workspace.manifest.yaml     ← template; copy → .local and point at YOUR repos
+├── CLAUDE.root.template.md     ← how the root context is composed on each switch
+├── .env.example  ·  README.md
+│   ── git-ignored, yours, brought in at runtime ──
+├── product-context/            ← YOUR knowledge base (research → requirements → specs)
+└── product-codebase/           ← YOUR code</code></pre>
+<p>— <code class="cite"><code>README.md</code></code>:155–167</p>
+<p><strong>Three repos may be present</strong>: the framework root, <code>product-context</code>, and <code>product-codebase</code>. The base rules call repo confusion "the most dangerous mistake" and give three hard rules:</p>
+<ul><li>Operate on one repo at a time with <code>git -C &lt;path&gt;</code> or by <code>cd</code>-ing into it.</li><li><strong>Never</strong> run <code>git init</code> anywhere — the root is already the framework repo, harnesses are folders within it, and content repos are <em>cloned</em>, never initialised.</li><li>Never stage or commit across repo boundaries in a single commit. (<code class="cite"><code>harnesses/base/CLAUDE.md</code></code>)</li></ul>
+<p><code>scripts/doctor</code> actively hunts for violations of this — see <em>Invariants</em> below.</p>
+<h2>Composition: how a role is activated ("Pattern A")</h2>
+<p>Role switching is not a build step; it is symlinks plus a text substitution. <code>scripts/harness use &lt;role&gt;</code> does exactly four things (<code class="cite"><code>scripts/harness</code></code>:37–66):</p>
+<ol><li>Symlink <code>harnesses/&lt;role&gt;/.claude</code> → root <code>.claude</code>.</li><li>Symlink <code>harnesses/&lt;role&gt;/.mcp.json</code> → root <code>.mcp.json</code>.</li><li>Regenerate the root <code>CLAUDE.md</code> from <code>CLAUDE.root.template.md</code> (via <code>sed "s/__ROLE__/$role/g"</code>).</li><li>Write the active role name to <code>.harness</code>.</li></ol>
+<p>The composed <code>CLAUDE.md</code> is built from <code>@</code>-imports in a fixed order (<code class="cite"><code>CLAUDE.root.template.md</code></code>:10–13):</p>
+<pre><code>@harnesses/base/CLAUDE.md          ← base house rules (first, so roles override)
+@harnesses/__ROLE__/CLAUDE.md      ← the active role brain (the delta)
+@product-context/INDEX.md          ← the knowledge-base map
+@product-codebase/CLAUDE.md        ← codebase conventions</code></pre>
+<p>So the agent boots as: <strong>base rules → role delta → knowledge map → code conventions</strong>. Composition is O(1) and reversible — switch roles any time; nothing is merged or rebuilt.</p>
+<pre><code>  scripts/harness use design
+        │
+        ├── ln -sfn harnesses/design/.claude    →  ./.claude       (skills, agents, commands, hooks, settings)
+        ├── ln -sfn harnesses/design/.mcp.json  →  ./.mcp.json      (this role's MCP servers)
+        ├── sed __ROLE__→design  CLAUDE.root.template.md  →  ./CLAUDE.md
+        └── echo design &gt; ./.harness</code></pre>
+<p><code>scripts/harness status</code> prints the active role and the resolved symlink targets; <code>scripts/harness list</code> prints the four roles.</p>
+<h3>Base is canonical; roles carry copies</h3>
+<p>Because activation symlinks <strong>only the active role's</strong> <code>.claude</code>, anything that must be available in every role has to physically exist in every role. That is why the three cross-cutting skills (<code>design-lint</code>, <code>design-query</code>, <code>workflow-update</code>) and the shared <code>/commit</code> command are <strong>copied</strong> into each role by <code class="cite"><code>scripts/sync-base</code></code> — the same pattern as the inherited audit hook. <code>sync-base</code> is idempotent: it refreshes the copies and leaves role-specific files untouched. This is a deliberate duplication trade-off in exchange for the single-symlink model.</p>
+<h2>Write-scope enforced at the permission layer</h2>
+<p>The traceability wall from <a href="#ch02">Chapter 2</a> is not a convention — it is deny-lists in each harness's <code>.claude/settings.json</code>. The Design harness, for example, allows writes to <code>specs/</code> and <code>design/</code> and <strong>denies</strong> everything else, including all of <code>product-codebase/</code> (<code class="cite"><code>harnesses/design/.claude/settings.json</code></code>):</p>
+<pre><code>"allow": [ "Write(product-context/specs/**)", "Edit(product-context/specs/**)",
+           "Write(product-context/design/**)", "Edit(product-context/design/**)" ],
+"deny":  [ "Read(.env)", "Read(**/.env)", "Read(.audit/**)",
+           "Write(product-context/research/**)",       "Edit(product-context/research/**)",
+           "Write(product-context/requirements/**)",    "Edit(product-context/requirements/**)",
+           "Write(product-codebase/**)",                "Edit(product-codebase/**)", … ]</code></pre>
+<p>Each role follows the same shape: Discovery → <code>research/**</code> only; Definition → <code>requirements/**</code> only; Design → <code>specs/**</code> + <code>design/**</code>; Develop → <code>product-codebase/**</code> only and <strong>no</strong> product-context writes. The base settings also deny reading secrets to <em>every</em> role: <code>Read(.env)</code>, <code>Read(**/.env)</code>, <code>Read(.audit/**)</code> (<code class="cite"><code>harnesses/base/.claude/settings.json</code></code>). Write-scope is therefore a property of the tool layer, not of the model's goodwill.</p>
+<h2>MCP wiring is per-harness</h2>
+<p>Each harness declares its own MCP servers in its <code>.mcp.json</code>, with credentials supplied by environment variables (never literals):</p>
+<ul><li><strong>GitHub MCP</strong> — wired in <strong>every</strong> harness (via <code>${GITHUB_TOKEN}</code>), for PRs and issues.</li><li><strong>Figma MCP</strong> — the <strong>Design</strong> harness wires the write-capable <code>figma-console</code> Plugin-API server (<code>${FIGMA_TOKEN}</code> optional, used only for the REST fallback); Develop can read Figma for token drift. See <code class="cite"><code>harnesses/design/.mcp.json</code></code> and <a href="#ch06">Chapter 6</a>.</li></ul>
+<p>Because credentials are per-harness, and because the base rules prefer a <strong>local</strong> MCP server for sensitive client data ("a remote MCP server is data egress, which matters on regulated accounts", <code class="cite"><code>harnesses/base/CLAUDE.md</code></code>), a Design session touching client data can be scoped differently from a Discovery session touching only public research.</p>
+<h2>The audit hook</h2>
+<p>A base <code>PostToolUse</code> hook logs <strong>every</strong> tool-use to an append-only trail. It is registered in base settings with matcher <code>"*"</code> so no role can opt out, and it writes to <code>.audit/agent-actions.log</code> at the workspace root (git-ignored, and denied to <code>Read</code>) — <code class="cite"><code>harnesses/base/.claude/hooks/audit-log.sh</code></code>:</p>
+<pre><code>&lt;iso-timestamp&gt;  role=&lt;active-role&gt;  tool=&lt;tool&gt;  &lt;compact tool input&gt;</code></pre>
+<p>The hook reads the active role from <code>.harness</code>, so every line records which harness performed the action. This is the workspace's black box: complete, tamper-evident by being append-only, and never committed.</p>
+<h2>The knowledge graph (compiled, typed, derived)</h2>
+<p><code>product-context</code> doubles as an <a href="https://obsidian.md" target="_blank" rel="noopener">Obsidian</a> vault, and it <em>already is</em> a knowledge graph: every stable ID is a node, every reference between artefacts is an edge. The workspace makes that latent graph explicit by <strong>compiling</strong> it — not by storing it in a separate database.</p>
+<h3><code>graph-compile</code> is the one compiler</h3>
+<p><code class="cite"><code>scripts/graph-compile</code></code> reads the whole vault and writes two derived outputs:</p>
+<ul><li><code>product-context/.graph/graph.json</code> — the <strong>typed</strong> index: nodes, typed edges, and a diagnostics list.</li><li><code>product-context/.clawvault/graph-index.json</code> — an untyped projection that Obsidian/ClawVault read.</li></ul>
+<p>It is the <strong>only</strong> tool allowed to parse graph structure out of the markdown — "nothing else may regex the corpus for structure" (<code class="cite"><code>harnesses/base/GRAPH-SCHEMA.md</code></code>). The older <code>scripts/clawvault-index</code> is now a <strong>retired shim</strong> that simply calls <code>graph-compile --projection-only</code>, kept so existing habits keep working. Consolidating five fragile text-matchers into one parser means a convention change touches one place, not five.</p>
+<h3>The graph is a cache, never a source</h3>
+<p>This is a base house rule added with the graph layer (<code class="cite"><code>harnesses/base/CLAUDE.md</code></code>):</p>
+<blockquote><p>"<strong>The graph is a cache, never a source.</strong> <code>scripts/graph-compile</code> derives <code>product-context/.graph/graph.json</code> (typed) and <code>.clawvault/graph-index.json</code> (projection) from the markdown; both are git-ignored and rebuilt at session start. Never hand-edit or cite them as authority — when the graph and the markdown disagree, the markdown wins."</p></blockquote>
+<p>Think of <code>graph.json</code> like a search index or a compiled binary: the markdown is the source nobody bypasses; the graph is a build artefact nobody edits, regenerated from scratch in seconds. Committing a derived index is how parallel representations rot — the workspace has the scar of a retired <code>WIKI/</code> + <code>.backlinks</code> subsystem to prove it (<code class="cite"><code>ARCHITECTURE.md</code></code>). The only <em>pinned</em> graphs in git are freeze points: <code>/spec-now</code>'s <code>SPRINT-&lt;slice&gt;.md</code> manifests.</p>
+<h3>The typed vocabulary lives in one schema pair</h3>
+<p>Node kinds, edge kinds, diagnostics, and severity are declared once, in a human/machine twin: <code class="cite"><code>harnesses/base/GRAPH-SCHEMA.md</code></code> (the readable SSOT) and <code class="cite"><code>scripts/graph-schema.json</code></code> (its machine form, loaded by <code>graph-compile</code>). Typed <strong>edges</strong> carry meaning the old wikilink graph could not:</p>
+<div class="tablewrap"><table><thead><tr><th>Edge</th><th>Extracted from</th><th>Endpoints</th></tr></thead><tbody><tr><td><code>depends-on</code></td><td>a <code>**Depends on:**</code> line</td><td>story → integration</td></tr><tr><td><code>moves-data</code></td><td>a <code>**Moves data:**</code> line</td><td>story → data-flow</td></tr><tr><td><code>renders-on</code></td><td>a <code>**Renders on:**</code> line</td><td>story → screen</td></tr><tr><td><code>constrained-by</code></td><td>a <code>[BR-NN]</code> acceptance-criteria tag</td><td>story → business-rule</td></tr><tr><td><code>handles-exception</code></td><td>an <code>[EXC-NN]</code> tag</td><td>story → exception</td></tr><tr><td><code>serves</code></td><td><code>**Stories served:**</code> in a <code>SCR-NNN</code> block</td><td>screen → story</td></tr><tr><td><code>collects</code></td><td>a screen ID on a <code>FLD-NN</code> data-dictionary row</td><td>screen → field</td></tr><tr><td><code>cites</code></td><td>any <code>STU-</code>/<code>RF-</code> reference or a link into <code>research/</code></td><td>requirement/spec → research</td></tr><tr><td><code>supersedes</code></td><td><code>superseded_by</code> / <code>merged_into</code> pointers</td><td>successor → retired</td></tr><tr><td><code>mentions</code></td><td><strong>fallback</strong> — any other ID reference</td><td>anything → anything</td></tr></tbody></table></div>
+<p>The <code>mentions</code> fallback is deliberate: prose the schema doesn't model degrades to an <em>untyped</em> edge, never an invisible one.</p>
+<h3>The dual-representation rule is now machine-checked</h3>
+<p>Every stable-ID reference appears <strong>twice on the same line</strong>: the plain ID (<code>DS-017</code>) is the foreign key scripts read; the adjacent <code>[[DS-017]]</code> wikilink is the edge Obsidian traverses. <code>graph-compile</code> records which forms it saw (<code>rep: fk | wikilink | both</code>) and raises <code>fk-without-wikilink</code> / <code>wikilink-without-fk</code> diagnostics when they drift — the first mechanical enforcement this invariant has had. Other diagnostics include <code>dangling-target</code> (a reference to an ID nothing defines), <code>unknown-token</code>, <code>missing-provenance</code>, <code>missing-updated</code>, and <code>retired-still-cited</code>.</p>
+<h3>Severity is directory-scoped</h3>
+<p>So drafting stays cheap, strictness applies only where artefacts become canonical: in <code>requirements/</code> and <code>specs/</code>, the reference-integrity diagnostics are <strong>errors</strong> and <code>graph-compile --check</code> exits non-zero; everywhere else (<code>research/</code>, <code>inbox/</code>, <code>decisions/</code>, <code>design/</code>) every finding is advisory (<code class="cite"><code>harnesses/base/GRAPH-SCHEMA.md</code></code>).</p>
+<h3>Auto-build at session start</h3>
+<p>A <strong><code>SessionStart</code> hook</strong> in every harness runs <code>graph-compile --quiet</code> when the agent boots, so every session begins on a fresh index and a fresh generated block inside <code>product-context/INDEX.md</code> (between <code>&lt;!-- graph:begin --&gt;</code> / <code>&lt;!-- graph:end --&gt;</code> markers) — the map the agent reads first. Nobody has to remember to rebuild. A permanent fixture-vault regression test (<code class="cite"><code>scripts/tests/run</code></code>) keeps the single parser honest.</p>
+<blockquote><p><strong>Why compile it rather than use a graph database (Neo4j &amp; friends)?</strong> Because the primary data is markdown in git, a database could only ever be a <em>copy</em> — two copies of the same knowledge means a sync job forever, and it would break everything file-native (role permissions, git review, Obsidian, fork-and-go) for query power a few-thousand-node graph doesn't need (<code class="cite"><code>ARCHITECTURE.md</code></code>).</p></blockquote>
+<h2>The stable-ID grammar and the registers</h2>
+<p>The whole corpus is knit together by a small ID grammar. Cross-cutting concerns live in <strong>registers</strong> and attach to the UI-agnostic story spine by foreign key:</p>
+<div class="tablewrap"><table><thead><tr><th>Prefix</th><th>What it identifies</th><th>Owned by (role · file)</th></tr></thead><tbody><tr><td><code>STU-</code></td><td>Research study</td><td>Discovery · <code>research/studies/</code></td></tr><tr><td><code>PER-</code></td><td>Persona</td><td>Discovery · <code>research/user-models/personas/</code></td></tr><tr><td><code>DS-</code></td><td>User story (SSOT per story)</td><td>Definition · <code>requirements/stories/&lt;DS-NNN&gt;.md</code></td></tr><tr><td><code>BR-</code></td><td>Business rule</td><td>Definition · <code>requirements/process-flows/business-rules-register.md</code></td></tr><tr><td><code>EXC-</code></td><td>Exception / non-happy-path</td><td>Definition · <code>requirements/process-flows/exception-register.md</code></td></tr><tr><td><code>SCR-</code></td><td>Screen</td><td>Definition · <code>requirements/ia/screen-inventory.md</code></td></tr><tr><td><code>NOTIF-</code></td><td>Notification</td><td>Definition · <code>requirements/ia/notifications.md</code></td></tr><tr><td><code>INT-</code></td><td>Integration</td><td>Definition · <code>requirements/ia/integration-register.md</code></td></tr><tr><td><code>DF-</code></td><td>Data-flow</td><td>Definition · <code>requirements/ia/data-flows.md</code></td></tr><tr><td><code>FLD-</code></td><td>Data field</td><td>Definition · <code>requirements/ia/data-dictionary.md</code></td></tr><tr><td><code>RF-</code> / <code>GP-</code> / <code>PA-</code></td><td>Research finding / principle / pattern</td><td>Design</td></tr><tr><td><code>SPEC-&lt;area&gt;-&lt;n&gt;</code> / <code>ADR-&lt;n&gt;</code></td><td>Spec contract / architecture decision</td><td>Design (specs) / human-gated</td></tr></tbody></table></div>
+<p>These are "method scaffolding that lives <em>under</em> the workspace's <code>SPEC-&lt;area&gt;-&lt;n&gt;</code> / <code>ADR-&lt;n&gt;</code> chain" (<code class="cite"><code>harnesses/base/CLAUDE.md</code></code>). A story's acceptance criteria cite <code>[BR-NN]</code>/<code>[EXC-NN]</code> tags; its edges are <code>depends-on(INT-NN)</code>, <code>moves-data(DF-NN)</code>, <code>renders-on(SCR-NNN)</code>. Tags are resolved by reading the owning file, never by copying its text.</p>
+<h2>The one real program: <code>snapshot-slice</code></h2>
+<p>Almost everything in <code>scripts/</code> is a lean, report-only shell pass. The exception is <code class="cite"><code>scripts/snapshot-slice</code></code> (Python 3, stdlib only) — a <strong>deterministic foreign-key-closure walker</strong> that backs the <code>/spec-now</code> command:</p>
+<ul><li>It reads the canonical sources (release slices, screen inventory, data dictionary, the registers, <code>specs/ARCHITECTURE.md</code>) and tokenises IDs with the grammar above (<code>\b((?:BR|EXC|NOTIF|INT|DF|SCR|FLD|DS)-\d+)\b</code>).</li><li>Seeded from a release slice (cumulative — Slice N pulls slices 0..N), it walks each story's FK references and reverse edges (screen→stories, screen→fields) to the <strong>transitive closure</strong>.</li><li>It then runs a <strong>build-readiness audit</strong>: a story with no EXC/INT/DF edges is flagged <em>happy-path only</em> (unanalysed, not "clean"); a screen without <code>figma-readiness: ready</code> is not build-ready.</li><li>It emits human text or <code>--json</code> — but <strong>never writes a manifest</strong>. A human freezes the slice.</li></ul>
+<p>This encodes two theses at once: a sprint is a <em>graph walk that audits its own coverage</em> (Thesis 4), and <em>computation is separated from ratification</em> (Thesis 5 — the script computes, a human freezes).</p>
+<h2>Invariants: <code>scripts/doctor</code></h2>
+<p><code class="cite"><code>scripts/doctor</code></code> asserts the structural invariants and exits 0 when healthy. It checks that:</p>
+<ol><li>the root is a git repo (the bundled framework);</li><li>each harness is a <strong>folder</strong>, not a nested repo (fails on any <code>harnesses/&lt;role&gt;/.git</code>);</li><li>content repos, if present, are git clones (absent is a <code>note</code>, not a failure);</li><li><strong>no stray <code>.git</code></strong> exists anywhere except root + the two content repos;</li><li>when a role is active, <code>.claude</code> and <code>.mcp.json</code> resolve to that role and <code>CLAUDE.md</code> names it;</li><li><code>product-context/INDEX.md</code> is present (if the corpus is cloned);</li><li>no stray empty scaffold dirs clutter the corpus (advisory only);</li><li>the compiled graph index exists and is <strong>no older than the newest artefact</strong> (a stale index is a <code>note</code> prompting <code>graph-compile</code>), and <code>INDEX.md</code> carries the <code>graph:begin</code> markers;</li><li>the <code>graph-compile</code> fixture tests pass, if present.</li></ol>
+<p>The graph checks (8–9) are <strong>advisory at this stage</strong> — the ARCHITECTURE explainer's growth ladder has <code>doctor</code> <em>fail</em> on broken references only once the corpus crosses ~100 notes (<code class="cite"><code>ARCHITECTURE.md</code></code>). Run <code>doctor</code> any time; it is safe and read-only. It is the workspace's self-test in the absence of a conventional CI suite.</p>
+<hr>
+</section><section id="ch04" class="chapter">
+<h1>4 · Getting Started (Onboarding)</h1>
+<p>This chapter takes you from zero to a working, role-activated workspace, then through a first session, and finally through the failures you are most likely to hit. It expands the README's <code class="cite">Quick start</code> with the <em>why</em> behind each step.</p>
+<h2>Prerequisites</h2>
+<p><strong>Required:</strong> <code>git</code>, a CLI agent (e.g. <a href="https://claude.com/claude-code" target="_blank" rel="noopener">Claude Code</a>), and a GitHub account. <strong>Optional:</strong> <a href="https://cli.github.com/" target="_blank" rel="noopener"><code>gh</code></a> (repo creation), <code>docker</code> (to run the GitHub MCP server), <code>shellcheck</code> (to lint the scripts), and Obsidian + ClawVault (for the human view of <code>product-context</code>). — <code class="cite"><code>README.md</code></code>:24–27</p>
+<h2>The path: just looking vs. real setup</h2>
+<p>There are two ways in. Pick based on your goal.</p>
+<h3>Path A — "just looking around" (no content needed)</h3>
+<p>The shipped <code>harnesses/</code> are fully populated, so you can explore before bringing any content:</p>
+<pre><code>git clone https://github.com/joelling/agentic-workspace.git
+cd agentic-workspace
+scripts/harness use design      # activate any role to see its composed brain
+scripts/harness status          # confirm the symlinks resolved
+scripts/doctor                  # will note that content repos are absent — that's fine</code></pre>
+<p>Then read <code>CLAUDE.md</code> (the composed brain), the role's <code>process/00-overview.md</code>, and its <code>.claude/skills/</code>. <code>doctor</code> will emit <code>note  product-context absent</code> rather than a failure — content repos are optional for exploration.</p>
+<h3>Path B — full setup (bring your own content)</h3>
+<p>The six-step setup from the README (<code class="cite"><code>README.md</code></code>:29–50), annotated:</p>
+<pre><code># 1. Fork joelling/agentic-workspace on GitHub, then clone YOUR fork:
+git clone https://github.com/YOUR-USER/agentic-workspace.git
+cd agentic-workspace</code></pre>
+<p>Fork first (don't clone upstream directly) so you can PR harness improvements back and pull updates.</p>
+<pre><code># 2. Add credentials for the harnesses' MCP servers (never committed):
+cp .env.example .env
+#    edit .env → set GITHUB_TOKEN (and FIGMA_TOKEN if you use the Design harness)</code></pre>
+<p><code>.env</code> is git-ignored everywhere and unreadable to the agent (<code>Read(.env)</code> is denied). Only two variables exist — <code>GITHUB_TOKEN</code> (all harnesses) and <code>FIGMA_TOKEN</code> (Design; optional, REST fallback only). Scope the GitHub token minimally to the repos this workspace uses. (<code class="cite"><code>.env.example</code></code>)</p>
+<pre><code># 3. Point the workspace at YOUR content repos:
+cp workspace.manifest.yaml workspace.manifest.local.yaml
+#    edit the two URLs → your product-context and product-codebase repos</code></pre>
+<p>The tracked <code>workspace.manifest.yaml</code> is a template with placeholder URLs; your real URLs go in <code>workspace.manifest.local.yaml</code> (git-ignored). <code>bootstrap</code> prefers the <code>.local</code> file and <strong>refuses to run on placeholder URLs</strong> (<code class="cite"><code>scripts/bootstrap</code></code>:46–53). Each entry can be a repo you already have, or a new empty repo you create first (e.g. with <code>gh repo create YOUR-USER/product-context --private</code>).</p>
+<pre><code># 4. Clone your content into place:
+scripts/bootstrap                # or: scripts/bootstrap --check   (dry run, no network)</code></pre>
+<p><code>bootstrap</code> clones each content repo at its pinned <code>ref</code>; it is a no-op for repos already present. Use <code>--check</code> to see what <em>would</em> be cloned without touching the network.</p>
+<pre><code># 5. Activate a role and check the wiring:
+scripts/harness use design       # discovery | definition | design | develop
+scripts/doctor                   # exits 0 when everything is wired correctly</code></pre>
+<p>Step 5 symlinks the active harness's machinery at the root and regenerates the composed <code>CLAUDE.md</code> (base rules + role brain + your knowledge-base map + your codebase conventions).</p>
+<pre><code># 6. Launch your CLI agent from the workspace root.</code></pre>
+<h3>Optional: scaffold the destination taxonomy</h3>
+<p>If your content repos are empty, <code>scripts/scaffold-context</code> lays the destination folder structure (with <code>.gitkeep</code>s) into <code>product-context</code> / <code>product-codebase</code> so each role has somewhere to write. It is optional and idempotent.</p>
+<h2>Your first session</h2>
+<ol><li><strong>Pick a role by where you are in the chain</strong> (full guide in <a href="#ch08">Chapter 8</a>). Starting a new product? Activate <strong>discovery</strong>. Implementing an approved spec? Activate <strong>develop</strong>.</li><li><strong><code>scripts/harness use &lt;role&gt;</code></strong>, then <strong><code>scripts/doctor</code></strong> to confirm the wiring.</li><li><strong>Launch the agent from the workspace root</strong> so it loads the composed <code>CLAUDE.md</code>.</li><li><strong>Read before you write.</strong> The base rule: read <code>product-context/INDEX.md</code> first — it is the map of what lives where (<code class="cite"><code>harnesses/base/CLAUDE.md</code></code>).</li><li><strong>Invoke a mode by natural language.</strong> E.g. in Discovery: "start discovery" or "process these interviews"; in Develop: "implement SPEC-…". The skill triggers on your phrasing (see <a href="#ch06">Chapter 6</a>).</li><li><strong>Let the gaps surface.</strong> If the agent can't trace an output to its upstream, it flags a gap rather than inventing one — that is working as designed.</li><li><strong>Commit within one repo</strong> with <code>/commit</code> (Conventional Commits), and remember the two human gates: you approve specs, and you merge PRs.</li></ol>
+<h2>Troubleshooting</h2>
+<div class="tablewrap"><table><thead><tr><th>Symptom</th><th>Cause</th><th>Fix</th></tr></thead><tbody><tr><td><code>doctor: FAIL  harnesses/&lt;role&gt; has its own .git</code></td><td>A harness was accidentally initialised as a repo</td><td><code>rm -rf harnesses/&lt;role&gt;/.git</code> (doctor prints this)</td></tr><tr><td><code>doctor: FAIL  stray .git: &lt;path&gt;</code></td><td>A repo was cloned/initialised somewhere it shouldn't be</td><td>Remove the stray <code>.git</code>; only root + the two content repos may have one</td></tr><tr><td><code>doctor: FAIL  .claude is not a symlink</code></td><td>No role active, or glue clobbered</td><td><code>scripts/harness use &lt;active-role&gt;</code></td></tr><tr><td><code>doctor: FAIL  root CLAUDE.md ... does not name active role</code></td><td><code>CLAUDE.md</code> hand-edited or stale</td><td>Re-run <code>scripts/harness use &lt;role&gt;</code> — it regenerates <code>CLAUDE.md</code></td></tr><tr><td><code>bootstrap: '&lt;path&gt;' still has a placeholder URL</code></td><td>Manifest not pointed at your repos</td><td>Edit <code>workspace.manifest.local.yaml</code> with real URLs</td></tr><tr><td>Cross-cutting skill missing in a role</td><td>Base machinery not propagated</td><td><code>scripts/sync-base</code> (copies base skills/commands into every role)</td></tr><tr><td>Agent can't read <code>.env</code></td><td>By design</td><td>Secrets are denied to the agent; pass credentials via env vars in <code>.mcp.json</code></td></tr><tr><td><code>doctor: note  stray empty dir(s) in product-context</code></td><td>An external tool left empty PARA dirs</td><td>Advisory only; prune with the <code>rmdir</code> command doctor prints</td></tr></tbody></table></div>
+<blockquote><p><strong>Golden rule when anything looks off:</strong> run <code>scripts/doctor</code>. It is safe, read-only, and its messages tell you the exact fix.</p></blockquote>
+<hr>
+</section><section id="ch05" class="chapter">
+<h1>5 · The Four Harnesses in Depth</h1>
+<p>Each role is a self-contained operating environment: a brain (<code>CLAUDE.md</code>), an agent-neutral role statement (<code>ROLE.md</code>), a method index (<code>process/00-overview.md</code>) plus per-mode SSOT chapters, and a <code>.claude/</code> machine (skills, sub-agents, commands, hook, permissions). This chapter covers the shared base first, then each role in the order the chain flows.</p>
+<h2>The base harness (inherited by all)</h2>
+<p><code>base</code> is not a role you activate — it is the machinery every role inherits. Composition order is <strong>base → role</strong> (role overrides base) (<code class="cite"><code>harnesses/base/README.md</code></code>). Base contributes:</p>
+<ul><li><strong>House rules</strong> — the read-before-write protocol, repo isolation, write-scope doctrine, commit conventions, secrets rules, and the design non-negotiables (<code class="cite"><code>harnesses/base/CLAUDE.md</code></code>).</li><li><strong>The two human gates</strong> — spec approval and merge approval (<code class="cite"><code>harnesses/base/ROLE.md</code></code>).</li><li><strong>The audit hook</strong> — logs every tool-use (Chapter 3).</li><li><strong>The <code>/commit</code> command</strong> — single-repo Conventional Commits.</li><li><strong>Three cross-cutting modes</strong> — <code>design-lint</code>, <code>design-query</code>, <code>workflow-update</code> — that ride above the role split and are copied into every role by <code>scripts/sync-base</code> (<code class="cite"><code>harnesses/base/process/00-cross-cutting.md</code></code>).</li></ul>
+<p>Everything below is the <strong>role delta</strong> on top of this base.</p>
+<h2>The double diamond at a glance</h2>
+<pre><code>   PROBLEM SPACE                                 SOLUTION SPACE
+   ◆ diverge     ◆ converge          ◆ diverge → converge     ◆ converge
+   Discovery  →  Definition       →       Design           →   Develop
+   research/     requirements/            specs/ + design/      product-codebase/
+   ───────────────────────────────  write-scope shifts →  ──────────────────────</code></pre>
+<p>Write-scope shifts left-to-right, from knowledge base toward code (<code class="cite"><code>README.md</code></code>:82–90). Switch role any time with <code>scripts/harness use &lt;role&gt;</code>.</p>
+<hr>
+<h2>Discovery — the problem, diverge</h2>
+<blockquote><p>"The <strong>Discovery</strong> practitioner — the diverge half of the problem diamond. You explore the problem space: synthesise research, code interviews, surface needs and jobs-to-be-done." — <code class="cite"><code>harnesses/discovery/CLAUDE.md</code></code></p></blockquote>
+<ul><li><strong>Write-scope:</strong> <code>product-context/research/</code> only. <code>inbox/</code> is human quick-capture you may read and clear, but triage outputs land in <code>research/</code>. Anything touching requirements, specs, design, decisions, or code is a hand-off, never a direct write.</li><li><strong>Reads:</strong> everything (read-only). It is the <strong>origin</strong> of the artefact chain — it has no upstream design mode (<code class="cite"><code>harnesses/discovery/process/00-overview.md</code></code>).</li><li><strong>Modes:</strong> <code>design-discovery</code> (study-driven processing of raw inputs into structured research — <code>STU-NNN</code> studies with an objective and an outcome); <code>design-user-models</code> (personas, empathy maps, JTBD, behavioral archetypes, each carrying a confidence tier).</li><li><strong>Signature gate — the routing gate:</strong> applied to <em>every</em> new input to separate generative, pre-build <strong>discovery</strong> from evaluative, post-design <strong>research</strong> (which belongs to Design's <code>design-research</code>). An input that cites a specific persona/story/screen/prototype is Research and is handed off; one that answers "what should we understand or build?" is Discovery.</li><li><strong>Other gates:</strong> RQ1 is the only required field to open a study; an <code>evidence-grounded</code> persona must cite ≥1 concluded study.</li><li><strong>Commands / sub-agents:</strong> <code>/synthesise-research</code>, <code>/triage-inbox</code>; <code>research-synthesiser</code>, <code>interview-coder</code>.</li></ul>
+<h2>Definition — the problem, converge</h2>
+<blockquote><p>"The <strong>Definition</strong> practitioner — the converge half of the problem diamond. You turn research into requirements: deciding what the problem actually is and what must be true of any solution." — <code class="cite"><code>harnesses/definition/CLAUDE.md</code></code></p></blockquote>
+<ul><li><strong>Write-scope:</strong> <code>product-context/requirements/</code> only. <code>research/</code> is read-only — you derive from it, never edit it.</li><li><strong>Modes:</strong> <code>design-journeys</code> (tech/UI-agnostic journey maps, service blueprints, task flows); <code>design-process-flows</code> (business-process logic + the <code>BR-NN</code> business-rules register and its twin the <code>EXC-NN</code> exception register); <code>design-stories</code> (per-story <code>DS-NNN</code> SSOT files with AC, edges, INVEST audit, indexed by the story map); <code>design-ia</code> (screen inventory <code>SCR-NNN</code>, sitemap, navigation, RBAC, data dictionary, notifications, integration register <code>INT-NN</code>, data-flows <code>DF-NN</code>) (<code class="cite"><code>harnesses/definition/process/00-overview.md</code></code>).</li><li><strong>Signature discipline — per-flow verticals:</strong> work one JTBD at a time through process-flows → stories → IA; each vertical <strong>extends</strong> the shared registers (never forks them).</li><li><strong>The most important gate — tech/UI-agnostic:</strong> journeys and stories name no screens, buttons, or UI patterns. Cardinality keeps the story spine agnostic: an exception → a story AC (<code>[EXC-NN]</code>); an integration → a <code>depends-on</code> edge (<code>[INT-NN]</code>); a data-flow → a <code>moves-data</code> edge (<code>[DF-NN]</code>).</li><li><strong>Other gates:</strong> every screen traces back to ≥1 story or task flow; every business rule has a source; every story carries an INVEST audit.</li><li><strong>Commands / sub-agents:</strong> <code>/draft-requirement</code>; <code>requirement-mapper</code>.</li></ul>
+<h2>Design — the solution, diverge → converge</h2>
+<blockquote><p>"The <strong>Design</strong> practitioner — spanning the solution diamond (diverge → converge). You turn requirements into <strong>specs</strong> (the contracts that drive code) and the <strong>design artefacts</strong> that accompany them. Figma is available in this harness." — <code class="cite"><code>harnesses/design/CLAUDE.md</code></code></p></blockquote>
+<ul><li><strong>Write-scope:</strong> <code>product-context/specs/</code> and <code>product-context/design/</code>. <code>research/</code> and <code>requirements/</code> are read-only. <strong>Shared-write exception:</strong> the <code>figma-readiness</code> field on <code>screen-inventory.md</code> rows, set by the <code>design-canvas</code> readiness handshake.</li><li><strong>Modes — three groups</strong> (<code class="cite"><code>harnesses/design/process/00-overview.md</code></code>):<ul><li><em>Craft</em> (→ <code>design/</code>): <code>design-interaction</code>, <code>design-visual</code>, <code>design-content</code>, <code>design-accessibility</code>, <code>design-research</code>, <code>design-validation</code>, <code>design-governance</code>.</li><li><em>Synthesis &amp; the Develop loop</em>: <code>design-canvas</code> (the per-screen spec + sprint manifest) → <code>design-wireframe</code> → <code>design-screen-compose</code> → <code>design-prototype</code>.</li><li><em>Figma library (continuous)</em>: <code>design-foundation-library</code> umbrella over the <code>figma-*</code> sub-skills.</li></ul></li><li><strong>Signature rule — the spec references Figma for visual truth:</strong> the spec names the frame and file id and holds only behaviour/states/a11y/offline/AC inline; it never transcribes layout.</li><li><strong>Signature gate — human approval of specs:</strong> a new/changed spec becomes a contract only after a human approves it; drafts stay <code>status: draft</code>. Also: never codify a <code>GP-NNN</code> principle on fewer than 3 independent sources; foundation-library Phase A must complete before per-sprint composition; a new persona needed mid-design is a <strong>hard block</strong> — Discovery must run first.</li><li><strong>Commands / sub-agents:</strong> <code>/draft-spec</code>, <code>/spec-now</code>; <code>spec-writer</code>, <code>design-critic</code>.</li></ul>
+<h2>Develop — the solution, converge</h2>
+<blockquote><p>"The <strong>Develop</strong> practitioner — the converge half of the solution diamond. You implement approved specs in the codebase. You are the <strong>only</strong> role with write access to <code>product-codebase/</code>." — <code class="cite"><code>harnesses/develop/CLAUDE.md</code></code></p></blockquote>
+<ul><li><strong>Write-scope:</strong> <code>product-codebase/</code> only; the design-system mode scopes itself further to <code>product-codebase/src/design-system/</code>. <strong>No</strong> product-context write access — it consumes specs, it does not rewrite them.</li><li><strong>Mode:</strong> <code>design-component-library</code> — the code-side mirror of the Figma design system (Style Dictionary tokens generated from Figma variables, framework components, the <code>figma-mapping.json</code> bridge, optional Code Connect). The day-to-day implementation loop is the <code>/implement-spec</code> command plus the <code>code-reviewer</code> / <code>test-author</code> sub-agents (<code class="cite"><code>harnesses/develop/process/00-overview.md</code></code>).</li><li><strong>Signature rule — the asymmetry rule (enforced):</strong> if a spec is wrong, switch to Design and amend it; do not diverge silently in code.</li><li><strong>Signature gates:</strong> no bootstrap/generation without a <code>SPEC-&lt;area&gt;-&lt;n&gt;</code> fixing the stack and first slice; branch per spec (<code>spec/SPEC-&lt;area&gt;-&lt;n&gt;</code>); a <strong>human gates the PR merge</strong> — never self-merge to a protected branch; tokens are generated from Figma, never authored.</li><li><strong>Two spec-originated principles it consumes (never reinvents):</strong> the offline-write policy (unconditional → queue / refusable → block) and RPC idempotency (status-gate else client key).</li></ul>
+<hr>
+<h2>The rule that ties the roles together</h2>
+<p>If you find yourself needing to write outside your role's scope, that is not a reason to widen the scope — it is the signal to <strong>switch roles</strong>:</p>
+<blockquote><p>"If you need to write somewhere your role can't, that is a signal to <strong>switch roles</strong> — not to widen your own scope." — <code class="cite"><code>harnesses/base/CLAUDE.md</code></code></p></blockquote>
+<p>This is what keeps each artefact owned by exactly one role, and the chain research → requirement → spec → code walkable end to end.</p>
+<hr>
+</section><section id="ch06" class="chapter">
+<h1>6 · The Embedded Design Method</h1>
+<p>The four roles are the <em>containers</em>; the <strong>method</strong> is what fills them. This chapter explains how the method is encoded (skills + process chapters), how artefacts chain together (IDs, registers, foreign keys), and the two most intricate machines: the Develop loop and the Figma bridge.</p>
+<h2>Skills-as-modes, kept in lockstep with process chapters</h2>
+<p>Each role ships a library of <strong>skills</strong> — instructions the agent loads and runs, triggered by natural language ("build personas", "map the journey", "compose the screen"). Alongside them sit numbered <strong>process chapters</strong> (<code>process/NN-*.md</code>) that are the <strong>single source of truth</strong> for each mode's gates, dependencies, and output paths. The relationship is deliberate:</p>
+<blockquote><p>"Each role's <code>process/00-overview.md</code> is its method index; the per-mode chapters under <code>process/</code> are the SSOT that the <code>workflow-update</code> skill keeps in lockstep with the skills." — <code class="cite"><code>README.md</code></code>:111–112</p></blockquote>
+<p>So the process chapter is <em>the law</em>, and the <code>SKILL.md</code> is <em>the operational adapter</em>. You never edit one without the other — the <code>workflow-update</code> skill edits a chapter and propagates the change to that role's <code>.claude/skills/</code> and role <code>CLAUDE.md</code>, so the skill surface can't drift from the spec (see <a href="#ch10">Chapter 10</a>).</p>
+<h2>The operational lens: Ingest / Query / Lint</h2>
+<p>Orthogonal to <em>which role</em> owns a mode, every mode does one of three kinds of work (<code class="cite"><code>harnesses/base/process/00-cross-cutting.md</code></code>):</p>
+<ul><li><strong>Ingest</strong> — produce authoritative artefacts from raw inputs or upstream artefacts (most Discovery, Definition, and Design modes).</li><li><strong>Query</strong> — aggregate the corpus into a retrieval surface (<code>design-query</code>).</li><li><strong>Lint</strong> — cross-check artefacts for drift, gaps, or principle violations (<code>design-lint</code>).</li></ul>
+<p>The three cross-cutting modes implement Query and Lint (plus <code>workflow-update</code> for control-plane maintenance) and are available in every role. Both <strong>Query and Lint now read the compiled graph</strong>: <code>design-query</code> traverses <code>.graph/graph.json</code> (and uses <code>graph-compile --closure DS-NNN</code> to list exactly the files in a story's or slice's closure), and <code>design-lint</code> folds in the compiler's diagnostics (<code>dangling-target</code>, <code>fk-without-wikilink</code>, <code>retired-still-cited</code>, …) alongside its semantic checks.</p>
+<h2>The artefact chain and its foreign keys</h2>
+<p>The method's backbone is the chain from <a href="#ch02">Chapter 2</a>, realised as concrete artefacts, each citing its upstream:</p>
+<pre><code>research/          requirements/                    specs/ + design/       product-codebase/
+─────────          ────────────                     ────────────────       ────────────────
+STU- studies   →   DS- stories (AC, edges, INVEST)   →  SPEC-&lt;area&gt;-&lt;n&gt;  →  code + src/design-system/
+PER- personas      BR-/EXC- registers                   RF-/GP-/PA-         figma-mapping.json
+                   SCR- screens · INT-/DF- registers     design artefacts    tokens (from Figma)</code></pre>
+<p>Cross-cutting concerns never get copied down the chain. An exception's user-visible outcome becomes a story acceptance criterion <code>[EXC-NN]</code>; its mechanics stay in the exception register. An integration becomes a <code>depends-on(INT-NN)</code> edge, never an AC. A data-flow becomes a <code>moves-data(DF-NN)</code> edge. This <strong>cardinality rule</strong> — one vocabulary shared across the Definition↔Design seam — is what keeps the story spine technology- and UI-agnostic while still making a story's real dependencies walkable (<code class="cite"><code>harnesses/definition/process/00-overview.md</code></code>, <code class="cite"><code>harnesses/design/process/00-overview.md</code></code>).</p>
+<p>Every artefact also carries a <strong>provenance header</strong> so staleness is visible, and superseded artefacts are <strong>retired, not deleted</strong> (Chapter 2). Foreign keys are resolved by <em>reading the owning file</em>, never by joining a spreadsheet.</p>
+<p>These references are exactly what the <strong>compiled knowledge graph</strong> turns into typed edges: <code>scripts/graph-compile</code> reads the corpus and emits <code>depends-on</code>, <code>moves-data</code>, <code>renders-on</code>, <code>constrained-by(BR)</code>, <code>handles-exception(EXC)</code>, <code>serves</code>, <code>collects</code>, <code>cites</code>, and <code>supersedes</code> edges (with a <code>mentions</code> fallback for prose the schema doesn't model), against the vocabulary in <code class="cite"><code>harnesses/base/GRAPH-SCHEMA.md</code></code>. The story spine you author is the graph; the compiler just makes it explicit and checks it. See <a href="#ch03">Chapter 3</a> for how the graph is built, typed, and kept a cache rather than a source.</p>
+<h2>The Develop loop (per sprint)</h2>
+<p>Inside the Design role, turning an approved requirement into build-ready screens is a strictly sequential loop (<code class="cite"><code>harnesses/design/process/00-overview.md</code></code>):</p>
+<pre><code>design-canvas  →  design-wireframe  →  design-screen-compose  →  design-prototype
+  (the spec)       (ASCII structure)     (Figma assembly)          (interactive)</code></pre>
+<ul><li><strong><code>design-canvas</code></strong> writes the per-screen <code>SPEC-&lt;area&gt;-&lt;n&gt;</code> — a thin, Figma-<em>referencing</em> contract — and maintains the <code>figma-readiness</code> index. It heads the loop.</li><li>A screen reaches Figma by <strong>either of two peer paths</strong>: a designer builds the frame directly (Figma-first), or <code>design-screen-compose</code> assembles it from published components. Neither is privileged; the designer chooses per screen.</li><li><strong><code>design-wireframe</code></strong> produces disposable ASCII/HTML wireframes for structural validation before Figma; <strong><code>design-prototype</code></strong> makes approved screens interactive.</li></ul>
+<h3>The loop is bidirectional but asymmetric</h3>
+<blockquote><p>"The loop Spec ↔ Figma ↔ Prototype is bidirectional but asymmetric: <strong>Spec → Figma</strong> auto-syncs trivial changes (content, state add/remove); <strong>Figma → Spec</strong> (via a composition log) **always requires designer approval** — proposed edits are written as a commented-out block at the end of the spec, never auto-applied. Rationale: the composition log is <em>evidence</em>; the spec is <em>intent</em>." — <code class="cite"><code>harnesses/design/process/00-overview.md</code></code></p></blockquote>
+<p>Intent flows down automatically; evidence flows up only through a human. This is the same computation-vs-ratification split you see in <code>/spec-now</code>.</p>
+<h2>The Figma bridge: two servers, one hard gate</h2>
+<p>Figma work uses two complementary MCP servers (<code class="cite"><code>harnesses/design/CLAUDE.md</code></code>, <code class="cite"><code>harnesses/design/process/00-overview.md</code></code>):</p>
+<ul><li><strong>figma-console plugin MCP</strong> (<code>mcp__figma-console__*</code>) — the <strong>write-capable</strong> Plugin-API path every <code>figma-*</code> execution skill needs, driving Figma Desktop over the Desktop Bridge plugin. It is wired in the Design harness <code>.mcp.json</code>; <code>FIGMA_TOKEN</code> is optional (REST fallback only — local Desktop-Bridge operations need no token).</li><li><strong>Official Figma MCP</strong> — REST-based, read-only; used for Dev-Mode reads and Code Connect generation (the latter in Develop's <code>design-component-library</code>).</li></ul>
+<p>The <strong><code>figma-connect</code> skill is always first</strong> in any Figma session — a hard gate that confirms the connection is healthy and which file is active before any write. The per-sprint composition order is fixed: <code>figma-connect</code> → <code>figma-handoff</code> → <code>figma-file-setup</code> → <code>figma-page-setup</code> → <code>figma-screen-compose</code>, with the foundation-library sub-skills (<code>figma-tokens</code>, <code>figma-component</code>, <code>figma-inventory</code>, <code>figma-parking-lot</code>, <code>figma-audit</code>, <code>figma-docs</code>, <code>figma-library-mode</code>) building the durable design system underneath.</p>
+<h2>The design system, on both sides</h2>
+<p>The design system exists twice, mirrored:</p>
+<ul><li><strong>Figma side (Design role)</strong> — <code>design-foundation-library</code> builds the 3-file DLS and the 3-level token system. This is the durable surface every sprint consumes from.</li><li><strong>Code side (Develop role)</strong> — <code>design-component-library</code> mirrors the published Figma library into <code>product-codebase/src/design-system/</code>: Style Dictionary tokens <strong>generated from Figma variables</strong> (never authored — manual edits to <code>tokens/build/</code> are reverted at the next build), framework components, and the universal <code>figma-mapping.json</code> bridge (<code class="cite"><code>harnesses/develop/process/00-overview.md</code></code>).</li></ul>
+<p>Figma is authoritative for token values; any code↔Figma drift resolves by <em>rebuilding from Figma</em>. This is Thesis 2 ("reference, don't mirror") applied to the design system: values live in exactly one place.</p>
+<h2>The two-phase pattern (bootstrap / continuous)</h2>
+<p>Several modes — <code>design-foundation-library</code>, <code>design-component-library</code>, <code>design-governance</code>, <code>design-research</code>, <code>design-query</code> — run in two phases:</p>
+<ul><li><strong>Phase A (Bootstrap)</strong> — runs <strong>once</strong>, gated on the appropriate upstream (e.g. a spec sanctioning the stack for the code library).</li><li><strong>Phase B (Continuous)</strong> — runs on upstream change with no fixed cadence, typically as a read-only <strong>Plan</strong> a human approves, then a scoped <strong>Execute</strong>.</li></ul>
+<p>Recognising this pattern tells you what a mode will do the first time versus every time after: build the scaffold once, then sync deltas with drift detection forever.</p>
+<hr>
+</section><section id="ch07" class="chapter">
+<h1>7 · Operating It Day-to-Day</h1>
+<p>This is the hands-on reference: the commands you type, the modes you invoke, and the maintenance you run to keep the corpus healthy. For <em>which</em> role or mode to reach for, see <a href="#ch08">Chapter 8</a>.</p>
+<h2>The daily shape of work</h2>
+<pre><code>scripts/harness use &lt;role&gt;        # 1. put on the right role
+scripts/doctor                    # 2. confirm the wiring (optional but cheap)
+# 3. launch the agent from the workspace root
+#    → read INDEX.md, invoke a mode by natural language, let gaps surface
+/commit                           # 4. commit within one repo when a unit of work is done
+scripts/sync-status &amp;&amp; scripts/sync-traceability   # 5. keep the chain walkable</code></pre>
+<h2>Switching roles</h2>
+<p><code>scripts/harness</code> is the control surface (<code class="cite"><code>scripts/harness</code></code>):</p>
+<div class="tablewrap"><table><thead><tr><th>Command</th><th>Effect</th></tr></thead><tbody><tr><td><code>scripts/harness use &lt;role&gt;</code></td><td>Recompose the workspace root for <code>&lt;role&gt;</code> (symlinks + regenerated <code>CLAUDE.md</code>)</td></tr><tr><td><code>scripts/harness status</code></td><td>Show the active role and the resolved symlink targets</td></tr><tr><td><code>scripts/harness list</code></td><td>List the four roles</td></tr></tbody></table></div>
+<p>Switching is instant and reversible — nothing is built or merged. After switching, the agent (when launched or reloaded) boots with base rules → the new role's brain → your knowledge map → your code conventions.</p>
+<h2>Invoking modes by natural language</h2>
+<p>You do not call skills by name with a special syntax — you describe what you want, and the matching skill triggers. Examples of the trigger vocabulary per role:</p>
+<ul><li><strong>Discovery:</strong> "start discovery", "new study", "process these interviews", "conclude STU-001", "build personas", "behavioral archetypes".</li><li><strong>Definition:</strong> "map the journey", "business rules", "exception register", "story map", "INVEST audit", "MVP scope", "information architecture", "RBAC", "integration register", "data flows".</li><li><strong>Design:</strong> "interaction model", "colour rationale", "voice &amp; tone", "WCAG", "screen spec", "compose the screen", "build the prototype", "design system", "tokens".</li><li><strong>Develop:</strong> "build the code tokens", "sync the design system to code", "generate component code".</li><li><strong>Any role (cross-cutting):</strong> "health check" / "what's out of sync" (<code>design-lint</code>), "what do we know about…" (<code>design-query</code>), "update the process" (<code>workflow-update</code>).</li></ul>
+<p>Full trigger lists live in each role's <code>CLAUDE.md</code> and <code>process/00-overview.md</code>.</p>
+<h2>Slash commands</h2>
+<p>Commands are per-role, defined in <code>.claude/commands/</code>. <code>/commit</code> is shared by every role; the rest are role-specific:</p>
+<div class="tablewrap"><table><thead><tr><th>Command</th><th>Role(s)</th><th>Purpose</th></tr></thead><tbody><tr><td><code>/commit</code></td><td>all</td><td>Conventional Commits, single-repo, never commits <code>.env</code>/<code>.audit/</code></td></tr><tr><td><code>/synthesise-research</code></td><td>Discovery</td><td>Produce synthesis notes from raw inputs</td></tr><tr><td><code>/triage-inbox</code></td><td>Discovery</td><td>File human quick-captures from <code>inbox/</code> into <code>research/</code></td></tr><tr><td><code>/draft-requirement</code></td><td>Definition</td><td>Draft a requirement from upstream research</td></tr><tr><td><code>/draft-spec</code></td><td>Design</td><td>Draft a <code>SPEC-&lt;area&gt;-&lt;n&gt;</code> from requirements</td></tr><tr><td><code>/spec-now</code></td><td>Design</td><td>Snapshot the next release slice into a frozen <code>SPRINT-&lt;slice&gt;</code> (readiness-gated)</td></tr><tr><td><code>/implement-spec</code></td><td>Develop</td><td>Branch per spec, cover AC with tests, open a PR linking the spec</td></tr></tbody></table></div>
+<h2>The maintenance scripts</h2>
+<p>All of the <code>sync-*</code> scripts are lean, <strong>report-only</strong> passes over <code>product-context</code> — safe to run any time, including on an empty or partial corpus (<code class="cite"><code>README.md</code></code>:116–126):</p>
+<div class="tablewrap"><table><thead><tr><th>Script</th><th>What it checks / does</th></tr></thead><tbody><tr><td><code>scripts/doctor</code></td><td>Structural invariants (repo isolation, symlink glue, no stray <code>.git</code>); exits 0 when healthy</td></tr><tr><td><code>scripts/sync-status</code></td><td>Provenance-header staleness sweep over the corpus</td></tr><tr><td><code>scripts/sync-traceability</code></td><td>research → requirement → spec → code chain integrity</td></tr><tr><td><code>scripts/sync-retirement</code></td><td>"retire-don't-delete" pointer integrity (superseded artefacts)</td></tr><tr><td><code>scripts/sync-composition</code></td><td>Figma composition-log ↔ spec ↔ inventory consistency (Design)</td></tr><tr><td><code>scripts/graph-compile</code></td><td>Compile the corpus into the typed graph index (<code>.graph/graph.json</code>) + the ClawVault projection; <code>--check</code> reports diagnostics; <code>--closure DS-NNN</code> lists a story/slice closure</td></tr><tr><td><code>scripts/clawvault-index</code></td><td><strong>Retired shim</strong> — now calls <code>graph-compile --projection-only</code>; kept for old habits</td></tr><tr><td><code>scripts/sync-base</code></td><td>Propagate base skills/commands into every role (control-plane maintenance)</td></tr><tr><td><code>scripts/scaffold-context</code></td><td>(Optional) lay the destination taxonomy into content repos</td></tr><tr><td><code>scripts/snapshot-slice</code></td><td>FK-closure walker feeding <code>/spec-now</code> (computes, never writes a manifest)</td></tr><tr><td><code>scripts/tests/run</code></td><td>Fixture-vault regression tests for <code>graph-compile</code></td></tr></tbody></table></div>
+<p><strong>The graph rebuilds itself.</strong> A <code>SessionStart</code> hook runs <code>graph-compile --quiet</code> when the agent boots, so every session starts on a fresh index and a refreshed generated block in <code>INDEX.md</code> — you rarely run it by hand (<code class="cite"><code>harnesses/base/GRAPH-SCHEMA.md</code></code>, <code class="cite"><code>ARCHITECTURE.md</code></code>). Run <code>graph-compile --check</code> when you want to <em>see</em> the diagnostics (dangling references, FK↔wikilink drift, retired-still-cited).</p>
+<p><strong>When to run the sweep:</strong> after any synthesis pass or build, the process chapters prescribe running <code>sync-status</code>, <code>sync-traceability</code>, <code>sync-retirement</code>, and a graph rebuild "to keep the chain walkable" (e.g. <code class="cite"><code>harnesses/develop/process/00-overview.md</code></code>:96–103) — <code>graph-compile</code> now covers the graph refresh those chapters attribute to <code>clawvault-index</code>.</p>
+<h2>Commits: single-repo, conventional, spec-referenced</h2>
+<p>The base commit rules (<code class="cite"><code>harnesses/base/CLAUDE.md</code></code>):</p>
+<ul><li><strong>Conventional Commits</strong> — <code>type(scope): summary</code> (<code>feat</code> <code>fix</code> <code>docs</code> <code>chore</code> <code>refactor</code> <code>test</code> <code>build</code> <code>ci</code>), imperative, ≤ 72-char subject. <code>/commit</code> helps.</li><li><strong>Reference the driving <code>SPEC-&lt;area&gt;-&lt;n&gt;</code></strong> in the body when a spec drove the change.</li><li><strong>Never commit across repo boundaries</strong> — framework changes commit to the root repo; content changes to <code>product-context</code> / <code>product-codebase</code>. Operate one repo at a time with <code>git -C &lt;path&gt;</code>.</li><li><strong>Never commit <code>.env</code> or <code>.audit/</code>.</strong></li></ul>
+<h2>The two human gates you will hit constantly</h2>
+<p>Two decisions always return to you, not the agent (<code class="cite"><code>harnesses/base/ROLE.md</code></code>):</p>
+<ol><li><strong>Spec approval</strong> — a new/changed spec becomes a <em>contract</em> only after a human reviews it. Until then it stays <code>status: draft</code>. The agent proposes; you ratify.</li><li><strong>Merge approval</strong> — code PRs are human-merged; the agent never self-merges to a protected branch. <code>/implement-spec</code> opens the PR; you merge it.</li></ol>
+<p><code>/spec-now</code> follows the same principle: <code>snapshot-slice</code> computes the release-slice closure and its coverage audit, but a human freezes the manifest — the agent never self-ratifies a sprint.</p>
+<h2>A note on secrets</h2>
+<p>The agent cannot read <code>.env</code> or <code>.audit/</code> (denied in base settings). Credentials reach MCP servers only through environment variables named in each harness's <code>.mcp.json</code> — never as literals in any tracked file. For sensitive client data, prefer a <strong>local</strong> MCP server: "a remote MCP server is data egress, which matters on regulated accounts" (<code class="cite"><code>harnesses/base/CLAUDE.md</code></code>).</p>
+<hr>
+</section><section id="ch08" class="chapter">
+<h1>8 · When to Use What (Decision Guide)</h1>
+<p>Two questions decide almost everything: <strong>which role</strong> (by where you are in the research → requirement → spec → code chain) and <strong>which mode</strong> (by the artefact you need). This chapter answers both, then spells out the routing gates that catch the tricky cases.</p>
+<h2>Step 1 — pick the role by where you are</h2>
+<pre><code>Do you have…                                    → Activate
+─────────────────────────────────────────────────────────
+raw inputs, an unframed problem, no personas     → discovery
+research, but no requirements/stories/IA yet      → definition
+requirements, but no specs / design yet           → design
+an approved spec, ready to build                  → develop</code></pre>
+<p>If you are mid-task and need to write somewhere your current role can't, <strong>switch roles</strong> — don't try to widen scope (<code class="cite"><code>harnesses/base/CLAUDE.md</code></code>).</p>
+<h2>Step 2 — pick the mode by the artefact you need</h2>
+<div class="tablewrap"><table><thead><tr><th>I want to…</th><th>Role</th><th>Mode</th></tr></thead><tbody><tr><td>Process interviews/surveys into structured research</td><td>Discovery</td><td><code>design-discovery</code></td></tr><tr><td>Understand who the users are (personas, JTBD, archetypes)</td><td>Discovery</td><td><code>design-user-models</code></td></tr><tr><td>Map how a user experiences a process, end to end</td><td>Definition</td><td><code>design-journeys</code></td></tr><tr><td>Capture decision logic, business rules, exception paths</td><td>Definition</td><td><code>design-process-flows</code></td></tr><tr><td>Decide what to build and in what order (MVP, slices)</td><td>Definition</td><td><code>design-stories</code></td></tr><tr><td>Define screens, navigation, RBAC, integrations, data-flows</td><td>Definition</td><td><code>design-ia</code></td></tr><tr><td>Define how a screen behaves (states, errors, feedback)</td><td>Design</td><td><code>design-interaction</code></td></tr><tr><td>Set visual language / colour &amp; type rationale</td><td>Design</td><td><code>design-visual</code></td></tr><tr><td>Decide labels, microcopy, voice &amp; tone</td><td>Design</td><td><code>design-content</code></td></tr><tr><td>Ensure accessibility (WCAG, ARIA, keyboard nav)</td><td>Design</td><td><code>design-accessibility</code></td></tr><tr><td>Write the per-screen spec (the contract that drives code)</td><td>Design</td><td><code>design-canvas</code></td></tr><tr><td>Build/extend the Figma design system</td><td>Design</td><td><code>design-foundation-library</code></td></tr><tr><td>Assemble screens in Figma from published components</td><td>Design</td><td><code>design-screen-compose</code></td></tr><tr><td>Make approved screens interactive</td><td>Design</td><td><code>design-prototype</code></td></tr><tr><td>Codify design principles / patterns</td><td>Design</td><td><code>design-governance</code></td></tr><tr><td>Plan or synthesise usability research</td><td>Design</td><td><code>design-research</code></td></tr><tr><td>Heuristically evaluate / review the design</td><td>Design</td><td><code>design-validation</code></td></tr><tr><td>Mirror the Figma design system into code</td><td>Develop</td><td><code>design-component-library</code></td></tr><tr><td>Implement an approved spec in code</td><td>Develop</td><td><code>/implement-spec</code></td></tr><tr><td>Ask a cross-artefact question</td><td>any</td><td><code>design-query</code></td></tr><tr><td>Read exactly the files in a story's / slice's closure</td><td>any</td><td><code>scripts/graph-compile --closure DS-NNN</code></td></tr><tr><td>Check the corpus for drift/gaps</td><td>any</td><td><code>design-lint</code> (+ <code>graph-compile --check</code> diagnostics)</td></tr><tr><td>Change how a role's process works</td><td>any</td><td><code>workflow-update</code></td></tr></tbody></table></div>
+<h2>The routing gates (the tricky cases)</h2>
+<h3>Discovery vs. Research — the routing gate</h3>
+<p>Applied to <em>every</em> new input, this gate separates generative pre-build <strong>discovery</strong> from evaluative post-design <strong>research</strong> (<code class="cite"><code>harnesses/discovery/process/00-overview.md</code></code>):</p>
+<div class="tablewrap"><table><thead><tr><th>Test</th><th>Decision</th></tr></thead><tbody><tr><td>Input cites a specific persona/story/scenario/screen/prototype</td><td>→ <strong>Research</strong> — hand to Design's <code>design-research</code>; do not place under a discovery study</td></tr><tr><td>Answers "what should we understand or build?" (generative)</td><td>→ <strong>Discovery</strong></td></tr><tr><td>Answers "does what we designed/built work?" (evaluative)</td><td>→ <strong>Research</strong></td></tr><tr><td>Both inconclusive</td><td>Ask one clarifying question; route per answer</td></tr></tbody></table></div>
+<h3>Figma-first vs. AI-compose — peer paths</h3>
+<p>A screen can reach Figma two ways, and <strong>neither is privileged</strong>: a designer builds the frame directly (Figma-first, which <code>design-canvas</code> indexes via its readiness handshake), or <code>design-screen-compose</code> assembles it from published components. <code>design-canvas</code> never blocks on which was used — the designer chooses per screen (<code class="cite"><code>harnesses/design/process/00-overview.md</code></code>).</p>
+<h3>Offline-write classification — queue vs. block</h3>
+<p>Every mutating operation a spec sanctions is classified for offline behaviour:</p>
+<ul><li><strong>unconditional → queue</strong> (the write can always be replayed later), or</li><li><strong>refusable → block</strong> (the write may be rejected, so it must not be silently queued).</li></ul>
+<p>Idempotency of side-effecting writes is required regardless — a natural status-gate where the state machine allows, else a client-supplied idempotency key (<code class="cite"><code>harnesses/design/process/00-overview.md</code></code>, <code class="cite"><code>harnesses/develop/CLAUDE.md</code></code>). Develop <em>consumes</em> these spec-originated principles; if the spec is silent, it flags the gap and switches to Design to amend.</p>
+<h3>Build-ready — the <code>/spec-now</code> gate</h3>
+<p>Before a release slice can be snapshotted for implementation, <code>/spec-now</code> (backed by <code>snapshot-slice</code>) gates on two conditions per pulled story (<code class="cite"><code>harnesses/design/process/00-overview.md</code></code>):</p>
+<ul><li>every story's <strong>EXC/INT/DF analysis resolves</strong> — a register row, an inline process-flow exception table, data-dictionary coverage, or an explicit <code>INT: none</code>; <strong>and</strong></li><li>every screen it renders on is <strong><code>figma-readiness: ready</code></strong>.</li></ul>
+<p>A story that fails either is flagged <strong>not build-ready</strong> — absence must be <em>declared</em>, never assumed away. The gate reports blockers and refuses to freeze; a human freezes a clean slice.</p>
+<h3>The hard blocks worth memorising</h3>
+<ul><li><strong>New persona needed mid-design</strong> → HARD BLOCK; Discovery must run first.</li><li><strong>Foundation library not built</strong> → no per-sprint Figma composition until Phase A completes.</li><li><strong><code>figma-connect</code> unhealthy</strong> → no Figma writes until the connection is confirmed.</li><li><strong>No spec fixing the stack</strong> → Develop's code-library bootstrap flags the gap and stops.</li><li><strong>Codifying a principle on &lt; 3 sources</strong> → not allowed (<code>GP-NNN</code> needs ≥3 independent sources).</li></ul>
+<h2>A worked example</h2>
+<p><em>"We have research and personas; the team wants to start building the onboarding flow."</em></p>
+<ol><li><strong>Definition</strong> — <code>design-journeys</code> (map the onboarding experience) → <code>design-process-flows</code> (rules + exceptions) → <code>design-stories</code> (slice into a story map, set MVP) → <code>design-ia</code> (screens, navigation, integrations).</li><li><strong>Design</strong> — craft modes as needed → <code>design-canvas</code> writes the per-screen specs → screens reach Figma (Figma-first or <code>design-screen-compose</code>) → <code>/spec-now</code> snapshots the first build-ready slice.</li><li><strong>Human</strong> approves the specs and freezes the slice.</li><li><strong>Develop</strong> — <code>/implement-spec</code> per spec, tests cover the AC, PR opened → <strong>human</strong> merges.</li></ol>
+<p>At every hop, each artefact cites its upstream; anything that can't is flagged, not invented.</p>
+<hr>
+</section><section id="ch09" class="chapter">
+<h1>9 · Operating &amp; Management Playbook</h1>
+<p>This chapter is for whoever is <em>running</em> the workspace — a lead, an operator, or a solo practitioner wearing that hat. It covers keeping the traceability chain healthy across a team, the quality and readiness gates you enforce, governance of the corpus over time, and the security posture.</p>
+<h2>The management model in one line</h2>
+<p>You are not managing an agent's prose — you are <strong>managing a traceable chain of artefacts and the gates between them</strong>. The framework does the enforcement (write-scope, provenance, audit); your job is to run the health checks, hold the human gates, and keep the corpus from rotting.</p>
+<h2>Health checks: your dashboard</h2>
+<p>There is no CI server here; the health surface is a set of report-only scripts plus one advisory mode. Run them as a cadence:</p>
+<div class="tablewrap"><table><thead><tr><th>Check</th><th>Frequency</th><th>Catches</th></tr></thead><tbody><tr><td><code>scripts/doctor</code></td><td>any time something looks off; after setup changes</td><td>broken repo isolation, stray <code>.git</code>, bad symlink glue</td></tr><tr><td><code>scripts/sync-status</code></td><td>after any synthesis pass or build</td><td>stale artefacts (provenance drift)</td></tr><tr><td><code>scripts/sync-traceability</code></td><td>after any synthesis pass or build</td><td>broken research → requirement → spec → code links</td></tr><tr><td><code>scripts/sync-retirement</code></td><td>after retiring/superseding artefacts</td><td>retired artefacts with dangling pointers</td></tr><tr><td><code>scripts/sync-composition</code></td><td>during Figma sprints (Design)</td><td>composition-log ↔ spec ↔ inventory drift</td></tr><tr><td><code>scripts/graph-compile --check</code></td><td>after edits to registers/stories/specs</td><td>dangling references, FK↔wikilink drift, retired-still-cited, missing provenance</td></tr><tr><td><code>design-lint</code> (mode)</td><td>before specs / a Figma session; after research or governance synthesis</td><td>persona-confidence gaps, orphaned rules, uncovered states, a11y gaps, principle drift, broken chain links (folds in graph diagnostics)</td></tr></tbody></table></div>
+<p><code>design-lint</code> is <strong>advisory</strong> — "it reports by severity and never auto-fixes" (<code class="cite"><code>harnesses/base/CLAUDE.md</code></code>). Treat its findings as a work queue, not an automatic mutation. The structural scripts are likewise report-only and safe on a partial corpus.</p>
+<h3>The graph as a health surface</h3>
+<p>The compiled knowledge graph (<a href="#ch03">Chapter 3</a>) rebuilds at every session start and is your mechanical reference-integrity check. <code>graph-compile --check</code> classifies findings by directory: in <code>requirements/</code> and <code>specs/</code> the reference-integrity diagnostics are <strong>errors</strong> (it exits non-zero); in drafting spaces (<code>research/</code>, <code>inbox/</code>, <code>decisions/</code>, <code>design/</code>) everything is advisory, so early work stays cheap. Two diagnostics are the <em>mechanical</em> enforcement of doctrines the framework previously only asked for: <code>dangling-target</code> catches a broken link in the chain, and <code>retired-still-cited</code> catches a non-supersedes edge pointing at a retired node — i.e. a "retire-don't-delete" violation. <code>doctor</code> additionally flags a <strong>stale</strong> graph (markdown changed since the last compile) and a missing <code>INDEX.md</code> generated block.</p>
+<h2>The gates you personally hold</h2>
+<p>Everything the agent proposes stops at one of these before it becomes real:</p>
+<ol><li><strong>Spec approval</strong> — a draft spec is not a contract until you review it. Keep drafts at <code>status: draft</code>; ratify deliberately. Ungrounded specs are how a team "accumulates epistemic debt" (<code class="cite"><code>harnesses/design/CLAUDE.md</code></code>).</li><li><strong>Merge approval</strong> — the agent opens PRs (<code>/implement-spec</code>) but never self-merges to a protected branch. You merge.</li><li><strong>Slice freeze</strong> — <code>/spec-now</code> computes a release-slice closure and audits its coverage; <code>snapshot-slice</code> never writes the manifest. You freeze a clean slice; a slice with not-build-ready stories is reported, not frozen.</li><li><strong>Phase B execute</strong> — continuous modes (e.g. the code design-system mirror) present a read-only Plan/delta for your approval before any Execute mutates the target (<code class="cite"><code>harnesses/develop/process/00-overview.md</code></code>).</li></ol>
+<h2>Readiness &amp; build-ready governance</h2>
+<p>The build-ready gate (Chapter 8) is the mechanism that keeps half-analysed work out of a sprint. As an operator, enforce the discipline that makes it meaningful:</p>
+<ul><li><strong>Absence must be declared, not merely missing.</strong> A story with no exception analysis is <em>unanalysed</em> (<code>happy-path only</code>), not "clean." An <code>INT: none</code> is a <em>resolution</em>; a silent absence is a <em>gap</em>. <code>snapshot-slice</code> flags the difference.</li><li><strong><code>figma-readiness: ready</code> is a claim you can audit.</strong> It is set on a screen-inventory row only via the <code>design-canvas</code> readiness handshake, which verifies the frame in Figma through the bridge.</li><li><strong>Slices are cumulative</strong> — Slice N pulls slices 0..N; later-slice fixes are excluded from an earlier snapshot, not silently pulled in.</li></ul>
+<h2>Governance of the corpus over time</h2>
+<p>Three doctrines keep a growing corpus navigable:</p>
+<ul><li><strong>Retire, don't delete.</strong> Anything with incoming references is marked retired (frontmatter, heading, or registry row), never deleted, never ID-reused. <code>scripts/sync-retirement</code> checks the pointers.</li><li><strong>Provenance headers make staleness visible.</strong> Every artefact carries <code>&lt;!-- artifact: … | mode: … | updated: … | evidence: …@vN --&gt;</code>; re-processing updates the delta; <code>scripts/sync-status</code> sweeps for drift.</li><li><strong>Principles need evidence.</strong> <code>design-governance</code> never codifies a <code>GP-NNN</code> principle on fewer than 3 independent sources — recurring patterns are elevated to principles only when the evidence is there (<code class="cite"><code>harnesses/design/process/00-overview.md</code></code>).</li></ul>
+<p>The <code>design-query</code> mode, backed by the compiled graph (<code>scripts/graph-compile</code>), is your cross-artefact question surface — cited answers over the whole corpus, with gaps filed back into the right role's scope on confirmation.</p>
+<h3>How enforcement ratchets up (growth stages)</h3>
+<p>The graph layer is designed to tighten <em>as the corpus grows</em>, each stage adopted only when its threshold bites — never speculatively (<code class="cite"><code>ARCHITECTURE.md</code></code>):</p>
+<div class="tablewrap"><table><thead><tr><th>Stage</th><th>Roughly</th><th>What turns on</th></tr></thead><tbody><tr><td>0 (current)</td><td>&lt; 100 notes</td><td>one compiler, typed index, auto-build at session start, <strong>everything advisory</strong></td></tr><tr><td>1</td><td>100–500 notes</td><td><code>doctor</code> starts <strong>failing</strong> on broken references; the <code>/spec-now</code> freeze gate refuses a slice with dangling edges</td></tr><tr><td>2</td><td>500–2,000 notes</td><td>incremental compilation; compiler-assisted synthesis pages; optional pre-commit checks</td></tr><tr><td>3</td><td>beyond / multi-product</td><td>one graph per vault + a small cross-vault edge file; a local semantic-search index for raw research prose</td></tr></tbody></table></div>
+<p>What deliberately stays <em>off</em> the roadmap is as important: no external graph database, and no GraphRAG-style summarization layer — the agent already walks the typed graph and reads the real artefacts with citations. As an operator you don't configure these stages; you just know the strictness you feel today (advisory) becomes a hard gate later, and only where artefacts are canonical.</p>
+<h2>Two kinds of "roles" — don't conflate them</h2>
+<ul><li><strong>Harness roles</strong> — Discovery/Definition/Design/Develop — govern <em>the agent's</em> write-scope. This is the framework's access model, enforced in <code>settings.json</code> deny-lists.</li><li><strong>Product RBAC</strong> — the role-based access control <em>of the product being built</em> — screen inventory, RBAC matrix, CRUD × role — is a <strong>requirements artefact</strong> authored by Definition's <code>design-ia</code>.</li></ul>
+<p>They share the word "role" and nothing else. When someone says "the RBAC," ask which one.</p>
+<h2>The audit trail</h2>
+<p>Every tool-use by every role is logged, append-only, to <code>.audit/agent-actions.log</code> at the workspace root — one line per action, tagged with the active role, written by a base <code>PostToolUse</code> hook that "no role can opt out" of (<code class="cite"><code>harnesses/base/.claude/hooks/audit-log.sh</code></code>, <code class="cite"><code>harnesses/base/CLAUDE.md</code></code>). The log is git-ignored and unreadable to the agent (<code>Read(.audit/**)</code> is denied). This is your record of what the agent actually did — the workspace's black box.</p>
+<h2>Security &amp; data-residency posture</h2>
+<ul><li><strong>Secrets never touch the repos.</strong> <code>.env</code> is git-ignored and denied to the agent; MCP credentials are per-harness environment variables, never literals.</li><li><strong>Prefer local MCP for sensitive data.</strong> "A remote MCP server is data egress, which matters on regulated accounts" (<code class="cite"><code>harnesses/base/CLAUDE.md</code></code>). On regulated / high-assurance accounts, a remote Figma or GitHub MCP server is a data-residency and disclosure question, not just a convenience trade-off — scope the Design harness's MCP accordingly.</li><li><strong>Per-harness credential scoping</strong> means a session touching client data can be wired differently from one touching only public research.</li></ul>
+<h2>Running it with a team</h2>
+<ul><li><strong>One role per person per task</strong> keeps ownership clean; the chain stays walkable because each artefact has exactly one authoring role.</li><li><strong>Branch per spec</strong> (<code>spec/SPEC-&lt;area&gt;-&lt;n&gt;</code>) in <code>product-codebase</code>, referencing the spec ID in commits, ties every code change back to its contract.</li><li><strong>Improvements to the framework itself</strong> go upstream as harness PRs (see <a href="#ch10">Chapter 10</a>); content stays in your private, git-ignored repos, so your fork's <code>main</code> stays clean and merges cleanly with upstream.</li></ul>
+<h2>An operator's weekly rhythm (suggested)</h2>
+<ol><li><code>scripts/doctor</code> — is the workspace structurally healthy?</li><li><code>scripts/sync-status &amp;&amp; scripts/sync-traceability &amp;&amp; scripts/sync-retirement</code> — is the chain walkable and fresh?</li><li><code>design-lint</code> — any semantic gaps, orphans, or principle drift to queue?</li><li>Review pending <strong>spec approvals</strong> and <strong>PR merges</strong> — the two gates only you can pass.</li><li><code>/spec-now</code> on the next slice — is it build-ready, or does it report blockers?</li><li><code>scripts/graph-compile --check</code> — any dangling references or FK↔wikilink drift to clear? (The graph itself already rebuilt at session start.)</li></ol>
+<hr>
+</section><section id="ch10" class="chapter">
+<h1>10 · Contributing &amp; Extending</h1>
+<p>The harnesses are <strong>shared</strong> — you fork them, and improvements flow back upstream so everyone's fork gets better. This chapter covers the upstream contribution flow, the disciplined way to change a role's process, and how the framework is designed to extend beyond one agent.</p>
+<h2>The contribution loop: fork, improve, PR upstream</h2>
+<p>Because your credentials, content, and runtime glue are all git-ignored, your fork's <code>main</code> stays <em>just the framework</em> — so it always merges cleanly with upstream (<code class="cite"><code>README.md</code></code>:130–149):</p>
+<pre><code># one-time: track the upstream you forked from
+git remote add upstream https://github.com/joelling/agentic-workspace.git
+
+# make your change on a branch and open a PR to upstream
+git switch -c improve-design-harness
+#   …edit harnesses/design/…
+git commit -am "feat(design): sharpen the spec-writer prompt"
+git push origin improve-design-harness          # then open a PR to joelling/agentic-workspace
+
+# pull in others' harness updates any time
+git fetch upstream &amp;&amp; git merge upstream/main</code></pre>
+<p><strong>What belongs upstream:</strong> anything in the control plane — harness brains, skills, sub-agents, commands, hooks, permissions, scripts, templates. <strong>What never goes upstream:</strong> your content (<code>product-context</code> / <code>product-codebase</code>), your <code>.env</code>, your <code>workspace.manifest.local.yaml</code>, and the runtime glue (<code>.claude</code>, <code>.mcp.json</code>, <code>CLAUDE.md</code>, <code>.harness</code>, <code>.audit/</code>) — all git-ignored by design (<code class="cite"><code>README.md</code></code>:169–172).</p>
+<h2>Changing how a role works: <code>workflow-update</code></h2>
+<p>Never hand-edit a <code>SKILL.md</code> and a <code>process/</code> chapter separately — they will drift. The <strong>process chapter is the single source of truth</strong>; the <code>workflow-update</code> skill edits it and <strong>propagates</strong> the change to that role's <code>.claude/skills/&lt;name&gt;/SKILL.md</code> and role <code>CLAUDE.md</code> (<code class="cite"><code>harnesses/base/process/00-cross-cutting.md</code></code>):</p>
+<blockquote><p>"Each role's <code>process/</code> directory is the single source of truth for that role's modes; humans describe the change, this skill makes the edit plus full propagation … so the skill surface never drifts from the spec." — the <code>workflow-update</code> skill</p></blockquote>
+<p>Use it for: adding or changing a mode, changing dependencies or triggers, or any change to how a role operates. It writes the control plane (<code>harnesses/&lt;role&gt;/**</code>) and nothing else. Triggers: "update the process", "add a mode", "change dependencies", "fix the process".</p>
+<h2>Adding or adjusting a skill or sub-agent</h2>
+<p>The uniform anatomy of a harness makes extension mechanical:</p>
+<ul><li><strong>A skill</strong> is a <code>harnesses/&lt;role&gt;/.claude/skills/&lt;name&gt;/SKILL.md</code> (plus any <code>templates/</code>), with a process chapter as its SSOT. Add role-specific skills through <code>workflow-update</code> so the chapter and skill stay in lockstep.</li><li><strong>A cross-cutting skill</strong> (available in every role) lives canonically in <code>harnesses/base/.claude/skills/</code> and is copied into each role by <code class="cite"><code>scripts/sync-base</code></code>. If you add or change a base skill or the shared <code>/commit</code> command, <strong>run <code>sync-base</code></strong> so every role gets the update — activation only symlinks the active role, so the copies must be refreshed.</li><li><strong>A sub-agent</strong> is a <code>harnesses/&lt;role&gt;/.claude/agents/&lt;name&gt;.md</code> with frontmatter scoping its tools (e.g. Develop's read-only <code>code-reviewer</code> and write-scoped <code>test-author</code>). Slash commands invoke sub-agents to do focused work.</li><li><strong>A slash command</strong> is a <code>harnesses/&lt;role&gt;/.claude/commands/&lt;name&gt;.md</code> with <code>allowed-tools</code> frontmatter.</li></ul>
+<p>After any control-plane change, run <code>scripts/doctor</code> to confirm you haven't broken structural invariants, and (for base changes) <code>scripts/sync-base</code> to propagate.</p>
+<h2>Evolving the graph schema</h2>
+<p>The knowledge graph's vocabulary — node kinds, edge kinds, diagnostics, severity — lives in a human/machine twin: <code class="cite"><code>harnesses/base/GRAPH-SCHEMA.md</code></code> and <code class="cite"><code>scripts/graph-schema.json</code></code>. To add or change a node/edge kind (<code class="cite"><code>harnesses/base/GRAPH-SCHEMA.md</code></code>):</p>
+<ol><li>Edit <strong>both</strong> files together and bump <code>schema_version</code> on any shape change.</li><li><strong>Alias-deprecate, never remove</strong> — an old token/label stays recognised (mapped to its successor) and raises a migration diagnostic; IDs are never reused (retire-don't-delete).</li><li>Propagate with <code>workflow-update</code> if the change touches role process chapters or skills, and run <code>scripts/sync-base</code> after editing base skills.</li></ol>
+<p>Two rules keep this safe to evolve: <strong><code>graph-compile</code> is the only tool allowed to parse graph structure out of the markdown</strong> (nothing else may regex the corpus for structure), and downstream readers of <code>graph.json</code> are insulated — adding a kind changes only the schema pair. The fixture-vault regression test (<code class="cite"><code>scripts/tests/run</code></code>) is a permanent golden test that keeps the single parser honest; run it after any change to <code>graph-compile</code> or the schema.</p>
+<h2>Extending config: MCP, permissions, hooks</h2>
+<ul><li><strong>MCP servers</strong> are per-harness in <code>.mcp.json</code>, credentials via env vars named in <code>.env.example</code>. Add a server to the role that needs it; keep secrets out of the file. Prefer local servers for sensitive data.</li><li><strong>Write-scope</strong> is per-harness in <code>.claude/settings.json</code> allow/deny lists. Widening a role's scope is a deliberate, reviewable control-plane change — not something to do to unblock a task (the base rule is "switch roles, don't widen scope").</li><li><strong>Hooks</strong> are registered in <code>settings.json</code>; the base audit hook is inherited by every role via the copied machinery. A new cross-cutting hook belongs in base + <code>sync-base</code>.</li></ul>
+<h2>Extending beyond Claude Code: the agent-neutral seam</h2>
+<p>The framework is not locked to one CLI agent. Each role's responsibilities are stated twice:</p>
+<ul><li><strong><code>ROLE.md</code></strong> — plain-language, agent-independent responsibilities. Keeps agent-specific syntax out deliberately, "so a different agent (e.g. <code>AGENTS.md</code>) would reference this same file" (<code class="cite"><code>harnesses/base/ROLE.md</code></code>).</li><li><strong><code>.claude/</code> + <code>CLAUDE.md</code></strong> — the Claude Code adapter that implements those responsibilities.</li></ul>
+<p>To support another agent, you would add its adapter alongside <code>.claude/</code>, referencing the same <code>ROLE.md</code>. The method (the <code>process/</code> chapters, the ID grammar, the registers) is agent-neutral; only the adapter is vendor-specific.</p>
+<h2>A quick checklist for a clean contribution</h2>
+<ol><li>Branch off your fork; make the change in <code>harnesses/**</code> or <code>scripts/**</code> only.</li><li>If it changes a role's process, drive it through <code>workflow-update</code> (chapter ⇄ skill ⇄ CLAUDE.md).</li><li>If it touches base machinery, run <code>scripts/sync-base</code>.</li><li>Run <code>scripts/doctor</code> — invariants still hold.</li><li>Conventional Commit; PR to <code>joelling/agentic-workspace</code>.</li><li>Keep all content, credentials, and glue out of the diff (they're git-ignored — verify with <code>git status</code>).</li></ol>
+<hr>
+</section><section id="ch11" class="chapter">
+<h1>11 · Reference &amp; Glossary</h1>
+<p>A quick-lookup chapter: ID grammar, scripts, skills-by-role, key files, anti-patterns, and an FAQ.</p>
+<h2>Stable-ID grammar &amp; registers</h2>
+<div class="tablewrap"><table><thead><tr><th>Prefix</th><th>Identifies</th><th>Owned by (role · file)</th></tr></thead><tbody><tr><td><code>STU-</code></td><td>Research study</td><td>Discovery · <code>research/studies/</code></td></tr><tr><td><code>PER-</code></td><td>Persona</td><td>Discovery · <code>research/user-models/personas/</code></td></tr><tr><td><code>RF-</code></td><td>Research finding (evaluative)</td><td>Design · <code>design/research/</code></td></tr><tr><td><code>GP-</code></td><td>Design principle</td><td>Design · <code>design/governance/</code> (needs ≥3 sources)</td></tr><tr><td><code>PA-</code></td><td>Design pattern</td><td>Design · <code>design/governance/</code></td></tr><tr><td><code>DS-</code></td><td>User story (SSOT per story)</td><td>Definition · <code>requirements/stories/&lt;DS-NNN&gt;.md</code></td></tr><tr><td><code>BR-</code></td><td>Business rule</td><td>Definition · <code>requirements/process-flows/business-rules-register.md</code></td></tr><tr><td><code>EXC-</code></td><td>Exception / non-happy-path</td><td>Definition · <code>requirements/process-flows/exception-register.md</code></td></tr><tr><td><code>SCR-</code></td><td>Screen</td><td>Definition · <code>requirements/ia/screen-inventory.md</code></td></tr><tr><td><code>NOTIF-</code></td><td>Notification</td><td>Definition · <code>requirements/ia/notifications.md</code></td></tr><tr><td><code>INT-</code></td><td>Integration</td><td>Definition · <code>requirements/ia/integration-register.md</code></td></tr><tr><td><code>DF-</code></td><td>Data-flow (data in motion)</td><td>Definition · <code>requirements/ia/data-flows.md</code></td></tr><tr><td><code>FLD-</code></td><td>Data field (data at rest)</td><td>Definition · <code>requirements/ia/data-dictionary.md</code></td></tr><tr><td><code>SPEC-&lt;area&gt;-&lt;n&gt;</code></td><td>Spec contract</td><td>Design · <code>specs/</code></td></tr><tr><td><code>SPRINT-&lt;slice&gt;</code></td><td>Frozen release-slice manifest</td><td>Design · <code>specs/</code> (human-frozen)</td></tr><tr><td><code>ADR-&lt;n&gt;</code></td><td>Architecture decision</td><td>human-gated proposal</td></tr></tbody></table></div>
+<p><strong>Cardinality (keeps the story spine tech/UI-agnostic):</strong> an exception → a story AC (<code>[EXC-NN]</code>); an integration → a <code>depends-on</code> edge (<code>[INT-NN]</code>); a data-flow → a <code>moves-data</code> edge (<code>[DF-NN]</code>). <code>INT</code> and <code>DF</code> never appear as acceptance criteria. Tags are resolved by reading the owning file, never by copying its text.</p>
+<h2>Scripts (<code>scripts/</code>)</h2>
+<div class="tablewrap"><table><thead><tr><th>Script</th><th>Kind</th><th>Purpose</th></tr></thead><tbody><tr><td><code>harness</code></td><td>control</td><td><code>use</code> / <code>status</code> / <code>list</code> — activate a role, show/list wiring</td></tr><tr><td><code>doctor</code></td><td>check</td><td>Assert structural invariants; exit 0 when healthy</td></tr><tr><td><code>bootstrap</code></td><td>setup</td><td>Clone content repos from the manifest (<code>--check</code> = dry run)</td></tr><tr><td><code>scaffold-context</code></td><td>setup</td><td>Lay the destination taxonomy into content repos (optional)</td></tr><tr><td><code>sync-base</code></td><td>control</td><td>Copy base skills/commands into every role (idempotent)</td></tr><tr><td><code>sync-status</code></td><td>check</td><td>Provenance-header staleness sweep</td></tr><tr><td><code>sync-traceability</code></td><td>check</td><td>research → requirement → spec → code chain integrity</td></tr><tr><td><code>sync-retirement</code></td><td>check</td><td>Retire-don't-delete pointer integrity</td></tr><tr><td><code>sync-composition</code></td><td>check</td><td>Figma composition-log ↔ spec ↔ inventory consistency</td></tr><tr><td><code>graph-compile</code></td><td>index</td><td>Compile the corpus into the typed graph (<code>.graph/graph.json</code>) + ClawVault projection; <code>--check</code> diagnostics; <code>--closure</code> walks a story/slice</td></tr><tr><td><code>graph-schema.json</code></td><td>schema</td><td>Machine twin of <code>GRAPH-SCHEMA.md</code> (loaded by <code>graph-compile</code>)</td></tr><tr><td><code>clawvault-index</code></td><td>shim</td><td>Retired — calls <code>graph-compile --projection-only</code></td></tr><tr><td><code>snapshot-slice</code></td><td>compute</td><td>FK-closure walker feeding <code>/spec-now</code> (computes, never writes)</td></tr><tr><td><code>tests/run</code></td><td>test</td><td>Fixture-vault regression tests for <code>graph-compile</code></td></tr></tbody></table></div>
+<h2>Graph layer</h2>
+<p><strong>Edge kinds</strong> (typed by <code>graph-compile</code>): <code>depends-on</code>, <code>moves-data</code>, <code>renders-on</code>, <code>constrained-by</code> (<code>[BR-NN]</code>), <code>handles-exception</code> (<code>[EXC-NN]</code>), <code>serves</code>, <code>collects</code>, <code>cites</code>, <code>supersedes</code>, and <code>mentions</code> (untyped fallback).</p>
+<p><strong>Diagnostics:</strong> <code>dangling-target</code>, <code>fk-without-wikilink</code>, <code>wikilink-without-fk</code>, <code>unknown-token</code>, <code>missing-provenance</code>, <code>missing-updated</code>, <code>retired-still-cited</code>. Reference-integrity codes are <strong>errors</strong> in <code>requirements/</code> + <code>specs/</code> (where <code>graph-compile --check</code> exits non-zero) and advisory elsewhere.</p>
+<p><strong>Outputs (both derived, git-ignored, rebuilt at session start):</strong> <code>product-context/.graph/graph.json</code> (typed) and <code>product-context/.clawvault/graph-index.json</code> (untyped projection). Vocabulary SSOT: <code class="cite"><code>harnesses/base/GRAPH-SCHEMA.md</code></code>. Rule: <strong>the graph is a cache, never a source — when it disagrees with the markdown, the markdown wins.</strong></p>
+<h2>Slash commands</h2>
+<div class="tablewrap"><table><thead><tr><th>Command</th><th>Role(s)</th></tr></thead><tbody><tr><td><code>/commit</code></td><td>all</td></tr><tr><td><code>/synthesise-research</code>, <code>/triage-inbox</code></td><td>Discovery</td></tr><tr><td><code>/draft-requirement</code></td><td>Definition</td></tr><tr><td><code>/draft-spec</code>, <code>/spec-now</code></td><td>Design</td></tr><tr><td><code>/implement-spec</code></td><td>Develop</td></tr></tbody></table></div>
+<h2>Sub-agents (<code>.claude/agents/</code>)</h2>
+<div class="tablewrap"><table><thead><tr><th>Role</th><th>Sub-agents</th></tr></thead><tbody><tr><td>Discovery</td><td><code>research-synthesiser</code>, <code>interview-coder</code></td></tr><tr><td>Definition</td><td><code>requirement-mapper</code></td></tr><tr><td>Design</td><td><code>spec-writer</code>, <code>design-critic</code></td></tr><tr><td>Develop</td><td><code>code-reviewer</code>, <code>test-author</code></td></tr></tbody></table></div>
+<h2>Skills by role</h2>
+<ul><li><strong>Base (cross-cutting, in every role):</strong> <code>design-lint</code>, <code>design-query</code>, <code>workflow-update</code>.</li><li><strong>Discovery:</strong> <code>design-discovery</code>, <code>design-user-models</code>.</li><li><strong>Definition:</strong> <code>design-journeys</code>, <code>design-process-flows</code>, <code>design-stories</code>, <code>design-ia</code>.</li><li><strong>Design (craft):</strong> <code>design-interaction</code>, <code>design-visual</code>, <code>design-content</code>, <code>design-accessibility</code>, <code>design-research</code>, <code>design-validation</code>, <code>design-governance</code>.</li><li><strong>Design (synthesis / Develop loop):</strong> <code>design-canvas</code>, <code>design-wireframe</code>, <code>design-screen-compose</code>, <code>design-prototype</code>.</li><li><strong>Design (Figma library):</strong> <code>design-foundation-library</code> umbrella over <code>figma-connect</code>, <code>figma-handoff</code>, <code>figma-file-setup</code>, <code>figma-page-setup</code>, <code>figma-screen-compose</code>, <code>figma-tokens</code>, <code>figma-component</code>, <code>figma-inventory</code>, <code>figma-parking-lot</code>, <code>figma-audit</code>, <code>figma-docs</code>, <code>figma-library-mode</code>.</li><li><strong>Develop:</strong> <code>design-component-library</code>.</li></ul>
+<h2>Key file map</h2>
+<div class="tablewrap"><table><thead><tr><th>Path</th><th>What it is</th></tr></thead><tbody><tr><td><code>README.md</code></td><td>Entry point + quick start</td></tr><tr><td><code>ARCHITECTURE.md</code></td><td>Framework design-decisions explainer (two planes, the knowledge graph, growth stages)</td></tr><tr><td><code>CLAUDE.root.template.md</code></td><td>Root-context composition template (<code>@</code>-imports)</td></tr><tr><td><code>workspace.manifest.yaml</code></td><td>Content-repo manifest template (copy → <code>.local</code>)</td></tr><tr><td><code>.env.example</code></td><td>Credential template (<code>GITHUB_TOKEN</code>, <code>FIGMA_TOKEN</code>)</td></tr><tr><td><code>harnesses/base/CLAUDE.md</code></td><td>Inherited house rules &amp; non-negotiables</td></tr><tr><td><code>harnesses/base/ROLE.md</code></td><td>Agent-neutral shared responsibilities + human gates</td></tr><tr><td><code>harnesses/base/process/00-cross-cutting.md</code></td><td>The Ingest/Query/Lint lens + 3 cross-cutting modes</td></tr><tr><td><code>harnesses/&lt;role&gt;/CLAUDE.md</code></td><td>The role brain (delta on base)</td></tr><tr><td><code>harnesses/&lt;role&gt;/process/00-overview.md</code></td><td>The role's method index (SSOT)</td></tr><tr><td><code>harnesses/&lt;role&gt;/.claude/settings.json</code></td><td>Write-scope allow/deny + audit hook</td></tr><tr><td><code>harnesses/&lt;role&gt;/.mcp.json</code></td><td>Per-harness MCP wiring</td></tr><tr><td><code>harnesses/base/GRAPH-SCHEMA.md</code></td><td>Knowledge-graph vocabulary SSOT (node/edge/diagnostic types)</td></tr><tr><td><code>harnesses/PORT-AUDIT.md</code></td><td>Lineage / port audit ledger</td></tr><tr><td><code>product-context/.graph/graph.json</code></td><td>Compiled typed graph index (derived, git-ignored)</td></tr><tr><td><code>.audit/agent-actions.log</code></td><td>Append-only tool-use trail (git-ignored)</td></tr></tbody></table></div>
+<h2>Anti-patterns — the most dangerous mistakes</h2>
+<ul><li><strong>Running <code>git init</code></strong> anywhere, or cloning content into a nested repo — breaks repo isolation. <code>scripts/doctor</code> hunts for stray <code>.git</code>. Never initialise; content repos are <em>cloned</em>.</li><li><strong>Committing across repo boundaries</strong> — framework changes go to root; content to product-context/product-codebase. One repo per commit.</li><li><strong>Widening a role's write-scope to unblock a task</strong> — the signal is to <em>switch roles</em>, not widen scope.</li><li><strong>Diverging in code from the spec</strong> — if the spec is wrong, switch to Design and amend it; a silent code divergence breaks traceability (the asymmetry rule).</li><li><strong>Mirroring a value into Markdown</strong> — token values live in code, UI in Figma; prose points, never copies. A copied value is a value that will drift.</li><li><strong>Deleting an artefact with references</strong> — retire it (keep the pointer), never delete or reuse its ID.</li><li><strong>Inventing grounding to fill a gap</strong> — flag the gap instead. This is the framework's first rule.</li><li><strong>Hand-editing a <code>SKILL.md</code> without its <code>process/</code> chapter</strong> — use <code>workflow-update</code> so they stay in lockstep.</li><li><strong>Hand-editing or citing the compiled graph (<code>.graph/graph.json</code>) as authority</strong> — it is a git-ignored cache; when it disagrees with the markdown, the markdown wins. Rebuild, don't edit.</li><li><strong>Adding a second thing that parses the corpus for structure</strong> — <code>graph-compile</code> is the only one; new node/edge kinds go in the schema pair, not a new script.</li><li><strong>Self-merging a PR or self-ratifying a spec/slice</strong> — the two human gates are not optional.</li></ul>
+<h2>FAQ</h2>
+<p><strong>Is this an app I deploy?</strong> No — it's a framework that configures a CLI agent. Your code (which you <em>do</em> deploy) lives in <code>product-codebase</code>. See <a href="#ch01">Chapter 1</a>.</p>
+<p><strong>Where does my research/spec/code live?</strong> In your own <code>product-context</code> and <code>product-codebase</code> repos, cloned in at runtime and git-ignored — never in this repo. See <a href="#ch04">Chapter 4</a>.</p>
+<p><strong>How do I switch what the agent can do?</strong> <code>scripts/harness use &lt;role&gt;</code>. Only one role is active at a time. See <a href="#ch07">Chapter 7</a>.</p>
+<p><strong>Why can't the Develop agent fix the spec?</strong> By design — that would hide a change. Switch to Design and amend the spec (traceable), then implement. See <a href="#ch05">Chapter 5</a>.</p>
+<p><strong>Why did the agent refuse to write something and "flag a gap"?</strong> Because it couldn't trace the output to an upstream source. That is the core discipline working. See <a href="#ch02">Chapter 2</a>.</p>
+<p><strong>Where's the CI?</strong> There isn't a server; <code>scripts/doctor</code> + the <code>sync-*</code> scripts + <code>graph-compile --check</code> + <code>design-lint</code> are the health surface. See <a href="#ch09">Chapter 9</a>.</p>
+<p><strong>Why compile the graph instead of using a graph database?</strong> Because the primary data is markdown in git; a database could only be a second copy that needs syncing forever, and it would break everything file-native (permissions, git review, Obsidian, fork-and-go). The graph is <em>derived</em> from the markdown and rebuilt in seconds. See <a href="#ch03">Chapter 3</a> and <code class="cite"><code>ARCHITECTURE.md</code></code>.</p>
+<p><strong>Do I need to rebuild the graph manually?</strong> No — a <code>SessionStart</code> hook runs <code>graph-compile --quiet</code> every time the agent boots. Run <code>graph-compile --check</code> only when you want to see diagnostics.</p>
+<p><strong>Which "RBAC" do you mean?</strong> Harness roles (the agent's write-scope) or product RBAC (a requirements artefact from <code>design-ia</code>) — they share only the word. See <a href="#ch09">Chapter 9</a>.</p>
+<p><strong>How do I improve the framework?</strong> Fork, change <code>harnesses/**</code>, PR to upstream; drive process changes through <code>workflow-update</code>. See <a href="#ch10">Chapter 10</a>.</p>
+<hr>
+</section>
+      <footer class="pagefoot">
+        <p>Generated from <code>docs/playbook/</code> in the <strong>agentic-workspace</strong> repository.
+        Every claim traces to a file in the repo — the playbook practices the framework's own rule:
+        <em>reference, don&rsquo;t mirror; flag the gap, don&rsquo;t invent.</em></p>
+      </footer>
+    </main>
+  </div>
+</div>
+
+<div class="rail-scrim" id="scrim"></div>
+
+<script>
+(function () {
+  "use strict";
+
+  /* ---- theme toggle (light / dark), honouring OS + explicit override ---- */
+  var root = document.documentElement;
+  var themeBtn = document.getElementById("themeBtn");
+  function currentTheme() {
+    var set = root.getAttribute("data-theme");
+    if (set) return set;
+    return window.matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light";
+  }
+  if (themeBtn) {
+    themeBtn.addEventListener("click", function () {
+      var next = currentTheme() === "dark" ? "light" : "dark";
+      root.setAttribute("data-theme", next);
+    });
+  }
+
+  /* ---- mobile nav ---- */
+  var app = document.querySelector(".app");
+  var menuBtn = document.getElementById("menuBtn");
+  var scrim = document.getElementById("scrim");
+  function closeNav() { app.classList.remove("nav-open"); }
+  if (menuBtn) {
+    menuBtn.addEventListener("click", function () { app.classList.toggle("nav-open"); });
+  }
+  if (scrim) scrim.addEventListener("click", closeNav);
+
+  /* ---- scroll-spy: highlight the active chapter in the ToC ---- */
+  var links = Array.prototype.slice.call(document.querySelectorAll(".toc a"));
+  var byId = {};
+  links.forEach(function (a) { byId[a.getAttribute("data-target")] = a; });
+  var sections = Array.prototype.slice.call(document.querySelectorAll("section.chapter"));
+
+  function setActive(id) {
+    links.forEach(function (a) { a.classList.remove("active"); });
+    if (byId[id]) byId[id].classList.add("active");
+  }
+
+  if ("IntersectionObserver" in window) {
+    var visible = {};
+    var io = new IntersectionObserver(function (entries) {
+      entries.forEach(function (e) {
+        visible[e.target.id] = e.isIntersecting ? e.intersectionRatio : 0;
+      });
+      var best = null, bestRatio = 0;
+      sections.forEach(function (s) {
+        var r = visible[s.id] || 0;
+        if (r > bestRatio) { bestRatio = r; best = s.id; }
+      });
+      if (best) setActive(best);
+    }, { rootMargin: "-72px 0px -55% 0px", threshold: [0, 0.25, 0.5, 1] });
+    sections.forEach(function (s) { io.observe(s); });
+  }
+
+  /* close mobile nav after tapping a chapter, and reflect the clicked target */
+  links.forEach(function (a) {
+    a.addEventListener("click", function () {
+      setActive(a.getAttribute("data-target"));
+      if (window.matchMedia("(max-width: 880px)").matches) closeNav();
+    });
+  });
+
+  /* initial state */
+  if (sections.length) setActive(sections[0].id);
+})();
+
+</script>

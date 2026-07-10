@@ -1,0 +1,130 @@
+<!-- artifact: playbook ch.04 | mode: onboarding | updated: 2026-07-10 | evidence: README.md, scripts/bootstrap, scripts/harness, scripts/doctor, .env.example, workspace.manifest.yaml -->
+
+# 4 · Getting Started (Onboarding)
+
+← [Architecture](03-architecture.md) · [Index](00-index.md) · next → [The four roles](05-the-four-roles.md)
+
+This chapter takes you from zero to a working, role-activated workspace, then through a first
+session, and finally through the failures you are most likely to hit. It expands the README's
+[Quick start](../../README.md#quick-start) with the *why* behind each step.
+
+## Prerequisites
+
+**Required:** `git`, a CLI agent (e.g. [Claude Code](https://claude.com/claude-code)), and a GitHub
+account. **Optional:** [`gh`](https://cli.github.com/) (repo creation), `docker` (to run the GitHub
+MCP server), `shellcheck` (to lint the scripts), and Obsidian + ClawVault (for the human view of
+`product-context`). — [`README.md`](../../README.md):24–27
+
+## The path: just looking vs. real setup
+
+There are two ways in. Pick based on your goal.
+
+### Path A — "just looking around" (no content needed)
+
+The shipped `harnesses/` are fully populated, so you can explore before bringing any content:
+
+```sh
+git clone https://github.com/joelling/agentic-workspace.git
+cd agentic-workspace
+scripts/harness use design      # activate any role to see its composed brain
+scripts/harness status          # confirm the symlinks resolved
+scripts/doctor                  # will note that content repos are absent — that's fine
+```
+
+Then read `CLAUDE.md` (the composed brain), the role's `process/00-overview.md`, and its
+`.claude/skills/`. `doctor` will emit `note  product-context absent` rather than a failure — content
+repos are optional for exploration.
+
+### Path B — full setup (bring your own content)
+
+The six-step setup from the README ([`README.md`](../../README.md):29–50), annotated:
+
+```sh
+# 1. Fork joelling/agentic-workspace on GitHub, then clone YOUR fork:
+git clone https://github.com/YOUR-USER/agentic-workspace.git
+cd agentic-workspace
+```
+Fork first (don't clone upstream directly) so you can PR harness improvements back and pull updates.
+
+```sh
+# 2. Add credentials for the harnesses' MCP servers (never committed):
+cp .env.example .env
+#    edit .env → set GITHUB_TOKEN (and FIGMA_TOKEN if you use the Design harness)
+```
+`.env` is git-ignored everywhere and unreadable to the agent (`Read(.env)` is denied). Only two
+variables exist — `GITHUB_TOKEN` (all harnesses) and `FIGMA_TOKEN` (Design; optional, REST fallback
+only). Scope the GitHub token minimally to the repos this workspace uses.
+([`.env.example`](../../.env.example))
+
+```sh
+# 3. Point the workspace at YOUR content repos:
+cp workspace.manifest.yaml workspace.manifest.local.yaml
+#    edit the two URLs → your product-context and product-codebase repos
+```
+The tracked `workspace.manifest.yaml` is a template with placeholder URLs; your real URLs go in
+`workspace.manifest.local.yaml` (git-ignored). `bootstrap` prefers the `.local` file and **refuses to
+run on placeholder URLs** ([`scripts/bootstrap`](../../scripts/bootstrap):46–53). Each entry can be a
+repo you already have, or a new empty repo you create first (e.g. with
+`gh repo create YOUR-USER/product-context --private`).
+
+```sh
+# 4. Clone your content into place:
+scripts/bootstrap                # or: scripts/bootstrap --check   (dry run, no network)
+```
+`bootstrap` clones each content repo at its pinned `ref`; it is a no-op for repos already present.
+Use `--check` to see what *would* be cloned without touching the network.
+
+```sh
+# 5. Activate a role and check the wiring:
+scripts/harness use design       # discovery | definition | design | develop
+scripts/doctor                   # exits 0 when everything is wired correctly
+```
+Step 5 symlinks the active harness's machinery at the root and regenerates the composed `CLAUDE.md`
+(base rules + role brain + your knowledge-base map + your codebase conventions).
+
+```sh
+# 6. Launch your CLI agent from the workspace root.
+```
+
+### Optional: scaffold the destination taxonomy
+
+If your content repos are empty, `scripts/scaffold-context` lays the destination folder structure
+(with `.gitkeep`s) into `product-context` / `product-codebase` so each role has somewhere to write.
+It is optional and idempotent.
+
+## Your first session
+
+1. **Pick a role by where you are in the chain** (full guide in [Chapter 8](08-when-to-use-what.md)).
+   Starting a new product? Activate **discovery**. Implementing an approved spec? Activate
+   **develop**.
+2. **`scripts/harness use <role>`**, then **`scripts/doctor`** to confirm the wiring.
+3. **Launch the agent from the workspace root** so it loads the composed `CLAUDE.md`.
+4. **Read before you write.** The base rule: read `product-context/INDEX.md` first — it is the map of
+   what lives where ([`harnesses/base/CLAUDE.md`](../../harnesses/base/CLAUDE.md)).
+5. **Invoke a mode by natural language.** E.g. in Discovery: "start discovery" or "process these
+   interviews"; in Develop: "implement SPEC-…". The skill triggers on your phrasing (see
+   [Chapter 6](06-the-design-method.md)).
+6. **Let the gaps surface.** If the agent can't trace an output to its upstream, it flags a gap
+   rather than inventing one — that is working as designed.
+7. **Commit within one repo** with `/commit` (Conventional Commits), and remember the two human
+   gates: you approve specs, and you merge PRs.
+
+## Troubleshooting
+
+| Symptom | Cause | Fix |
+|---|---|---|
+| `doctor: FAIL  harnesses/<role> has its own .git` | A harness was accidentally initialised as a repo | `rm -rf harnesses/<role>/.git` (doctor prints this) |
+| `doctor: FAIL  stray .git: <path>` | A repo was cloned/initialised somewhere it shouldn't be | Remove the stray `.git`; only root + the two content repos may have one |
+| `doctor: FAIL  .claude is not a symlink` | No role active, or glue clobbered | `scripts/harness use <active-role>` |
+| `doctor: FAIL  root CLAUDE.md ... does not name active role` | `CLAUDE.md` hand-edited or stale | Re-run `scripts/harness use <role>` — it regenerates `CLAUDE.md` |
+| `bootstrap: '<path>' still has a placeholder URL` | Manifest not pointed at your repos | Edit `workspace.manifest.local.yaml` with real URLs |
+| Cross-cutting skill missing in a role | Base machinery not propagated | `scripts/sync-base` (copies base skills/commands into every role) |
+| Agent can't read `.env` | By design | Secrets are denied to the agent; pass credentials via env vars in `.mcp.json` |
+| `doctor: note  stray empty dir(s) in product-context` | An external tool left empty PARA dirs | Advisory only; prune with the `rmdir` command doctor prints |
+
+> **Golden rule when anything looks off:** run `scripts/doctor`. It is safe, read-only, and its
+> messages tell you the exact fix.
+
+---
+
+**Next:** [The four harnesses in depth →](05-the-four-roles.md)

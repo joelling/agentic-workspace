@@ -1,0 +1,185 @@
+<!-- artifact: playbook ch.11 | mode: reference | updated: 2026-07-10 | evidence: harnesses/**, scripts/**, README.md -->
+
+# 11 · Reference & Glossary
+
+← [Contributing & extending](10-contributing-and-extending.md) · [Index](00-index.md)
+
+A quick-lookup chapter: ID grammar, scripts, skills-by-role, key files, anti-patterns, and an FAQ.
+
+## Stable-ID grammar & registers
+
+| Prefix | Identifies | Owned by (role · file) |
+|---|---|---|
+| `STU-` | Research study | Discovery · `research/studies/` |
+| `PER-` | Persona | Discovery · `research/user-models/personas/` |
+| `RF-` | Research finding (evaluative) | Design · `design/research/` |
+| `GP-` | Design principle | Design · `design/governance/` (needs ≥3 sources) |
+| `PA-` | Design pattern | Design · `design/governance/` |
+| `DS-` | User story (SSOT per story) | Definition · `requirements/stories/<DS-NNN>.md` |
+| `BR-` | Business rule | Definition · `requirements/process-flows/business-rules-register.md` |
+| `EXC-` | Exception / non-happy-path | Definition · `requirements/process-flows/exception-register.md` |
+| `SCR-` | Screen | Definition · `requirements/ia/screen-inventory.md` |
+| `NOTIF-` | Notification | Definition · `requirements/ia/notifications.md` |
+| `INT-` | Integration | Definition · `requirements/ia/integration-register.md` |
+| `DF-` | Data-flow (data in motion) | Definition · `requirements/ia/data-flows.md` |
+| `FLD-` | Data field (data at rest) | Definition · `requirements/ia/data-dictionary.md` |
+| `SPEC-<area>-<n>` | Spec contract | Design · `specs/` |
+| `SPRINT-<slice>` | Frozen release-slice manifest | Design · `specs/` (human-frozen) |
+| `ADR-<n>` | Architecture decision | human-gated proposal |
+
+**Cardinality (keeps the story spine tech/UI-agnostic):** an exception → a story AC (`[EXC-NN]`); an
+integration → a `depends-on` edge (`[INT-NN]`); a data-flow → a `moves-data` edge (`[DF-NN]`). `INT`
+and `DF` never appear as acceptance criteria. Tags are resolved by reading the owning file, never by
+copying its text.
+
+## Scripts (`scripts/`)
+
+| Script | Kind | Purpose |
+|---|---|---|
+| `harness` | control | `use` / `status` / `list` — activate a role, show/list wiring |
+| `doctor` | check | Assert structural invariants; exit 0 when healthy |
+| `bootstrap` | setup | Clone content repos from the manifest (`--check` = dry run) |
+| `scaffold-context` | setup | Lay the destination taxonomy into content repos (optional) |
+| `sync-base` | control | Copy base skills/commands into every role (idempotent) |
+| `sync-status` | check | Provenance-header staleness sweep |
+| `sync-traceability` | check | research → requirement → spec → code chain integrity |
+| `sync-retirement` | check | Retire-don't-delete pointer integrity |
+| `sync-composition` | check | Figma composition-log ↔ spec ↔ inventory consistency |
+| `graph-compile` | index | Compile the corpus into the typed graph (`.graph/graph.json`) + ClawVault projection; `--check` diagnostics; `--closure` walks a story/slice |
+| `graph-schema.json` | schema | Machine twin of `GRAPH-SCHEMA.md` (loaded by `graph-compile`) |
+| `clawvault-index` | shim | Retired — calls `graph-compile --projection-only` |
+| `snapshot-slice` | compute | FK-closure walker feeding `/spec-now` (computes, never writes) |
+| `tests/run` | test | Fixture-vault regression tests for `graph-compile` |
+
+## Graph layer
+
+**Edge kinds** (typed by `graph-compile`): `depends-on`, `moves-data`, `renders-on`,
+`constrained-by` (`[BR-NN]`), `handles-exception` (`[EXC-NN]`), `serves`, `collects`, `cites`,
+`supersedes`, and `mentions` (untyped fallback).
+
+**Diagnostics:** `dangling-target`, `fk-without-wikilink`, `wikilink-without-fk`, `unknown-token`,
+`missing-provenance`, `missing-updated`, `retired-still-cited`. Reference-integrity codes are
+**errors** in `requirements/` + `specs/` (where `graph-compile --check` exits non-zero) and advisory
+elsewhere.
+
+**Outputs (both derived, git-ignored, rebuilt at session start):** `product-context/.graph/graph.json`
+(typed) and `product-context/.clawvault/graph-index.json` (untyped projection). Vocabulary SSOT:
+[`harnesses/base/GRAPH-SCHEMA.md`](../../harnesses/base/GRAPH-SCHEMA.md). Rule: **the graph is a cache,
+never a source — when it disagrees with the markdown, the markdown wins.**
+
+## Slash commands
+
+| Command | Role(s) |
+|---|---|
+| `/commit` | all |
+| `/synthesise-research`, `/triage-inbox` | Discovery |
+| `/draft-requirement` | Definition |
+| `/draft-spec`, `/spec-now` | Design |
+| `/implement-spec` | Develop |
+
+## Sub-agents (`.claude/agents/`)
+
+| Role | Sub-agents |
+|---|---|
+| Discovery | `research-synthesiser`, `interview-coder` |
+| Definition | `requirement-mapper` |
+| Design | `spec-writer`, `design-critic` |
+| Develop | `code-reviewer`, `test-author` |
+
+## Skills by role
+
+- **Base (cross-cutting, in every role):** `design-lint`, `design-query`, `workflow-update`.
+- **Discovery:** `design-discovery`, `design-user-models`.
+- **Definition:** `design-journeys`, `design-process-flows`, `design-stories`, `design-ia`.
+- **Design (craft):** `design-interaction`, `design-visual`, `design-content`,
+  `design-accessibility`, `design-research`, `design-validation`, `design-governance`.
+- **Design (synthesis / Develop loop):** `design-canvas`, `design-wireframe`,
+  `design-screen-compose`, `design-prototype`.
+- **Design (Figma library):** `design-foundation-library` umbrella over `figma-connect`,
+  `figma-handoff`, `figma-file-setup`, `figma-page-setup`, `figma-screen-compose`, `figma-tokens`,
+  `figma-component`, `figma-inventory`, `figma-parking-lot`, `figma-audit`, `figma-docs`,
+  `figma-library-mode`.
+- **Develop:** `design-component-library`.
+
+## Key file map
+
+| Path | What it is |
+|---|---|
+| `README.md` | Entry point + quick start |
+| `ARCHITECTURE.md` | Framework design-decisions explainer (two planes, the knowledge graph, growth stages) |
+| `CLAUDE.root.template.md` | Root-context composition template (`@`-imports) |
+| `workspace.manifest.yaml` | Content-repo manifest template (copy → `.local`) |
+| `.env.example` | Credential template (`GITHUB_TOKEN`, `FIGMA_TOKEN`) |
+| `harnesses/base/CLAUDE.md` | Inherited house rules & non-negotiables |
+| `harnesses/base/ROLE.md` | Agent-neutral shared responsibilities + human gates |
+| `harnesses/base/process/00-cross-cutting.md` | The Ingest/Query/Lint lens + 3 cross-cutting modes |
+| `harnesses/<role>/CLAUDE.md` | The role brain (delta on base) |
+| `harnesses/<role>/process/00-overview.md` | The role's method index (SSOT) |
+| `harnesses/<role>/.claude/settings.json` | Write-scope allow/deny + audit hook |
+| `harnesses/<role>/.mcp.json` | Per-harness MCP wiring |
+| `harnesses/base/GRAPH-SCHEMA.md` | Knowledge-graph vocabulary SSOT (node/edge/diagnostic types) |
+| `harnesses/PORT-AUDIT.md` | Lineage / port audit ledger |
+| `product-context/.graph/graph.json` | Compiled typed graph index (derived, git-ignored) |
+| `.audit/agent-actions.log` | Append-only tool-use trail (git-ignored) |
+
+## Anti-patterns — the most dangerous mistakes
+
+- **Running `git init`** anywhere, or cloning content into a nested repo — breaks repo isolation.
+  `scripts/doctor` hunts for stray `.git`. Never initialise; content repos are *cloned*.
+- **Committing across repo boundaries** — framework changes go to root; content to
+  product-context/product-codebase. One repo per commit.
+- **Widening a role's write-scope to unblock a task** — the signal is to *switch roles*, not widen
+  scope.
+- **Diverging in code from the spec** — if the spec is wrong, switch to Design and amend it; a silent
+  code divergence breaks traceability (the asymmetry rule).
+- **Mirroring a value into Markdown** — token values live in code, UI in Figma; prose points, never
+  copies. A copied value is a value that will drift.
+- **Deleting an artefact with references** — retire it (keep the pointer), never delete or reuse its
+  ID.
+- **Inventing grounding to fill a gap** — flag the gap instead. This is the framework's first rule.
+- **Hand-editing a `SKILL.md` without its `process/` chapter** — use `workflow-update` so they stay
+  in lockstep.
+- **Hand-editing or citing the compiled graph (`.graph/graph.json`) as authority** — it is a
+  git-ignored cache; when it disagrees with the markdown, the markdown wins. Rebuild, don't edit.
+- **Adding a second thing that parses the corpus for structure** — `graph-compile` is the only one;
+  new node/edge kinds go in the schema pair, not a new script.
+- **Self-merging a PR or self-ratifying a spec/slice** — the two human gates are not optional.
+
+## FAQ
+
+**Is this an app I deploy?** No — it's a framework that configures a CLI agent. Your code (which you
+*do* deploy) lives in `product-codebase`. See [Chapter 1](01-what-it-is.md).
+
+**Where does my research/spec/code live?** In your own `product-context` and `product-codebase`
+repos, cloned in at runtime and git-ignored — never in this repo. See [Chapter 4](04-onboarding.md).
+
+**How do I switch what the agent can do?** `scripts/harness use <role>`. Only one role is active at a
+time. See [Chapter 7](07-using-it-daily.md).
+
+**Why can't the Develop agent fix the spec?** By design — that would hide a change. Switch to Design
+and amend the spec (traceable), then implement. See [Chapter 5](05-the-four-roles.md).
+
+**Why did the agent refuse to write something and "flag a gap"?** Because it couldn't trace the
+output to an upstream source. That is the core discipline working. See [Chapter 2](02-why-it-exists.md).
+
+**Where's the CI?** There isn't a server; `scripts/doctor` + the `sync-*` scripts + `graph-compile
+--check` + `design-lint` are the health surface. See [Chapter 9](09-operating-and-management.md).
+
+**Why compile the graph instead of using a graph database?** Because the primary data is markdown in
+git; a database could only be a second copy that needs syncing forever, and it would break everything
+file-native (permissions, git review, Obsidian, fork-and-go). The graph is *derived* from the markdown
+and rebuilt in seconds. See [Chapter 3](03-architecture.md) and
+[`ARCHITECTURE.md`](../../ARCHITECTURE.md).
+
+**Do I need to rebuild the graph manually?** No — a `SessionStart` hook runs `graph-compile --quiet`
+every time the agent boots. Run `graph-compile --check` only when you want to see diagnostics.
+
+**Which "RBAC" do you mean?** Harness roles (the agent's write-scope) or product RBAC (a requirements
+artefact from `design-ia`) — they share only the word. See [Chapter 9](09-operating-and-management.md).
+
+**How do I improve the framework?** Fork, change `harnesses/**`, PR to upstream; drive process
+changes through `workflow-update`. See [Chapter 10](10-contributing-and-extending.md).
+
+---
+
+← Back to the [Index](00-index.md)
