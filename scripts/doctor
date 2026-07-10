@@ -117,6 +117,36 @@ if [ -d "$root/product-context" ]; then
   fi
 fi
 
+# 8. Knowledge-graph layer (advisory this stage — blocking checks arrive with the freeze gate).
+#    The graph is a derived cache: .graph/graph.json should exist and be no older than the
+#    newest artefact; INDEX.md should carry the generated-block markers so sessions start on
+#    a fresh map. scripts/graph-compile rebuilds everything.
+if [ -d "$root/product-context" ]; then
+  graph="$root/product-context/.graph/graph.json"
+  if [ ! -f "$graph" ]; then
+    note "no compiled graph index — run: scripts/graph-compile (also rebuilt at session start)"
+  else
+    newest_md="$(find "$root/product-context" -name '*.md' -not -path '*/.*' -newer "$graph" 2>/dev/null | head -n 1)"
+    if [ -n "$newest_md" ]; then
+      note "graph index is stale (markdown changed since last compile) — run: scripts/graph-compile"
+    else
+      ok "compiled graph index present and fresh"
+    fi
+  fi
+  if [ -f "$root/product-context/INDEX.md" ] && ! grep -q 'graph:begin' "$root/product-context/INDEX.md"; then
+    note "INDEX.md has no generated graph block — add '<!-- graph:begin -->' / '<!-- graph:end -->' markers"
+  fi
+fi
+
+# 9. graph-compile regression harness (advisory): if the fixture tests exist, they must pass.
+if [ -x "$root/scripts/tests/run" ]; then
+  if "$root/scripts/tests/run" >/dev/null 2>&1; then
+    ok "graph-compile fixture tests pass"
+  else
+    note "graph-compile fixture tests FAIL — run: scripts/tests/run"
+  fi
+fi
+
 if [ "$fail" -eq 0 ]; then
   echo "doctor: OK — all invariants hold"
   exit 0

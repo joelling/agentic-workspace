@@ -122,8 +122,16 @@ scripts/sync-base              # refresh base machinery (cross-cutting skills + 
 scripts/scaffold-context       # (optional) lay the destination taxonomy into your content repos
 scripts/sync-status            # provenance/staleness sweep over product-context
 scripts/sync-traceability      # research → requirement → spec → code chain integrity
-scripts/clawvault-index        # (optional) refresh the product-context graph index
+scripts/graph-compile          # compile the typed knowledge-graph index (+ ClawVault projection)
+scripts/graph-compile --check  # graph health: dangling refs, FK/wikilink drift (non-zero on errors)
+scripts/tests/run              # regression-test graph-compile against the fixture vault
 ```
+
+The graph index also rebuilds itself at session start (a `SessionStart` hook in every
+harness), so `graph-compile` rarely needs a manual run. `scripts/clawvault-index` remains as
+a shim for the ClawVault projection. The vocabulary lives in
+[`harnesses/base/GRAPH-SCHEMA.md`](harnesses/base/GRAPH-SCHEMA.md); the architecture rationale
+in [`ARCHITECTURE.md`](ARCHITECTURE.md).
 
 ---
 

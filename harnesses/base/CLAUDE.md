@@ -84,7 +84,8 @@ way the audit hook is carried), so they are available whichever role is active:
 - **design-lint** — cross-role health check over the product context (orphans, staleness,
   traceability gaps, principle drift). **Advisory**: it reports by severity and never auto-fixes.
 - **design-query** — natural-language Q&A across the `product-context` corpus, reconciled onto
-  the **ClawVault** graph (`scripts/clawvault-index`) rather than a parallel wiki.
+  the compiled knowledge graph (`scripts/graph-compile`, vocabulary in
+  `harnesses/base/GRAPH-SCHEMA.md`) rather than a parallel wiki.
 - **workflow-update** — edits a role's `process/` chapter and propagates the change to that
   role's `.claude/skills/` and role `CLAUDE.md`. Control-plane maintenance.
 
@@ -105,3 +106,8 @@ The ported design method carries cross-industry rules every role honours:
 - **Cross-cutting concerns attach by reference, not copy.** They live in **registers** (`BR` rules,
   `EXC` exceptions, `INT` integrations, `DF` data-flows, plus `NOTIF` / `SCR` / `FLD`) and hang off the
   UI-agnostic story spine by **foreign key** — reference not copy, retire not delete, `[[wikilink]]` overlay.
+- **The graph is a cache, never a source.** `scripts/graph-compile` derives
+  `product-context/.graph/graph.json` (typed) and `.clawvault/graph-index.json` (projection) from the
+  markdown; both are git-ignored and rebuilt at session start. Never hand-edit or cite them as
+  authority — when the graph and the markdown disagree, the markdown wins. Vocabulary:
+  `harnesses/base/GRAPH-SCHEMA.md`.
