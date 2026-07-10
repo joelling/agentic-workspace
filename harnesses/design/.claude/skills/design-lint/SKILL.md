@@ -42,7 +42,13 @@ Run the workspace sync scripts and collect their issues:
 ```bash
 scripts/sync-status          # provenance/version staleness sweep over product-context
 scripts/sync-traceability    # research → requirement → spec → code chain integrity
+scripts/graph-compile --check  # typed-graph health: dangling targets, FK/wikilink drift,
+                               # unknown tokens, retired-still-cited (see GRAPH-SCHEMA.md)
 ```
+
+Fold `graph-compile --check` findings into the report: its `error`-severity findings (reference
+integrity inside `requirements/` and `specs/`) classify as 🔴/🟡 like any other finding; its
+advisories as 🟢. Still advisory here — lint reports, it never fails the session.
 
 ### Step 1 — semantic checks (LLM)
 

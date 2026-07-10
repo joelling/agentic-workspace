@@ -1,0 +1,614 @@
+{
+  "schema_version": 1,
+  "generated_at": "fixture",
+  "source_commit": {
+    "context": null,
+    "codebase": null
+  },
+  "nodes": [
+    {
+      "id": "BR-01",
+      "kind": "business-rule",
+      "title": "BR-01 — Password strength",
+      "path": "requirements/process-flows/business-rules-register.md",
+      "anchor": "requirements/process-flows/business-rules-register.md#L5",
+      "status": "active",
+      "updated": "2026-05-20",
+      "provenance": null,
+      "attrs": {}
+    },
+    {
+      "id": "BR-99",
+      "kind": "business-rule",
+      "title": null,
+      "path": null,
+      "anchor": null,
+      "status": "active",
+      "updated": null,
+      "provenance": null,
+      "attrs": {}
+    },
+    {
+      "id": "DF-01",
+      "kind": "data-flow",
+      "title": "DF-01 — Credential submission",
+      "path": "requirements/ia/data-flows.md",
+      "anchor": "requirements/ia/data-flows.md#L5",
+      "status": "active",
+      "updated": "2026-05-25",
+      "provenance": null,
+      "attrs": {}
+    },
+    {
+      "id": "DS-001",
+      "kind": "story",
+      "title": "DS-001 — Sign in with email",
+      "path": "requirements/stories/DS-001.md",
+      "anchor": "requirements/stories/DS-001.md#L3",
+      "status": "active",
+      "updated": "2026-06-01",
+      "provenance": {
+        "artifact": "story",
+        "mode": "design-stories"
+      },
+      "attrs": {}
+    },
+    {
+      "id": "DS-002",
+      "kind": "story",
+      "title": "DS-002 — Reset a forgotten password",
+      "path": "requirements/stories/DS-002.md",
+      "anchor": "requirements/stories/DS-002.md#L3",
+      "status": "active",
+      "updated": "2026-06-03",
+      "provenance": {
+        "artifact": "story",
+        "mode": "design-stories"
+      },
+      "attrs": {}
+    },
+    {
+      "id": "DS-003",
+      "kind": "story",
+      "title": "DS-003 — Legacy password flow [retired]",
+      "path": "requirements/stories/DS-003.md",
+      "anchor": "requirements/stories/DS-003.md#L6",
+      "status": "retired",
+      "updated": "2026-05-10",
+      "provenance": {
+        "artifact": "story",
+        "mode": "design-stories"
+      },
+      "attrs": {}
+    },
+    {
+      "id": "EXC-01",
+      "kind": "exception",
+      "title": "EXC-01 — Account locked after failed attempts",
+      "path": "requirements/process-flows/exception-register.md",
+      "anchor": "requirements/process-flows/exception-register.md#L5",
+      "status": "active",
+      "updated": "2026-05-20",
+      "provenance": null,
+      "attrs": {}
+    },
+    {
+      "id": "FLD-01",
+      "kind": "field",
+      "title": null,
+      "path": "requirements/ia/data-dictionary.md",
+      "anchor": "requirements/ia/data-dictionary.md#L7",
+      "status": "active",
+      "updated": "2026-06-02",
+      "provenance": null,
+      "attrs": {}
+    },
+    {
+      "id": "FLD-02",
+      "kind": "field",
+      "title": null,
+      "path": "requirements/ia/data-dictionary.md",
+      "anchor": "requirements/ia/data-dictionary.md#L8",
+      "status": "active",
+      "updated": "2026-06-02",
+      "provenance": null,
+      "attrs": {}
+    },
+    {
+      "id": "INDEX",
+      "kind": "document",
+      "title": "Fixture vault — navigation map",
+      "path": "INDEX.md",
+      "anchor": null,
+      "status": "active",
+      "updated": null,
+      "provenance": null,
+      "attrs": {}
+    },
+    {
+      "id": "INT-01",
+      "kind": "integration",
+      "title": "INT-01 — Identity provider",
+      "path": "requirements/ia/integration-register.md",
+      "anchor": "requirements/ia/integration-register.md#L5",
+      "status": "active",
+      "updated": "2026-05-25",
+      "provenance": null,
+      "attrs": {}
+    },
+    {
+      "id": "PER-01",
+      "kind": "persona",
+      "title": "PER-01 — Returning member",
+      "path": "research/user-models/personas/PER-01.md",
+      "anchor": "research/user-models/personas/PER-01.md#L3",
+      "status": "active",
+      "updated": "2026-05-05",
+      "provenance": {
+        "artifact": "persona",
+        "mode": "design-user-models"
+      },
+      "attrs": {}
+    },
+    {
+      "id": "SCR-001",
+      "kind": "screen",
+      "title": "SCR-001 — Sign-in",
+      "path": "requirements/ia/screen-inventory.md",
+      "anchor": "requirements/ia/screen-inventory.md#L5",
+      "status": "active",
+      "updated": "2026-06-02",
+      "provenance": null,
+      "attrs": {
+        "figma_readiness": "ready"
+      }
+    },
+    {
+      "id": "SPEC-auth-1",
+      "kind": "spec",
+      "title": "SPEC-auth-1 — Sign-in screen brief",
+      "path": "specs/SPEC-auth-1.md",
+      "anchor": "specs/SPEC-auth-1.md#L3",
+      "status": "active",
+      "updated": "2026-06-10",
+      "provenance": {
+        "artifact": "spec",
+        "mode": "design-canvas"
+      },
+      "attrs": {}
+    },
+    {
+      "id": "STU-001",
+      "kind": "study",
+      "title": "STU-001 — Onboarding study, outcome",
+      "path": "research/studies/STU-001_onboarding/study-outcome.md",
+      "anchor": "research/studies/STU-001_onboarding/study-outcome.md#L3",
+      "status": "active",
+      "updated": "2026-05-01",
+      "provenance": null,
+      "attrs": {}
+    },
+    {
+      "id": "inbox/scratch",
+      "kind": "document",
+      "title": "Scratch",
+      "path": "inbox/scratch.md",
+      "anchor": null,
+      "status": "active",
+      "updated": null,
+      "provenance": null,
+      "attrs": {}
+    },
+    {
+      "id": "requirements/ia/data-dictionary",
+      "kind": "document",
+      "title": "Data dictionary",
+      "path": "requirements/ia/data-dictionary.md",
+      "anchor": null,
+      "status": "active",
+      "updated": "2026-06-02",
+      "provenance": {
+        "artifact": "data-dictionary",
+        "mode": "design-ia"
+      },
+      "attrs": {}
+    },
+    {
+      "id": "requirements/ia/data-flows",
+      "kind": "document",
+      "title": "Data flows",
+      "path": "requirements/ia/data-flows.md",
+      "anchor": null,
+      "status": "active",
+      "updated": "2026-05-25",
+      "provenance": {
+        "artifact": "data-flows",
+        "mode": "design-ia"
+      },
+      "attrs": {}
+    },
+    {
+      "id": "requirements/ia/integration-register",
+      "kind": "document",
+      "title": "Integration register",
+      "path": "requirements/ia/integration-register.md",
+      "anchor": null,
+      "status": "active",
+      "updated": "2026-05-25",
+      "provenance": {
+        "artifact": "integration-register",
+        "mode": "design-ia"
+      },
+      "attrs": {}
+    },
+    {
+      "id": "requirements/ia/screen-inventory",
+      "kind": "document",
+      "title": "Screen inventory",
+      "path": "requirements/ia/screen-inventory.md",
+      "anchor": null,
+      "status": "active",
+      "updated": "2026-06-02",
+      "provenance": {
+        "artifact": "screen-inventory",
+        "mode": "design-ia"
+      },
+      "attrs": {}
+    },
+    {
+      "id": "requirements/process-flows/business-rules-register",
+      "kind": "document",
+      "title": "Business rules register",
+      "path": "requirements/process-flows/business-rules-register.md",
+      "anchor": null,
+      "status": "active",
+      "updated": "2026-05-20",
+      "provenance": {
+        "artifact": "business-rules-register",
+        "mode": "design-process-flows"
+      },
+      "attrs": {}
+    },
+    {
+      "id": "requirements/process-flows/exception-register",
+      "kind": "document",
+      "title": "Exception register",
+      "path": "requirements/process-flows/exception-register.md",
+      "anchor": null,
+      "status": "active",
+      "updated": "2026-05-20",
+      "provenance": {
+        "artifact": "exception-register",
+        "mode": "design-process-flows"
+      },
+      "attrs": {}
+    },
+    {
+      "id": "requirements/stories/release-slices",
+      "kind": "document",
+      "title": "Release slices",
+      "path": "requirements/stories/release-slices.md",
+      "anchor": null,
+      "status": "active",
+      "updated": "2026-06-05",
+      "provenance": {
+        "artifact": "release-slices",
+        "mode": "design-stories"
+      },
+      "attrs": {}
+    },
+    {
+      "id": "research/studies/STU-001_onboarding/study-outcome",
+      "kind": "document",
+      "title": "STU-001 — Onboarding study, outcome",
+      "path": "research/studies/STU-001_onboarding/study-outcome.md",
+      "anchor": null,
+      "status": "active",
+      "updated": "2026-05-01",
+      "provenance": {
+        "artifact": "study-outcome",
+        "mode": "design-discovery"
+      },
+      "attrs": {}
+    }
+  ],
+  "edges": [
+    {
+      "source": "BR-01",
+      "target": "DS-001",
+      "kind": "mentions",
+      "rep": "both",
+      "origin": {
+        "file": "requirements/process-flows/business-rules-register.md",
+        "line": 8
+      }
+    },
+    {
+      "source": "DS-001",
+      "target": "BR-01",
+      "kind": "constrained-by",
+      "rep": "both",
+      "origin": {
+        "file": "requirements/stories/DS-001.md",
+        "line": 10
+      }
+    },
+    {
+      "source": "DS-001",
+      "target": "DF-01",
+      "kind": "moves-data",
+      "rep": "both",
+      "origin": {
+        "file": "requirements/stories/DS-001.md",
+        "line": 16
+      }
+    },
+    {
+      "source": "DS-001",
+      "target": "EXC-01",
+      "kind": "handles-exception",
+      "rep": "both",
+      "origin": {
+        "file": "requirements/stories/DS-001.md",
+        "line": 11
+      }
+    },
+    {
+      "source": "DS-001",
+      "target": "INT-01",
+      "kind": "depends-on",
+      "rep": "both",
+      "origin": {
+        "file": "requirements/stories/DS-001.md",
+        "line": 15
+      }
+    },
+    {
+      "source": "DS-001",
+      "target": "SCR-001",
+      "kind": "renders-on",
+      "rep": "both",
+      "origin": {
+        "file": "requirements/stories/DS-001.md",
+        "line": 17
+      }
+    },
+    {
+      "source": "DS-001",
+      "target": "STU-001",
+      "kind": "cites",
+      "rep": "both",
+      "origin": {
+        "file": "requirements/stories/DS-001.md",
+        "line": 21
+      }
+    },
+    {
+      "source": "DS-002",
+      "target": "BR-01",
+      "kind": "constrained-by",
+      "rep": "fk",
+      "origin": {
+        "file": "requirements/stories/DS-002.md",
+        "line": 10
+      }
+    },
+    {
+      "source": "DS-002",
+      "target": "BR-99",
+      "kind": "mentions",
+      "rep": "both",
+      "origin": {
+        "file": "requirements/stories/DS-002.md",
+        "line": 11
+      }
+    },
+    {
+      "source": "DS-002",
+      "target": "DS-003",
+      "kind": "mentions",
+      "rep": "both",
+      "origin": {
+        "file": "requirements/stories/DS-002.md",
+        "line": 19
+      }
+    },
+    {
+      "source": "DS-002",
+      "target": "DS-003",
+      "kind": "supersedes",
+      "rep": "both",
+      "origin": {
+        "file": "requirements/stories/DS-003.md",
+        "line": 8
+      }
+    },
+    {
+      "source": "DS-002",
+      "target": "SCR-001",
+      "kind": "renders-on",
+      "rep": "both",
+      "origin": {
+        "file": "requirements/stories/DS-002.md",
+        "line": 15
+      }
+    },
+    {
+      "source": "DS-002",
+      "target": "STU-001",
+      "kind": "cites",
+      "rep": "both",
+      "origin": {
+        "file": "requirements/stories/DS-002.md",
+        "line": 20
+      }
+    },
+    {
+      "source": "EXC-01",
+      "target": "DS-001",
+      "kind": "mentions",
+      "rep": "both",
+      "origin": {
+        "file": "requirements/process-flows/exception-register.md",
+        "line": 7
+      }
+    },
+    {
+      "source": "INT-01",
+      "target": "DS-001",
+      "kind": "mentions",
+      "rep": "both",
+      "origin": {
+        "file": "requirements/ia/integration-register.md",
+        "line": 7
+      }
+    },
+    {
+      "source": "PER-01",
+      "target": "STU-001",
+      "kind": "mentions",
+      "rep": "both",
+      "origin": {
+        "file": "research/user-models/personas/PER-01.md",
+        "line": 7
+      }
+    },
+    {
+      "source": "SCR-001",
+      "target": "DS-001",
+      "kind": "serves",
+      "rep": "both",
+      "origin": {
+        "file": "requirements/ia/screen-inventory.md",
+        "line": 7
+      }
+    },
+    {
+      "source": "SCR-001",
+      "target": "DS-002",
+      "kind": "serves",
+      "rep": "both",
+      "origin": {
+        "file": "requirements/ia/screen-inventory.md",
+        "line": 7
+      }
+    },
+    {
+      "source": "SCR-001",
+      "target": "FLD-01",
+      "kind": "collects",
+      "rep": "both",
+      "origin": {
+        "file": "requirements/ia/data-dictionary.md",
+        "line": 7
+      }
+    },
+    {
+      "source": "SCR-001",
+      "target": "FLD-02",
+      "kind": "collects",
+      "rep": "both",
+      "origin": {
+        "file": "requirements/ia/data-dictionary.md",
+        "line": 8
+      }
+    },
+    {
+      "source": "SPEC-auth-1",
+      "target": "DS-001",
+      "kind": "mentions",
+      "rep": "both",
+      "origin": {
+        "file": "specs/SPEC-auth-1.md",
+        "line": 5
+      }
+    },
+    {
+      "source": "SPEC-auth-1",
+      "target": "SCR-001",
+      "kind": "mentions",
+      "rep": "both",
+      "origin": {
+        "file": "specs/SPEC-auth-1.md",
+        "line": 5
+      }
+    },
+    {
+      "source": "SPEC-auth-1",
+      "target": "research/studies/STU-001_onboarding/study-outcome",
+      "kind": "cites",
+      "rep": "wikilink",
+      "origin": {
+        "file": "specs/SPEC-auth-1.md",
+        "line": 7
+      }
+    },
+    {
+      "source": "STU-001",
+      "target": "PER-01",
+      "kind": "mentions",
+      "rep": "both",
+      "origin": {
+        "file": "research/studies/STU-001_onboarding/study-outcome.md",
+        "line": 7
+      }
+    },
+    {
+      "source": "requirements/stories/release-slices",
+      "target": "DS-001",
+      "kind": "mentions",
+      "rep": "both",
+      "origin": {
+        "file": "requirements/stories/release-slices.md",
+        "line": 7
+      }
+    },
+    {
+      "source": "requirements/stories/release-slices",
+      "target": "DS-002",
+      "kind": "mentions",
+      "rep": "both",
+      "origin": {
+        "file": "requirements/stories/release-slices.md",
+        "line": 13
+      }
+    }
+  ],
+  "diagnostics": [
+    {
+      "severity": "advisory",
+      "code": "missing-provenance",
+      "file": "inbox/scratch.md",
+      "line": 1,
+      "message": "no <!-- artifact: ... | mode: ... --> provenance header"
+    },
+    {
+      "severity": "advisory",
+      "code": "unknown-token",
+      "file": "inbox/scratch.md",
+      "line": 4,
+      "message": "ID-shaped token 'FOO-12' not in the schema (see GRAPH-SCHEMA.md)"
+    },
+    {
+      "severity": "error",
+      "code": "fk-without-wikilink",
+      "file": "requirements/stories/DS-002.md",
+      "line": 10,
+      "message": "BR-01 cited as plain FK with no adjacent [[BR-01]]"
+    },
+    {
+      "severity": "error",
+      "code": "dangling-target",
+      "file": "requirements/stories/DS-002.md",
+      "line": 11,
+      "message": "BR-99 is referenced but defined nowhere (1 reference site(s))"
+    },
+    {
+      "severity": "advisory",
+      "code": "retired-still-cited",
+      "file": "requirements/stories/DS-002.md",
+      "line": 19,
+      "message": "DS-003 is retired but still cited (kind: mentions)"
+    }
+  ]
+}

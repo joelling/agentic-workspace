@@ -1,0 +1,44 @@
+{
+  "schema_version": 1,
+  "comment": "Machine twin of harnesses/base/GRAPH-SCHEMA.md. Loaded by scripts/graph-compile — the ONLY consumer of these regexes. Evolve by aliasing, never by removing; bump schema_version on any shape change.",
+  "node_kinds": {
+    "DS": { "kind": "story", "pattern": "DS-\\d+", "home": "requirements/stories/" },
+    "BR": { "kind": "business-rule", "pattern": "BR-\\d+", "home": "requirements/process-flows/business-rules-register.md" },
+    "EXC": { "kind": "exception", "pattern": "EXC-\\d+", "home": "requirements/process-flows/exception-register.md" },
+    "INT": { "kind": "integration", "pattern": "INT-\\d+", "home": "requirements/ia/integration-register.md" },
+    "DF": { "kind": "data-flow", "pattern": "DF-\\d+", "home": "requirements/ia/data-flows.md" },
+    "NOTIF": { "kind": "notification", "pattern": "NOTIF-\\d+", "home": "requirements/ia/notifications.md" },
+    "SCR": { "kind": "screen", "pattern": "SCR-\\d+", "home": "requirements/ia/screen-inventory.md" },
+    "FLD": { "kind": "field", "pattern": "FLD-\\d+", "home": "requirements/ia/data-dictionary.md" },
+    "PER": { "kind": "persona", "pattern": "PER-\\d+", "home": "research/user-models/personas/" },
+    "STU": { "kind": "study", "pattern": "STU-\\d+", "home": "research/studies/" },
+    "RF": { "kind": "research-finding", "pattern": "RF-\\d+", "home": "design/research/research-findings.md" },
+    "GP": { "kind": "guiding-principle", "pattern": "GP-\\d+", "home": "design/governance/design-principles.md" },
+    "PA": { "kind": "pattern", "pattern": "PA-\\d+", "home": "design/governance/" },
+    "SPEC": { "kind": "spec", "pattern": "SPEC-[A-Za-z][A-Za-z0-9]*-\\d+", "home": "specs/" },
+    "ADR": { "kind": "decision", "pattern": "ADR-\\d+", "home": "decisions/" }
+  },
+  "ignore_prefixes": ["LNT", "ISO", "RFC", "SHA", "UTF", "WCAG", "CVE", "EN", "SPRINT"],
+  "edge_labels": {
+    "depends on": "depends-on",
+    "moves data": "moves-data",
+    "renders on": "renders-on",
+    "stories served": "serves",
+    "story served": "serves"
+  },
+  "bracket_edge_kinds": {
+    "BR": "constrained-by",
+    "EXC": "handles-exception"
+  },
+  "cites_prefixes": ["STU", "RF"],
+  "cites_path_prefix": "research/",
+  "retirement_fields": ["superseded_by", "merged_into", "supersedes"],
+  "fallback_edge_kind": "mentions",
+  "severity": {
+    "strict_dirs": ["requirements/", "specs/"],
+    "advisory_dirs": ["research/", "inbox/", "decisions/", "design/"],
+    "error_codes_in_strict": ["dangling-target", "fk-without-wikilink", "wikilink-without-fk", "unknown-token"]
+  },
+  "chrome_files": ["INDEX.md", "README.md", "CLAWVAULT.md", "Board.md"],
+  "index_markers": { "begin": "<!-- graph:begin", "end": "<!-- graph:end -->" }
+}

@@ -1,0 +1,565 @@
+#!/usr/bin/env python3
+"""
+graph-compile — compile the product-context vault into the derived, typed knowledge-graph index.
+
+The markdown IS the graph (stable IDs = nodes, references = edges); this script only *compiles*
+it. It is the single place that parses graph structure out of the corpus — the vocabulary lives
+in scripts/graph-schema.json (machine twin of harnesses/base/GRAPH-SCHEMA.md).
+
+Outputs (both derived, git-ignored, regenerable — when graph and markdown disagree, markdown wins):
+  product-context/.graph/graph.json            typed nodes + typed edges + diagnostics
+  product-context/.clawvault/graph-index.json  legacy untyped projection ClawVault/Obsidian read
+
+Modes:
+  graph-compile                     build both outputs (+ refresh INDEX.md block if markers exist)
+  graph-compile --check             build to memory only; print diagnostics; exit 1 on
+                                    error-severity findings in strict dirs (requirements/, specs/)
+  graph-compile --closure <SEED>    FK-closure walk from a story (DS-NNN) or "Slice N"; JSON out
+  graph-compile --index             rewrite only the generated block of product-context/INDEX.md
+  graph-compile --projection-only   write only the ClawVault projection (clawvault-index shim)
+  graph-compile --quiet             suppress output and never exit non-zero (SessionStart hook)
+  graph-compile --vault <path>      compile a different vault (used by scripts/tests/run)
+
+Tolerates an empty/partial corpus (exit 0 with a note, like the sync-* scripts). Assumes note
+paths contain no spaces (existing clawvault-index assumption). GRAPH_COMPILE_STAMP overrides the
+generated_at timestamp so tests can compare output deterministically.
+"""
+import datetime
+import json
+import os
+import re
+import subprocess
+import sys
+
+ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+SCHEMA_PATH = os.path.join(os.path.dirname(os.path.abspath(__file__)), "graph-schema.json")
+
+WIKILINK = re.compile(r"\[\[([^\]|#]+)(?:#[^\]|]*)?(?:\|[^\]]*)?\]\]")
+MDLINK = re.compile(r"\]\(([^)\s]+)\.md(?:#[^)\s]*)?\)")
+GENERIC_TOKEN = re.compile(r"\b([A-Z]{2,8}-\d+)\b")
+HEADING_ID = re.compile(r"^#{1,6}\s+\[?([A-Z][A-Za-z0-9]*-(?:[A-Za-z][A-Za-z0-9]*-)?\d+)\b")
+ROW_ID = re.compile(r"^\|\s*([A-Z]{2,8}-\d+)\b")
+PROVENANCE = re.compile(r"<!--\s*artifact:\s*([^|]*?)\s*\|\s*mode:\s*([^|]*?)\s*(?:\|(.*?))?-->")
+UPDATED = re.compile(r"updated:\s*(\d{4}-\d{2}-\d{2})")
+LABEL_LINE = re.compile(r"\*\*([A-Za-z][A-Za-z ]+?):?\*\*")
+RETIRED_MARK = re.compile(r"\[retired\]", re.I)
+STATUS_RETIRED = re.compile(r"^status:\s*retired\b", re.I | re.M)
+FIGMA_READY = re.compile(r"figma-readiness:\s*(\w+)")
+
+
+def load_schema():
+    with open(SCHEMA_PATH, encoding="utf-8") as f:
+        return json.load(f)
+
+
+def read(path):
+    try:
+        with open(path, encoding="utf-8") as f:
+            return f.read()
+    except (FileNotFoundError, IsADirectoryError):
+        return ""
+
+
+def md_files(vault):
+    out = []
+    for dirpath, dirnames, filenames in os.walk(vault):
+        dirnames[:] = sorted(d for d in dirnames if not d.startswith("."))
+        for fn in filenames:
+            if fn.endswith(".md"):
+                out.append(os.path.relpath(os.path.join(dirpath, fn), vault))
+    return sorted(out)
+
+
+def strip_comments(line, in_comment):
+    """Remove <!-- ... --> spans (provenance headers are metadata, not references),
+    tracking comments that span lines. Returns (visible_text, still_in_comment)."""
+    out = []
+    i = 0
+    while i < len(line):
+        if in_comment:
+            end = line.find("-->", i)
+            if end == -1:
+                return "".join(out), True
+            i, in_comment = end + 3, False
+        else:
+            start = line.find("<!--", i)
+            if start == -1:
+                out.append(line[i:])
+                break
+            out.append(line[:start] if i == 0 else line[i:start])
+            i, in_comment = start + 4, True
+    return "".join(out), in_comment
+
+
+def git_head(path):
+    try:
+        r = subprocess.run(
+            ["git", "-C", path, "rev-parse", "--short", "HEAD"],
+            capture_output=True, text=True, timeout=10,
+        )
+        return r.stdout.strip() or None
+    except Exception:
+        return None
+
+
+class Compiler:
+    def __init__(self, vault, schema):
+        self.vault = vault
+        self.schema = schema
+        self.token_res = {p: re.compile(r"\b(" + s["pattern"] + r")\b")
+                          for p, s in schema["node_kinds"].items()}
+        self.known_prefixes = set(schema["node_kinds"])
+        self.ignore_prefixes = set(schema["ignore_prefixes"])
+        self.files = md_files(vault)
+        self.nodes = {}        # id -> node dict
+        self.edges = []
+        self.diagnostics = []
+        self.defined = set()   # entity ids with a definition site
+        self.referenced = {}   # entity id -> [(file, line)]
+        self.file_updated = {} # rel path -> updated: date of the file
+
+    # -- vocabulary helpers ---------------------------------------------------
+    def kind_of(self, entity_id):
+        for spec in self.schema["node_kinds"].values():
+            if re.fullmatch(spec["pattern"], entity_id):
+                return spec["kind"]
+        return None
+
+    def home_of(self, entity_id):
+        for spec in self.schema["node_kinds"].values():
+            if re.fullmatch(spec["pattern"], entity_id):
+                return spec["home"]
+        return ""
+
+    def entity_from_name(self, name):
+        """DS-001 or STU-001_onboarding -> the entity id, else None."""
+        for spec in self.schema["node_kinds"].values():
+            m = re.fullmatch(r"(" + spec["pattern"] + r")(?:[_].*)?", name)
+            if m:
+                return m.group(1)
+        return None
+
+    def severity_for(self, rel_file, code):
+        strict = any(rel_file.startswith(d) for d in self.schema["severity"]["strict_dirs"])
+        if strict and code in self.schema["severity"]["error_codes_in_strict"]:
+            return "error"
+        return "advisory"
+
+    def diag(self, code, rel_file, line, message):
+        self.diagnostics.append({
+            "severity": self.severity_for(rel_file, code),
+            "code": code, "file": rel_file, "line": line, "message": message,
+        })
+
+    def ensure_entity(self, entity_id):
+        if entity_id not in self.nodes:
+            self.nodes[entity_id] = {
+                "id": entity_id, "kind": self.kind_of(entity_id) or "unknown",
+                "title": None, "path": None, "anchor": None, "status": "active",
+                "updated": None, "provenance": None, "attrs": {},
+            }
+        return self.nodes[entity_id]
+
+    def define(self, entity_id, rel, lineno=None, title=None):
+        node = self.ensure_entity(entity_id)
+        if node["path"] is None:
+            node["path"] = rel
+        if lineno is not None:
+            node["anchor"] = f"{rel}#L{lineno}"
+        if title and node["title"] is None:
+            node["title"] = title
+        self.defined.add(entity_id)
+        return node
+
+    def is_home(self, entity_id, rel):
+        home = self.home_of(entity_id)
+        return rel == home or rel.startswith(home)
+
+    # -- passes -----------------------------------------------------------------
+    def run(self):
+        for rel in self.files:
+            self.scan_file(rel)
+        self.finish()
+
+    def scan_file(self, rel):
+        text = read(os.path.join(self.vault, rel))
+        lines = text.splitlines()
+        doc_id = rel[:-3]
+        base = os.path.basename(doc_id)
+
+        # A file (or its parent folder, e.g. research/studies/STU-001_onboarding/) named after
+        # an entity ID is that entity's definition; every other file is a `document` node.
+        file_entity = self.entity_from_name(base)
+        for comp in rel.split("/")[:-1]:
+            folder_entity = self.entity_from_name(comp)
+            if folder_entity:
+                self.define(folder_entity, rel)
+        if file_entity:
+            node = self.define(file_entity, rel)
+        else:
+            node = self.nodes[doc_id] = {
+                "id": doc_id, "kind": "document", "title": None, "path": rel,
+                "anchor": None, "status": "active", "updated": None,
+                "provenance": None, "attrs": {},
+            }
+        owner = file_entity or doc_id
+
+        chrome = (base + ".md") in self.schema["chrome_files"] or base.startswith("_")
+        m = PROVENANCE.search(text)
+        if m:
+            node["provenance"] = {"artifact": m.group(1).strip(), "mode": m.group(2).strip()}
+            mu = UPDATED.search(m.group(0))
+            if mu is None:
+                self.diag("missing-updated", rel, 1,
+                          "provenance header lacks updated: YYYY-MM-DD")
+        elif not chrome:
+            self.diag("missing-provenance", rel, 1,
+                      "no <!-- artifact: ... | mode: ... --> provenance header")
+        mu = UPDATED.search(text)
+        if mu:
+            node["updated"] = mu.group(1)
+            self.file_updated[rel] = mu.group(1)
+        if file_entity and STATUS_RETIRED.search(text):
+            node["status"] = "retired"
+        for h in lines:
+            if h.startswith("# ") and node["title"] is None:
+                node["title"] = h.lstrip("# ").strip()
+                break
+
+        # Block scoping: in an entity's home register, a heading or table row that opens with
+        # its ID (e.g. "### SCR-012 — Sign-in", "| BR-03 | ...") defines it and makes it the
+        # source node for the lines that follow (until the next heading).
+        current, current_is_block = owner, False
+        in_comment = False
+        for i, raw in enumerate(lines, start=1):
+            line, in_comment = strip_comments(raw, in_comment)
+            hm = HEADING_ID.match(line)
+            rm = ROW_ID.match(line)
+            block_id = None
+            if hm and self.kind_of(hm.group(1)) and self.is_home(hm.group(1), rel):
+                block_id = hm.group(1)
+            elif rm and self.kind_of(rm.group(1)) and self.is_home(rm.group(1), rel):
+                block_id = rm.group(1)
+            if block_id:
+                entity = self.define(block_id, rel, i,
+                                     line.lstrip("#").strip() if hm else None)
+                if RETIRED_MARK.search(line):
+                    entity["status"] = "retired"
+                current, current_is_block = block_id, True
+            elif line.startswith("#") and current_is_block:
+                current, current_is_block = owner, False
+            fr = FIGMA_READY.search(line)
+            if fr and self.nodes.get(current, {}).get("kind") == "screen":
+                self.nodes[current]["attrs"]["figma_readiness"] = fr.group(1)
+            self.scan_line(rel, i, line, current)
+
+    def scan_line(self, rel, lineno, line, source):
+        wl_targets = WIKILINK.findall(line)
+        wl_ids = {os.path.basename(t) for t in wl_targets}
+        plain_ids, seen_spans = [], []
+        for rx in self.token_res.values():
+            for m in rx.finditer(line):
+                before = line[:m.start()]
+                if before.count("[[") > before.count("]]"):
+                    continue          # inside [[...]] — that's the wikilink form
+                if before.endswith("/") or line[m.end():m.end() + 3] == ".md":
+                    continue          # part of a file path, not a foreign key
+                plain_ids.append(m.group(1))
+                seen_spans.append((m.start(), m.end()))
+        for m in GENERIC_TOKEN.finditer(line):
+            tok, prefix = m.group(1), m.group(1).split("-")[0]
+            if prefix in self.known_prefixes or prefix in self.ignore_prefixes:
+                continue
+            if any(s <= m.start() < e for s, e in seen_spans):
+                continue
+            self.diag("unknown-token", rel, lineno,
+                      f"ID-shaped token '{tok}' not in the schema (see GRAPH-SCHEMA.md)")
+
+        targets = {}
+        for t in plain_ids:
+            if t != source:
+                targets.setdefault(t, set()).add("fk")
+        for t in wl_ids:
+            if self.kind_of(t) and t != source:
+                targets.setdefault(t, set()).add("wikilink")
+
+        label_kind = self.label_kind(line)
+        retire_flip = any(f in line for f in ("superseded_by", "merged_into"))
+        for t, reps in sorted(targets.items()):
+            rep = "both" if len(reps) == 2 else next(iter(reps))
+            kind = (label_kind or self.bracket_kind(line, t)
+                    or self.cites_kind(rel, t) or self.schema["fallback_edge_kind"])
+            src, dst = source, t
+            if kind == "supersedes" and retire_flip:
+                src, dst = t, source      # `superseded_by: X` — the successor X supersedes us
+            self.ensure_entity(t)
+            self.referenced.setdefault(t, []).append((rel, lineno))
+            self.edges.append({"source": src, "target": dst, "kind": kind, "rep": rep,
+                               "origin": {"file": rel, "line": lineno}})
+            if rep == "fk":
+                self.diag("fk-without-wikilink", rel, lineno,
+                          f"{t} cited as plain FK with no adjacent [[{t}]]")
+            elif rep == "wikilink":
+                self.diag("wikilink-without-fk", rel, lineno,
+                          f"[[{t}]] has no adjacent plain-ID foreign key")
+
+        # non-entity wikilinks and [text](path.md) links → document-level edges
+        doc_targets = {t for t in wl_targets if not self.kind_of(os.path.basename(t))}
+        doc_targets |= set(MDLINK.findall(line))
+        for t in sorted(doc_targets):
+            if t == source:
+                continue
+            kind = "cites" if (t.startswith(self.schema["cites_path_prefix"])
+                               and (rel.startswith("requirements/")
+                                    or rel.startswith("specs/"))) else "mentions"
+            self.edges.append({"source": source, "target": t, "kind": kind,
+                               "rep": "wikilink",
+                               "origin": {"file": rel, "line": lineno}})
+
+    def label_kind(self, line):
+        m = LABEL_LINE.search(line)
+        if m:
+            mapped = self.schema["edge_labels"].get(m.group(1).strip().lower())
+            if mapped:
+                return mapped
+        if any(f in line for f in self.schema["retirement_fields"]):
+            return "supersedes"
+        if line.lstrip().startswith("| FLD-"):
+            return "collects"
+        return None
+
+    def bracket_kind(self, line, target):
+        mapped = self.schema["bracket_edge_kinds"].get(target.split("-")[0])
+        if mapped and re.search(r"(?<!\[)\[" + re.escape(target) + r"\](?!\()", line):
+            return mapped
+        return None
+
+    def cites_kind(self, rel, target):
+        in_chain = rel.startswith("requirements/") or rel.startswith("specs/")
+        if in_chain and target.split("-")[0] in self.schema["cites_prefixes"]:
+            return "cites"
+        return None
+
+    def finish(self):
+        # register-defined entities inherit their defining file's updated: date
+        for n in self.nodes.values():
+            if n["updated"] is None and n["path"]:
+                n["updated"] = self.file_updated.get(n["path"])
+        # data-dictionary rows are written field-first; the edge means screen collects field
+        for e in self.edges:
+            if (e["kind"] == "collects" and e["source"].startswith("FLD-")
+                    and e["target"].startswith("SCR-")):
+                e["source"], e["target"] = e["target"], e["source"]
+        for t, sites in sorted(self.referenced.items()):
+            if t not in self.defined:
+                f, ln = sites[0]
+                self.diag("dangling-target", f, ln,
+                          f"{t} is referenced but defined nowhere "
+                          f"({len(sites)} reference site(s))")
+        retired = {n["id"] for n in self.nodes.values() if n["status"] == "retired"}
+        for e in self.edges:
+            if e["target"] in retired and e["kind"] != "supersedes":
+                self.diag("retired-still-cited", e["origin"]["file"], e["origin"]["line"],
+                          f"{e['target']} is retired but still cited (kind: {e['kind']})")
+        self.edges.sort(key=lambda e: (e["source"], e["target"], e["kind"],
+                                       e["origin"]["file"], e["origin"]["line"]))
+        self.diagnostics.sort(key=lambda d: (d["file"], d["line"], d["code"], d["message"]))
+
+    # -- outputs ------------------------------------------------------------------
+    def graph_json(self):
+        stamp = os.environ.get("GRAPH_COMPILE_STAMP") or datetime.datetime.now(
+            datetime.timezone.utc).isoformat(timespec="seconds")
+        return {
+            "schema_version": self.schema["schema_version"],
+            "generated_at": stamp,
+            "source_commit": {
+                "context": git_head(self.vault),
+                "codebase": git_head(os.path.join(ROOT, "product-codebase")),
+            },
+            "nodes": [self.nodes[k] for k in sorted(self.nodes)],
+            "edges": self.edges,
+            "diagnostics": self.diagnostics,
+        }
+
+    def clawvault_projection(self):
+        """Byte-identical to the retired sh clawvault-index: every md file is a node; every
+        [[wikilink]] / ](...md) link an untyped edge, in document order per sorted file."""
+        def esc(s):
+            return s.replace("\\", "\\\\").replace('"', '\\"')
+
+        parts, first = ['{\n  "nodes": [\n'], True
+        for rel in self.files:
+            parts.append("" if first else ",\n")
+            first = False
+            parts.append(f'    {{ "id": "{esc(rel[:-3])}", "path": "{esc(rel)}" }}')
+        parts.append('\n  ],\n  "edges": [\n')
+        first = True
+        for rel in self.files:
+            src, text = rel[:-3], read(os.path.join(self.vault, rel))
+            edge_targets = []
+            for m in re.finditer(r"\[\[[^\]]+\]\]", text):
+                t = m.group(0)[2:-2].split("|")[0].split("#")[0]
+                if t:
+                    edge_targets.append(t)
+            for m in re.finditer(r"\]\([^)]+\.md[^)]*\)", text):
+                t = re.sub(r"\.md$", "", m.group(0)[2:-1].split("#")[0])
+                if t:
+                    edge_targets.append(t)
+            for t in edge_targets:
+                parts.append("" if first else ",\n")
+                first = False
+                parts.append(f'    {{ "source": "{esc(src)}", "target": "{esc(t)}" }}')
+        parts.append("\n  ]\n}\n")
+        return "".join(parts)
+
+    def closure(self, seed):
+        """FK-closure walk: outgoing edges of every kind plus incoming `serves` edges
+        (the screen->story junction), transitively. Seed: DS-NNN or 'Slice N' (cumulative)."""
+        seeds = []
+        if re.fullmatch(r"DS-\d+", seed):
+            seeds = [seed]
+        else:
+            m = re.search(r"(\d+)", seed)
+            idx = int(m.group(1)) if m else 0
+            slices = read(os.path.join(self.vault, "requirements/stories/release-slices.md"))
+            for i in range(idx + 1):
+                sm = re.search(rf"^##\s*Slice\s*{i}\b.*$", slices, re.M)
+                if not sm:
+                    continue
+                nxt = re.search(r"\n##\s", slices[sm.end():])
+                section = slices[sm.end(): sm.end() + nxt.start()] if nxt else slices[sm.end():]
+                for d in re.findall(r"DS-\d+", section):
+                    if d not in seeds:
+                        seeds.append(d)
+        out_by_src, serves_by_target = {}, {}
+        for e in self.edges:
+            out_by_src.setdefault(e["source"], []).append(e)
+            if e["kind"] == "serves":
+                serves_by_target.setdefault(e["target"], []).append(e)
+        visited, frontier, walked = set(seeds), list(seeds), []
+        while frontier:
+            n = frontier.pop(0)
+            for e in out_by_src.get(n, []) + serves_by_target.get(n, []):
+                other = e["target"] if e["source"] == n else e["source"]
+                walked.append(e)
+                if other not in visited:
+                    visited.add(other)
+                    frontier.append(other)
+        files = sorted({self.nodes[n]["path"] for n in visited
+                        if n in self.nodes and self.nodes[n]["path"]})
+        return {"seed": seed, "seeds": seeds, "nodes": sorted(visited),
+                "files": files, "edges": walked}
+
+    def index_block(self):
+        """The generated section of INDEX.md — a capped map, never inlined content."""
+        groups = {}
+        for n in self.nodes.values():
+            if n["kind"] in ("document", "unknown") or not n["path"]:
+                continue
+            # entities defined by their own file/folder group under the directory
+            key = n["path"]
+            if os.path.basename(key).startswith(n["id"]):
+                key = os.path.dirname(key) + "/"
+            g = groups.setdefault(key, {"kinds": {}, "updated": None, "retired": 0})
+            g["kinds"][n["kind"]] = g["kinds"].get(n["kind"], 0) + 1
+            if n["status"] == "retired":
+                g["retired"] += 1
+            if n["updated"] and (g["updated"] is None or n["updated"] > g["updated"]):
+                g["updated"] = n["updated"]
+        lines = ["<!-- graph:begin (generated by scripts/graph-compile — do not hand-edit) -->",
+                 "Registers and entity homes (path · nodes · last-updated):"]
+        for key in sorted(groups):
+            g = groups[key]
+            kinds = " · ".join(f"{v} {k}" for k, v in sorted(g["kinds"].items()))
+            ret = f" · {g['retired']} retired" if g["retired"] else ""
+            lines.append(f"- {key} — {kinds} · updated {g['updated'] or '?'}{ret}")
+        errors = [d for d in self.diagnostics if d["severity"] == "error"]
+        lines.append(f"Graph health: {len(self.nodes)} nodes · {len(self.edges)} edges · "
+                     f"{len(errors)} error(s) · "
+                     f"{len(self.diagnostics) - len(errors)} advisories.")
+        for d in errors[:3]:
+            lines.append(f"- blocker: {d['code']} at {d['file']}:{d['line']}")
+        if len(lines) > 39:
+            lines = lines[:38] + [f"- … (truncated — see .graph/graph.json for the rest)"]
+        lines.append("<!-- graph:end -->")
+        return "\n".join(lines)
+
+
+def rewrite_index(vault, block, schema):
+    idx = os.path.join(vault, "INDEX.md")
+    text = read(idx)
+    begin, end = schema["index_markers"]["begin"], schema["index_markers"]["end"]
+    if begin not in text or end not in text:
+        return ("graph-compile: INDEX.md has no generated block — to enable it, add these two "
+                f"marker lines where the register summary should live:\n"
+                f"  {begin} -->\n  {end}")
+    pre, post = text.split(begin, 1)[0], text.split(end, 1)[1]
+    new = pre + block + post
+    if new != text:
+        with open(idx, "w", encoding="utf-8") as f:
+            f.write(new)
+        return "graph-compile: refreshed INDEX.md generated block"
+    return "graph-compile: INDEX.md generated block already fresh"
+
+
+def main(argv):
+    args = argv[1:]
+    quiet = "--quiet" in args
+    vault = os.path.join(ROOT, "product-context")
+    if "--vault" in args:
+        vault = os.path.abspath(args[args.index("--vault") + 1])
+
+    def say(msg):
+        if not quiet:
+            print(msg)
+
+    if not os.path.isdir(vault):
+        say("graph-compile: no product-context — nothing to compile")
+        return 0
+
+    schema = load_schema()
+    c = Compiler(vault, schema)
+    c.run()
+
+    if "--closure" in args:
+        seed = args[args.index("--closure") + 1] if len(args) > args.index("--closure") + 1 \
+            else "0"
+        print(json.dumps(c.closure(seed), indent=2))
+        return 0
+
+    if "--check" in args:
+        errors = [d for d in c.diagnostics if d["severity"] == "error"]
+        for d in c.diagnostics:
+            say(f"  {d['severity']:<9} {d['code']:<22} {d['file']}:{d['line']}  {d['message']}")
+        say(f"graph-compile --check: {len(c.nodes)} nodes, {len(c.edges)} edges, "
+            f"{len(errors)} error(s), {len(c.diagnostics) - len(errors)} advisories")
+        return 0 if quiet else (1 if errors else 0)
+
+    if "--index" in args:
+        say(rewrite_index(vault, c.index_block(), schema))
+        return 0
+
+    proj_dir = os.path.join(vault, ".clawvault")
+    os.makedirs(proj_dir, exist_ok=True)
+    proj = os.path.join(proj_dir, "graph-index.json")
+    with open(proj, "w", encoding="utf-8") as f:
+        f.write(c.clawvault_projection())
+    if "--projection-only" in args:
+        say(f"graph-compile: wrote {proj} ({len(c.files)} nodes)")
+        return 0
+
+    out_dir = os.path.join(vault, ".graph")
+    os.makedirs(out_dir, exist_ok=True)
+    out = os.path.join(out_dir, "graph.json")
+    with open(out, "w", encoding="utf-8") as f:
+        json.dump(c.graph_json(), f, indent=2, ensure_ascii=False)
+        f.write("\n")
+    say(rewrite_index(vault, c.index_block(), schema))
+    errors = sum(1 for d in c.diagnostics if d["severity"] == "error")
+    say(f"graph-compile: wrote {out} — {len(c.nodes)} nodes, {len(c.edges)} edges, "
+        f"{len(c.diagnostics)} diagnostic(s) ({errors} error-severity)")
+    return 0
+
+
+if __name__ == "__main__":
+    sys.exit(main(sys.argv))
