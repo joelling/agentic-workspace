@@ -1,0 +1,132 @@
+<!-- artifact: playbook ch.07 | mode: operating | updated: 2026-07-10 | evidence: README.md, scripts/*, harnesses/*/.claude/commands/*, harnesses/base/CLAUDE.md, harnesses/base/ROLE.md -->
+
+# 7 · Operating It Day-to-Day
+
+← [The design method](06-the-design-method.md) · [Index](00-index.md) · next → [When to use what](08-when-to-use-what.md)
+
+This is the hands-on reference: the commands you type, the modes you invoke, and the maintenance you
+run to keep the corpus healthy. For *which* role or mode to reach for, see
+[Chapter 8](08-when-to-use-what.md).
+
+## The daily shape of work
+
+```
+scripts/harness use <role>        # 1. put on the right role
+scripts/doctor                    # 2. confirm the wiring (optional but cheap)
+# 3. launch the agent from the workspace root
+#    → read INDEX.md, invoke a mode by natural language, let gaps surface
+/commit                           # 4. commit within one repo when a unit of work is done
+scripts/sync-status && scripts/sync-traceability   # 5. keep the chain walkable
+```
+
+## Switching roles
+
+`scripts/harness` is the control surface ([`scripts/harness`](../../scripts/harness)):
+
+| Command | Effect |
+|---|---|
+| `scripts/harness use <role>` | Recompose the workspace root for `<role>` (symlinks + regenerated `CLAUDE.md`) |
+| `scripts/harness status` | Show the active role and the resolved symlink targets |
+| `scripts/harness list` | List the four roles |
+
+Switching is instant and reversible — nothing is built or merged. After switching, the agent (when
+launched or reloaded) boots with base rules → the new role's brain → your knowledge map → your code
+conventions.
+
+## Invoking modes by natural language
+
+You do not call skills by name with a special syntax — you describe what you want, and the matching
+skill triggers. Examples of the trigger vocabulary per role:
+
+- **Discovery:** "start discovery", "new study", "process these interviews", "conclude STU-001",
+  "build personas", "behavioral archetypes".
+- **Definition:** "map the journey", "business rules", "exception register", "story map", "INVEST
+  audit", "MVP scope", "information architecture", "RBAC", "integration register", "data flows".
+- **Design:** "interaction model", "colour rationale", "voice & tone", "WCAG", "screen spec",
+  "compose the screen", "build the prototype", "design system", "tokens".
+- **Develop:** "build the code tokens", "sync the design system to code", "generate component code".
+- **Any role (cross-cutting):** "health check" / "what's out of sync" (`design-lint`), "what do we
+  know about…" (`design-query`), "update the process" (`workflow-update`).
+
+Full trigger lists live in each role's `CLAUDE.md` and `process/00-overview.md`.
+
+## Slash commands
+
+Commands are per-role, defined in `.claude/commands/`. `/commit` is shared by every role; the rest
+are role-specific:
+
+| Command | Role(s) | Purpose |
+|---|---|---|
+| `/commit` | all | Conventional Commits, single-repo, never commits `.env`/`.audit/` |
+| `/synthesise-research` | Discovery | Produce synthesis notes from raw inputs |
+| `/triage-inbox` | Discovery | File human quick-captures from `inbox/` into `research/` |
+| `/draft-requirement` | Definition | Draft a requirement from upstream research |
+| `/draft-spec` | Design | Draft a `SPEC-<area>-<n>` from requirements |
+| `/spec-now` | Design | Snapshot the next release slice into a frozen `SPRINT-<slice>` (readiness-gated) |
+| `/implement-spec` | Develop | Branch per spec, cover AC with tests, open a PR linking the spec |
+
+## The maintenance scripts
+
+All of the `sync-*` scripts are lean, **report-only** passes over `product-context` — safe to run any
+time, including on an empty or partial corpus ([`README.md`](../../README.md):116–126):
+
+| Script | What it checks / does |
+|---|---|
+| `scripts/doctor` | Structural invariants (repo isolation, symlink glue, no stray `.git`); exits 0 when healthy |
+| `scripts/sync-status` | Provenance-header staleness sweep over the corpus |
+| `scripts/sync-traceability` | research → requirement → spec → code chain integrity |
+| `scripts/sync-retirement` | "retire-don't-delete" pointer integrity (superseded artefacts) |
+| `scripts/sync-composition` | Figma composition-log ↔ spec ↔ inventory consistency (Design) |
+| `scripts/graph-compile` | Compile the corpus into the typed graph index (`.graph/graph.json`) + the ClawVault projection; `--check` reports diagnostics; `--closure DS-NNN` lists a story/slice closure |
+| `scripts/clawvault-index` | **Retired shim** — now calls `graph-compile --projection-only`; kept for old habits |
+| `scripts/sync-base` | Propagate base skills/commands into every role (control-plane maintenance) |
+| `scripts/scaffold-context` | (Optional) lay the destination taxonomy into content repos |
+| `scripts/snapshot-slice` | FK-closure walker feeding `/spec-now` (computes, never writes a manifest) |
+| `scripts/tests/run` | Fixture-vault regression tests for `graph-compile` |
+
+**The graph rebuilds itself.** A `SessionStart` hook runs `graph-compile --quiet` when the agent
+boots, so every session starts on a fresh index and a refreshed generated block in `INDEX.md` — you
+rarely run it by hand ([`harnesses/base/GRAPH-SCHEMA.md`](../../harnesses/base/GRAPH-SCHEMA.md),
+[`ARCHITECTURE.md`](../../ARCHITECTURE.md)). Run `graph-compile --check` when you want to *see* the
+diagnostics (dangling references, FK↔wikilink drift, retired-still-cited).
+
+**When to run the sweep:** after any synthesis pass or build, the process chapters prescribe running
+`sync-status`, `sync-traceability`, `sync-retirement`, and a graph rebuild "to keep the chain
+walkable" (e.g. [`harnesses/develop/process/00-overview.md`](../../harnesses/develop/process/00-overview.md):96–103) —
+`graph-compile` now covers the graph refresh those chapters attribute to `clawvault-index`.
+
+## Commits: single-repo, conventional, spec-referenced
+
+The base commit rules ([`harnesses/base/CLAUDE.md`](../../harnesses/base/CLAUDE.md)):
+
+- **Conventional Commits** — `type(scope): summary` (`feat` `fix` `docs` `chore` `refactor` `test`
+  `build` `ci`), imperative, ≤ 72-char subject. `/commit` helps.
+- **Reference the driving `SPEC-<area>-<n>`** in the body when a spec drove the change.
+- **Never commit across repo boundaries** — framework changes commit to the root repo; content
+  changes to `product-context` / `product-codebase`. Operate one repo at a time with `git -C <path>`.
+- **Never commit `.env` or `.audit/`.**
+
+## The two human gates you will hit constantly
+
+Two decisions always return to you, not the agent
+([`harnesses/base/ROLE.md`](../../harnesses/base/ROLE.md)):
+
+1. **Spec approval** — a new/changed spec becomes a *contract* only after a human reviews it. Until
+   then it stays `status: draft`. The agent proposes; you ratify.
+2. **Merge approval** — code PRs are human-merged; the agent never self-merges to a protected branch.
+   `/implement-spec` opens the PR; you merge it.
+
+`/spec-now` follows the same principle: `snapshot-slice` computes the release-slice closure and its
+coverage audit, but a human freezes the manifest — the agent never self-ratifies a sprint.
+
+## A note on secrets
+
+The agent cannot read `.env` or `.audit/` (denied in base settings). Credentials reach MCP servers
+only through environment variables named in each harness's `.mcp.json` — never as literals in any
+tracked file. For sensitive client data, prefer a **local** MCP server: "a remote MCP server is data
+egress, which matters on regulated accounts"
+([`harnesses/base/CLAUDE.md`](../../harnesses/base/CLAUDE.md)).
+
+---
+
+**Next:** [When to use what →](08-when-to-use-what.md)
