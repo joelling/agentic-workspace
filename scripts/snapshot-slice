@@ -91,10 +91,19 @@ for m in re.finditer(r"### (SCR-\d+).*?(?=\n### |\Z)", screens_txt, re.S):
         for ds in re.findall(r"DS-\d+", served.group(1)):
             story_screens.setdefault(ds, set()).add(scr)
 def screen_ready(scr):                         # spec-now's readiness SSOT (set by the design-canvas handshake)
+    # (1) legacy inline field: "figma-readiness: <value>" inside the ### section
     m = re.search(rf"### {scr}\b.*?(?=\n### |\Z)", screens_txt, re.S)
-    body = m.group(0) if m else ""
-    r = re.search(r"figma-readiness:\s*(\w+)", body)
-    return r.group(1) if r else None           # None = field not populated → NOT ready
+    if m:
+        r = re.search(r"figma-readiness:\s*(\w+)", m.group(0))
+        if r:
+            return r.group(1)
+    # (2) Figma-readiness index TABLE row: | SCR-036 | <frame> | ready — … |
+    row = re.search(rf"^\|\s*{re.escape(scr)}\s*\|[^|]*\|\s*([^|]+?)\s*\|", screens_txt, re.M)
+    if row:
+        val = re.sub(r"[*`]", "", row.group(1)).strip()
+        first = val.split()[0].lower() if val.split() else ""
+        return "ready" if first == "ready" else (first or None)
+    return None                                # not populated / no row → NOT ready
 for line in datadict.splitlines():
     if line.strip().startswith("| FLD-"):
         fld = re.match(r"\|\s*(FLD-\d+)", line).group(1)
@@ -113,8 +122,15 @@ for ds in seeds:
     refs = {t: set() for t in "BR EXC INT DF SCR FLD NOTIF".split()}
     for tok in TOKEN.findall(content):
         t = tok.split("-")[0]
-        if tok != ds and t in refs:
+        if tok != ds and t in refs and t != "SCR":         # SCR is an EDGE (parsed below), not any mention
             refs[t].add(tok)
+    # SCR is a genuine `renders-on` EDGE, never an incidental mention (e.g. a provenance/audit note that a
+    # proposed id was reassigned). Parse the renders-on edge line only, plus the inventory reverse-edge — so
+    # a stale mention in a comment can't drag a not-yet-built screen into the build closure and block the gate.
+    m_render = re.search(r"\*\*renders-on[^\n]*", content)
+    if m_render:
+        for scr in re.findall(r"SCR-\d+", m_render.group(0)):
+            refs["SCR"].add(scr)
     refs["SCR"] |= story_screens.get(ds, set())           # reverse edge from the inventory
     for scr in refs["SCR"]:
         refs["FLD"] |= screen_fields.get(scr, set())
