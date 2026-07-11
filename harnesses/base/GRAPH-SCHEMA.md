@@ -69,27 +69,31 @@ losing history.
 
 ## The dual-representation rule
 
-Every stable-ID reference **in prose** appears **twice on the same line**: the plain ID
-(`DS-017`) is the foreign key scripts read; the adjacent `[[DS-017]]` wikilink is the edge
-Obsidian/ClawVault traverse. `graph-compile` records which forms it saw on each edge
-(`rep: fk | wikilink | both`) and raises `fk-without-wikilink` / `wikilink-without-fk`
-diagnostics when the two drift — the first mechanical enforcement this invariant has had.
+Every referenced entity carries **both** representations — the plain ID (`DS-017`) is the foreign
+key scripts read; the `[[DS-017]]` wikilink is the edge Obsidian/ClawVault traverse — so that
+every edge is traversable in both graphs. `graph-compile` records which forms it saw on each edge
+(`rep: fk | wikilink | both`) and raises `fk-without-wikilink` / `wikilink-without-fk` when an
+entity is missing a form. It always **records the edge**; the diagnostic is about traversability,
+not the edge.
 
-**Table rows are exempt.** In dense register/table cells the house style is bare foreign-key
-columns (`BR-01, BR-03, BR-06`) alongside a single wikilinked spine (`\| DS-006 \| [[DS-006]] \|`);
-demanding `X [[X]]` in every cell fights readability for no navigational gain. So on a line whose
-first non-blank character is `|`, `graph-compile` still **records the edge** but suppresses the
-paired-form nag. The invariant therefore binds prose and acceptance-criteria bullets — where a
-human clicks a `[[wikilink]]` — not matrix cells. (AC bullets are prose: an `[EXC-NN]` FK there
-still wants its `[[EXC-NN]]`.)
+The invariant **binds once per file, in prose only** — two scopes keep it from becoming ceremony:
+
+- **Once per file.** A `both`-form declaration (typically the structured `**Renders on:** SCR-001
+  [[SCR-001]]` / edge line) satisfies the file for that entity; later bare re-mentions of the same
+  ID in explanatory prose are silent. `fk-without-wikilink` fires only when an entity is *never*
+  wikilinked in the file (a genuinely Obsidian-invisible edge); `wikilink-without-fk` only when an
+  entity *never* appears as a plain FK in the file.
+- **Prose only.** On a table row (first non-blank char `|`) the paired-form check is skipped
+  entirely — dense register cells are bare FK columns beside a wikilinked spine, and demanding
+  `X [[X]]` per cell fights readability for no navigational gain.
 
 ## Diagnostics
 
 | Code | Meaning |
 |---|---|
 | `dangling-target` | reference to an ID no register or file defines |
-| `fk-without-wikilink` | plain ID with no adjacent `[[wikilink]]` (prose only — table rows exempt) |
-| `wikilink-without-fk` | `[[wikilink]]` with no adjacent plain ID (prose only — table rows exempt) |
+| `fk-without-wikilink` | entity used as a plain FK but never wikilinked in the file (prose only) |
+| `wikilink-without-fk` | entity wikilinked but never a plain FK in the file (prose only) |
 | `unknown-token` | ID-shaped token whose prefix the schema doesn't know |
 | `missing-provenance` | artefact without a `<!-- artifact: … \| mode: … -->` header |
 | `missing-updated` | provenance header without an `updated: YYYY-MM-DD` field |

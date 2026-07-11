@@ -1,5 +1,5 @@
 {
-  "schema_version": 3,
+  "schema_version": 4,
   "generated_at": "fixture",
   "source_commit": {
     "context": null,
@@ -594,7 +594,7 @@
       "code": "fk-without-wikilink",
       "file": "requirements/stories/DS-002.md",
       "line": 10,
-      "message": "BR-01 cited as plain FK with no adjacent [[BR-01]]"
+      "message": "BR-01 cited as a plain FK but never wikilinked in this file"
     },
     {
       "severity": "error",
