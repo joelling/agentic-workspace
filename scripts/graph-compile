@@ -290,6 +290,11 @@ class Compiler:
 
         label_kind = self.label_kind(line)
         retire_flip = any(f in line for f in ("superseded_by", "merged_into"))
+        # Dual-representation is required in prose (incl. AC bullets) so Obsidian can traverse the
+        # ref; dense register/table cells are exempt — there the house style is bare FK columns +
+        # a wikilinked spine, and demanding `X [[X]]` in every cell fights readability. The edge is
+        # still recorded either way; only the paired-form nag is suppressed in table rows.
+        in_table_row = line.lstrip().startswith("|")
         for t, reps in sorted(targets.items()):
             rep = "both" if len(reps) == 2 else next(iter(reps))
             kind = (label_kind or self.bracket_kind(line, t)
@@ -301,6 +306,8 @@ class Compiler:
             self.referenced.setdefault(t, []).append((rel, lineno))
             self.edges.append({"source": src, "target": dst, "kind": kind, "rep": rep,
                                "origin": {"file": rel, "line": lineno}})
+            if in_table_row:
+                continue
             if rep == "fk":
                 self.diag("fk-without-wikilink", rel, lineno,
                           f"{t} cited as plain FK with no adjacent [[{t}]]")

@@ -36,10 +36,11 @@ Every markdown file in the vault is additionally a `document` node (id = path mi
 An ID defined by its own file collapses to one node (the entity ID, carrying the path).
 
 **Non-node tokens.** Prefixes in `ignore_prefixes` (`LNT`, `ISO`, `RFC`, `SHA`, `UTF`, `WCAG`,
-`CVE`, `EN`, `SPRINT`, `SLICE`, plus the artefact-local counters `AP` open-parameter, `OH`
-open-obligation, and `AC` acceptance-criterion) look like IDs but are not graph nodes; anything
-else ID-shaped and unknown raises an `unknown-token` diagnostic instead of silently minting a
-node kind.
+`CVE`, `EN`, `SPRINT`, `SLICE`, the artefact-local counters `AP` open-parameter, `OH`
+open-obligation, and `AC` acceptance-criterion, plus `US` — the PRD's legacy user-story scheme,
+superseded by `DS` stories and kept only as narrative `origin:` provenance, so it is out of the
+graph) look like IDs but are not graph nodes; anything else ID-shaped and unknown raises an
+`unknown-token` diagnostic instead of silently minting a node kind.
 
 **A defining heading/row may emphasise its ID.** The registers' house style wraps the defining
 ID in inline markdown — `| **BR-01** [[BR-01]] |`, `### **SCR-012**` — and strikes it through
@@ -68,19 +69,27 @@ losing history.
 
 ## The dual-representation rule
 
-Every stable-ID reference appears **twice on the same line**: the plain ID (`DS-017`) is the
-foreign key scripts read; the adjacent `[[DS-017]]` wikilink is the edge Obsidian/ClawVault
-traverse. `graph-compile` records which forms it saw on each edge (`rep: fk | wikilink | both`)
-and raises `fk-without-wikilink` / `wikilink-without-fk` diagnostics when the two drift — the
-first mechanical enforcement this invariant has had.
+Every stable-ID reference **in prose** appears **twice on the same line**: the plain ID
+(`DS-017`) is the foreign key scripts read; the adjacent `[[DS-017]]` wikilink is the edge
+Obsidian/ClawVault traverse. `graph-compile` records which forms it saw on each edge
+(`rep: fk | wikilink | both`) and raises `fk-without-wikilink` / `wikilink-without-fk`
+diagnostics when the two drift — the first mechanical enforcement this invariant has had.
+
+**Table rows are exempt.** In dense register/table cells the house style is bare foreign-key
+columns (`BR-01, BR-03, BR-06`) alongside a single wikilinked spine (`\| DS-006 \| [[DS-006]] \|`);
+demanding `X [[X]]` in every cell fights readability for no navigational gain. So on a line whose
+first non-blank character is `|`, `graph-compile` still **records the edge** but suppresses the
+paired-form nag. The invariant therefore binds prose and acceptance-criteria bullets — where a
+human clicks a `[[wikilink]]` — not matrix cells. (AC bullets are prose: an `[EXC-NN]` FK there
+still wants its `[[EXC-NN]]`.)
 
 ## Diagnostics
 
 | Code | Meaning |
 |---|---|
 | `dangling-target` | reference to an ID no register or file defines |
-| `fk-without-wikilink` | plain ID with no adjacent `[[wikilink]]` |
-| `wikilink-without-fk` | `[[wikilink]]` with no adjacent plain ID |
+| `fk-without-wikilink` | plain ID with no adjacent `[[wikilink]]` (prose only — table rows exempt) |
+| `wikilink-without-fk` | `[[wikilink]]` with no adjacent plain ID (prose only — table rows exempt) |
 | `unknown-token` | ID-shaped token whose prefix the schema doesn't know |
 | `missing-provenance` | artefact without a `<!-- artifact: … \| mode: … -->` header |
 | `missing-updated` | provenance header without an `updated: YYYY-MM-DD` field |
