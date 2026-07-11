@@ -83,6 +83,10 @@ The invariant **binds once per file, in prose only** — two scopes keep it from
   ID in explanatory prose are silent. `fk-without-wikilink` fires only when an entity is *never*
   wikilinked in the file (a genuinely Obsidian-invisible edge); `wikilink-without-fk` only when an
   entity *never* appears as a plain FK in the file.
+- **A file's own entities are exempt.** A reference to an entity the file itself defines (its home
+  register — screen-inventory referring to a sibling `SCR-`, say) needs no wikilink: the block is
+  already in-file, so there is no cross-file edge to make traversable. The invariant targets edges
+  that *leave* the file.
 - **Prose only.** On a table row (first non-blank char `|`) the paired-form check is skipped
   entirely — dense register cells are bare FK columns beside a wikilinked spine, and demanding
   `X [[X]]` per cell fights readability for no navigational gain.

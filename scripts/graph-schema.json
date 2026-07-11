@@ -1,5 +1,5 @@
 {
-  "schema_version": 4,
+  "schema_version": 5,
   "comment": "Machine twin of harnesses/base/GRAPH-SCHEMA.md. Loaded by scripts/graph-compile — the ONLY consumer of these regexes. Evolve by aliasing, never by removing; bump schema_version on any shape change.",
   "node_kinds": {
     "DS": { "kind": "story", "pattern": "DS-\\d+", "home": "requirements/stories/" },

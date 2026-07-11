@@ -361,6 +361,9 @@ class Compiler:
         # nags if its entity never appears as a plain FK in the file. Incidental prose re-mentions
         # of an already-dual-repped entity are silent — the declaring edge line covers them.
         for rel, lineno, t, rep in self.pending_dualrep:
+            if self.nodes.get(t, {}).get("path") == rel:
+                continue  # ref to an entity this file itself defines — its block is in-file, so
+                          # there is no cross-file edge to make Obsidian-traversable
             seen = self.file_reps.get(rel, {}).get(t, set())
             if rep == "fk" and "wikilink" not in seen:
                 self.diag("fk-without-wikilink", rel, lineno,
