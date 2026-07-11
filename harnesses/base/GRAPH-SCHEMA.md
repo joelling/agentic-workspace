@@ -48,6 +48,11 @@ when a row is retired (`~~**EXC-07**~~ *(retired)*`). The compiler reads through
 emphasis/bracket markers (`*` `_` `~` `` ` `` `[`) to the ID, so those rows still define the
 entity; `(retired)` on the row (or `[retired]` on a heading) marks it retired.
 
+**Fenced code blocks are skipped.** Everything between ` ``` ` (or `~~~`) fences is content, not
+references — Mermaid diagram labels and code samples routinely contain ID-shaped tokens
+(`EXC-02`, `FLD-014`) that are not foreign keys. `graph-compile` reads no nodes, edges, or
+diagnostics from inside a fence.
+
 ## Edge kinds and their extraction anchors
 
 | Kind | Extraction anchor (in the markdown) | Typical endpoints |
