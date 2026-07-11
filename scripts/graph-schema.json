@@ -1,5 +1,5 @@
 {
-  "schema_version": 1,
+  "schema_version": 2,
   "comment": "Machine twin of harnesses/base/GRAPH-SCHEMA.md. Loaded by scripts/graph-compile — the ONLY consumer of these regexes. Evolve by aliasing, never by removing; bump schema_version on any shape change.",
   "node_kinds": {
     "DS": { "kind": "story", "pattern": "DS-\\d+", "home": "requirements/stories/" },
@@ -18,7 +18,7 @@
     "SPEC": { "kind": "spec", "pattern": "SPEC-[A-Za-z][A-Za-z0-9]*-\\d+", "home": "specs/" },
     "ADR": { "kind": "decision", "pattern": "ADR-\\d+", "home": "decisions/" }
   },
-  "ignore_prefixes": ["LNT", "ISO", "RFC", "SHA", "UTF", "WCAG", "CVE", "EN", "SPRINT"],
+  "ignore_prefixes": ["LNT", "ISO", "RFC", "SHA", "UTF", "WCAG", "CVE", "EN", "SPRINT", "SLICE", "AP", "OH", "AC"],
   "edge_labels": {
     "depends on": "depends-on",
     "moves data": "moves-data",

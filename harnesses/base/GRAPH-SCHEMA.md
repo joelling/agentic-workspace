@@ -36,8 +36,16 @@ Every markdown file in the vault is additionally a `document` node (id = path mi
 An ID defined by its own file collapses to one node (the entity ID, carrying the path).
 
 **Non-node tokens.** Prefixes in `ignore_prefixes` (`LNT`, `ISO`, `RFC`, `SHA`, `UTF`, `WCAG`,
-`CVE`, `EN`, `SPRINT`) look like IDs but are not graph nodes; anything else ID-shaped and
-unknown raises an `unknown-token` diagnostic instead of silently minting a node kind.
+`CVE`, `EN`, `SPRINT`, `SLICE`, plus the artefact-local counters `AP` open-parameter, `OH`
+open-obligation, and `AC` acceptance-criterion) look like IDs but are not graph nodes; anything
+else ID-shaped and unknown raises an `unknown-token` diagnostic instead of silently minting a
+node kind.
+
+**A defining heading/row may emphasise its ID.** The registers' house style wraps the defining
+ID in inline markdown — `| **BR-01** [[BR-01]] |`, `### **SCR-012**` — and strikes it through
+when a row is retired (`~~**EXC-07**~~ *(retired)*`). The compiler reads through a leading run of
+emphasis/bracket markers (`*` `_` `~` `` ` `` `[`) to the ID, so those rows still define the
+entity; `(retired)` on the row (or `[retired]` on a heading) marks it retired.
 
 ## Edge kinds and their extraction anchors
 

@@ -37,12 +37,17 @@ SCHEMA_PATH = os.path.join(os.path.dirname(os.path.abspath(__file__)), "graph-sc
 WIKILINK = re.compile(r"\[\[([^\]|#]+)(?:#[^\]|]*)?(?:\|[^\]]*)?\]\]")
 MDLINK = re.compile(r"\]\(([^)\s]+)\.md(?:#[^)\s]*)?\)")
 GENERIC_TOKEN = re.compile(r"\b([A-Z]{2,8}-\d+)\b")
-HEADING_ID = re.compile(r"^#{1,6}\s+\[?([A-Z][A-Za-z0-9]*-(?:[A-Za-z][A-Za-z0-9]*-)?\d+)\b")
-ROW_ID = re.compile(r"^\|\s*([A-Z]{2,8}-\d+)\b")
+# A defining heading/row may wrap its ID in inline emphasis — the registers' house style is
+# `| **BR-01** [[BR-01]] |` and `| ~~**EXC-07**~~ *(retired)*`. Tolerate a leading run of
+# emphasis/bracket markers (**bold**, ~~strike~~, _em_, `code`, `[`) before the ID so those rows
+# still register as definitions; the `[A-Z]` start of the ID stops the run, so it never overruns.
+_DEF_EMPH = r"[*_~`\[]*"
+HEADING_ID = re.compile(r"^#{1,6}\s+" + _DEF_EMPH + r"([A-Z][A-Za-z0-9]*-(?:[A-Za-z][A-Za-z0-9]*-)?\d+)\b")
+ROW_ID = re.compile(r"^\|\s*" + _DEF_EMPH + r"([A-Z]{2,8}-\d+)\b")
 PROVENANCE = re.compile(r"<!--\s*artifact:\s*([^|]*?)\s*\|\s*mode:\s*([^|]*?)\s*(?:\|(.*?))?-->")
 UPDATED = re.compile(r"updated:\s*(\d{4}-\d{2}-\d{2})")
 LABEL_LINE = re.compile(r"\*\*([A-Za-z][A-Za-z ]+?):?\*\*")
-RETIRED_MARK = re.compile(r"\[retired\]", re.I)
+RETIRED_MARK = re.compile(r"\[retired\]|\(retired\)", re.I)  # heading `[retired]` or row `*(retired)*`
 STATUS_RETIRED = re.compile(r"^status:\s*retired\b", re.I | re.M)
 FIGMA_READY = re.compile(r"figma-readiness:\s*(\w+)")
 
