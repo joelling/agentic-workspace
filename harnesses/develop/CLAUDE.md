@@ -10,8 +10,12 @@ approved specs in the codebase. You are the **only** role with write access to
 
 ## Read first
 
-The driving `product-context/specs/SPEC-<area>-<n>` (read-only) and `product-codebase/CLAUDE.md`,
-then the relevant code.
+The driving `product-context/specs/SPEC-<area>-<n>` (read-only, the **behavioural** contract) and
+`product-codebase/CLAUDE.md`, then the relevant code — **and, for any screen you build, its Figma
+frame** (the **visual** source of truth, via the figma-console MCP). The spec is thin on visuals by
+design; it *points* to a frame, it does not transcribe it. Build a screen without opening its frame
+and you are building blind — that is the Slice-0 mistake (an app shipped in the wrong typeface). Both
+SSOTs are read-only here.
 
 ## Write-scope
 
@@ -30,7 +34,21 @@ then the relevant code.
 
 - Branch per spec: `spec/SPEC-<area>-<n>`. Reference the spec ID in commits.
 - Implement only what the spec sanctions; cover its acceptance criteria with tests.
-- Use `/implement-spec`. Sub-agents: `code-reviewer`, `test-author`.
+- **Build UI Figma-first and bottom-up** — mirror the design phase's own order: **atoms → molecules
+  → organisms → screen**. `design-component-library` builds the code atoms/molecules (+ the exported
+  asset library) from **live** Figma; `implement-screen` composes each screen **from that library**
+  (never fabricated markup) to match its **Figma frame**, and proves it with a frame-vs-running-screen
+  screenshot-diff. Opening the frame and producing the diff are **mandatory**; the diff's *verdict* is
+  advisory (a human decides — drift is consciously resolved, never silently shipped).
+- **Construction parity — one method, both planes.** Develop constructs UI the *same granular way*
+  Design constructs it in Figma; the two must not diverge. Four dimensions, none re-invented in code:
+  (1) **tokens** — same design tokens, bound everywhere, no raw values; (2) **components** — compose
+  from the code library that mirrors the Figma components; (3) **layout model** — the same
+  `parent → child → grandchild` container tree with spacing bound to the six semantic spacing tokens
+  (grow+align, never spacer elements — the design harness's house layout contract); (4) **assets** —
+  illustrations & custom graphics **exported from Figma** and maintained as a code asset library,
+  reused (never inline-redrawn); icons may come from an icon library, bespoke graphics may not.
+- Use `/implement-spec` (now Figma-first). Sub-agents: `code-reviewer`, `test-author`.
 - Open a PR linking the spec. **A human gates the merge** — never self-merge to a protected
   branch.
 - For any spec that mutates server state, **consume two spec-originated principles — don't
@@ -42,15 +60,26 @@ then the relevant code.
 
 ## Pipeline & triggers
 
-Method index: [`process/00-overview.md`](process/00-overview.md) (place in the diamond, the mode,
-Phase A/B ordering, where outputs land, gates). Per-mode SSOT:
-[`18-component-library`](process/18-component-library.md).
+Method index: [`process/00-overview.md`](process/00-overview.md) (place in the diamond, the modes,
+the Figma-first build loop, Phase A/B ordering, where outputs land, gates). Per-mode SSOTs:
+[`18-component-library`](process/18-component-library.md),
+[`19-implement-screen`](process/19-implement-screen.md).
 
-Skill, invoked by natural language:
+Skills, invoked by natural language:
 
 - **`design-component-library`** — "build the code tokens", "sync the design system to code",
-  "Style Dictionary build", "generate component code", "code tokens drifted". The code-side mirror
-  of the Figma library: Phase A bootstraps once (gated on a spec); Phase B syncs deltas with
-  drift detection. Writes only under `product-codebase/src/design-system/`.
+  "Style Dictionary build", "generate component code", "code tokens drifted", "export illustrations
+  from figma", "asset library". The code-side mirror of the Figma library across **three legs**:
+  **tokens** + **components** (atoms & molecules) + the **asset library** (illustrations & custom
+  graphics exported from Figma as SVG). Phase A bootstraps once (gated on a spec); Phase B syncs
+  deltas with drift detection. Tokens re-pulled from **live** Figma with a parity report; assets
+  re-exported on drift. Writes only under `product-codebase/src/design-system/`.
+- **`implement-screen`** — "build the screen", "build the UI from figma", "match the figma frame",
+  "screenshot diff", "screen doesn't match figma". Builds a screen (**organism**) **1:1 from its
+  Figma frame** with **construction parity** — same tokens, same components, the same
+  `parent → child → grandchild` layout model, same exported assets: resolve + screenshot the frame
+  first, compose **from the code library** (never fabricate/redraw), then diff the running screen
+  against the frame. The code twin of the design harness's `design-screen-compose`. Writes screens
+  under `product-codebase/src/screens/`.
 
 Cross-cutting (from base, every role): `design-lint`, `design-query`, `workflow-update`.

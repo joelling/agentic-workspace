@@ -10,7 +10,9 @@ description: >
   product-codebase/src/design-system/. Triggers on: "design-component-library", "build the code
   tokens", "sync the design system to code", "Style Dictionary build", "generate component code",
   "Code Connect", "figma-mapping", "code tokens drifted", "mirror the Figma library in code",
-  "rebuild tokens from Figma", or when the Design harness publishes/revises the Figma library.
+  "rebuild tokens from Figma", "export illustrations from figma", "asset library", "custom graphics",
+  "export the mascot/graphics", "SVG assets", or when the Design harness publishes/revises the Figma
+  library (tokens, components, or illustration/graphic assets).
 ---
 
 # Design Component Library — the code-side mirror of the Figma library
@@ -23,9 +25,12 @@ description: >
 
 ## Mental model
 
-The Figma library defines visual and structural truth. The code library mirrors it: every
-published Figma component should have a code counterpart with matching variants, props, and
-tokens. Two phases mirror the upstream Design-side library lifecycle:
+The Figma library defines visual and structural truth. The code library mirrors it across **three
+legs, one per Figma DLS file**: **tokens** (← Foundation), **components** (← Components), and the
+**asset library** — illustrations & custom graphics (← Icons & Illustrations). Every published Figma
+component has a code counterpart with matching variants/props/tokens; every published illustration is
+**exported from Figma as SVG and reused**, never redrawn in code. Two phases mirror the upstream
+Design-side library lifecycle:
 
 - **Phase A (Bootstrap)** — runs once, after the Design harness publishes the Figma Foundation
   file. Scaffolds the code library, initialises Style Dictionary, builds the first token output,
@@ -39,6 +44,17 @@ stack. React, Vue, Svelte, Web Components, vanilla TypeScript — all valid; rec
 the manifest at first invocation. **Style Dictionary is the canonical token transformer** because
 it targets every framework; other tools may layer on top, but every project gets Style Dictionary
 as the baseline.
+
+## Token SSOT: live Figma, never a hand-carried snapshot
+
+The source of truth for a token value is the **live Figma variable**, re-pulled via figma-console
+**at build time** — not a committed token JSON. `tokens/source/` (or a DTCG file) is a *generated
+pull*, never a hand-authored source. When a committed token file is hand-edited and treated as the
+source, it drifts silently (the Slice-0 failure: a hand-carried `tokens.dtcg.json` froze `JetBrains
+Mono / Caveat` while live Figma had moved to `TASA Explorer / DynaPuff` — the app shipped in the
+wrong typeface). **Every build re-pulls from Figma and emits a parity report** (code value vs live
+Figma value, fonts included): mandatory to produce, advisory verdict, drift consciously resolved
+(rebuild from Figma) — never flagged-then-ignored.
 
 ## Spec gate (Develop discipline — read before any write)
 
@@ -95,8 +111,9 @@ to amend the spec** (asymmetry rule); don't decide it in code.
 | `tokens/config.json` | Style Dictionary config — sources, platform targets, transforms | authored once |
 | `tokens/build/` | Platform token output (CSS vars, JS const, iOS/Android, etc.) | **generated — never edit by hand** |
 | `components/` | Framework component implementations (project's chosen stack) | authored (mirrors Figma) |
+| `assets/` | Illustrations & custom graphics exported from Figma as optimised SVG (`illustrations/`, and `icons/` only if the project exports icons) | **generated — exported from Figma, never redrawn** |
 | `code-connect/*.figma.tsx` | Code Connect mappings | generated — **only when Code Connect available** |
-| `figma-mapping.json` | Figma node ID ↔ code component path (universal bridge) | generated — **always written** |
+| `figma-mapping.json` | Figma node ID ↔ code path (universal bridge — **components + assets**) | generated — **always written** |
 | `manifest.md` | Tech stack, build/run commands, component mapping, token build status, sync state | maintained |
 | `_upstream.md` | Consumed Figma library versions (the read-only upstream it mirrors) | maintained |
 
@@ -152,18 +169,25 @@ sanctions the stack and first slice.
    `components/`, and the manifest from `templates/library-code-manifest.md`; seed
    `figma-mapping.json` from `templates/figma-mapping.json`. Stamp provenance.
 3. **Initialise Style Dictionary** — write `tokens/config.json` with the project's platform
-   targets. Token **source** is the Figma variables, pulled via the figma-console MCP (variable
-   extraction, plugin-based, no rate limits) into `tokens/source/`.
-4. **First token build** — run the Style Dictionary build into `tokens/build/`; verify output
-   values match the Figma variable values. Stamp the generated-file provenance header.
+   targets. Token **source** is the **live** Figma variables, pulled via the figma-console MCP
+   (variable extraction, plugin-based, no rate limits) into `tokens/source/` **at build time**.
+   `tokens/source/` is a generated pull, never a hand-authored source — see [Token SSOT](#token-ssot-live-figma-never-a-hand-carried-snapshot).
+4. **First token build** — run the Style Dictionary build into `tokens/build/`, then **emit a parity
+   report**: code build value vs live Figma value, per variable, **fonts/families included**. Flag
+   every mismatch in the manifest's *Token build status* table + the PR. Advisory verdict, but drift
+   is consciously resolved (rebuild from Figma). Stamp the generated-file provenance header.
 5. **Scaffold component skeletons** — for each seed component in the published Figma library,
    generate a code skeleton in `components/` with matching variants/props, binding styles to the
    built token CSS vars (or framework equivalent). Mirror the Figma surface; add nothing the spec
    doesn't sanction.
-6. **Write `figma-mapping.json`** — map each seed Figma component node ID to its code path.
-7. **Write Code Connect files** *(only if available)* — generate `code-connect/<C>.figma.tsx` per
+6. **Export seed assets** — export each published illustration / custom graphic from the Figma Icons
+   & Illustrations file as optimised SVG into `assets/` (figma-console SVG export). Generated, never
+   hand-drawn; stamp provenance. Icons only if the project exports them (else from the icon library).
+7. **Write `figma-mapping.json`** — map each seed Figma node ID to its code path (components **and
+   assets**).
+8. **Write Code Connect files** *(only if available)* — generate `code-connect/<C>.figma.tsx` per
    component via the Code Connect CLI (official Figma MCP, REST-based).
-8. **Record upstream** — write `_upstream.md` with the consumed Figma library version.
+9. **Record upstream** — write `_upstream.md` with the consumed Figma library version.
 
 After Phase A, the code library is ready to consume.
 
@@ -186,8 +210,8 @@ read-only Plan that a human approves, then a scoped Execute.
      missing, deprecated, or revised.
    - **Mappings** — flag any Figma node ID with no `figma-mapping.json` entry, and any mapping
      entry whose Figma node no longer exists (orphan).
-2. **Build a delta report** — tokens to rebuild, components to add/update/deprecate, mappings to
-   add/refresh/remove.
+2. **Build a delta report** — tokens to rebuild, components to add/update/deprecate, **assets to
+   re-export/add/deprecate**, mappings to add/refresh/remove.
 3. **Get approval** — present the delta; a human approves before any mutation. For any token-value
    mismatch, the resolution is always "rebuild from Figma" — confirm Figma is authoritative.
 
@@ -197,17 +221,20 @@ read-only Plan that a human approves, then a scoped Execute.
 2. **Update components:** new Figma component → generate a skeleton bound to tokens; revised → update
    variants/props to match Figma; deprecated → mark the code component deprecated, **do not delete**
    (retire-don't-delete keeps consumers building).
-3. **Refresh `figma-mapping.json`** — update node-ID↔path mappings; remove orphans only after the
-   delta flags them.
-4. **Refresh Code Connect** *(if available)* — regenerate `.figma.tsx` for changed components.
-5. **Bump the manifest** — append a version + change summary to `manifest.md`; update `_upstream.md`.
+3. **Re-export assets** — changed illustration/graphic → re-export the SVG into `assets/`, re-stamp
+   provenance; new → export + map; deprecated → mark, don't delete. Never hand-patch an exported SVG.
+4. **Refresh `figma-mapping.json`** — update node-ID↔path mappings (components + assets); remove
+   orphans only after the delta flags them.
+5. **Refresh Code Connect** *(if available)* — regenerate `.figma.tsx` for changed components.
+6. **Bump the manifest** — append a version + change summary to `manifest.md`; update `_upstream.md`.
 
 ## Drift detection
 
 | Drift type | Detection | Resolution |
 |---|---|---|
-| **Token value drift** | Style Dictionary build output ≠ current Figma variable values | Rebuild from Figma — Figma is authoritative |
+| **Token value drift** | Build-time parity report: code value ≠ live Figma value (**fonts/families included**) | Rebuild from Figma — Figma authoritative; report advisory, drift consciously resolved (never ignored) |
 | **Component matrix drift** | Figma component variant set ≠ code component variant set | Update code variants to match Figma; never the reverse |
+| **Asset drift** | Exported SVG ≠ current Figma illustration/graphic (or a mapped asset with no live node) | Re-export from Figma (never hand-patch the SVG); mark orphans for removal |
 | **Mapping drift** | Figma node ID with no mapping entry, or a mapping with no live node | Add the mapping; flag orphaned mappings for removal |
 
 **Manual edits to code tokens are reverted at the next Phase B build** — code tokens are
@@ -216,13 +243,20 @@ harness), then rebuild here.
 
 ## Non-negotiables
 
-- **Tokens are generated from Figma, never authored in code.** Hand edits to `tokens/build/` are
-  reverted at next build. The source of truth is the Figma variable.
+- **Tokens are generated from live Figma, never authored in code.** The SSOT is the live Figma
+  variable, re-pulled at build time; `tokens/source/` is a generated pull, not a source. Hand edits
+  to it or `tokens/build/` are reverted at next build.
+- **Every token build emits a parity report** (code vs live Figma value, **fonts included**) —
+  mandatory to produce, advisory verdict, drift consciously resolved (never flagged-then-ignored).
 - **Style Dictionary is the canonical transformer.** Every project gets it as the baseline.
-- **`figma-mapping.json` is the universal bridge and is always written.** Code Connect is optional
-  enrichment, written only when the Figma plan supports it.
+- **`figma-mapping.json` is the universal bridge and is always written — with real Figma node IDs**
+  (a name-only mapping can't pin a component to a frame or support a parity check). Code Connect is
+  optional enrichment, written only when the Figma plan supports it.
 - **Code mirrors the Figma component surface.** Variants, props, and defaults come from Figma; code
   re-implements the same surface and **adds no behaviour the spec doesn't sanction**.
+- **Illustrations & custom graphics are exported from Figma, never redrawn.** Optimised SVG in
+  `assets/`, mapped, provenance-stamped, re-exported on drift, consumed as reusable assets. Icons may
+  come from the project's icon library; bespoke graphics may not — inline-redrawing forks them from the design.
 - **Framework choice is project-specific** and recorded in the manifest at first invocation.
 - **Component lifecycle is owned upstream (Design harness).** This skill *reflects* state changes;
   it never initiates a deprecation or a new component in Figma.

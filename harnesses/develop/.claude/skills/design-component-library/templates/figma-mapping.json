@@ -19,5 +19,18 @@
       "status": "active",
       "syncHash": "abc123"
     }
+  ],
+  "assets": [
+    {
+      "figmaNode": "Illustrations/Mascot",
+      "figmaNodeId": "23456:789",
+      "type": "illustration",
+      "codePath": "assets/illustrations/mascot.svg",
+      "export": "SVG",
+      "spec": "SPEC-<area>-<n>",
+      "status": "active",
+      "syncHash": "def456",
+      "note": "Exported from Figma Icons & Illustrations — GENERATED, never hand-drawn. Re-export on drift. type: illustration | icon | graphic."
+    }
   ]
 }
