@@ -14,8 +14,13 @@
 /CLAUDE.md
 /.harness
 
+# --- Codex-agent runtime glue (created by scripts/harness use) ---
+/.codex/
+/AGENTS.md
+/.agents/
+
 # --- Per-role git worktrees (each carries a nested .git + a full framework copy — never track) ---
-harnesses/*/.claude/worktrees/
+harnesses/*/worktrees/
 
 # --- Audit trail + credentials (never publish) ---
 /.audit/

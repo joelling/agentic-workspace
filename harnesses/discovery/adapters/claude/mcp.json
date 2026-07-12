@@ -1,0 +1,7 @@
+{
+  "mcpServers": {
+    "github": {
+      "command": "scripts/mcp/github-mcp"
+    }
+  }
+}

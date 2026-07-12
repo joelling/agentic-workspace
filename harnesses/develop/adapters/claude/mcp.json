@@ -1,0 +1,10 @@
+{
+  "mcpServers": {
+    "github": {
+      "command": "scripts/mcp/github-mcp"
+    },
+    "figma-console": {
+      "command": "scripts/mcp/figma-console-mcp"
+    }
+  }
+}

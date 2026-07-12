@@ -23,14 +23,33 @@ else
   bad "root is not a git repo (clone agentic-workspace, or run: git init)"
 fi
 
-# 2. Each harness is a FOLDER in this repo, not a nested repo.
+# 2. Each harness is a FOLDER in this repo, not a nested repo, with canonical
+#    content and (for roles) both agent adapters. Legacy .claude/.mcp.json inside
+#    a harness means an incomplete migration to the adapters layout.
+roles="discovery definition design develop"
 for h in $harnesses; do
-  if [ ! -d "$root/harnesses/$h/.claude" ]; then
-    bad "missing harness: harnesses/$h"
+  if [ ! -d "$root/harnesses/$h/skills" ]; then
+    bad "missing harness content: harnesses/$h/skills"
   elif [ -e "$root/harnesses/$h/.git" ]; then
     bad "harnesses/$h has its own .git (should be a folder here — run: rm -rf harnesses/$h/.git)"
   else
     ok "harness present: harnesses/$h"
+  fi
+  if [ -e "$root/harnesses/$h/.claude" ] || [ -e "$root/harnesses/$h/.mcp.json" ]; then
+    bad "harnesses/$h still carries legacy .claude/.mcp.json (content moved to skills/ + adapters/)"
+  fi
+done
+for h in $roles; do
+  for req in adapters/claude/settings.json adapters/claude/mcp.json \
+             adapters/codex/config.toml adapters/codex/hooks.json scopes; do
+    if [ ! -f "$root/harnesses/$h/$req" ]; then
+      bad "missing: harnesses/$h/$req"
+    fi
+  done
+done
+for req in hooks/audit-log.sh hooks/scope-guard.sh; do
+  if [ ! -x "$root/harnesses/base/$req" ]; then
+    bad "missing or not executable: harnesses/base/$req"
   fi
 done
 
@@ -63,29 +82,101 @@ if [ "$stray" -eq 0 ]; then
   ok "no stray .git directories"
 fi
 
-# 5. Activation glue — only checked when a role is active.
+# 5. Activation glue — only checked when a role is active. Both agent surfaces
+#    are composed on every `harness use`, so both are asserted regardless of
+#    which agent is active.
 if [ -f "$root/.harness" ]; then
-  active="$(tr -d '[:space:]' < "$root/.harness")"
-  ok ".harness present: $active"
-  for link in .claude .mcp.json; do
+  active=""
+  active_agent="claude"
+  read -r active active_agent < "$root/.harness" || true
+  active_agent="${active_agent:-claude}"
+  ok ".harness present: role=$active agent=$active_agent"
+  case " claude codex " in
+    *" $active_agent "*) : ;;
+    *) bad ".harness names unknown agent '$active_agent' (expected: claude codex)" ;;
+  esac
+
+  # claude surface
+  if [ -d "$root/.claude" ] && [ ! -L "$root/.claude" ]; then
+    ok ".claude is an assembled directory"
+  else
+    bad ".claude is not an assembled directory (run: scripts/harness use $active)"
+  fi
+  for link_pair in \
+    ".claude/settings.json harnesses/$active/adapters/claude/settings.json" \
+    ".mcp.json harnesses/$active/adapters/claude/mcp.json" \
+    ".codex/config.toml harnesses/$active/adapters/codex/config.toml" \
+    ".codex/hooks.json harnesses/$active/adapters/codex/hooks.json"; do
+    link="${link_pair%% *}"
+    expect="${link_pair#* }"
     if [ -L "$root/$link" ]; then
       target="$(readlink "$root/$link")"
       case "$target" in
-        *"harnesses/$active/$link") ok "$link resolves to harnesses/$active/$link" ;;
-        *) bad "$link points to '$target', expected harnesses/$active/$link" ;;
+        *"$expect") ok "$link resolves to $expect" ;;
+        *) bad "$link points to '$target', expected $expect" ;;
       esac
     else
       bad "$link is not a symlink (run: scripts/harness use $active)"
     fi
   done
-  if [ -f "$root/CLAUDE.md" ] && grep -q "Active role: $active" "$root/CLAUDE.md"; then
-    ok "root CLAUDE.md names active role: $active"
-  else
-    bad "root CLAUDE.md missing or does not name active role: $active"
-  fi
+  for d in .claude/skills .agents/skills; do
+    if [ -d "$root/$d" ] && [ -n "$(ls -A "$root/$d" 2>/dev/null)" ]; then
+      ok "$d assembled and populated"
+    else
+      bad "$d missing or empty (run: scripts/harness use $active)"
+    fi
+  done
+  for f in CLAUDE.md AGENTS.md; do
+    if [ -f "$root/$f" ] && grep -q "Active role: $active" "$root/$f"; then
+      ok "root $f names active role: $active"
+    else
+      bad "root $f missing or does not name active role: $active"
+    fi
+  done
 else
   note "no active role (.harness absent) — run scripts/harness use <role>"
 fi
+
+# 5b. Adapter parity — the two agent adapters of every role must agree on
+#     capabilities; the scopes manifest must mirror settings.json write globs.
+for h in $roles; do
+  hdir="$root/harnesses/$h"
+  [ -d "$hdir/adapters" ] || continue
+
+  # MCP parity: same server ids in claude mcp.json and codex config.toml.
+  if command -v jq >/dev/null 2>&1; then
+    claude_mcp="$(jq -r '.mcpServers | keys[]' "$hdir/adapters/claude/mcp.json" 2>/dev/null | sort)"
+    codex_mcp="$(sed -n 's/^\[mcp_servers\.\([A-Za-z0-9_-]*\)\]$/\1/p' "$hdir/adapters/codex/config.toml" | sort)"
+    if [ "$claude_mcp" = "$codex_mcp" ]; then
+      ok "$h: MCP servers agree across adapters ($(printf '%s' "$claude_mcp" | tr '\n' ' '))"
+    else
+      bad "$h: MCP server drift — claude [$(printf '%s' "$claude_mcp" | tr '\n' ' ')] vs codex [$(printf '%s' "$codex_mcp" | tr '\n' ' ')]"
+    fi
+  else
+    note "$h: jq not available — MCP parity not checked"
+  fi
+
+  # Hook parity: both adapters must wire the shared machinery.
+  for hook in audit-log.sh graph-compile; do
+    grep -q "$hook" "$hdir/adapters/claude/settings.json" \
+      || bad "$h: claude adapter does not wire $hook"
+  done
+  for hook in audit-log.sh scope-guard.sh graph-compile; do
+    grep -q "$hook" "$hdir/adapters/codex/hooks.json" \
+      || bad "$h: codex adapter does not wire $hook"
+  done
+
+  # Scope parity: Write/Edit globs in settings.json ↔ allow/deny lines in scopes.
+  settings_scopes="$(sed -n 's/.*"\(Write\|Edit\)(\([^)]*\))".*/\2/p' "$hdir/adapters/claude/settings.json" | sort -u)"
+  manifest_scopes="$(awk '$1=="allow"||$1=="deny"{print $2}' "$hdir/scopes" | sort -u)"
+  if [ "$settings_scopes" = "$manifest_scopes" ]; then
+    ok "$h: scopes manifest mirrors settings.json write globs"
+  else
+    bad "$h: scope drift between harnesses/$h/scopes and adapters/claude/settings.json"
+    diff_out="$(printf '%s\n' "$settings_scopes" > /tmp/dr-settings.$$; printf '%s\n' "$manifest_scopes" > /tmp/dr-manifest.$$; diff /tmp/dr-settings.$$ /tmp/dr-manifest.$$ | sed 's/^/          /'; rm -f /tmp/dr-settings.$$ /tmp/dr-manifest.$$)"
+    printf '%s\n' "$diff_out"
+  fi
+done
 
 # 6. The product context has its navigation map (only if cloned).
 if [ -d "$root/product-context" ]; then
