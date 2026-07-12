@@ -1,0 +1,26 @@
+# harnesses/design/scopes — canonical write-scope manifest.
+# Mirrored in adapters/claude/settings.json (Write/Edit globs); scripts/doctor
+# fails on drift between the two. Enforced on codex by
+# harnesses/base/hooks/scope-guard.sh (PreToolUse).
+# Precedence: exact-path allow > deny > glob allow > default deny.
+allow product-context/specs/**
+allow product-context/design/**
+allow product-context/requirements/ia/screen-inventory.md
+deny product-context/research/**
+deny product-context/requirements/PRD.md
+deny product-context/requirements/stories/**
+deny product-context/requirements/journeys/**
+deny product-context/requirements/service-blueprints/**
+deny product-context/requirements/process-flows/**
+deny product-context/requirements/ia/data-dictionary.md
+deny product-context/requirements/ia/data-flows.md
+deny product-context/requirements/ia/integration-register.md
+deny product-context/requirements/ia/navigation-model.md
+deny product-context/requirements/ia/notifications.md
+deny product-context/requirements/ia/prototype-validation.md
+deny product-context/requirements/ia/rbac.md
+deny product-context/requirements/ia/sitemap.md
+deny product-context/process/**
+deny product-context/decisions/**
+deny product-context/inbox/**
+deny product-codebase/**

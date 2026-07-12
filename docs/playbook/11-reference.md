@@ -40,7 +40,7 @@ copying its text.
 | `doctor` | check | Assert structural invariants; exit 0 when healthy |
 | `bootstrap` | setup | Clone content repos from the manifest (`--check` = dry run) |
 | `scaffold-context` | setup | Lay the destination taxonomy into content repos (optional) |
-| `sync-base` | control | Copy base skills/commands into every role (idempotent) |
+| `harness use <role> [--agent <a>]` | control | Compose the workspace root (replaces the retired `sync-base` copy propagation) |
 | `sync-status` | check | Provenance-header staleness sweep |
 | `sync-traceability` | check | research → requirement → spec → code chain integrity |
 | `sync-retirement` | check | Retire-don't-delete pointer integrity |
@@ -77,7 +77,7 @@ never a source — when it disagrees with the markdown, the markdown wins.**
 | `/draft-spec`, `/spec-now` | Design |
 | `/implement-spec` | Develop |
 
-## Sub-agents (`.claude/agents/`)
+## Sub-agents (`harnesses/<role>/agents/` — Claude Code native; Codex playbook fallback)
 
 | Role | Sub-agents |
 |---|---|
@@ -115,7 +115,7 @@ never a source — when it disagrees with the markdown, the markdown wins.**
 | `harnesses/base/process/00-cross-cutting.md` | The Ingest/Query/Lint lens + 3 cross-cutting modes |
 | `harnesses/<role>/CLAUDE.md` | The role brain (delta on base) |
 | `harnesses/<role>/process/00-overview.md` | The role's method index (SSOT) |
-| `harnesses/<role>/.claude/settings.json` | Write-scope allow/deny + audit hook |
+| `harnesses/<role>/scopes` + `adapters/claude/settings.json` + `adapters/codex/hooks.json` | Write-scope (canonical manifest, claude globs, codex scope-guard) |
 | `harnesses/<role>/.mcp.json` | Per-harness MCP wiring |
 | `harnesses/base/GRAPH-SCHEMA.md` | Knowledge-graph vocabulary SSOT (node/edge/diagnostic types) |
 | `harnesses/PORT-AUDIT.md` | Lineage / port audit ledger |

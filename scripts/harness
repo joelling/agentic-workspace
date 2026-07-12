@@ -1,29 +1,38 @@
 #!/bin/sh
 # harness — activate a role harness at the workspace root (Pattern A composition).
 #
-#   harness use <role>   recompose the workspace root for <role>
-#   harness status       show the active role and resolved glue
-#   harness list         list available roles
+#   harness use <role> [--agent claude|codex]   recompose the workspace root
+#   harness agent <agent>                       swap agent, keep the active role
+#   harness refresh                             regenerate CLAUDE.md + AGENTS.md only
+#   harness status                              show the active role/agent and resolved glue
+#   harness list                                list available roles
 #
-# "use" does four things: symlink the active harness's .claude and .mcp.json at the root,
-# regenerate the root CLAUDE.md from the template, and record the role in .harness.
+# "use" composes BOTH agent surfaces from canonical content + the role's thin
+# adapters (harnesses/<role>/adapters/{claude,codex}), then records "role agent"
+# in .harness. Content (skills, commands, agents, process) lives once per role;
+# base machinery (harnesses/base/{skills,commands,hooks}) is unioned in at
+# composition time — this replaces the old sync-base copy propagation.
 set -eu
 
 script_dir="$(cd "$(dirname "$0")" && pwd)"
 root="$(cd "$script_dir/.." && pwd)"
 template="$root/CLAUDE.root.template.md"
 roles="discovery definition design develop"
+agents="claude codex"
 
 usage() {
   cat <<EOF
 usage: harness <command>
 
 commands:
-  use <role>   activate a role and recompose the workspace root
-  status       show the active role and resolved symlink targets
-  list         list available roles
+  use <role> [--agent <agent>]  activate a role (default agent: claude)
+  agent <agent>                 swap agent for the currently active role
+  refresh                       regenerate CLAUDE.md + AGENTS.md for the active role
+  status                        show the active role/agent and resolved glue
+  list                          list available roles
 
-roles: $roles
+roles:  $roles
+agents: $agents
 EOF
 }
 
@@ -34,8 +43,177 @@ is_role() {
   esac
 }
 
+is_agent() {
+  case " $agents " in
+    *" $1 "*) return 0 ;;
+    *) return 1 ;;
+  esac
+}
+
+# read_harness — sets active_role / active_agent from .harness
+# (legacy one-field files read as agent=claude).
+read_harness() {
+  active_role=""
+  active_agent="claude"
+  if [ -f "$root/.harness" ]; then
+    read -r active_role active_agent < "$root/.harness" || true
+    active_agent="${active_agent:-claude}"
+  fi
+}
+
+# assemble_dir <dest> <src>... — rebuild <dest> as a union of per-entry symlinks
+# to each <src>'s children; later sources win on a name clash (role over base).
+assemble_dir() {
+  dest="$1"
+  shift
+  rm -rf "$dest"
+  mkdir -p "$dest"
+  for src in "$@"; do
+    [ -d "$src" ] || continue
+    for entry in "$src"/*; do
+      [ -e "$entry" ] || continue
+      ln -sfn "$entry" "$dest/$(basename "$entry")"
+    done
+  done
+}
+
+# frontmatter_field <file> <key> — print the value of a "key: value" line from
+# the file's YAML frontmatter (between the first two --- lines).
+frontmatter_field() {
+  awk -v key="$2" '
+    NR==1 && $0=="---" { fm=1; next }
+    fm && $0=="---" { exit }
+    fm && index($0, key ": ")==1 { sub("^" key ": ", ""); print; exit }
+  ' "$1"
+}
+
+# strip_frontmatter <file> — print the body after the frontmatter block.
+strip_frontmatter() {
+  awk '
+    NR==1 && $0=="---" { fm=1; next }
+    fm==1 && $0=="---" { fm=2; next }
+    fm!=1 { print }
+  ' "$1"
+}
+
+compose_claude() {
+  role="$1"
+  harness_dir="$root/harnesses/$role"
+
+  rm -rf "$root/.claude"
+  mkdir -p "$root/.claude"
+  ln -sfn "$harness_dir/adapters/claude/settings.json" "$root/.claude/settings.json"
+  ln -sfn "$root/harnesses/base/hooks" "$root/.claude/hooks"
+  if [ -d "$harness_dir/agents" ]; then
+    ln -sfn "$harness_dir/agents" "$root/.claude/agents"
+  fi
+  assemble_dir "$root/.claude/skills" "$root/harnesses/base/skills" "$harness_dir/skills"
+  assemble_dir "$root/.claude/commands" "$root/harnesses/base/commands" "$harness_dir/commands"
+
+  ln -sfn "$harness_dir/adapters/claude/mcp.json" "$root/.mcp.json"
+  sed "s/__ROLE__/$role/g" "$template" > "$root/CLAUDE.md"
+}
+
+# gen_cmd_skills <role> — surface each command file to codex as a generated
+# skill (cmd-<name>) in the root .agents/skills; role commands shadow base ones.
+gen_cmd_skills() {
+  role="$1"
+  for src_dir in "$root/harnesses/base/commands" "$root/harnesses/$role/commands"; do
+    [ -d "$src_dir" ] || continue
+    for cmd_file in "$src_dir"/*.md; do
+      [ -f "$cmd_file" ] || continue
+      name="$(basename "$cmd_file" .md)"
+      desc="$(frontmatter_field "$cmd_file" description)"
+      [ -n "$desc" ] || desc="Run the $name workflow command."
+      skill_dir="$root/.agents/skills/cmd-$name"
+      rm -rf "$skill_dir"
+      mkdir -p "$skill_dir"
+      {
+        printf -- '---\nname: cmd-%s\ndescription: Workflow command: %s Trigger on "/%s" or "%s".\n---\n\n' \
+          "$name" "$desc" "$name" "$name"
+        printf '> Generated from harnesses/%s (or base) commands/%s.md by `scripts/harness`.\n' "$role" "$name"
+        printf '> Arguments, if any, follow the invocation in the user message.\n\n'
+        strip_frontmatter "$cmd_file"
+      } > "$skill_dir/SKILL.md"
+    done
+  done
+}
+
+# gen_agents_md <role> — compose the codex root instructions by concatenation:
+# stable brains inlined, volatile maps directive-read, subagent defs as playbooks.
+gen_agents_md() {
+  role="$1"
+  harness_dir="$root/harnesses/$role"
+  out="$root/AGENTS.md"
+  {
+    printf '# Active role: %s\n\n' "$role"
+    printf '<!--\n  Composed by `scripts/harness use %s --agent codex`. DO NOT hand-edit — this file\n  is regenerated on every role switch and session start (`scripts/harness refresh`).\n-->\n\n' "$role"
+    cat "$root/harnesses/base/CLAUDE.md"
+    printf '\n\n'
+    cat "$harness_dir/CLAUDE.md"
+    printf '\n\n## Required reading — do this before any task\n\n'
+    printf 'Read these files now; they change often and are deliberately not inlined:\n\n'
+    printf -- '- product-context/INDEX.md (the product-context map)\n'
+    if [ -f "$root/product-codebase/CLAUDE.md" ]; then
+      printf -- '- product-codebase/CLAUDE.md (codebase conventions)\n'
+    fi
+    if [ -d "$harness_dir/agents" ]; then
+      printf '\n## Role playbooks (subagent definitions)\n\n'
+      printf 'This role ships specialist playbooks. When a task matches one, read the file\nand follow it inline (this agent runtime has no subagent isolation):\n\n'
+      for agent_file in "$harness_dir/agents"/*.md; do
+        [ -f "$agent_file" ] || continue
+        pb_name="$(basename "$agent_file" .md)"
+        pb_desc="$(frontmatter_field "$agent_file" description)"
+        printf -- '- harnesses/%s/agents/%s.md — %s\n' "$role" "$pb_name" "${pb_desc:-$pb_name}"
+      done
+    fi
+  } > "$out"
+}
+
+compose_codex() {
+  role="$1"
+  harness_dir="$root/harnesses/$role"
+
+  rm -rf "$root/.codex" "$root/.agents"
+  mkdir -p "$root/.codex" "$root/.agents"
+  ln -sfn "$harness_dir/adapters/codex/config.toml" "$root/.codex/config.toml"
+  ln -sfn "$harness_dir/adapters/codex/hooks.json" "$root/.codex/hooks.json"
+  assemble_dir "$root/.agents/skills" "$root/harnesses/base/skills" "$harness_dir/skills"
+  gen_cmd_skills "$role"
+  gen_agents_md "$role"
+}
+
+check_role_dirs() {
+  role="$1"
+  harness_dir="$root/harnesses/$role"
+  for req in adapters/claude/settings.json adapters/claude/mcp.json \
+             adapters/codex/config.toml adapters/codex/hooks.json scopes; do
+    if [ ! -f "$harness_dir/$req" ]; then
+      echo "harness: $harness_dir/$req not found" >&2
+      exit 1
+    fi
+  done
+  if [ ! -f "$template" ]; then
+    echo "harness: template not found: $template" >&2
+    exit 1
+  fi
+}
+
 cmd_use() {
-  role="${1:-}"
+  role=""
+  agent="claude"
+  while [ "$#" -gt 0 ]; do
+    case "$1" in
+      --agent)
+        agent="${2:-}"
+        shift 2 || { echo "harness: --agent requires a value ($agents)" >&2; exit 2; }
+        ;;
+      *)
+        role="$1"
+        shift
+        ;;
+    esac
+  done
   if [ -z "$role" ]; then
     echo "harness: 'use' requires a role ($roles)" >&2
     exit 2
@@ -44,40 +222,63 @@ cmd_use() {
     echo "harness: unknown role '$role' (expected: $roles)" >&2
     exit 2
   fi
-  harness_dir="$root/harnesses/$role"
-  if [ ! -d "$harness_dir/.claude" ]; then
-    echo "harness: $harness_dir/.claude not found" >&2
-    exit 1
+  if ! is_agent "$agent"; then
+    echo "harness: unknown agent '$agent' (expected: $agents)" >&2
+    exit 2
   fi
-  if [ ! -f "$harness_dir/.mcp.json" ]; then
-    echo "harness: $harness_dir/.mcp.json not found" >&2
-    exit 1
-  fi
-  if [ ! -f "$template" ]; then
-    echo "harness: template not found: $template" >&2
-    exit 1
-  fi
+  check_role_dirs "$role"
 
-  ln -sfn "$harness_dir/.claude" "$root/.claude"
-  ln -sfn "$harness_dir/.mcp.json" "$root/.mcp.json"
-  sed "s/__ROLE__/$role/g" "$template" > "$root/CLAUDE.md"
-  printf '%s\n' "$role" > "$root/.harness"
-  echo "harness: activated '$role'"
+  compose_claude "$role"
+  compose_codex "$role"
+  printf '%s %s\n' "$role" "$agent" > "$root/.harness"
+  echo "harness: activated '$role' (agent: $agent)"
+}
+
+cmd_agent() {
+  agent="${1:-}"
+  if [ -z "$agent" ] || ! is_agent "$agent"; then
+    echo "harness: 'agent' requires one of: $agents" >&2
+    exit 2
+  fi
+  read_harness
+  if [ -z "$active_role" ]; then
+    echo "harness: no active role — run: harness use <role> --agent $agent" >&2
+    exit 1
+  fi
+  cmd_use "$active_role" --agent "$agent"
+}
+
+cmd_refresh() {
+  read_harness
+  if [ -z "$active_role" ]; then
+    exit 0
+  fi
+  sed "s/__ROLE__/$active_role/g" "$template" > "$root/CLAUDE.md"
+  gen_agents_md "$active_role"
 }
 
 cmd_status() {
-  if [ -f "$root/.harness" ]; then
-    echo "active role: $(cat "$root/.harness")"
+  read_harness
+  if [ -n "$active_role" ]; then
+    echo "active role: $active_role"
+    echo "active agent: $active_agent"
   else
     echo "active role: (none — run: harness use <role>)"
   fi
-  for link in .claude .mcp.json; do
+  for link in .mcp.json .claude/settings.json .codex/config.toml; do
     if [ -L "$root/$link" ]; then
       echo "$link -> $(readlink "$root/$link")"
     elif [ -e "$root/$link" ]; then
       echo "$link -> (exists, not a symlink)"
     else
       echo "$link -> (absent)"
+    fi
+  done
+  for f in CLAUDE.md AGENTS.md; do
+    if [ -f "$root/$f" ]; then
+      echo "$f: $(head -1 "$root/$f")"
+    else
+      echo "$f: (absent)"
     fi
   done
 }
@@ -88,7 +289,9 @@ main() {
     shift
   fi
   case "$cmd" in
-    use) cmd_use "${1:-}" ;;
+    use) cmd_use "$@" ;;
+    agent) cmd_agent "${1:-}" ;;
+    refresh) cmd_refresh ;;
     status) cmd_status ;;
     list) printf '%s\n' "$roles" | tr ' ' '\n' ;;
     "" | -h | --help | help) usage ;;

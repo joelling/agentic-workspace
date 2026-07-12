@@ -96,7 +96,7 @@ Even before you bring any content, the forked repo is a fully worked example:
   git-ignored repos brought in at runtime.
 - **Not a single mega-prompt** — behaviour is composed from small, role-scoped files at activation
   time (Chapter 3), not one monolithic instruction blob.
-- **Not agent-locked** — the Claude Code adapter lives in `.claude/` + `CLAUDE.md`, but each role's
+- **Not agent-locked** — agent adapters are thin per-role overlays (`adapters/claude/`, `adapters/codex/`), but each role's
   responsibilities are also stated agent-neutrally in a `ROLE.md`, so another agent could adapt to
   the same roles ([`harnesses/base/ROLE.md`](../../harnesses/base/ROLE.md):3–6).
 

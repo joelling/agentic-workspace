@@ -1,4 +1,4 @@
-<!-- artifact: playbook ch.07 | mode: operating | updated: 2026-07-10 | evidence: README.md, scripts/*, harnesses/*/.claude/commands/*, harnesses/base/CLAUDE.md, harnesses/base/ROLE.md -->
+<!-- artifact: playbook ch.07 | mode: operating | updated: 2026-07-10 | evidence: README.md, scripts/*, harnesses/*/commands/*, harnesses/base/CLAUDE.md, harnesses/base/ROLE.md -->
 
 # 7 · Operating It Day-to-Day
 
@@ -52,7 +52,7 @@ Full trigger lists live in each role's `CLAUDE.md` and `process/00-overview.md`.
 
 ## Slash commands
 
-Commands are per-role, defined in `.claude/commands/`. `/commit` is shared by every role; the rest
+Commands are per-role, defined in `harnesses/<role>/commands/`. `/commit` is shared by every role (from base); the rest
 are role-specific:
 
 | Command | Role(s) | Purpose |
@@ -79,7 +79,7 @@ time, including on an empty or partial corpus ([`README.md`](../../README.md):11
 | `scripts/sync-composition` | Figma composition-log ↔ spec ↔ inventory consistency (Design) |
 | `scripts/graph-compile` | Compile the corpus into the typed graph index (`.graph/graph.json`) + the ClawVault projection; `--check` reports diagnostics; `--closure DS-NNN` lists a story/slice closure |
 | `scripts/clawvault-index` | **Retired shim** — now calls `graph-compile --projection-only`; kept for old habits |
-| `scripts/sync-base` | Propagate base skills/commands into every role (control-plane maintenance) |
+| `scripts/harness use <role> [--agent <a>]` | Recompose the root for a role/agent (base ∪ role union; replaces `sync-base`) |
 | `scripts/scaffold-context` | (Optional) lay the destination taxonomy into content repos |
 | `scripts/snapshot-slice` | FK-closure walker feeding `/spec-now` (computes, never writes a manifest) |
 | `scripts/tests/run` | Fixture-vault regression tests for `graph-compile` |

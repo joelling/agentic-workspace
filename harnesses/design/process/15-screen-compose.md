@@ -304,6 +304,6 @@ chapter 17.
 
 ## Shared Figma API constraints
 
-All `figma-*` sub-skills reference `.claude/skills/_figma-api-rules.md` — a shared document of Figma
+All `figma-*` sub-skills reference `skills/_figma-api-rules.md` — a shared document of Figma
 Plugin API limitations, safe patterns, and known workarounds. Designers do not read this file — it
 informs agent behaviour when executing Figma code.

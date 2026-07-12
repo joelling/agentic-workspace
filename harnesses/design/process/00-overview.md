@@ -81,7 +81,7 @@ Craft modes are largely parallel and re-enterable; the Develop loop is strictly 
    which `design-canvas` indexes via its readiness handshake), or `design-screen-compose` assembles it
    from the spec. Neither is privileged; the designer chooses per screen. Two spec granularities meet
    here: the per-slice **sprint manifest** (a frozen transitive closure over the requirement FK graph
-   — see [13-canvas](13-canvas.md); produced by [`/spec-now`](../.claude/commands/spec-now.md))
+   — see [13-canvas](13-canvas.md); produced by [`/spec-now`](../commands/spec-now.md))
    *selects and freezes*; the per-screen **specs** are its leaves. `design-screen-compose`'s unit of
    work is the sprint, so the manifest is the object that unit consumes.
 4. **Evaluate & learn** — `design-validation` and `design-research` Phase B feed findings back;
@@ -121,7 +121,7 @@ published library files).
   never codify a principle on fewer).
 - **Ready to build (per sprint)** → `design-canvas` → `design-wireframe` → `design-screen-compose`
   → `design-prototype`.
-- **Snapshot the next slice for implementation** → [`/spec-now`](../.claude/commands/spec-now.md):
+- **Snapshot the next slice for implementation** → [`/spec-now`](../commands/spec-now.md):
   gate on `figma-readiness` + EXC/INT/DF resolution, then freeze `SPRINT-<slice>`.
 - **A designer says screens are ready in Figma** → `design-canvas` readiness handshake — verify via
   the figma-console bridge, set `figma-readiness` on the `screen-inventory.md` row (shared-write).
@@ -190,7 +190,7 @@ references resolved by reading the owning file — never copies of its text.
   codifies principles** — that is governance's job.
 
 Both write to `product-context/design/research/` with distinct file names (`validation-test-plan.md`
-vs `test-plan.md`); both skills exist under `.claude/skills/`.
+vs `test-plan.md`); both skills exist under `skills/`.
 
 ## Gates
 
@@ -229,7 +229,7 @@ Two complementary Figma servers, used by different modes:
   read-only). Used for Dev-Mode reads and Code Connect generation (the latter in Develop's
   `design-component-library`). Prefer the **local** Figma Dev-Mode server for sensitive client data —
   a remote/cloud server is data egress on regulated accounts.
-- **figma-console plugin MCP** (`mcp__figma-console__*`) — the **write-capable** Plugin API path that
+- **figma-console plugin MCP** (tools from the `figma-console` MCP server) — the **write-capable** Plugin API path that
   every `figma-*` execution skill (composition, foundation-library) needs. It is **not** in the
   harness `.mcp.json`; it must be connected at the **MCP-host level** (Figma Desktop + the Desktop
   Bridge plugin). The `figma-connect` skill is always-first in any Figma session: it diagnoses and

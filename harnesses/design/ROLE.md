@@ -1,13 +1,14 @@
 # Design role (agent-neutral)
 
-> Plain-language role contract. The Claude Code adapter is `.claude/` + `CLAUDE.md`.
+> Plain-language role contract. Agent adapters live in `adapters/` (claude, codex); the
+> role content is canonical in `skills/`, `commands/`, `agents/`, `process/`.
 
 ## Purpose
 
 Span the solution diamond: turn requirements into specifications (the contracts that drive
 code) and the design artefacts that accompany them.
 
-Ported modes carry the method (Claude Code adapter: `.claude/skills/`):
+Ported modes carry the method (canonical in `skills/`, composed for the active agent by `scripts/harness use`):
 
 - **Craft** — `design-interaction`, `design-visual`, `design-content`, `design-accessibility`
   (the design language); `design-research` + `design-validation` (evaluative research and review);
@@ -33,8 +34,8 @@ Write code, or write a spec that cannot be traced to a requirement (flag the gap
 
 ## Tools
 
-GitHub and the official (read-only) Figma MCP, wired in `.mcp.json`. Prefer the local Figma server
-for sensitive client data. The write-capable **figma-console plugin MCP** (`mcp__figma-console__*`),
+GitHub and the official (read-only) Figma MCP, wired in the agent adapters (`adapters/claude/mcp.json`, `adapters/codex/config.toml`). Prefer the local Figma server
+for sensitive client data. The write-capable **figma-console plugin MCP** (tools from the `figma-console` MCP server),
 needed by the `figma-*` execution skills, is connected at the host level (Figma Desktop + Desktop
 Bridge plugin) — the `figma-connect` skill diagnoses this wiring.
 

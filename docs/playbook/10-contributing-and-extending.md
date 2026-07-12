@@ -1,4 +1,4 @@
-<!-- artifact: playbook ch.10 | mode: enablement | updated: 2026-07-10 | evidence: README.md, harnesses/base/process/00-cross-cutting.md, harnesses/base/ROLE.md, scripts/sync-base, harnesses/*/.claude/skills/workflow-update/SKILL.md -->
+<!-- artifact: playbook ch.10 | mode: enablement | updated: 2026-07-12 | evidence: README.md, harnesses/base/process/00-cross-cutting.md, harnesses/base/ROLE.md, scripts/harness, harnesses/base/skills/workflow-update/SKILL.md -->
 
 # 10 · Contributing & Extending
 
@@ -30,14 +30,14 @@ git fetch upstream && git merge upstream/main
 **What belongs upstream:** anything in the control plane — harness brains, skills, sub-agents,
 commands, hooks, permissions, scripts, templates. **What never goes upstream:** your content
 (`product-context` / `product-codebase`), your `.env`, your `workspace.manifest.local.yaml`, and the
-runtime glue (`.claude`, `.mcp.json`, `CLAUDE.md`, `.harness`, `.audit/`) — all git-ignored by design
+runtime glue (`.claude`, `.mcp.json`, `CLAUDE.md`, `.codex`, `.agents`, `AGENTS.md`, `.harness`, `.audit/`) — all git-ignored by design
 ([`README.md`](../../README.md):169–172).
 
 ## Changing how a role works: `workflow-update`
 
 Never hand-edit a `SKILL.md` and a `process/` chapter separately — they will drift. The **process
 chapter is the single source of truth**; the `workflow-update` skill edits it and **propagates** the
-change to that role's `.claude/skills/<name>/SKILL.md` and role `CLAUDE.md`
+change to that role's `skills/<name>/SKILL.md` and role `CLAUDE.md`
 ([`harnesses/base/process/00-cross-cutting.md`](../../harnesses/base/process/00-cross-cutting.md)):
 
 > "Each role's `process/` directory is the single source of truth for that role's modes; humans
@@ -52,22 +52,22 @@ process", "add a mode", "change dependencies", "fix the process".
 
 The uniform anatomy of a harness makes extension mechanical:
 
-- **A skill** is a `harnesses/<role>/.claude/skills/<name>/SKILL.md` (plus any `templates/`), with a
+- **A skill** is a `harnesses/<role>/skills/<name>/SKILL.md` (plus any `templates/`), with a
   process chapter as its SSOT. Add role-specific skills through `workflow-update` so the chapter and
-  skill stay in lockstep.
+  skill stay in lockstep. Skills are agent-portable (name+description frontmatter) and are composed
+  into both agents' surfaces at activation.
 - **A cross-cutting skill** (available in every role) lives canonically in
-  `harnesses/base/.claude/skills/` and is copied into each role by
-  [`scripts/sync-base`](../../scripts/sync-base). If you add or change a base skill or the shared
-  `/commit` command, **run `sync-base`** so every role gets the update — activation only symlinks the
-  active role, so the copies must be refreshed.
-- **A sub-agent** is a `harnesses/<role>/.claude/agents/<name>.md` with frontmatter scoping its tools
+  `harnesses/base/skills/` — composition unions it into the root on every `harness use`, so there
+  is nothing to propagate or re-sync.
+- **A sub-agent** is a `harnesses/<role>/agents/<name>.md` with frontmatter scoping its tools
   (e.g. Develop's read-only `code-reviewer` and write-scoped `test-author`). Slash commands invoke
-  sub-agents to do focused work.
-- **A slash command** is a `harnesses/<role>/.claude/commands/<name>.md` with `allowed-tools`
-  frontmatter.
+  sub-agents to do focused work. Sub-agents are Claude-Code-native; on Codex they degrade to
+  read-and-follow "playbooks" listed at the end of the generated `AGENTS.md`.
+- **A slash command** is a `harnesses/<role>/commands/<name>.md` with `allowed-tools`
+  frontmatter. On Codex each command is surfaced as a generated `cmd-<name>` skill.
 
 After any control-plane change, run `scripts/doctor` to confirm you haven't broken structural
-invariants, and (for base changes) `scripts/sync-base` to propagate.
+invariants (including adapter parity), then re-run `scripts/harness use <role>` to recompose.
 
 ## Evolving the graph schema
 
@@ -80,7 +80,7 @@ human/machine twin: [`harnesses/base/GRAPH-SCHEMA.md`](../../harnesses/base/GRAP
 2. **Alias-deprecate, never remove** — an old token/label stays recognised (mapped to its successor)
    and raises a migration diagnostic; IDs are never reused (retire-don't-delete).
 3. Propagate with `workflow-update` if the change touches role process chapters or skills, and run
-   `scripts/sync-base` after editing base skills.
+   `scripts/harness use <role>` after editing base skills (recomposition picks them up).
 
 Two rules keep this safe to evolve: **`graph-compile` is the only tool allowed to parse graph
 structure out of the markdown** (nothing else may regex the corpus for structure), and downstream
@@ -93,11 +93,14 @@ the single parser honest; run it after any change to `graph-compile` or the sche
 - **MCP servers** are per-harness in `.mcp.json`, credentials via env vars named in `.env.example`.
   Add a server to the role that needs it; keep secrets out of the file. Prefer local servers for
   sensitive data.
-- **Write-scope** is per-harness in `.claude/settings.json` allow/deny lists. Widening a role's scope
-  is a deliberate, reviewable control-plane change — not something to do to unblock a task (the base
-  rule is "switch roles, don't widen scope").
-- **Hooks** are registered in `settings.json`; the base audit hook is inherited by every role via the
-  copied machinery. A new cross-cutting hook belongs in base + `sync-base`.
+- **Write-scope** is canonical in each role's `scopes` manifest, mirrored in
+  `adapters/claude/settings.json` allow/deny lists (doctor fails on drift) and enforced on Codex by
+  the `scope-guard.sh` PreToolUse hook. Widening a role's scope is a deliberate, reviewable
+  control-plane change — not something to do to unblock a task (the base rule is "switch roles,
+  don't widen scope").
+- **Hooks** live once in `harnesses/base/hooks/` and are wired by both adapters
+  (`settings.json` hooks for Claude Code, `hooks.json` for Codex). A new cross-cutting hook belongs
+  in base + both adapter wirings (doctor's hook-parity check will remind you).
 
 ## Extending beyond Claude Code: the agent-neutral seam
 
@@ -106,9 +109,9 @@ The framework is not locked to one CLI agent. Each role's responsibilities are s
 - **`ROLE.md`** — plain-language, agent-independent responsibilities. Keeps agent-specific syntax out
   deliberately, "so a different agent (e.g. `AGENTS.md`) would reference this same file"
   ([`harnesses/base/ROLE.md`](../../harnesses/base/ROLE.md)).
-- **`.claude/` + `CLAUDE.md`** — the Claude Code adapter that implements those responsibilities.
+- **`adapters/claude/` + `CLAUDE.md`, `adapters/codex/` + `AGENTS.md`** — the agent adapters that implement those responsibilities.
 
-To support another agent, you would add its adapter alongside `.claude/`, referencing the same
+To support another agent, you would add its adapter under `adapters/<agent>/`, referencing the same
 `ROLE.md`. The method (the `process/` chapters, the ID grammar, the registers) is agent-neutral; only
 the adapter is vendor-specific.
 
@@ -116,7 +119,7 @@ the adapter is vendor-specific.
 
 1. Branch off your fork; make the change in `harnesses/**` or `scripts/**` only.
 2. If it changes a role's process, drive it through `workflow-update` (chapter ⇄ skill ⇄ CLAUDE.md).
-3. If it touches base machinery, run `scripts/sync-base`.
+3. If it touches base machinery, re-run `scripts/harness use <role>` to recompose.
 4. Run `scripts/doctor` — invariants still hold.
 5. Conventional Commit; PR to `joelling/agentic-workspace`.
 6. Keep all content, credentials, and glue out of the diff (they're git-ignored — verify with

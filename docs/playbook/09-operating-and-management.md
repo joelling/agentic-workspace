@@ -1,4 +1,4 @@
-<!-- artifact: playbook ch.09 | mode: management | updated: 2026-07-10 | evidence: harnesses/base/CLAUDE.md, harnesses/base/ROLE.md, scripts/*, harnesses/*/process/00-overview.md, harnesses/base/.claude/hooks/audit-log.sh -->
+<!-- artifact: playbook ch.09 | mode: management | updated: 2026-07-10 | evidence: harnesses/base/CLAUDE.md, harnesses/base/ROLE.md, scripts/*, harnesses/*/process/00-overview.md, harnesses/base/hooks/audit-log.sh -->
 
 # 9 · Operating & Management Playbook
 
@@ -123,7 +123,7 @@ They share the word "role" and nothing else. When someone says "the RBAC," ask w
 
 Every tool-use by every role is logged, append-only, to `.audit/agent-actions.log` at the workspace
 root — one line per action, tagged with the active role, written by a base `PostToolUse` hook that
-"no role can opt out" of ([`harnesses/base/.claude/hooks/audit-log.sh`](../../harnesses/base/.claude/hooks/audit-log.sh),
+"no role can opt out" of ([`harnesses/base/hooks/audit-log.sh`](../../harnesses/base/hooks/audit-log.sh),
 [`harnesses/base/CLAUDE.md`](../../harnesses/base/CLAUDE.md)). The log is git-ignored and unreadable
 to the agent (`Read(.audit/**)` is denied). This is your record of what the agent actually did — the
 workspace's black box.

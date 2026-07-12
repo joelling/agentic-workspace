@@ -6,7 +6,8 @@
 
 Each role is a self-contained operating environment: a brain (`CLAUDE.md`), an agent-neutral role
 statement (`ROLE.md`), a method index (`process/00-overview.md`) plus per-mode SSOT chapters, and a
-`.claude/` machine (skills, sub-agents, commands, hook, permissions). This chapter covers the shared
+machinery (skills, sub-agents, commands, hooks, permissions — canonical content + per-agent
+adapters). This chapter covers the shared
 base first, then each role in the order the chain flows.
 
 ## The base harness (inherited by all)
@@ -23,7 +24,7 @@ Base contributes:
 - **The audit hook** — logs every tool-use (Chapter 3).
 - **The `/commit` command** — single-repo Conventional Commits.
 - **Three cross-cutting modes** — `design-lint`, `design-query`, `workflow-update` — that ride above
-  the role split and are copied into every role by `scripts/sync-base`
+  the role split and are composed into every role's surface at activation
   ([`harnesses/base/process/00-cross-cutting.md`](../../harnesses/base/process/00-cross-cutting.md)).
 
 Everything below is the **role delta** on top of this base.

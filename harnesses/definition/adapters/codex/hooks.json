@@ -1,0 +1,28 @@
+{
+  "hooks": {
+    "PreToolUse": [
+      {
+        "matcher": "*",
+        "hooks": [
+          { "type": "command", "command": "harnesses/base/hooks/scope-guard.sh" }
+        ]
+      }
+    ],
+    "PostToolUse": [
+      {
+        "matcher": "*",
+        "hooks": [
+          { "type": "command", "command": "harnesses/base/hooks/audit-log.sh" }
+        ]
+      }
+    ],
+    "SessionStart": [
+      {
+        "hooks": [
+          { "type": "command", "command": "scripts/graph-compile --quiet" },
+          { "type": "command", "command": "scripts/harness refresh" }
+        ]
+      }
+    ]
+  }
+}

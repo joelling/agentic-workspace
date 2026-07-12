@@ -1,0 +1,17 @@
+# harnesses/design/adapters/codex/config.toml — project overlay, symlinked to
+# .codex/config.toml by `scripts/harness use design --agent codex`.
+# NOTE: notify/model_provider/profile/otel/base-url keys are ignored at project
+# scope by codex — none are used here.
+#
+# workspace-write is the outer wall (nothing outside the repo); the per-path
+# role write-scope (harnesses/design/scopes) is enforced by the PreToolUse
+# scope-guard hook wired in hooks.json.
+
+approval_policy = "on-request"
+sandbox_mode = "workspace-write"
+
+[mcp_servers.github]
+command = "scripts/mcp/github-mcp"
+
+[mcp_servers.figma-console]
+command = "scripts/mcp/figma-console-mcp"
