@@ -42,16 +42,23 @@ cp workspace.manifest.yaml workspace.manifest.local.yaml
 # 4. Clone your content into place (the harnesses already ship with the fork):
 scripts/bootstrap
 
-# 5. Activate a role and check the wiring:
-scripts/harness use design          # discovery | definition | design | develop
-scripts/doctor                      # exits 0 when everything is wired correctly
+# 5. Activate a role (and pick an agent) and check the wiring:
+scripts/harness use design                  # discovery | definition | design | develop
+scripts/harness use design --agent codex    # same role, driven by Codex CLI instead
+scripts/doctor                              # exits 0 when everything is wired correctly
 
-# 6. Launch your CLI agent from the workspace root.
+# 6. Launch your CLI agent (claude or codex) from the workspace root.
 ```
 
-That's it — step 5 symlinks the active harness's machinery at the root and regenerates a
-composed `CLAUDE.md` so the agent boots with: base rules + the active role's brain + your
-knowledge-base map + your codebase conventions.
+That's it — step 5 composes **both agent surfaces** at the root from the role's canonical
+content plus its thin per-agent adapter: Claude Code boots from an assembled `.claude/` +
+`CLAUDE.md`; Codex boots from `.codex/` + `.agents/skills` + a generated `AGENTS.md`. Either
+way the agent starts with: base rules + the active role's brain + your knowledge-base map +
+your codebase conventions.
+
+**Swapping agents mid-project** is one command — `scripts/harness agent codex` (or back with
+`scripts/harness agent claude`). Project memory lives in the git-tracked content planes, not
+in any agent's chat history, so the new agent picks up exactly where the old one left off.
 
 ---
 
@@ -115,10 +122,10 @@ the SSOT that the `workflow-update` skill keeps in lockstep with the skills.
 ## Daily use
 
 ```sh
-scripts/harness use <role>     # recompose the workspace for a role
-scripts/harness status         # show the active role + resolved symlinks
-scripts/doctor                 # assert structural invariants (exits 0 when healthy)
-scripts/sync-base              # refresh base machinery (cross-cutting skills + /commit) into every role
+scripts/harness use <role> [--agent claude|codex]   # recompose the workspace for a role
+scripts/harness agent <agent>  # swap agent mid-project, keep the active role
+scripts/harness status         # show the active role/agent + resolved glue
+scripts/doctor                 # assert structural invariants + adapter parity (exits 0 when healthy)
 scripts/scaffold-context       # (optional) lay the destination taxonomy into your content repos
 scripts/sync-status            # provenance/staleness sweep over product-context
 scripts/sync-traceability      # research → requirement → spec → code chain integrity
@@ -164,8 +171,8 @@ stays clean — just the framework — so it always merges cleanly with upstream
 agentic-workspace/              ← THIS repo (the shared framework you fork)
 ├── harnesses/                  ← control plane — edit & PR back upstream
 │   ├── base/                   ← shared machinery + cross-cutting skills every role inherits
-│   ├── discovery/ definition/ design/ develop/   ← each: CLAUDE.md · ROLE.md · process/ · .claude/skills/
-├── scripts/                    ← harness · doctor · bootstrap · sync-base · scaffold-context · sync-* · clawvault-index
+│   ├── discovery/ definition/ design/ develop/   ← each: CLAUDE.md · ROLE.md · process/ · skills/ · scopes · adapters/{claude,codex}
+├── scripts/                    ← harness · doctor · bootstrap · mcp/* · scaffold-context · sync-* · clawvault-index
 ├── workspace.manifest.yaml     ← template; copy → .local and point at YOUR repos
 ├── CLAUDE.root.template.md     ← how the root context is composed on each switch
 ├── .env.example  ·  README.md
@@ -177,17 +184,19 @@ agentic-workspace/              ← THIS repo (the shared framework you fork)
 **Tracked** (the framework): `harnesses/`, `scripts/`, the manifest template, the context
 template, `.env.example`. **Never tracked** (yours / machine-local): `product-context/`,
 `product-codebase/`, `.env`, `workspace.manifest.local.yaml`, and the runtime glue
-(`.claude`, `.mcp.json`, `CLAUDE.md`, `.harness`, `.audit/`).
+(`.claude`, `.mcp.json`, `CLAUDE.md`, `.codex`, `.agents`, `AGENTS.md`, `.harness`, `.audit/`).
 
 ---
 
 ## How it works (one paragraph)
 
-`scripts/harness use <role>` does four things: symlinks the active harness's `.claude/` and
-`.mcp.json` at the root, regenerates the root `CLAUDE.md` from `CLAUDE.root.template.md`
-(importing base → role → `product-context/INDEX.md` → `product-codebase/CLAUDE.md`), and writes
-the active role to `.harness`. Each harness carries its own copy of the base machinery (audit
-hook + permissions) plus its role delta; behavioural house-rules are inherited through the
-composed `CLAUDE.md`. Role write-scopes are enforced in each harness's `.claude/settings.json`.
-Credentials are per-harness via env vars — prefer a **local** MCP server for sensitive client
-data, since a remote one is data egress.
+`scripts/harness use <role> [--agent claude|codex]` composes both agent surfaces at the root
+from one canonical content set: it assembles `.claude/` (role adapter settings + shared base
+hooks + a base ∪ role union of skills and commands) and `.mcp.json` for Claude Code, and
+`.codex/` + `.agents/skills` + a generated `AGENTS.md` (base brain + role brain inlined,
+volatile maps directive-read) for Codex, then records `role agent` in `.harness`. Role
+write-scopes are canonical in each role's `scopes` manifest — enforced natively by the claude
+adapter's `settings.json` globs and on codex by the `scope-guard.sh` PreToolUse hook — and
+`scripts/doctor` fails on any drift between the two adapters (MCP servers, hooks, scopes).
+Credentials are per-harness via env vars mapped in the shared `scripts/mcp/*` launchers —
+prefer a **local** MCP server for sensitive client data, since a remote one is data egress.

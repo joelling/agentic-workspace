@@ -1,4 +1,4 @@
-<!-- artifact: playbook ch.03 | mode: enablement | updated: 2026-07-10 | evidence: scripts/harness, scripts/doctor, scripts/sync-base, scripts/snapshot-slice, scripts/graph-compile, harnesses/base/GRAPH-SCHEMA.md, ARCHITECTURE.md, CLAUDE.root.template.md, harnesses/*/.claude/settings.json, harnesses/*/.mcp.json -->
+<!-- artifact: playbook ch.03 | mode: enablement | updated: 2026-07-12 | evidence: scripts/harness, scripts/doctor, scripts/snapshot-slice, scripts/graph-compile, harnesses/base/GRAPH-SCHEMA.md, ARCHITECTURE.md, CLAUDE.root.template.md, harnesses/*/adapters/*, harnesses/*/scopes -->
 
 # 3 · Architecture Deep-Dive
 
@@ -15,8 +15,8 @@ chapter.
 agentic-workspace/              ← THIS repo (the shared framework you fork)
 ├── harnesses/                  ← control plane — edit & PR back upstream
 │   ├── base/                   ← shared machinery + cross-cutting skills every role inherits
-│   ├── discovery/ definition/ design/ develop/   ← each: CLAUDE.md · ROLE.md · process/ · .claude/skills/
-├── scripts/                    ← harness · doctor · bootstrap · sync-base · sync-* · graph-compile · snapshot-slice
+│   ├── discovery/ definition/ design/ develop/   ← each: CLAUDE.md · ROLE.md · process/ · skills/ · adapters/
+├── scripts/                    ← harness · doctor · bootstrap · mcp/* · sync-* · graph-compile · snapshot-slice
 ├── workspace.manifest.yaml     ← template; copy → .local and point at YOUR repos
 ├── CLAUDE.root.template.md     ← how the root context is composed on each switch
 ├── .env.example  ·  README.md
@@ -39,13 +39,21 @@ base rules call repo confusion "the most dangerous mistake" and give three hard 
 
 ## Composition: how a role is activated ("Pattern A")
 
-Role switching is not a build step; it is symlinks plus a text substitution. `scripts/harness use
-<role>` does exactly four things ([`scripts/harness`](../../scripts/harness):37–66):
+Role switching is not a build step; it is symlinks plus text generation. `scripts/harness use
+<role> [--agent claude|codex]` composes **both agent surfaces** on every run
+([`scripts/harness`](../../scripts/harness)):
 
-1. Symlink `harnesses/<role>/.claude` → root `.claude`.
-2. Symlink `harnesses/<role>/.mcp.json` → root `.mcp.json`.
-3. Regenerate the root `CLAUDE.md` from `CLAUDE.root.template.md` (via `sed "s/__ROLE__/$role/g"`).
-4. Write the active role name to `.harness`.
+1. Assemble root `.claude/` — symlink the role's `adapters/claude/settings.json`, the shared
+   `harnesses/base/hooks`, the role's `agents/`, and a per-entry union of base ∪ role `skills/`
+   and `commands/` (role wins on a name clash).
+2. Symlink `adapters/claude/mcp.json` → root `.mcp.json`; regenerate root `CLAUDE.md` from
+   `CLAUDE.root.template.md` (via `sed "s/__ROLE__/$role/g"`).
+3. Assemble root `.codex/` (symlinks to `adapters/codex/config.toml` + `hooks.json`) and
+   `.agents/skills` (same base ∪ role union, plus generated `cmd-<name>` skills from the role's
+   commands); generate root `AGENTS.md` by concatenation (base brain + role brain inlined,
+   volatile maps directive-read, sub-agent playbook footer).
+4. Write `role agent` to `.harness`. A mid-project agent swap is just `scripts/harness agent
+   codex` — both surfaces already exist; only the record changes.
 
 The composed `CLAUDE.md` is built from `@`-imports in a fixed order
 ([`CLAUDE.root.template.md`](../../CLAUDE.root.template.md):10–13):
@@ -63,30 +71,32 @@ O(1) and reversible — switch roles any time; nothing is merged or rebuilt.
 ```
   scripts/harness use design
         │
-        ├── ln -sfn harnesses/design/.claude    →  ./.claude       (skills, agents, commands, hooks, settings)
-        ├── ln -sfn harnesses/design/.mcp.json  →  ./.mcp.json      (this role's MCP servers)
+        ├── assemble ./.claude       (settings ⇒ adapters/claude · hooks ⇒ base · skills/commands ⇒ base ∪ role)
+        ├── ln -sfn harnesses/design/adapters/claude/mcp.json  →  ./.mcp.json
         ├── sed __ROLE__→design  CLAUDE.root.template.md  →  ./CLAUDE.md
-        └── echo design > ./.harness
+        ├── assemble ./.codex + ./.agents/skills;  generate ./AGENTS.md   (codex surface)
+        └── echo "design claude" > ./.harness
 ```
 
 `scripts/harness status` prints the active role and the resolved symlink targets;
 `scripts/harness list` prints the four roles.
 
-### Base is canonical; roles carry copies
+### Base is canonical; composition replaces propagation
 
-Because activation symlinks **only the active role's** `.claude`, anything that must be available in
-every role has to physically exist in every role. That is why the three cross-cutting skills
-(`design-lint`, `design-query`, `workflow-update`) and the shared `/commit` command are **copied**
-into each role by [`scripts/sync-base`](../../scripts/sync-base) — the same pattern as the inherited
-audit hook. `sync-base` is idempotent: it refreshes the copies and leaves role-specific files
-untouched. This is a deliberate duplication trade-off in exchange for the single-symlink model.
+Activation assembles the workspace root as a **union of base + the active role**: `scripts/harness
+use <role> [--agent claude|codex]` symlinks each base skill/command and each role skill/command into
+the root surfaces (`.claude/skills`, `.claude/commands` for Claude Code; `.agents/skills` for
+Codex), with the role winning on a name clash. The three cross-cutting skills (`design-lint`,
+`design-query`, `workflow-update`), the shared `/commit` command, and the hooks therefore exist
+**exactly once**, in `harnesses/base/` — the old `sync-base` copy propagation is retired.
 
 ## Write-scope enforced at the permission layer
 
 The traceability wall from [Chapter 2](02-why-it-exists.md) is not a convention — it is deny-lists in
-each harness's `.claude/settings.json`. The Design harness, for example, allows writes to `specs/`
+each harness's `scopes` manifest + `adapters/claude/settings.json` (and the codex `scope-guard.sh`
+hook). The Design harness, for example, allows writes to `specs/`
 and `design/` and **denies** everything else, including all of `product-codebase/`
-([`harnesses/design/.claude/settings.json`](../../harnesses/design/.claude/settings.json)):
+([`harnesses/design/adapters/claude/settings.json`](../../harnesses/design/adapters/claude/settings.json)):
 
 ```json
 "allow": [ "Write(product-context/specs/**)", "Edit(product-context/specs/**)",
@@ -101,7 +111,7 @@ Each role follows the same shape: Discovery → `research/**` only; Definition �
 only; Design → `specs/**` + `design/**`; Develop → `product-codebase/**` only and **no**
 product-context writes. The base settings also deny reading secrets to *every* role: `Read(.env)`,
 `Read(**/.env)`, `Read(.audit/**)`
-([`harnesses/base/.claude/settings.json`](../../harnesses/base/.claude/settings.json)). Write-scope is
+(mirrored from each role's `scopes` manifest). Write-scope is
 therefore a property of the tool layer, not of the model's goodwill.
 
 ## MCP wiring is per-harness
@@ -125,7 +135,7 @@ can be scoped differently from a Discovery session touching only public research
 A base `PostToolUse` hook logs **every** tool-use to an append-only trail. It is registered in base
 settings with matcher `"*"` so no role can opt out, and it writes to `.audit/agent-actions.log` at
 the workspace root (git-ignored, and denied to `Read`) —
-[`harnesses/base/.claude/hooks/audit-log.sh`](../../harnesses/base/.claude/hooks/audit-log.sh):
+[`harnesses/base/hooks/audit-log.sh`](../../harnesses/base/hooks/audit-log.sh):
 
 ```
 <iso-timestamp>  role=<active-role>  tool=<tool>  <compact tool input>
@@ -278,7 +288,7 @@ It checks that:
 2. each harness is a **folder**, not a nested repo (fails on any `harnesses/<role>/.git`);
 3. content repos, if present, are git clones (absent is a `note`, not a failure);
 4. **no stray `.git`** exists anywhere except root + the two content repos;
-5. when a role is active, `.claude` and `.mcp.json` resolve to that role and `CLAUDE.md` names it;
+5. when a role is active, both agent surfaces resolve to that role's adapters, `CLAUDE.md`/`AGENTS.md` name it, and the two adapters agree (MCP ids, hooks, scopes parity);
 6. `product-context/INDEX.md` is present (if the corpus is cloned);
 7. no stray empty scaffold dirs clutter the corpus (advisory only);
 8. the compiled graph index exists and is **no older than the newest artefact** (a stale index is a

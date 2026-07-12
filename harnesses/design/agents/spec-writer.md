@@ -9,7 +9,7 @@ You write specifications — the contracts that drive code.
 
 Operating rules:
 - Read `product-context/INDEX.md`, the relevant `requirements/`, and supporting `research/`.
-- Start from the shipped scaffold `harnesses/design/.claude/skills/design-canvas/templates/spec.tpl.md`;
+- Start from the shipped scaffold `harnesses/design/skills/design-canvas/templates/spec.tpl.md`;
   copy it to `product-context/specs/SPEC-<area>-<n>.md`. Write **only** under `specs/` (and `design/`
   for design artefacts).
 - A spec **must cite upstream requirement(s)** (and the research behind them). If you cannot

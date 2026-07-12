@@ -13,20 +13,20 @@ description: >
 # figma-console MCP — Connection Management
 
 > ⚠️ **This skill is for the figma-console plugin MCP only.**
-> It uses `mcp__figma-console__*` tools and connects via WebSocket on ports 9223–9232 — the
+> It uses tools from the `figma-console` MCP server and connects via WebSocket on ports 9223–9232 — the
 > **write-capable** Plugin API path the whole Figma pipeline depends on.
-> It is NOT the official Figma Dev Mode MCP (`mcp__Figma__*` / `figma-developer-mcp`, REST-based,
-> read-only cloud extraction). If you see `mcp__Figma__*` tools but not `mcp__figma-console__*`,
+> It is NOT the official Figma Dev Mode MCP (tools from an MCP server named `Figma` / `figma-developer-mcp`, REST-based,
+> read-only cloud extraction). If you see tools from an MCP server named `Figma` but none from `figma-console`,
 > you are on the wrong MCP — go to Step 0.
 
 ---
 
 ## Step 0 — Pre-flight: verify the MCP server is configured (ALWAYS run first)
 
-Before calling any tool, check whether `mcp__figma-console__figma_get_status` is available in the
+Before calling any tool, check whether the figma-console MCP tool `figma_get_status` is available in the
 tool list.
 
-**If `mcp__figma-console__*` tools are NOT available:**
+**If tools from the `figma-console` MCP server are NOT available:**
 
 The figma-console plugin MCP is not registered with the plugin host. Fix it:
 
@@ -50,13 +50,13 @@ The figma-console plugin MCP is not registered with the plugin host. Fix it:
    npm install -g figma-console-mcp
    ```
 5. Fully quit and relaunch the MCP host — a refresh is not enough.
-6. After relaunch, confirm `mcp__figma-console__*` tools appear before proceeding.
+6. After relaunch, confirm the `figma-console` MCP tools appear before proceeding.
 
 > Note: this harness's `.mcp.json` wires the read-only official Figma MCP, not figma-console.
 > The figma-console plugin MCP is what the composition and library sub-skills need for writes;
 > it is added at the MCP-host level (above this harness), not in the harness `.mcp.json`.
 
-**If `mcp__figma-console__*` tools ARE available → proceed to Step 1.**
+**If tools from the `figma-console` MCP server ARE available → proceed to Step 1.**
 
 ---
 

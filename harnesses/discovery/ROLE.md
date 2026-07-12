@@ -1,14 +1,15 @@
 # Discovery role (agent-neutral)
 
-> Plain-language role contract, independent of any CLI agent. The Claude Code adapter is
-> `.claude/` + `CLAUDE.md`. Another agent's adapter would reference this same file.
+> Plain-language role contract, independent of any CLI agent. Agent adapters live in
+> `adapters/` (claude, codex); the role content is canonical in `skills/`, `commands/`,
+> `agents/`, `process/`. Every agent's adapter references this same file.
 
 ## Purpose
 
 Explore the problem space (the diverge half of the problem diamond): synthesise research,
 code qualitative material, surface needs and jobs-to-be-done.
 
-Two modes carry the method (Claude Code adapter: `.claude/skills/`):
+Two modes carry the method (canonical in `skills/`, composed for the active agent by `scripts/harness use`):
 
 - **`design-discovery`** — process raw inputs (interviews, surveys, documents) into structured
   research, organised by **study** (objective → cleaned inputs → synthesis → outcome), plus

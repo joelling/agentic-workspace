@@ -7,7 +7,7 @@ allowed-tools: Read, Grep, Glob, Write, Edit, Bash(git -C:*)
 Draft a specification in `product-context/specs/`.
 
 1. Read `product-context/INDEX.md`, the relevant `requirements/`, and supporting `research/`.
-2. Copy the shipped scaffold `harnesses/design/.claude/skills/design-canvas/templates/spec.tpl.md`
+2. Copy the shipped scaffold `harnesses/design/skills/design-canvas/templates/spec.tpl.md`
    → `product-context/specs/SPEC-<area>-<n>.md`. Assign a stable ID `SPEC-<area>-<n>`.
 3. **Cite the upstream requirement(s)** and research. If a spec cannot be traced to a
    requirement, **flag the gap** — do not invent one to fill it.

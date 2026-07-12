@@ -56,7 +56,8 @@ that governs it cannot.
 > [`harnesses/develop/CLAUDE.md`](../../harnesses/develop/CLAUDE.md)
 
 **Why not just prompt the agent to behave?** Because a prompt is a hope. Here the scope is a
-mechanical guarantee — enforced in each harness's `.claude/settings.json` deny-lists (Chapter 3), so
+mechanical guarantee — enforced by each role's `scopes` manifest, mirrored in the claude adapter's
+settings deny-lists and the codex scope-guard hook (Chapter 3), so
 the wall holds even when the model would rather cut through it.
 
 ### Thesis 2 — Reference the richer SSOT; never mirror it
@@ -125,7 +126,7 @@ so both are gated by a human. The agent proposes; the human ratifies.
 ### Thesis 6 — Agent-neutral core, thin adapters
 
 The role responsibilities are written twice: once agent-neutrally in `ROLE.md`, once as a Claude Code
-adapter in `.claude/` + `CLAUDE.md`. The neutral file deliberately keeps agent-specific syntax out so
+adapters under `adapters/`. The neutral file deliberately keeps agent-specific syntax out so
 a different agent (say, one reading an `AGENTS.md`) could reference the same role definitions
 ([`harnesses/base/ROLE.md`](../../harnesses/base/ROLE.md):3–6). The method is not locked to one
 vendor's CLI.

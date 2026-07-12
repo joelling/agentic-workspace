@@ -25,7 +25,7 @@ description: >
 > it does not build it. `research/` and `requirements/` are read-only.
 
 > **MCP note.** All library construction runs Figma **writes** through the figma-console plugin MCP
-> (`mcp__figma-console__*`, full Plugin API). The harness `.mcp.json` currently wires the read-only
+> (tools from the `figma-console` MCP server, full Plugin API). The harness `.mcp.json` currently wires the read-only
 > official Figma MCP; if the figma-console tools are absent, run `figma-connect` Step 0 first.
 
 ## Mental model

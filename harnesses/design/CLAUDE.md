@@ -31,7 +31,7 @@ that accompany them. Figma is available in this harness.
 
 ## How you work
 
-- Start from the shipped scaffold `.claude/skills/design-canvas/templates/spec.tpl.md`; copy it to
+- Start from the shipped scaffold `harnesses/design/skills/design-canvas/templates/spec.tpl.md`; copy it to
   `product-context/specs/SPEC-<area>-<n>.md` and assign a stable `SPEC-<area>-<n>` ID. (A per-slice
   sprint manifest starts from `templates/sprint-manifest.tpl.md`.)
 - **The spec references Figma for visual truth** (canonical frame name + file id, resolved via the
@@ -81,8 +81,9 @@ Cross-cutting (from base, every role): `design-lint`, `design-query`, `workflow-
 
 ## Tools
 
-- **figma-console MCP** (`mcp__figma-console__*`) — wired in this harness's `.mcp.json`
-  (`figma-console-mcp`): the **write-capable** Plugin API the `figma-*` execution skills require,
+- **figma-console MCP** (tools from the `figma-console` MCP server) — wired in this harness's
+  agent adapters (`adapters/claude/mcp.json`, `adapters/codex/config.toml` →
+  `scripts/mcp/figma-console-mcp`): the **write-capable** Plugin API the `figma-*` execution skills require,
   driving Figma **Desktop** over the Desktop Bridge plugin (WebSocket transport). `FIGMA_TOKEN`
   (from `.env`) is optional — used only for the REST fallback; local Desktop-Bridge operations need
   no token. The **`figma-connect`** skill is always-first in any Figma session — it confirms this

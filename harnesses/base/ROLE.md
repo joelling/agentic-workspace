@@ -1,9 +1,10 @@
 # Base role (agent-neutral)
 
 > This file states shared responsibilities in plain language, independent of any one
-> CLI agent. The Claude Code adapter lives in `.claude/` + `CLAUDE.md`; an adapter for
-> another agent (e.g. `AGENTS.md`) would reference this same file. Keep agent-specific
-> syntax out of here.
+> CLI agent. Agent adapters are thin per-role overlays under `adapters/` — claude
+> (`settings.json` + `mcp.json`, composed into `CLAUDE.md`) and codex (`config.toml` +
+> `hooks.json`, composed into `AGENTS.md`) — and both reference this same file. Keep
+> agent-specific syntax out of here.
 
 ## Shared responsibilities (all roles)
 

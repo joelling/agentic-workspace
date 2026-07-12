@@ -65,8 +65,9 @@ can't, that is a signal to **switch roles** — not to widen your own scope.
 ## Secrets & tools
 
 - Never print, log, or commit tokens. `.env` and `.audit/` are off-limits to commits.
-- MCP servers are scoped **per harness** via each harness's `.mcp.json`; credentials
-  come from environment variables, never literals.
+- MCP servers are scoped **per harness** via each role's agent adapters
+  (`adapters/claude/mcp.json`, `adapters/codex/config.toml`), both of which launch the
+  shared `scripts/mcp/*` wrappers; credentials come from environment variables, never literals.
 - Prefer **local** MCP servers for anything touching sensitive client data — a remote
   MCP server is data egress, which matters on regulated accounts.
 
@@ -78,8 +79,9 @@ inherited; no role opts out.
 ## Cross-cutting modes (carried into every role)
 
 Three ported modes ride above the role split; their skills live canonically in
-`harnesses/base/.claude/skills/` and are copied into each role's `.claude/skills/` (the same
-way the audit hook is carried), so they are available whichever role is active:
+`harnesses/base/skills/` and are composed into the workspace root together with the active
+role's skills by `scripts/harness use` (the same way the audit hook is carried), so they are
+available whichever role — and whichever agent — is active:
 
 - **design-lint** — cross-role health check over the product context (orphans, staleness,
   traceability gaps, principle drift). **Advisory**: it reports by severity and never auto-fixes.
@@ -87,7 +89,7 @@ way the audit hook is carried), so they are available whichever role is active:
   the compiled knowledge graph (`scripts/graph-compile`, vocabulary in
   `harnesses/base/GRAPH-SCHEMA.md`) rather than a parallel wiki.
 - **workflow-update** — edits a role's `process/` chapter and propagates the change to that
-  role's `.claude/skills/` and role `CLAUDE.md`. Control-plane maintenance.
+  role's `skills/` and role `CLAUDE.md`. Control-plane maintenance.
 
 ## Design non-negotiables (inherited by every role)
 

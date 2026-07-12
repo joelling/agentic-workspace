@@ -1,7 +1,7 @@
 # Cross-cutting modes (base) — process chapter
 
 > Method SSOT for the three modes that ride above the role split. Their skills live in
-> `harnesses/base/.claude/skills/` and are carried into every role. Read-only reference — change
+> `harnesses/base/skills/` and are carried into every role. Read-only reference — change
 > it through the `workflow-update` skill, which propagates to the SKILL.md files.
 
 ## The operational lens — Ingest / Query / Lint

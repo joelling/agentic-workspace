@@ -219,4 +219,4 @@ by this mode. See `figma-connect` Step 0 for adding the figma-console plugin MCP
 
 ## Shared Figma API constraints
 
-All `figma-*` sub-skills reference `.claude/skills/_figma-api-rules.md`.
+All `figma-*` sub-skills reference `skills/_figma-api-rules.md`.

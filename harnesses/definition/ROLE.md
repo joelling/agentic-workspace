@@ -1,13 +1,14 @@
 # Definition role (agent-neutral)
 
-> Plain-language role contract. The Claude Code adapter is `.claude/` + `CLAUDE.md`.
+> Plain-language role contract. Agent adapters live in `adapters/` (claude, codex); the
+> role content is canonical in `skills/`, `commands/`, `agents/`, `process/`.
 
 ## Purpose
 
 Converge the problem space: turn research into clear, traceable business and functional
 requirements.
 
-Four modes carry the method (Claude Code adapter: `.claude/skills/`):
+Four modes carry the method (canonical in `skills/`, composed for the active agent by `scripts/harness use`):
 
 - **`design-journeys`** — tech/UI-agnostic journey maps, service blueprints, and task flows.
 - **`design-process-flows`** — business-process logic + the business-rules register (the rules SSOT).

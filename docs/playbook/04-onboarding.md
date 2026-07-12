@@ -32,7 +32,7 @@ scripts/doctor                  # will note that content repos are absent — th
 ```
 
 Then read `CLAUDE.md` (the composed brain), the role's `process/00-overview.md`, and its
-`.claude/skills/`. `doctor` will emit `note  product-context absent` rather than a failure — content
+`skills/`. `doctor` will emit `note  product-context absent` rather than a failure — content
 repos are optional for exploration.
 
 ### Path B — full setup (bring your own content)
@@ -115,10 +115,10 @@ It is optional and idempotent.
 |---|---|---|
 | `doctor: FAIL  harnesses/<role> has its own .git` | A harness was accidentally initialised as a repo | `rm -rf harnesses/<role>/.git` (doctor prints this) |
 | `doctor: FAIL  stray .git: <path>` | A repo was cloned/initialised somewhere it shouldn't be | Remove the stray `.git`; only root + the two content repos may have one |
-| `doctor: FAIL  .claude is not a symlink` | No role active, or glue clobbered | `scripts/harness use <active-role>` |
+| `doctor: FAIL  .claude is not an assembled directory` | No role active, or glue clobbered | `scripts/harness use <active-role>` |
 | `doctor: FAIL  root CLAUDE.md ... does not name active role` | `CLAUDE.md` hand-edited or stale | Re-run `scripts/harness use <role>` — it regenerates `CLAUDE.md` |
 | `bootstrap: '<path>' still has a placeholder URL` | Manifest not pointed at your repos | Edit `workspace.manifest.local.yaml` with real URLs |
-| Cross-cutting skill missing in a role | Base machinery not propagated | `scripts/sync-base` (copies base skills/commands into every role) |
+| Cross-cutting skill missing | Root surfaces stale | `scripts/harness use <role>` (recomposes base ∪ role) |
 | Agent can't read `.env` | By design | Secrets are denied to the agent; pass credentials via env vars in `.mcp.json` |
 | `doctor: note  stray empty dir(s) in product-context` | An external tool left empty PARA dirs | Advisory only; prune with the `rmdir` command doctor prints |
 

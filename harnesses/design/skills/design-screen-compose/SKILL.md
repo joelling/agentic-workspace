@@ -23,7 +23,7 @@ description: >
 > **switch to spec authoring** (`design-canvas`), not to mutate intent from the canvas.
 
 > **MCP note.** Every sub-skill under this umbrella executes Figma **writes** through the
-> figma-console plugin MCP (`mcp__figma-console__*`, full Plugin API). The harness `.mcp.json`
+> figma-console plugin MCP (tools from the `figma-console` MCP server, full Plugin API). The harness `.mcp.json`
 > currently wires the read-only official Figma MCP (`figma-developer-mcp`) — that is sufficient
 > for read/extract but **not** for the composition writes these skills perform. If the
 > figma-console tools are absent, run `figma-connect` Step 0 first; it diagnoses and fixes the

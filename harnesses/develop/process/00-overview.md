@@ -107,7 +107,7 @@ scripts/clawvault-index     # the code library joins the queryable corpus
 Phase B reads from Figma to detect drift, and benefits from **both** servers being connected (scoped
 per harness via this harness's `.mcp.json`, credentials from environment variables):
 
-- **figma-console MCP** (`mcp__figma-console__*`) — variable extraction during the token build
+- **figma-console MCP** (tools from the `figma-console` MCP server) — variable extraction during the token build
   (plugin-based, no rate limits).
 - **Official Figma MCP** — Code Connect generation when available (REST-based, integrates with the
   Code Connect CLI).

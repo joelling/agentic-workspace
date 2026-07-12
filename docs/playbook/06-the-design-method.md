@@ -21,7 +21,7 @@ gates, dependencies, and output paths. The relationship is deliberate:
 
 So the process chapter is *the law*, and the `SKILL.md` is *the operational adapter*. You never edit
 one without the other — the `workflow-update` skill edits a chapter and propagates the change to that
-role's `.claude/skills/` and role `CLAUDE.md`, so the skill surface can't drift from the spec (see
+role's `skills/` and role `CLAUDE.md`, so the skill surface can't drift from the spec (see
 [Chapter 10](10-contributing-and-extending.md)).
 
 ## The operational lens: Ingest / Query / Lint

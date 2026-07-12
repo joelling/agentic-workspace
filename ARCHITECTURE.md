@@ -121,7 +121,59 @@ same ladder — advisory report → `doctor` failure → freeze-gate refusal →
 and strictness applies only where artefacts are canonical (`requirements/`, `specs/`), never
 in drafting spaces like `inbox/`.
 
-## 7. Design decisions at a glance
+## 7. Canonical content + per-agent adapters (dual-agent harnesses)
+
+The harnesses drive more than one CLI agent (Claude Code and OpenAI Codex CLI) without
+duplicating the method. The split is **content vs. adapter**:
+
+```
+harnesses/<role>/
+  ROLE.md · CLAUDE.md · process/ · skills/ · commands/ · agents/   ← canonical, ONE copy
+  scopes                                                            ← canonical write-scope manifest
+  adapters/
+    claude/  settings.json · mcp.json          ← thin: permission globs, hooks wiring, MCP list
+    codex/   config.toml · hooks.json          ← thin: sandbox/approvals, hooks wiring, MCP list
+```
+
+`scripts/harness use <role> [--agent claude|codex]` composes **both agent surfaces** at the
+workspace root on every run: an assembled `.claude/` + `.mcp.json` + `CLAUDE.md` (via
+`@`-imports) for Claude Code, and `.codex/` + `.agents/skills` + a generated `AGENTS.md`
+(base and role brains inlined by concatenation; the volatile `product-context/INDEX.md` and
+`product-codebase/CLAUDE.md` are directive-read, not inlined, so they can never go stale) for
+Codex. Skills are agent-portable as-is — `name`/`description` frontmatter with progressive
+disclosure works identically in both runtimes — so the root `.claude/skills` and
+`.agents/skills` are the same base ∪ role symlink union.
+
+**Composition replaces propagation.** The retired `sync-base` script used to copy base
+skills/commands into every role because activation symlinked only the active role's tree.
+Now activation assembles the union directly, so cross-cutting machinery exists exactly once
+in `harnesses/base/` and cannot drift between roles.
+
+**Write-scope has one source of truth.** Each role's `scopes` manifest is canonical
+(precedence: exact-path allow > deny > glob allow > default deny within the content planes).
+Claude Code enforces it natively via the mirrored `Write(...)`/`Edit(...)` globs in
+`adapters/claude/settings.json`; Codex has no per-path permission globs, so
+`harnesses/base/hooks/scope-guard.sh` (a PreToolUse hook) enforces the manifest at runtime.
+`scripts/doctor` fails when the mirror drifts, and also asserts adapter parity for MCP server
+ids and hook wiring.
+
+**Mid-project agent swap** is `scripts/harness agent codex` — both surfaces are always
+composed, so only the `.harness` record (`role agent`, consumed by the audit log) changes.
+Project memory is the git-tracked content planes, never an agent's chat history.
+
+**Honest degradations on Codex** (each mitigated, none hidden):
+
+| Gap | Mitigation |
+|---|---|
+| No per-path write globs | `workspace-write` sandbox + `scope-guard.sh` default-deny + doctor parity |
+| Shell-redirect writes bypass path checks | heuristic surface only; approvals + audit trail catch the rest (gap partially exists on Claude too) |
+| No subagent isolation | `agents/*.md` listed in `AGENTS.md` as read-and-follow playbooks |
+| Command `allowed-tools` pre-authorization lost | commands surface as generated `cmd-<name>` skills; approvals prompt instead |
+| `AGENTS.md` has no `@import` | stable brains inlined; volatile maps directive-read; `scripts/harness refresh` re-generates at session start |
+
+Port dispositions per surface are recorded in `harnesses/CODEX-PORT.md`.
+
+## 8. Design decisions at a glance
 
 | Decision | Reason |
 |---|---|

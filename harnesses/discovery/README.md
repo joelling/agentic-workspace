@@ -19,14 +19,14 @@ in their delta (sub-agents, commands, MCP servers, write-scope):
 
 ```
 harnesses/<role>/
-├── .claude/
-│   ├── settings.json     ← base permissions + audit hook + role write-scope
-│   ├── agents/           ← role sub-agents (markdown + frontmatter)
-│   ├── commands/         ← role workflows as slash commands
-│   └── hooks/
-│       └── audit-log.sh  ← copy of the base audit hook (synced from harness-base)
-├── .mcp.json             ← MCP servers in scope for this role
-├── CLAUDE.md             ← role brain (composed AFTER base)
+├── skills/               ← role skills (canonical, single copy)
+├── commands/             ← role workflows as slash commands
+├── agents/               ← role sub-agents (markdown + frontmatter; claude-native)
+├── scopes                ← canonical write-scope manifest (mirrored in the claude adapter)
+├── adapters/
+│   ├── claude/           ← settings.json (permissions + hooks) · mcp.json
+│   └── codex/            ← config.toml (sandbox + MCP) · hooks.json
+├── CLAUDE.md             ← role brain (composed AFTER base, into CLAUDE.md / AGENTS.md)
 └── ROLE.md               ← agent-neutral role definition
 ```
 
@@ -35,9 +35,9 @@ harnesses/<role>/
 - **Behaviour** (house rules, product context navigation, commit conventions) is inherited at runtime by
   the workspace-root `CLAUDE.md`, which `@`-imports `harness-base/CLAUDE.md` **before** this
   role's `CLAUDE.md` (see `scripts/harness`).
-- **Machinery** (`.claude/` — settings, hooks, commands, agents) is directory-discovered and
-  cannot be merged by reference, so each role carries its own copy. The audit hook here is a
-  copy of `harness-base/.claude/hooks/audit-log.sh`; **re-sync it if the base hook changes.**
+- **Machinery** is composed at activation: `scripts/harness use <role> [--agent claude|codex]`
+  assembles the workspace root from base + role content plus the chosen adapter, so shared
+  skills, commands, and hooks exist exactly once (in `harnesses/base/`) — no copy-syncing.
 
 ## Credentials
 

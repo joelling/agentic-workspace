@@ -1,12 +1,13 @@
 # Develop role (agent-neutral)
 
-> Plain-language role contract. The Claude Code adapter is `.claude/` + `CLAUDE.md`.
+> Plain-language role contract. Agent adapters live in `adapters/` (claude, codex); the
+> role content is canonical in `skills/`, `commands/`, `agents/`, `process/`.
 
 ## Purpose
 
 Converge the solution space: implement approved specs in the codebase.
 
-One ported mode carries a specialised workflow (Claude Code adapter: `.claude/skills/`):
+One ported mode carries a specialised workflow (canonical in `skills/`, composed for the active agent by `scripts/harness use`):
 
 - **`design-component-library`** — the code-side mirror of the Figma design system: Style Dictionary
   code tokens (generated from Figma variables, never authored), framework components re-implementing

@@ -68,7 +68,7 @@ own artefacts to trace to their sources.
   authoritative **method indices** — the single source of truth (SSOT) for each role's modes, gates,
   and output paths. This playbook summarises and connects them; where they disagree, the `process/`
   chapters win, and are changed only through the `workflow-update` skill.
-- The **`SKILL.md`** files under each `harnesses/<role>/.claude/skills/` are the operational
+- The **`SKILL.md`** files under each `harnesses/<role>/skills/` are the operational
   instructions the agent actually loads. This playbook tells you *which* to reach for and *why*; the
   SKILL files tell the agent *how*.
 

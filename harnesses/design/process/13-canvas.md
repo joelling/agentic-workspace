@@ -271,7 +271,7 @@ cites it.
 
 ## Feeds into
 
-- **[`/spec-now`](../.claude/commands/spec-now.md)** — the slice snapshot: gates the next slice on
+- **[`/spec-now`](../commands/spec-now.md)** — the slice snapshot: gates the next slice on
   `figma-readiness` + EXC/INT/DF resolution, then freezes `SPRINT-<slice>.md`
 - **[Wireframe](14-wireframe.md)** — specs are the source for wireframe generation; feedback returns to the spec
 - **[Screen compose](15-screen-compose.md)** — the AI-compose peer path; consumes the spec, writes evidence logs

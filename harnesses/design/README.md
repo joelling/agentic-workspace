@@ -17,7 +17,7 @@ README. The deltas here are the write-scope (`specs/` + `design/`), the sub-agen
   `design-screen-compose` (umbrella), `design-prototype` → `product-context/design/{wireframes,figma,prototype}/`.
 - **Figma library**: `design-foundation-library` (umbrella) + `figma-tokens/-component/-inventory/-parking-lot/-audit/-docs/-library-mode`,
   and the composition sub-skills `figma-connect/-handoff/-file-setup/-page-setup/-screen-compose`
-  → `product-context/design/foundation-library/`. Shared Figma reference: `.claude/skills/_figma-api-rules.md`.
+  → `product-context/design/foundation-library/`. Shared Figma reference: `skills/_figma-api-rules.md`.
 
 Process chapters: [`00-overview`](process/00-overview.md) (method index) ·
 [`07-interaction`](process/07-interaction.md) · [`08-visual`](process/08-visual.md) ·

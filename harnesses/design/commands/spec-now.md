@@ -45,7 +45,7 @@ Stop here. A slice with any not-build-ready story does not get a manifest for th
 gap, don't invent grounding. (This is expected early: with nothing built, Slice 0 will report its
 spine screens as not yet `ready`.)
 
-**Ready → cut + freeze.** Copy `harnesses/design/.claude/skills/design-canvas/templates/sprint-manifest.tpl.md`
+**Ready → cut + freeze.** Copy `harnesses/design/skills/design-canvas/templates/sprint-manifest.tpl.md`
 → `product-context/specs/SPRINT-<slice>.md` and fill it:
 
 - **Frozen register versions** — pin `@vN`/date for BR / EXC / INT / DF / ARCHITECTURE **and the
