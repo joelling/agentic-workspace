@@ -7,16 +7,26 @@
 
 Converge the solution space: implement approved specs in the codebase.
 
-One ported mode carries a specialised workflow (canonical in `skills/`, composed for the active agent by `scripts/harness use`):
+Two ported modes carry specialised workflows (canonical in `skills/`, composed for the active agent by `scripts/harness use`):
 
-- **`design-component-library`** — the code-side mirror of the Figma design system: Style Dictionary
-  code tokens (generated from Figma variables, never authored), framework components re-implementing
-  published Figma components, and the `figma-mapping.json` Figma↔code bridge. Phase A bootstraps once
-  under a spec; Phase B syncs deltas with drift detection.
+- **`design-component-library`** — the code-side mirror of the Figma design system across **three
+  legs**: Style Dictionary **tokens** (generated from **live** Figma variables, never authored),
+  **components** re-implementing published Figma components (atoms & molecules), and the **asset
+  library** (illustrations & custom graphics exported from Figma as SVG), plus the `figma-mapping.json`
+  bridge (components + assets, node IDs). Phase A bootstraps once under a spec; Phase B syncs deltas
+  with drift detection; every build emits a token-parity report and re-exports drifted assets.
+- **`implement-screen`** — build a screen (**organism**) **1:1 from its Figma frame** with
+  **construction parity** (same tokens, same components, the same `parent → child → grandchild` layout
+  model, same exported assets): the frame is the visual source of truth, resolved and screenshotted
+  first; the screen is composed **from the code library** (never fabricated markup or redrawn
+  graphics); a screenshot-diff of the running screen against the frame proves the match. The
+  code-side twin of the Design role's screen-composition mode.
 
 ## Reads
 
-`product-context/specs/` (read-only) and `product-codebase/` (conventions + existing code).
+`product-context/specs/` (read-only, the behavioural contract), each screen's **Figma frame**
+(read-only, the visual source of truth, via the figma-console MCP), and `product-codebase/`
+(conventions + existing code).
 
 ## Writes
 
@@ -30,8 +40,12 @@ switch to Design to amend it.
 ## Workflows
 
 Implement a spec on a spec-named branch, reference the spec ID in commits, cover acceptance
-criteria with tests, open a PR linking the spec. The design-system mirror is generated from the
-upstream Figma library — tokens are generated, never authored; Figma is authoritative for any drift.
+criteria with tests, open a PR linking the spec. Build UI **Figma-first and bottom-up** — atoms →
+molecules → organisms → screen: the design-system mirror is generated from the upstream **live**
+Figma library (tokens generated, never authored; Figma authoritative for any drift), and each screen
+is composed from that library to match its **Figma frame**, with a mandatory frame-vs-running-screen
+parity diff (advisory verdict). Opening the frame and producing the diff are non-negotiable; how
+close the match must be is a human call.
 
 ## Human-in-the-loop
 

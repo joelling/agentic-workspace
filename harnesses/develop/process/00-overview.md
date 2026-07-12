@@ -1,8 +1,9 @@
 # Develop — method index
 
 > **Develop role** · the converge half of the **solution** diamond. Method index for this role.
-> Read-only reference; the per-mode chapter ([18-component-library](18-component-library.md)) is the
-> deep SSOT. Change it through the `workflow-update` skill, which propagates to the SKILL.md.
+> Read-only reference; the per-mode chapters ([18-component-library](18-component-library.md),
+> [19-implement-screen](19-implement-screen.md)) are the deep SSOTs. Change them through the
+> `workflow-update` skill, which propagates to the SKILL.md.
 
 ## Place in the double-diamond
 
@@ -24,12 +25,27 @@ research/ (Discovery)  →  requirements/ (Definition)  →  specs/ (Design)  �
 
 | Mode | Produces |
 |---|---|
-| `design-component-library` | The **code-side mirror** of the Figma design system: Style Dictionary code tokens (generated from Figma variables, never authored), framework components re-implementing published Figma components, and the `figma-mapping.json` Figma↔code bridge (+ optional Code Connect). |
+| `design-component-library` | The **code-side mirror** of the Figma design system across **three legs** (one per Figma DLS file): **tokens** (Style Dictionary, generated from **live** Figma variables, never authored), **components** re-implementing published Figma components (atoms & molecules), and the **asset library** — illustrations & custom graphics exported from Figma as SVG. Plus the `figma-mapping.json` bridge (components + assets, real node IDs; + optional Code Connect). Emits a build-time token-parity report; re-exports assets on drift. |
+| `implement-screen` | The **screen (organism)** built **1:1 from its Figma frame** with **construction parity** — same tokens, same components, the same `parent → child → grandchild` layout model, same exported assets: the frame is the visual SSOT, resolved + screenshotted first; the screen is composed **from the code library** (never fabricated markup / redrawn graphics); a screenshot-diff of the running screen vs the frame + a `parity-ledger.md` entry prove the match. The code-side twin of the Design harness's `design-screen-compose`. |
 
-The day-to-day implementation workflow (branch per spec, cover acceptance criteria with tests, open
-a PR linking the spec) is carried by the `/implement-spec` command and the `code-reviewer` /
-`test-author` sub-agents. Cross-cutting modes (`design-lint`, `design-query`, `workflow-update`)
-ride above the role split — see [base/process/00-cross-cutting.md](../../base/process/00-cross-cutting.md).
+**The build order is bottom-up** — `design-component-library` (atoms/molecules) **then**
+`implement-screen` (organism/screen), mirroring the design phase's own atoms→molecules→organisms→screen
+order. A screen is only built once every part its frame uses exists in the library.
+
+The day-to-day workflow (branch per spec, cover acceptance criteria with tests, open a PR linking the
+spec) is orchestrated by the **`/implement-spec`** command, which is now **Figma-first**: for every
+screen a spec builds it resolves + screenshots the frame, confirms the library covers it (growing it
+first if not), runs `implement-screen` to compose, and produces a frame-vs-running-screen parity diff.
+The `code-reviewer` / `test-author` sub-agents assist. Cross-cutting modes (`design-lint`,
+`design-query`, `workflow-update`) ride above the role split — see
+[base/process/00-cross-cutting.md](../../base/process/00-cross-cutting.md).
+
+> **Why Figma-first (the mistake this prevents).** The spec is thin on visuals *by design* — it
+> *references* a Figma frame, it does not transcribe layout. A screen built from the spec markdown
+> alone therefore has no visual truth to build against and reconstructs the UI from behavioural ACs,
+> which cannot reproduce a frame. Slice-0 shipped an entire app in the wrong typeface this way. The
+> frame **must** be opened and diffed; only the *verdict* on closeness is advisory (a human decides),
+> never the *act of comparing*.
 
 ## Operational lens — Ingest / Query / Lint
 
@@ -65,11 +81,16 @@ The design-system mode mirrors the upstream Design-side library lifecycle in two
 
 ## Where outputs land
 
-Every create-path sits inside `product-codebase/src/design-system/` (Develop's write-scope).
+`design-component-library` writes under `product-codebase/src/design-system/`; `implement-screen`
+writes the screens themselves under `product-codebase/src/screens/` (both inside Develop's
+`product-codebase/` write-scope).
 
 | Mode | Output | Create-path |
 |---|---|---|
-| `design-component-library` | Token source (pulled from Figma) | `product-codebase/src/design-system/tokens/source/` |
+| `implement-screen` | Screen composed from the code library | `product-codebase/src/screens/<area>/` |
+| `implement-screen` | Screen↔frame parity ledger (advisory) | `product-codebase/src/screens/parity-ledger.md` |
+| `design-component-library` | Token source (pulled from live Figma) | `product-codebase/src/design-system/tokens/source/` |
+| `design-component-library` | Asset library (illustrations/graphics, exported SVG) | `product-codebase/src/design-system/assets/` |
 | `design-component-library` | Style Dictionary config | `product-codebase/src/design-system/tokens/config.json` |
 | `design-component-library` | Built token output (generated) | `product-codebase/src/design-system/tokens/build/` |
 | `design-component-library` | Framework components | `product-codebase/src/design-system/components/` |
@@ -78,9 +99,11 @@ Every create-path sits inside `product-codebase/src/design-system/` (Develop's w
 | `design-component-library` | Library manifest | `product-codebase/src/design-system/manifest.md` |
 | `design-component-library` | Consumed upstream versions | `product-codebase/src/design-system/_upstream.md` |
 
-> **Inputs (read-only):** the driving `product-context/specs/SPEC-<area>-<n>`; the Design harness's
-> published Figma library, learned from `[[product-context/design/foundation-library/inventory.md]]`
-> (ClawVault wikilink). Both are referenced, never written.
+> **Inputs (read-only):** the driving `product-context/specs/SPEC-<area>-<n>` (behaviour SSOT +
+> Figma frame pointer); the **Figma frame** each screen builds (visual SSOT, via figma-console); the
+> Design harness's published Figma library, learned from
+> `[[product-context/design/foundation-library/inventory.md]]` (ClawVault wikilink). All referenced,
+> never written.
 
 ## Gates
 
@@ -88,9 +111,15 @@ Every create-path sits inside `product-codebase/src/design-system/` (Develop's w
 |---|---|---|
 | Spec gate | hard | No bootstrap/generation without a `SPEC-<area>-<n>` fixing the stack and first slice; else flag the gap and stop. |
 | Phase B approval | hard | The read-only Plan/delta is approved by a human before any Execute mutates the codebase. |
-| Figma is authoritative | hard | Tokens are generated from Figma, never authored; manual edits to `tokens/build/` are reverted at next build. |
+| Figma is authoritative | hard | Tokens generated from **live** Figma (re-pulled at build time), never authored; manual edits to `tokens/build/` or `tokens/source/` are reverted at next build. |
+| Token parity report | produce=hard / verdict=advisory | Every token build emits a code-vs-live-Figma parity report (**fonts included**); a human resolves drift — never flagged-then-ignored. |
+| Frame resolved before build | hard | `implement-screen`: no screen code before its Figma frame is resolved + screenshotted; no resolvable pointer → flag the gap, switch to Design. |
+| Compose from library, bottom-up | hard | `implement-screen`: every part the frame uses — component **and illustration/graphic** — exists in the code library first; screens are composed from it, never fabricated or inline-redrawn. |
+| Construction parity | hard | `implement-screen`: same tokens, same components, the same `parent → child → grandchild` layout model (spacing bound to the six semantic tokens; grow+align, no spacers), same exported assets — one method with the design phase, none re-invented in code. |
+| Assets exported, not redrawn | hard | `design-component-library`: illustrations & custom graphics are exported from Figma as SVG, mapped, re-exported on drift; never hand-drawn in code (icons may come from an icon library). |
+| Screen parity diff | produce=hard / verdict=advisory | `implement-screen`: every screen carries a frame-vs-running-screen screenshot-diff + a `parity-ledger.md` entry; drift is consciously resolved, never silently shipped. |
 | Branch + merge gate | hard | Branch per spec (`spec/SPEC-<area>-<n>`); reference the spec ID in commits; a human gates the PR merge — never self-merge to a protected branch. |
-| `figma-mapping.json` universal | hard | Always written; Code Connect is optional enrichment, written only when the Figma plan supports it. |
+| `figma-mapping.json` universal | hard | Always written **with real node IDs**; Code Connect is optional enrichment, written only when the Figma plan supports it. |
 | Retire, don't delete | hard | A deprecated code component is marked, not removed, while consumers remain. |
 
 After a build, keep the chain walkable:

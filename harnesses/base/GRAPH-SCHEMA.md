@@ -36,8 +36,22 @@ Every markdown file in the vault is additionally a `document` node (id = path mi
 An ID defined by its own file collapses to one node (the entity ID, carrying the path).
 
 **Non-node tokens.** Prefixes in `ignore_prefixes` (`LNT`, `ISO`, `RFC`, `SHA`, `UTF`, `WCAG`,
-`CVE`, `EN`, `SPRINT`) look like IDs but are not graph nodes; anything else ID-shaped and
-unknown raises an `unknown-token` diagnostic instead of silently minting a node kind.
+`CVE`, `EN`, `SPRINT`, `SLICE`, the artefact-local counters `AP` open-parameter, `OH`
+open-obligation, and `AC` acceptance-criterion, plus `US` — the PRD's legacy user-story scheme,
+superseded by `DS` stories and kept only as narrative `origin:` provenance, so it is out of the
+graph) look like IDs but are not graph nodes; anything else ID-shaped and unknown raises an
+`unknown-token` diagnostic instead of silently minting a node kind.
+
+**A defining heading/row may emphasise its ID.** The registers' house style wraps the defining
+ID in inline markdown — `| **BR-01** [[BR-01]] |`, `### **SCR-012**` — and strikes it through
+when a row is retired (`~~**EXC-07**~~ *(retired)*`). The compiler reads through a leading run of
+emphasis/bracket markers (`*` `_` `~` `` ` `` `[`) to the ID, so those rows still define the
+entity; `(retired)` on the row (or `[retired]` on a heading) marks it retired.
+
+**Fenced code blocks are skipped.** Everything between ` ``` ` (or `~~~`) fences is content, not
+references — Mermaid diagram labels and code samples routinely contain ID-shaped tokens
+(`EXC-02`, `FLD-014`) that are not foreign keys. `graph-compile` reads no nodes, edges, or
+diagnostics from inside a fence.
 
 ## Edge kinds and their extraction anchors
 
@@ -60,19 +74,35 @@ losing history.
 
 ## The dual-representation rule
 
-Every stable-ID reference appears **twice on the same line**: the plain ID (`DS-017`) is the
-foreign key scripts read; the adjacent `[[DS-017]]` wikilink is the edge Obsidian/ClawVault
-traverse. `graph-compile` records which forms it saw on each edge (`rep: fk | wikilink | both`)
-and raises `fk-without-wikilink` / `wikilink-without-fk` diagnostics when the two drift — the
-first mechanical enforcement this invariant has had.
+Every referenced entity carries **both** representations — the plain ID (`DS-017`) is the foreign
+key scripts read; the `[[DS-017]]` wikilink is the edge Obsidian/ClawVault traverse — so that
+every edge is traversable in both graphs. `graph-compile` records which forms it saw on each edge
+(`rep: fk | wikilink | both`) and raises `fk-without-wikilink` / `wikilink-without-fk` when an
+entity is missing a form. It always **records the edge**; the diagnostic is about traversability,
+not the edge.
+
+The invariant **binds once per file, in prose only** — two scopes keep it from becoming ceremony:
+
+- **Once per file.** A `both`-form declaration (typically the structured `**Renders on:** SCR-001
+  [[SCR-001]]` / edge line) satisfies the file for that entity; later bare re-mentions of the same
+  ID in explanatory prose are silent. `fk-without-wikilink` fires only when an entity is *never*
+  wikilinked in the file (a genuinely Obsidian-invisible edge); `wikilink-without-fk` only when an
+  entity *never* appears as a plain FK in the file.
+- **A file's own entities are exempt.** A reference to an entity the file itself defines (its home
+  register — screen-inventory referring to a sibling `SCR-`, say) needs no wikilink: the block is
+  already in-file, so there is no cross-file edge to make traversable. The invariant targets edges
+  that *leave* the file.
+- **Prose only.** On a table row (first non-blank char `|`) the paired-form check is skipped
+  entirely — dense register cells are bare FK columns beside a wikilinked spine, and demanding
+  `X [[X]]` per cell fights readability for no navigational gain.
 
 ## Diagnostics
 
 | Code | Meaning |
 |---|---|
 | `dangling-target` | reference to an ID no register or file defines |
-| `fk-without-wikilink` | plain ID with no adjacent `[[wikilink]]` |
-| `wikilink-without-fk` | `[[wikilink]]` with no adjacent plain ID |
+| `fk-without-wikilink` | entity used as a plain FK but never wikilinked in the file (prose only) |
+| `wikilink-without-fk` | entity wikilinked but never a plain FK in the file (prose only) |
 | `unknown-token` | ID-shaped token whose prefix the schema doesn't know |
 | `missing-provenance` | artefact without a `<!-- artifact: … \| mode: … -->` header |
 | `missing-updated` | provenance header without an `updated: YYYY-MM-DD` field |

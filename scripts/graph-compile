@@ -37,12 +37,17 @@ SCHEMA_PATH = os.path.join(os.path.dirname(os.path.abspath(__file__)), "graph-sc
 WIKILINK = re.compile(r"\[\[([^\]|#]+)(?:#[^\]|]*)?(?:\|[^\]]*)?\]\]")
 MDLINK = re.compile(r"\]\(([^)\s]+)\.md(?:#[^)\s]*)?\)")
 GENERIC_TOKEN = re.compile(r"\b([A-Z]{2,8}-\d+)\b")
-HEADING_ID = re.compile(r"^#{1,6}\s+\[?([A-Z][A-Za-z0-9]*-(?:[A-Za-z][A-Za-z0-9]*-)?\d+)\b")
-ROW_ID = re.compile(r"^\|\s*([A-Z]{2,8}-\d+)\b")
+# A defining heading/row may wrap its ID in inline emphasis — the registers' house style is
+# `| **BR-01** [[BR-01]] |` and `| ~~**EXC-07**~~ *(retired)*`. Tolerate a leading run of
+# emphasis/bracket markers (**bold**, ~~strike~~, _em_, `code`, `[`) before the ID so those rows
+# still register as definitions; the `[A-Z]` start of the ID stops the run, so it never overruns.
+_DEF_EMPH = r"[*_~`\[]*"
+HEADING_ID = re.compile(r"^#{1,6}\s+" + _DEF_EMPH + r"([A-Z][A-Za-z0-9]*-(?:[A-Za-z][A-Za-z0-9]*-)?\d+)\b")
+ROW_ID = re.compile(r"^\|\s*" + _DEF_EMPH + r"([A-Z]{2,8}-\d+)\b")
 PROVENANCE = re.compile(r"<!--\s*artifact:\s*([^|]*?)\s*\|\s*mode:\s*([^|]*?)\s*(?:\|(.*?))?-->")
 UPDATED = re.compile(r"updated:\s*(\d{4}-\d{2}-\d{2})")
 LABEL_LINE = re.compile(r"\*\*([A-Za-z][A-Za-z ]+?):?\*\*")
-RETIRED_MARK = re.compile(r"\[retired\]", re.I)
+RETIRED_MARK = re.compile(r"\[retired\]|\(retired\)", re.I)  # heading `[retired]` or row `*(retired)*`
 STATUS_RETIRED = re.compile(r"^status:\s*retired\b", re.I | re.M)
 FIGMA_READY = re.compile(r"figma-readiness:\s*(\w+)")
 
@@ -117,6 +122,8 @@ class Compiler:
         self.defined = set()   # entity ids with a definition site
         self.referenced = {}   # entity id -> [(file, line)]
         self.file_updated = {} # rel path -> updated: date of the file
+        self.file_reps = {}    # rel path -> {entity id -> set of reps seen anywhere in the file}
+        self.pending_dualrep = []  # (rel, line, entity, rep) deferred until per-file reps are known
 
     # -- vocabulary helpers ---------------------------------------------------
     def kind_of(self, entity_id):
@@ -230,8 +237,13 @@ class Compiler:
         # its ID (e.g. "### SCR-012 — Sign-in", "| BR-03 | ...") defines it and makes it the
         # source node for the lines that follow (until the next heading).
         current, current_is_block = owner, False
-        in_comment = False
+        in_comment = in_fence = False
         for i, raw in enumerate(lines, start=1):
+            if raw.lstrip().startswith(("```", "~~~")):
+                in_fence = not in_fence   # fenced code/diagram: contents are not references
+                continue
+            if in_fence:
+                continue
             line, in_comment = strip_comments(raw, in_comment)
             hm = HEADING_ID.match(line)
             rm = ROW_ID.match(line)
@@ -285,6 +297,13 @@ class Compiler:
 
         label_kind = self.label_kind(line)
         retire_flip = any(f in line for f in ("superseded_by", "merged_into"))
+        # Dual-representation binds once per file, and only in prose. Dense register/table cells
+        # are exempt — there the house style is bare FK columns + a wikilinked spine. And a ref
+        # whose entity is already dual-repped elsewhere in the same file needs no repeat: the
+        # declaring edge line satisfies both graphs, so incidental prose re-mentions don't re-nag.
+        # The edge is always recorded; the paired-form check is deferred to finish() (below), once
+        # every line's representations for the file are known.
+        in_table_row = line.lstrip().startswith("|")
         for t, reps in sorted(targets.items()):
             rep = "both" if len(reps) == 2 else next(iter(reps))
             kind = (label_kind or self.bracket_kind(line, t)
@@ -296,12 +315,9 @@ class Compiler:
             self.referenced.setdefault(t, []).append((rel, lineno))
             self.edges.append({"source": src, "target": dst, "kind": kind, "rep": rep,
                                "origin": {"file": rel, "line": lineno}})
-            if rep == "fk":
-                self.diag("fk-without-wikilink", rel, lineno,
-                          f"{t} cited as plain FK with no adjacent [[{t}]]")
-            elif rep == "wikilink":
-                self.diag("wikilink-without-fk", rel, lineno,
-                          f"[[{t}]] has no adjacent plain-ID foreign key")
+            self.file_reps.setdefault(rel, {}).setdefault(t, set()).update(reps)
+            if not in_table_row and rep != "both":
+                self.pending_dualrep.append((rel, lineno, t, rep))
 
         # non-entity wikilinks and [text](path.md) links → document-level edges
         doc_targets = {t for t in wl_targets if not self.kind_of(os.path.basename(t))}
@@ -345,6 +361,21 @@ class Compiler:
         for n in self.nodes.values():
             if n["updated"] is None and n["path"]:
                 n["updated"] = self.file_updated.get(n["path"])
+        # dual-representation, resolved per file: a bare-FK line only nags if its entity is never
+        # wikilinked anywhere in the file (Obsidian-invisible edge), and a wikilink-only line only
+        # nags if its entity never appears as a plain FK in the file. Incidental prose re-mentions
+        # of an already-dual-repped entity are silent — the declaring edge line covers them.
+        for rel, lineno, t, rep in self.pending_dualrep:
+            if self.nodes.get(t, {}).get("path") == rel:
+                continue  # ref to an entity this file itself defines — its block is in-file, so
+                          # there is no cross-file edge to make Obsidian-traversable
+            seen = self.file_reps.get(rel, {}).get(t, set())
+            if rep == "fk" and "wikilink" not in seen:
+                self.diag("fk-without-wikilink", rel, lineno,
+                          f"{t} cited as a plain FK but never wikilinked in this file")
+            elif rep == "wikilink" and "fk" not in seen:
+                self.diag("wikilink-without-fk", rel, lineno,
+                          f"[[{t}]] but {t} never appears as a plain FK in this file")
         # data-dictionary rows are written field-first; the edge means screen collects field
         for e in self.edges:
             if (e["kind"] == "collects" and e["source"].startswith("FLD-")
