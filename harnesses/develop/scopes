@@ -1,0 +1,7 @@
+# harnesses/develop/scopes — canonical write-scope manifest.
+# Mirrored in adapters/claude/settings.json (Write/Edit globs); scripts/doctor
+# fails on drift between the two. Enforced on codex by
+# harnesses/base/hooks/scope-guard.sh (PreToolUse).
+# Precedence: exact-path allow > deny > glob allow > default deny.
+allow product-codebase/**
+deny product-context/**
