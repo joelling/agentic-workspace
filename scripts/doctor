@@ -167,7 +167,9 @@ for h in $roles; do
   done
 
   # Scope parity: Write/Edit globs in settings.json ↔ allow/deny lines in scopes.
-  settings_scopes="$(sed -n 's/.*"\(Write\|Edit\)(\([^)]*\))".*/\2/p' "$hdir/adapters/claude/settings.json" | sort -u)"
+  # NB: sed -E (ERE) — BSD/macOS sed treats \| in a BRE as a literal, silently emptying
+  # the match and reporting phantom drift on every role. ERE (Write|Edit) is portable.
+  settings_scopes="$(sed -n -E 's/.*"(Write|Edit)\(([^)]*)\)".*/\2/p' "$hdir/adapters/claude/settings.json" | sort -u)"
   manifest_scopes="$(awk '$1=="allow"||$1=="deny"{print $2}' "$hdir/scopes" | sort -u)"
   if [ "$settings_scopes" = "$manifest_scopes" ]; then
     ok "$h: scopes manifest mirrors settings.json write globs"
