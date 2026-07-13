@@ -64,7 +64,9 @@ re-invented in code:
    (props/variants) and each illustration/graphic to an exported `src/design-system/assets/*`; sketch
    the `parent → child → grandchild` container tree and the spacing token each gap/padding binds to;
    write a gap report (components, tokens, or **assets** the library lacks → grow first); note the
-   spec's states, offline class, and acceptance criteria.
+   spec's states, offline class, and acceptance criteria. **The frame's OS device chrome (status bar
+   "9:41", home indicator) maps to _nothing_** — it is Figma mockup furniture, not product UI; skip it
+   like a redline (see the chrome rule below).
 3. **Grow the library if needed.** Any part the frame uses but the library lacks — component **or
    illustration** — → switch to `design-component-library` (Phase B): add/sync the component, or
    **export the illustration from Figma as SVG** into `assets/`, **then** return here. Never fabricate
@@ -78,7 +80,9 @@ re-invented in code:
    `/s/SCR-xxx`), screenshot it at the frame's device size, place it **beside** the frame screenshot,
    and diff all four parity dimensions: typography, colour, **spacing / the parent-child-grandchild
    tree**, component variants, **illustrations (the exported asset, not a redraw)**, layout, states.
-   Record a parity-ledger entry and attach **both screenshots** to the PR. Report every drift plainly.
+   **Ignore the frame's OS device chrome** (status bar / home indicator) — the app doesn't render it,
+   so a mismatch there is expected and correct, never a drift to fix. Record a parity-ledger entry and
+   attach **both screenshots** to the PR. Report every real drift plainly.
 7. **PR** linking the spec, with the parity diff attached. A human gates the merge.
 
 ## Dependency check
@@ -98,6 +102,10 @@ re-invented in code:
 - **Construction parity (hard)** — same tokens, same components, the same `parent → child →
   grandchild` container model (spacing bound to the six semantic tokens; grow+align, no spacer
   elements), same exported assets. Design's method and Develop's are one method.
+- **Never build OS device chrome.** The frame's status bar ("9:41", signal/battery) and home-indicator
+  bar are mockup furniture — the OS draws the real ones. Reproduce neither, not even a gated "dev-only"
+  one (that exact mistake shipped a fake "9:41" clock to the PWA). Reserve their space with
+  `env(safe-area-inset-*)` at the app shell, not with a placeholder element inside a screen.
 - **Bottom-up order** — atoms/molecules (+ assets) exist before the screen is composed.
 - **Every screen carries a parity diff** — frame vs running screen, in the PR + the parity ledger.
   Producing it is mandatory; the *verdict* is advisory (a human reads it and decides — drift is
