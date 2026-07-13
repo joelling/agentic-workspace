@@ -38,3 +38,6 @@ harnesses/*/worktrees/
 
 # --- OS cruft ---
 .DS_Store
+
+# Obsidian editor state (personal, volatile — do not track)
+.obsidian/
