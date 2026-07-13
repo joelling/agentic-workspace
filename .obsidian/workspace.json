@@ -13,12 +13,12 @@
             "state": {
               "type": "markdown",
               "state": {
-                "file": "product-context/specs/SPEC-system-3.md",
+                "file": "product-context/requirements/ia/screen-inventory.md",
                 "mode": "source",
                 "source": false
               },
               "icon": "lucide-file",
-              "title": "SPEC-system-3"
+              "title": "screen-inventory"
             }
           }
         ]
@@ -78,7 +78,7 @@
       }
     ],
     "direction": "horizontal",
-    "width": 275.5
+    "width": 373.5
   },
   "right": {
     "id": "9430ae4772e4ab13",
@@ -94,6 +94,7 @@
             "state": {
               "type": "backlink",
               "state": {
+                "file": "product-context/requirements/ia/screen-inventory.md",
                 "collapseAll": false,
                 "extraContext": false,
                 "sortOrder": "alphabetical",
@@ -103,7 +104,7 @@
                 "unlinkedCollapsed": true
               },
               "icon": "links-coming-in",
-              "title": "Backlinks"
+              "title": "Backlinks for screen-inventory"
             }
           },
           {
@@ -112,11 +113,12 @@
             "state": {
               "type": "outgoing-link",
               "state": {
+                "file": "product-context/requirements/ia/screen-inventory.md",
                 "linksCollapsed": false,
                 "unlinkedCollapsed": true
               },
               "icon": "links-going-out",
-              "title": "Outgoing links"
+              "title": "Outgoing links from screen-inventory"
             }
           },
           {
@@ -154,12 +156,13 @@
             "state": {
               "type": "outline",
               "state": {
+                "file": "product-context/requirements/ia/screen-inventory.md",
                 "followCursor": false,
                 "showSearch": false,
                 "searchQuery": ""
               },
               "icon": "lucide-list",
-              "title": "Outline"
+              "title": "Outline of screen-inventory"
             }
           }
         ]
@@ -180,53 +183,53 @@
       "bases:Create new base": false
     }
   },
-  "active": "4b9a63645532af4b",
+  "active": "27995aa01c42dd77",
   "lastOpenFiles": [
-    "product-context/specs/SPRINT-0.md",
-    "scripts/tests/fixture-vault/research/studies/STU-001_onboarding/study-outcome.md",
-    "scripts/tests/fixture-vault/research/user-models/personas/PER-01.md",
-    "scripts/tests/fixture-vault/research/user-models/personas",
-    "scripts/tests/fixture-vault/research/studies/STU-001_onboarding",
-    "scripts/tests/fixture-vault/requirements/stories/release-slices.md",
-    "scripts/tests/fixture-vault/requirements/stories/DS-003.md",
-    "scripts/tests/fixture-vault/requirements/stories/DS-002.md",
-    "scripts/tests/fixture-vault/requirements/stories/DS-001.md",
-    "scripts/tests/fixture-vault/requirements/process-flows/exception-register.md",
-    "scripts/tests/fixture-vault/requirements/process-flows/business-rules-register.md",
-    "scripts/tests/fixture-vault/requirements/ia/data-dictionary.md",
-    "scripts/tests/fixture-vault/requirements/ia/screen-inventory.md",
-    "scripts/tests/fixture-vault/requirements/ia/data-flows.md",
-    "scripts/tests/fixture-vault/requirements/ia/integration-register.md",
-    "scripts/tests/fixture-vault/specs/SPEC-auth-1.md",
-    "scripts/tests/fixture-vault/research/user-models",
-    "scripts/tests/fixture-vault/research/studies",
-    "scripts/tests/fixture-vault/requirements/stories",
-    "scripts/tests/fixture-vault/requirements/process-flows",
-    "scripts/tests/fixture-vault/requirements/ia",
-    "scripts/tests/fixture-vault/inbox/scratch.md",
-    "scripts/tests/fixture-vault/specs",
-    "scripts/tests/fixture-vault/research",
-    "scripts/tests/fixture-vault/requirements",
-    "scripts/tests/fixture-vault/INDEX.md",
-    "harnesses/base/GRAPH-SCHEMA.md",
-    "docs/playbook/11-reference.md",
-    "docs/playbook/10-contributing-and-extending.md",
-    "docs/playbook/09-operating-and-management.md",
-    "docs/playbook/08-when-to-use-what.md",
-    "docs/playbook/07-using-it-daily.md",
-    "docs/playbook/06-the-design-method.md",
-    "docs/playbook/05-the-four-roles.md",
-    "docs/playbook/04-onboarding.md",
-    "docs/playbook/03-architecture.md",
-    "product-codebase/node_modules/style-dictionary/examples/advanced/create-react-app/src/components/with-sass/sass-logo.svg",
-    "product-codebase/node_modules/style-dictionary/examples/advanced/create-react-app/src/logo.svg",
-    "product-codebase/node_modules/style-dictionary/examples/advanced/create-react-app/src/components/with-styled-components/styled-components-logo.png",
-    "product-codebase/node_modules/style-dictionary/examples/advanced/create-react-app/README.media/react-app-screenshot.png",
-    "product-codebase/node_modules/style-dictionary/examples/advanced/create-react-app/src/components/with-css-modules/css-modules-logo.png",
-    "product-codebase/node_modules/style-dictionary/examples/advanced/s3/assets/icons/globe.svg",
-    "product-codebase/node_modules/style-dictionary/examples/advanced/s3/assets/icons/grid.svg",
-    "product-codebase/node_modules/style-dictionary/examples/advanced/s3/assets/icons/folder.svg",
-    "product-codebase/node_modules/style-dictionary/examples/advanced/s3/assets/icons/github.svg",
-    "product-codebase/node_modules/style-dictionary/examples/advanced/s3/assets/icons/gift.svg"
+    "product-codebase/node_modules/@csstools/selector-specificity/README.md",
+    "product-codebase/node_modules/@csstools/selector-specificity/dist/index.mjs",
+    "product-codebase/node_modules/@csstools/selector-specificity/dist/index.d.ts",
+    "product-codebase/node_modules/@csstools/selector-specificity/dist",
+    "product-codebase/node_modules/@csstools/selector-specificity/LICENSE.md",
+    "product-codebase/node_modules/@csstools/selector-specificity/CHANGELOG.md",
+    "product-codebase/node_modules/@csstools/selector-specificity/package.json",
+    "product-codebase/node_modules/qified/node_modules/hookified/dist/node/index.js",
+    "product-codebase/node_modules/qified/node_modules/hookified/dist/node/index.d.ts",
+    "product-codebase/node_modules/qified/node_modules/hookified/dist/node/index.d.cts",
+    "product-codebase/node_modules/qified/node_modules/hookified/dist/node/index.cjs",
+    "product-codebase/node_modules/qified/node_modules/hookified/dist/browser/index.js.map",
+    "product-codebase/node_modules/qified/node_modules/hookified/dist/browser/index.js",
+    "product-codebase/node_modules/qified/node_modules/hookified/README.md",
+    "product-codebase/node_modules/qified/README.md",
+    "product-codebase/node_modules/global-prefix/node_modules/which/CHANGELOG.md",
+    "product-codebase/node_modules/global-prefix/node_modules/which/README.md",
+    "product-codebase/node_modules/global-prefix/README.md",
+    "product-codebase/node_modules/slice-ansi/node_modules/ansi-styles/readme.md",
+    "product-codebase/node_modules/slice-ansi/readme.md",
+    "product-codebase/node_modules/globby/node_modules/slash/readme.md",
+    "product-codebase/node_modules/globby/readme.md",
+    "product-codebase/node_modules/supports-hyperlinks/node_modules/supports-color/readme.md",
+    "product-codebase/node_modules/supports-hyperlinks/node_modules/has-flag/readme.md",
+    "product-codebase/node_modules/supports-hyperlinks/readme.md",
+    "product-codebase/node_modules/table/node_modules/ansi-regex/readme.md",
+    "product-codebase/node_modules/table/node_modules/strip-ansi/readme.md",
+    "product-codebase/node_modules/table/node_modules/string-width/readme.md",
+    "product-codebase/node_modules/table/node_modules/emoji-regex/README.md",
+    "product-codebase/node_modules/table/README.md",
+    "product-codebase/node_modules/@sindresorhus/merge-streams/readme.md",
+    "product-codebase/node_modules/stylelint/node_modules/@csstools/media-query-list-parser/README.md",
+    "product-codebase/node_modules/stylelint/node_modules/@csstools/media-query-list-parser/LICENSE.md",
+    "product-codebase/node_modules/stylelint/node_modules/@csstools/media-query-list-parser/CHANGELOG.md",
+    "product-codebase/node_modules/stylelint/node_modules/@csstools/css-tokenizer/README.md",
+    "product-codebase/node_modules/stylelint/node_modules/@csstools/css-tokenizer/LICENSE.md",
+    "product-codebase/parity/verify-realapp.png",
+    "product-codebase/parity/verify-bare.png",
+    "product-codebase/parity/scr-018.png",
+    "product-codebase/src/design-system/assets/illustrations/mascot/lumo-sleepy.svg",
+    "product-codebase/src/design-system/assets/illustrations/mascot/lumo-joy.svg",
+    "product-codebase/src/design-system/assets/illustrations/mascot/lumo-dim.svg",
+    "product-codebase/src/design-system/assets/illustrations/mascot/lumo-awake.svg",
+    "product-codebase/src/design-system/assets/illustrations/lumo-star/star-white-dwarf.svg",
+    "product-codebase/src/design-system/assets/illustrations/lumo-star/star-supernova.svg",
+    "product-codebase/src/design-system/assets/illustrations/lumo-star/star-red-supergiant.svg"
   ]
 }
