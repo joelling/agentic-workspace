@@ -1,0 +1,41 @@
+#!/bin/sh
+# sync-token-conformance — code plane: no hardcoded design values outside the sanctioned
+# var(--token, <fallback>) idiom.
+#
+# Report-only structural canary (design-conformance, code arm). Toolchain-free: works in any
+# fork before the stack-coupled blocking gate (Stylelint `lint:design`) is installed. The
+# blocking gate lives in the product-codebase; this only reports. Safe if the codebase is absent.
+set -u
+
+script_dir="$(cd "$(dirname "$0")" && pwd)"
+root="$(cd "$script_dir/.." && pwd)"
+cb="$root/product-codebase/src"
+[ -d "$cb" ] || { echo "sync-token-conformance: no product-codebase/src — nothing to check"; exit 0; }
+
+# Never lint generated output — the token SSOT build (Style Dictionary et al.) is the one place
+# raw values legitimately live. Detected by the conventional auto-generated header, not a path.
+is_generated() {
+  head -5 "$1" 2>/dev/null | grep -qiE 'auto-generated|do not edit'
+}
+
+# Raw colour literals in CSS, excluding the sanctioned var(--token, #fallback) idiom: strip
+# every var(...) span from the line, then see if a hex literal still remains on it.
+find "$cb" -name '*.css' 2>/dev/null | while IFS= read -r f; do
+  is_generated "$f" && continue
+  grep -nEi '#[0-9a-f]{3}([0-9a-f]{3}([0-9a-f]{2})?)?\b' "$f" | while IFS= read -r hit; do
+    stripped=$(printf '%s' "$hit" | sed 's/var([^)]*)//g')
+    if printf '%s' "$stripped" | grep -qEi '#[0-9a-f]{3}([0-9a-f]{3}([0-9a-f]{2})?)?\b'; then
+      printf '  hardcoded colour → %s: %s\n' "${f#"$root"/}" "$hit"
+    fi
+  done
+done
+
+# Arbitrary Tailwind values in components (guard — e.g. rounded-[13px], bg-[#fff], p-[18px]).
+find "$cb" \( -name '*.tsx' -o -name '*.ts' \) 2>/dev/null | while IFS= read -r f; do
+  is_generated "$f" && continue
+  grep -nE '(^|[^a-z])(rounded|px|py|pt|pb|pl|pr|mx|my|mt|mb|ml|mr|gap|bg|text|border|shadow)-\[' "$f" \
+    | sed "s|^|  arbitrary tailwind value → ${f#"$root"/}: |"
+done
+
+echo "sync-token-conformance: done (report-only; canary — the blocking gate is product-codebase lint:design)"
+exit 0
