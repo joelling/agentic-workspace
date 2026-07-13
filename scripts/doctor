@@ -238,6 +238,25 @@ if [ -x "$root/scripts/tests/run" ]; then
   fi
 fi
 
+# 10. Design-conformance capability (material lint, both planes). The two toolchain-free
+#     canaries are framework files — present + executable, like the shared hooks. A UI
+#     product-codebase should carry the stack-coupled blocking gate; advisory/staged for now
+#     (warn before it blocks, since existing codebases adopt it incrementally).
+for s in sync-spec-conformance sync-token-conformance; do
+  if [ -x "$root/scripts/$s" ]; then
+    ok "design-conformance canary present: scripts/$s"
+  else
+    bad "design-conformance canary missing or not executable: scripts/$s"
+  fi
+done
+if [ -f "$root/product-codebase/package.json" ]; then
+  if grep -q '"lint:design"' "$root/product-codebase/package.json"; then
+    ok "product-codebase carries the design-conformance gate (lint:design)"
+  else
+    note "product-codebase has no lint:design gate yet — provision it (design-conformance skill → audit:frontend)"
+  fi
+fi
+
 if [ "$fail" -eq 0 ]; then
   echo "doctor: OK — all invariants hold"
   exit 0

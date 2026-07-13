@@ -85,6 +85,9 @@ available whichever role — and whichever agent — is active:
 
 - **design-lint** — cross-role health check over the product context (orphans, staleness,
   traceability gaps, principle drift). **Advisory**: it reports by severity and never auto-fixes.
+- **design-conformance** — material lint across both planes: specs *reference* the token/Figma SSOT,
+  code *uses* the token var. Two toolchain-free canaries report via design-lint; a stack-coupled gate
+  (`lint:design`) blocks CI in each UI codebase. **Reference not mirror**, enforced.
 - **design-query** — natural-language Q&A across the `product-context` corpus, reconciled onto
   the compiled knowledge graph (`scripts/graph-compile`, vocabulary in
   `harnesses/base/GRAPH-SCHEMA.md`) rather than a parallel wiki.
@@ -108,6 +111,12 @@ The ported design method carries cross-industry rules every role honours:
 - **Cross-cutting concerns attach by reference, not copy.** They live in **registers** (`BR` rules,
   `EXC` exceptions, `INT` integrations, `DF` data-flows, plus `NOTIF` / `SCR` / `FLD`) and hang off the
   UI-agnostic story spine by **foreign key** — reference not copy, retire not delete, `[[wikilink]]` overlay.
+- **Reference the SSOT, never mirror — linted, both planes.** A spec *references* the token / Figma
+  frame; code *uses* the token var. Each plane carries a material-conformance canary
+  (`scripts/sync-spec-conformance`, `scripts/sync-token-conformance`), folded into `design-lint`; every UI
+  codebase carries the blocking gate (`lint:design`, inside `audit:frontend`). The allowlist *is* the
+  generated token output — "must be a token var", never hand-authored. `var(--token, <fallback>)` and `0`
+  are exempt. The `design-conformance` skill encodes the objectives; `doctor` asserts presence.
 - **The graph is a cache, never a source.** `scripts/graph-compile` derives
   `product-context/.graph/graph.json` (typed) and `.clawvault/graph-index.json` (projection) from the
   markdown; both are git-ignored and rebuilt at session start. Never hand-edit or cite them as

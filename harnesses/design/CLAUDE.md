@@ -77,7 +77,7 @@ Skills, invoked by natural language:
 - **Figma execution sub-skills:** `figma-connect` (always first), `figma-handoff`, `figma-file-setup`,
   `figma-page-setup`, `figma-screen-compose`.
 
-Cross-cutting (from base, every role): `design-lint`, `design-query`, `workflow-update`.
+Cross-cutting (from base, every role): `design-lint`, `design-conformance`, `design-query`, `workflow-update`.
 
 ## Tools
 

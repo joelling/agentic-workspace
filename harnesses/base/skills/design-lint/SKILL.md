@@ -32,6 +32,8 @@ product context that exists, the richer the run. Soft inputs (all under `product
 - `design/research/research-findings.md` — research propagation checks
 - `design/governance/design-principles.md` — principle-violation checks
 - `specs/` — spec (canvas-brief) coverage + traceability to requirements
+- `specs/`, `design/` — spec anti-mirror: references the SSOT, never transcribes it (via `scripts/sync-spec-conformance`)
+- `product-codebase/**/*.css` — code material conformance (via `scripts/sync-token-conformance`)
 
 ## Workflow
 
@@ -42,6 +44,8 @@ Run the workspace sync scripts and collect their issues:
 ```bash
 scripts/sync-status          # provenance/version staleness sweep over product-context
 scripts/sync-traceability    # research → requirement → spec → code chain integrity
+scripts/sync-spec-conformance   # material: specs reference the SSOT, never transcribe values
+scripts/sync-token-conformance  # material: no hardcoded design values outside var() fallbacks
 scripts/graph-compile --check  # typed-graph health: dangling targets, FK/wikilink drift,
                                # unknown tokens, retired-still-cited (see GRAPH-SCHEMA.md)
 ```
@@ -49,6 +53,14 @@ scripts/graph-compile --check  # typed-graph health: dangling targets, FK/wikili
 Fold `graph-compile --check` findings into the report: its `error`-severity findings (reference
 integrity inside `requirements/` and `specs/`) classify as 🔴/🟡 like any other finding; its
 advisories as 🟢. Still advisory here — lint reports, it never fails the session.
+
+**Material conformance (both planes).** Fold the two conformance canaries in by severity: a
+transcribed value in a spec (`sync-spec-conformance`) or a hardcoded value in code
+(`sync-token-conformance`) is 🟡, or 🔴 once build has started. Also report whether the code-side
+**blocking gate** exists and last passed — check `product-codebase` for a `lint:design` script — but
+**do not reimplement it**: design-lint reports material conformance across both planes, the
+`design-conformance` skill owns the checks, and each plane's producing role owns the fix. This is the
+material twin of the chain-integrity check in Step 1 — same lint family, a different check-kind.
 
 ### Step 1 — semantic checks (LLM)
 
