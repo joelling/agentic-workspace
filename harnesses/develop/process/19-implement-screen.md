@@ -121,6 +121,25 @@ Before any screen code is written:
 > gate — it was **no comparison at all**. Opening the frame is non-negotiable; the *verdict* on how
 > close the match is is where human judgement (advisory) comes in.
 
+### What NOT to build: OS device chrome (status bar, home indicator)
+
+Figma frames mock a screen **inside** a device: they draw the iOS status bar (the "9:41" clock,
+signal/battery glyphs) and the home-indicator bar around the actual content. **That chrome is Figma
+mockup furniture, not product UI.** Never reproduce it in code — no simulated status bar, no fake
+clock, no home-indicator element, not even a hidden/gated one.
+
+- **The OS already draws it.** In the running app (and the deployed PWA) the platform renders its own
+  status bar and home indicator. A simulated copy is redundant, steals vertical space, and leaks into
+  production as a fake clock stuck at "9:41" (this happened — a gated "dev-only" status bar shipped).
+- **The safe area is the app shell's job, not a component's.** Reserve the OS chrome's space with
+  `env(safe-area-inset-*)` at the shell/layout level (with `viewport-fit=cover`) — not by drawing a
+  placeholder bar inside a screen.
+- **When the frame's top/bottom is device chrome, map it to nothing.** In the Phase-A component matrix,
+  the status-bar and home-indicator regions of the frame resolve to **no component** — skip them, the
+  same way you would skip a Figma annotation or a redline.
+
+The parity check treats this region as expected drift — see [the parity check](#the-parity-check-mandatory-to-produce-advisory-verdict).
+
 ## Two-phase composition (Plan / Execute)
 
 Mirrors the house Phase A/B pattern — reason about the frame before writing code.
@@ -172,7 +191,10 @@ Once the screen is composed, **prove the match** — this is the step the old lo
    from the read gate. Check all four [construction-parity](#construction-parity--build-it-the-way-design-built-it)
    dimensions: **typography** (family, weight, size), **colour**, **spacing rhythm / the
    parent-child-grandchild container tree**, **component variants**, **illustrations & graphics
-   (the exported asset, not a redraw)**, layout structure, and states.
+   (the exported asset, not a redraw)**, layout structure, and states. **Ignore the frame's OS device
+   chrome** (status bar / home indicator) — that region is Figma mockup furniture the app does not
+   render (see [What NOT to build](#what-not-to-build-os-device-chrome-status-bar-home-indicator)); a
+   chrome mismatch there is expected and correct, never a drift to fix.
 3. **Write the verdict** — record a parity entry (see [Outputs](#outputs)) and attach **both
    screenshots** to the PR. State each drift plainly.
 
@@ -224,6 +246,10 @@ not an option the mode offers.
   [Construction parity](#construction-parity--build-it-the-way-design-built-it).
 - **Every screen carries a parity diff.** Frame vs running screen, attached to the PR, logged in the
   parity ledger. Advisory verdict; mandatory production.
+- **Never build OS device chrome.** The Figma frame's status bar ("9:41", signal/battery) and
+  home-indicator bar are mockup furniture — the OS draws the real ones. Reproduce neither, not even
+  gated "dev-only"; reserve their space with `env(safe-area-inset-*)` at the app shell. See
+  [What NOT to build](#what-not-to-build-os-device-chrome-status-bar-home-indicator).
 - **Token values are not patched in screens.** A typography/colour mismatch is a
   `design-component-library` re-sync from live Figma, not a per-screen override.
 - **If the frame is wrong, switch to Design — don't diverge in code.** The asymmetry rule holds:

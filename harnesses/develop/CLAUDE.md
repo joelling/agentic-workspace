@@ -48,6 +48,11 @@ SSOTs are read-only here.
   (grow+align, never spacer elements — the design harness's house layout contract); (4) **assets** —
   illustrations & custom graphics **exported from Figma** and maintained as a code asset library,
   reused (never inline-redrawn); icons may come from an icon library, bespoke graphics may not.
+- **Never reproduce OS device chrome.** A Figma frame mocks a screen *inside* a device — the iOS
+  status bar ("9:41", signal/battery) and home-indicator bar are mockup furniture, not product UI.
+  Build neither in code (not even a gated "dev-only" one — that exact mistake shipped a fake "9:41"
+  clock to the PWA); the OS draws the real chrome and the app shell reserves its space via
+  `env(safe-area-inset-*)`. The parity check ignores the frame's chrome region.
 - Use `/implement-spec` (now Figma-first). Sub-agents: `code-reviewer`, `test-author`.
 - Open a PR linking the spec. **A human gates the merge** — never self-merge to a protected
   branch.
