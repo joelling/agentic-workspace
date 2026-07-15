@@ -362,7 +362,10 @@ Cover Page
 connected with connectors. No auto-layout required — it's a planning canvas.
 
 **[Screen pages]** — added as work progresses. Naming: `01 - <Screen Name>`, `02 - <Screen Name>`,
-etc. Each is set up with `figma-page-setup`.
+etc. Each is set up with `figma-page-setup`. This ordering prefix names the **page**; the screen
+**artboard frame** inside it is named to the canonical `SCR-NNN · <descriptor>` convention (+ trailing
+` · <Breakpoint>` only when the screen has >1 breakpoint) — see `process/15-screen-compose.md` ›
+*Frame naming*. Page ≠ frame: the two conventions are independent.
 
 **🅿️ Parking Lot** — always the LAST page. Staging area for components before they migrate to a DLS
 file. Set up with a single full-canvas auto-layout frame (vertical, 64px gap) and category header

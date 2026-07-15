@@ -76,6 +76,10 @@ prior-art pitfall lists ([Figma's own skill](https://github.com/figma/mcp-server
 - **Wrapper frame first.** In Phase B, create a per-screen wrapper frame inside the artboard's
   Content frame **before any other mutation**. Reparenting children across separate `figma_execute`
   calls silently fails and produces orphans.
+- **Canonical frame naming.** Any artboard / state frame this skill creates or clones is named
+  `SCR-NNN · <descriptor>` (+ ` · <state>` for a non-default state, + trailing ` · <Breakpoint>` only
+  when the screen has >1 breakpoint) — matching its `screen-inventory` row and the spec's `figma_frame`
+  pointer verbatim. Canonical rule: `process/15-screen-compose.md` › *Frame naming*.
 - **Property overrides via `setProperties`** — never raw `.characters`. Skipping `setProperties`
   lets placeholder text ("Title", "Heading", "Button") leak into composed screens.
 - **Per-section screenshots, not full-page.** Full-page screenshots hide truncation, overlap, and
@@ -133,7 +137,9 @@ Read in order:
 For each frame, for each section in the hierarchy, for each breakpoint:
 
 ```
-Frame 1.1 — <Screen Name> (Empty state) — Desktop
+Frame 1.1 — SCR-NNN · <descriptor>        ← frame name per process/15 › Frame naming
+                                            (a non-default state adds ` · <state>`; append trailing
+                                             ` · <Breakpoint>` ONLY if the screen has >1 breakpoint)
   [SECTION] PageHeader (Header sub-frame)
     Instance: Navigation/TopBar  [componentKey: ...]
       properties:
@@ -300,7 +306,7 @@ After each frame is composed, append to
 
 # Composition Log — {ScreenID}
 
-## Frame 1.1 — {Frame name}
+## Frame 1.1 — {Frame name = SCR-NNN · <descriptor> …, per process/15 › Frame naming}
 
 **Composed at:** YYYY-MM-DD HH:MM
 **Spec sync-hash at composition:** {hash}

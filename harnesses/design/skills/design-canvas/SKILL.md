@@ -149,9 +149,10 @@ figma_file: <Figma file id>
 - **Entry / exit points** — from IA
 
 ## Figma reference
-- **Frame:** `<canonical frame name>` — file `<figma_file>` · readiness: `<figma-readiness>`
+- **Frame:** `<SCR-NNN · descriptor>` — file `<figma_file>` · readiness: `<figma-readiness>`
 - Resolve by name via the figma-console MCP; open the Desktop Bridge if not connected. Visual SSOT —
-  do NOT re-describe layout/visual here.
+  do NOT re-describe layout/visual here. Frame name follows `SCR-NNN · <descriptor>` (+ trailing
+  ` · <Breakpoint>` only when >1 breakpoint) — `process/15-screen-compose.md` › *Frame naming*.
 
 ## Frame inventory
 | # | State | Condition (when shown) | Figma frame |
