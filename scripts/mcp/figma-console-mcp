@@ -3,6 +3,10 @@
 # Both adapters (claude .mcp.json, codex config.toml) invoke this wrapper so
 # env mapping lives in one place instead of agent-specific ${VAR} interpolation.
 set -eu
-FIGMA_ACCESS_TOKEN="${FIGMA_TOKEN:?set FIGMA_TOKEN in .env}" \
+# Load .env if present so FIGMA_TOKEN is available for the optional REST fallback.
+# Local Desktop-Bridge operations need no token, so a missing/empty token must
+# NOT block launch (the bridge is the primary transport in this harness).
+[ -f .env ] && { set -a; . ./.env; set +a; }
+FIGMA_ACCESS_TOKEN="${FIGMA_TOKEN:-}" \
 ENABLE_MCP_APPS=true \
 exec npx -y figma-console-mcp@latest
