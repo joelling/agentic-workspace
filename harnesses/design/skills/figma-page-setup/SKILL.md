@@ -47,6 +47,11 @@ Create **all relevant breakpoints** for a responsive product; Mobile only for mo
 Wide minimum for a web app. Arrange frames left → right: Mobile → Tablet → Desktop → Wide, with a
 `semantic/spacing/3xl` gap between them.
 
+> **This count drives the frame name.** A `· <Breakpoint>` segment is appended (trailing) to each
+> artboard's name **only when more than one breakpoint frame exists** here. A single-breakpoint
+> product (e.g. mobile-only) has one frame and omits the segment entirely. Canonical rule:
+> `process/15-screen-compose.md` › *Frame naming*.
+
 ---
 
 ## Step 3 — Set up each artboard frame
@@ -54,7 +59,8 @@ Wide minimum for a web app. Arrange frames left → right: Mobile → Tablet →
 For each breakpoint frame:
 
 ```
-[Frame name: e.g. "<Screen Name> — Desktop"]
+[Frame name: `SCR-NNN · <descriptor>` — append trailing ` · <Breakpoint>` ONLY if >1 breakpoint
+             (canonical convention: process/15-screen-compose.md › Frame naming)]
   Auto-layout: vertical
   Width: [breakpoint width], Height: hug contents
   Padding: 0
@@ -133,6 +139,7 @@ Top-left corner, outside the artboard:
 
 - [ ] Page is named correctly and placed before Parking Lot
 - [ ] All breakpoint frames created with correct dimensions
+- [ ] Each artboard frame named `SCR-NNN · <descriptor>` (+ trailing ` · <Breakpoint>` only if >1 breakpoint)
 - [ ] All frames use auto-layout
 - [ ] All fill/spacing/radius values reference variables
 - [ ] Component staging area set up to the left
@@ -151,6 +158,10 @@ Top-left corner, outside the artboard:
 | No prefix | Component instances (use the component's own name) |
 
 Clean layer names make developer handoff and Parking Lot sorting dramatically easier.
+
+The **screen artboard frame** itself takes no prefix — it is named to the canonical screen convention
+`SCR-NNN · <descriptor>` (+ trailing ` · <Breakpoint>` only when the screen has >1 breakpoint), matching
+its `screen-inventory` row. Canonical definition: `process/15-screen-compose.md` › *Frame naming*.
 
 ---
 

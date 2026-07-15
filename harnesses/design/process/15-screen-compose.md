@@ -50,6 +50,31 @@ standardised nesting levels, tightest gap innermost.
   (a Card / Input owns its own spacing) — L3 governs only the loose text the *screen* composes.
   Applied where a cluster exists, **not** forced on every `child`.
 
+**Frame naming.** Every screen artboard frame — whether on its own per-screen working page or grouped
+on a themed page (e.g. `🚧 States & Errors`) — carries **one** name, so the frame reads back to its
+`SCR-NNN` and its `screen-inventory` row at a glance:
+
+```
+SCR-NNN · <descriptor>[ · <state>][ · <Breakpoint>]
+```
+
+- **`SCR-NNN`** — the stable screen ID from the `screen-inventory` row (the canonical screen SSOT).
+- **` · `** — space · middot · space joins every segment. Never an em-dash, never a hyphen.
+- **`<descriptor>`** — the canonical screen name from that same row (`SCR-001 · Welcome & privacy
+  intro`). A non-default state extends the chain with its role · surface · state
+  (`SCR-049 · Kid · Redeem · offline, can't redeem yet`) — a state is a *section of that screen's
+  spec*, never a new `SCR-NNN`.
+- **`· <Breakpoint>`** — the **trailing** segment (`Mobile` / `Tablet` / `Desktop` / `Wide`), appended
+  **only when the screen is realised at more than one breakpoint**. It appears the moment a second
+  breakpoint frame exists, and not before — so a single-breakpoint product (e.g. a mobile-only app)
+  never carries it. Breakpoint count is decided per screen at `figma-page-setup` Step 2; there is no
+  product-level breakpoint setting to maintain.
+
+`figma-page-setup` names the artboard to this convention; `figma-screen-compose` reuses it (and applies
+it to any state frame it clones). Neither invents a name the `screen-inventory` row doesn't back. The
+spec's `## Figma reference` pointer and `figma_frame` field MUST match the name **verbatim** — that is
+how the figma-console bridge resolves the frame by name.
+
 **Six semantic spacing tokens** (aliases onto the primitive scale, tuned per project):
 
 | Token | Governs |

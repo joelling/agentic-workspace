@@ -50,11 +50,13 @@ see_also: []             # ClawVault wikilinks only, e.g. [[PER-001]], [[DS-011]
 
 <!-- [GATE] The visual source of truth. Point here; do NOT re-describe layout or visual style in this
      spec. The frame name MUST match the canonical name on the screen-inventory row (that row also carries
-     `figma-readiness`). Node ids are session-scoped and go stale — store the NAME + file id, and resolve
+     `figma-readiness`) and follows the convention `SCR-NNN · <descriptor>` — append trailing
+     ` · <Breakpoint>` ONLY when the screen has >1 breakpoint (see process/15 › Frame naming). Node ids
+     are session-scoped and go stale — store the NAME + file id, and resolve
      to a live node through the figma-console MCP at access time. If the bridge is down, prompt to open
      the Figma Desktop Bridge (figma-connect) rather than guessing. -->
 
-- **Frame:** `[canonical frame name]` — file `[figma_file]` · readiness: `[figma-readiness from screen-inventory]`
+- **Frame:** `[SCR-NNN · <descriptor>]` — file `[figma_file]` · readiness: `[figma-readiness from screen-inventory]`
 - **Resolve:** figma-console MCP (by name); open the Desktop Bridge if not connected.
 
 ## Frame inventory
