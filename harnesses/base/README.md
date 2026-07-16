@@ -12,7 +12,11 @@ Composition order at activation is **base → role** (role overrides base).
 | `skills/` | Cross-cutting skills (design-lint, design-query, workflow-update), composed into every role |
 | `hooks/audit-log.sh` | Append-only audit trail of agent actions (both agents) |
 | `hooks/scope-guard.sh` | Codex PreToolUse write-scope enforcement from each role's `scopes` manifest |
+| `hooks/play-alert.sh` | Chiptune cues on turn/agent events (Claude only); optional macOS output-device pin + cue volume |
+| `hooks/sound-alerts.sh` | Runtime backend for `/audio`: mute + output-device/volume control (writes `.audit/` flags) |
+| `hooks/sounds/` | Cue tones — `generate.py` builds the committed `.wav`s (stdlib only, no runtime deps) |
 | `commands/commit.md` | `/commit` — Conventional Commits helper |
+| `commands/audio.md` | `/audio` — mute, pick the output device, set cue volume |
 | `CLAUDE.md` | Base brain: house rules, product context navigation, commit conventions |
 | `ROLE.md` | Agent-neutral shared responsibilities |
 

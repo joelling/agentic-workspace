@@ -95,6 +95,17 @@ checks. For a hard mute in CI/headless runs set `HARNESS_SOUND_ALERTS=0`, which 
 unset. Tones are generated locally by `hooks/sounds/generate.py` (no external assets, no
 copyright); re-run it only to re-tune.
 
+**Output device & volume (macOS).** By default cues follow the system output — so they move to your
+earphones with everything else. **`/audio device <name>`** pins them to a specific output device (e.g.
+the built-in speakers) so they keep playing there even while system audio is on your earphones;
+`play-alert.sh` routes the cue through `ffmpeg`'s audiotoolbox output device (per-stream, does *not*
+change the system default), resolving the device name fresh each cue and falling back to the normal
+player if it's unavailable. `/audio devices` lists devices, `/audio device off` clears the pin. Because
+a pinned device isn't the system default the Mac volume keys can't reach it, so **`/audio volume
+<0-100>`** sets the cue level. Needs `ffmpeg` (`brew install ffmpeg`); macOS only. The `.audit/sound-device`
+and `.audit/sound-volume` flags are per-workspace; the `HARNESS_SOUND_DEVICE` / `HARNESS_SOUND_VOLUME`
+env vars are durable defaults that a `/audio` flag overrides.
+
 ## Cross-cutting modes (carried into every role)
 
 Three ported modes ride above the role split; their skills live canonically in
