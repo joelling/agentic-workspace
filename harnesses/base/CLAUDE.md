@@ -78,14 +78,17 @@ inherited; no role opts out.
 
 ## Alerts
 
-Two chiptune cues (base hook `harnesses/base/hooks/play-alert.sh`, inherited by every role) fire in
-the Claude surface so you can look away while it works:
+Chiptune cues (base hook `harnesses/base/hooks/play-alert.sh`, inherited by every role) fire in the
+Claude surface so you can look away while it works:
 
 - **coin** — Claude needs you: a multiple-choice question, a permission prompt, an MCP elicitation,
   or a background agent waiting on input.
 - **1-up** — a turn finished.
+- **aw** — something errored: a tool failed, or the turn ended on an error.
+- **bump** — an action was blocked (a permission / scope denial).
+- **power-up** — a background agent / subagent finished.
 
-Claude-only (the `Notification`/`Stop` events are Claude-interactive; codex is not wired). Mute with
+Claude-only (these are Claude-interactive events; codex is not wired). Mute with
 `HARNESS_SOUND_ALERTS=0`. Tones are generated locally by `hooks/sounds/generate.py` (no external
 assets, no copyright); re-run it only to re-tune.
 
