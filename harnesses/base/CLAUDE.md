@@ -76,6 +76,19 @@ can't, that is a signal to **switch roles** — not to widen your own scope.
 Every tool-use is logged by the base audit hook to `.audit/agent-actions.log`. This is
 inherited; no role opts out.
 
+## Alerts
+
+Two chiptune cues (base hook `harnesses/base/hooks/play-alert.sh`, inherited by every role) fire in
+the Claude surface so you can look away while it works:
+
+- **coin** — Claude needs you: a multiple-choice question, a permission prompt, an MCP elicitation,
+  or a background agent waiting on input.
+- **1-up** — a turn finished.
+
+Claude-only (the `Notification`/`Stop` events are Claude-interactive; codex is not wired). Mute with
+`HARNESS_SOUND_ALERTS=0`. Tones are generated locally by `hooks/sounds/generate.py` (no external
+assets, no copyright); re-run it only to re-tune.
+
 ## Cross-cutting modes (carried into every role)
 
 Three ported modes ride above the role split; their skills live canonically in
