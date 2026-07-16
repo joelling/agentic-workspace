@@ -47,7 +47,7 @@ for h in $roles; do
     fi
   done
 done
-for req in hooks/audit-log.sh hooks/scope-guard.sh; do
+for req in hooks/audit-log.sh hooks/scope-guard.sh hooks/play-alert.sh; do
   if [ ! -x "$root/harnesses/base/$req" ]; then
     bad "missing or not executable: harnesses/base/$req"
   fi
@@ -157,7 +157,8 @@ for h in $roles; do
   fi
 
   # Hook parity: both adapters must wire the shared machinery.
-  for hook in audit-log.sh graph-compile; do
+  # play-alert.sh is Claude-only (Notification/Stop are Claude-interactive events).
+  for hook in audit-log.sh graph-compile play-alert.sh; do
     grep -q "$hook" "$hdir/adapters/claude/settings.json" \
       || bad "$h: claude adapter does not wire $hook"
   done
