@@ -12,12 +12,16 @@
 # The hook payload arrives on stdin but is not needed here, so it is ignored.
 #
 # Never blocks or fails a turn: the player is detached (nohup ... &) and this
-# script always exits 0. Mute with  HARNESS_SOUND_ALERTS=0  (e.g. in CI/headless).
+# script always exits 0. Two ways to mute:
+#   HARNESS_SOUND_ALERTS=0    hard mute (CI/headless); always wins.
+#   .audit/sound-muted flag   runtime mute, toggled by the /audio command (sound-alerts.sh).
 # Cross-platform: afplay (macOS) -> paplay -> aplay -> ffplay; no player -> silent no-op.
 set -u
 
 # Muted? Nothing to do.
 [ "${HARNESS_SOUND_ALERTS:-1}" = "0" ] && exit 0
+root="${CLAUDE_PROJECT_DIR:-${CODEX_PROJECT_DIR:-$(pwd)}}"
+[ -f "$root/.audit/sound-muted" ] && exit 0
 
 name="${1:-}"
 case "$name" in
