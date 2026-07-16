@@ -88,9 +88,12 @@ Claude surface so you can look away while it works:
 - **bump** — an action was blocked (a permission / scope denial).
 - **power-up** — a background agent / subagent finished.
 
-Claude-only (these are Claude-interactive events; codex is not wired). Mute with
-`HARNESS_SOUND_ALERTS=0`. Tones are generated locally by `hooks/sounds/generate.py` (no external
-assets, no copyright); re-run it only to re-tune.
+Claude-only (these are Claude-interactive events; codex is not wired). **Toggle at runtime with
+`/audio off` and `/audio on`** (`/audio status` reports state) — this sets a git-ignored,
+per-workspace flag (`.audit/sound-muted`, written by `hooks/sound-alerts.sh`) that `play-alert.sh`
+checks. For a hard mute in CI/headless runs set `HARNESS_SOUND_ALERTS=0`, which always wins until
+unset. Tones are generated locally by `hooks/sounds/generate.py` (no external assets, no
+copyright); re-run it only to re-tune.
 
 ## Cross-cutting modes (carried into every role)
 
