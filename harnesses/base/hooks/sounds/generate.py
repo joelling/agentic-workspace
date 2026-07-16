@@ -24,6 +24,8 @@ SR = 44100  # sample rate (Hz)
 # Note frequencies (Hz).
 B5, E6 = 987.77, 1318.51
 E5, G5, E6b, C6, D6, G6 = 659.25, 783.99, 1318.51, 1046.50, 1174.66, 1567.98
+C5, A4, F4, D4 = 523.25, 440.00, 349.23, 293.66  # failed (descending "aw")
+G4, G3, E3 = 392.00, 196.00, 164.81  # agent-done (G4) + blocked (G3, E3 "bump")
 
 
 def _square(freq, t, duty=0.5):
@@ -76,7 +78,29 @@ def main():
     oneup += note(G6, 0.42, vol=0.30, decay=True)
     write(os.path.join(here, "done.wav"), oneup)
 
-    print("wrote needs-input.wav and done.wav to", here)
+    # failed: descending "aw" — a tool errored (PostToolUseFailure) or the turn
+    # ended on an error (StopFailure).
+    failed = (
+        note(C5, 0.11, decay=False)
+        + note(A4, 0.11, decay=False)
+        + note(F4, 0.11, decay=False)
+        + note(D4, 0.30, decay=True)
+    )
+    write(os.path.join(here, "failed.wav"), failed)
+
+    # blocked: low double "bump" — an action was denied (PermissionDenied).
+    blocked = note(G3, 0.05, vol=0.32, decay=False) + note(E3, 0.13, vol=0.32, decay=True)
+    write(os.path.join(here, "blocked.wav"), blocked)
+
+    # agent-done: quick rising power-up — a background agent / subagent finished
+    # (SubagentStop). Shorter and snappier than the held 1-up so they don't blur.
+    agent_done = []
+    for f in (G4, C5, E5, G5):
+        agent_done += note(f, 0.06, vol=0.28, decay=False)
+    agent_done += note(C6, 0.16, vol=0.30, decay=True)
+    write(os.path.join(here, "agent-done.wav"), agent_done)
+
+    print("wrote needs-input, done, failed, blocked, agent-done (.wav) to", here)
 
 
 if __name__ == "__main__":

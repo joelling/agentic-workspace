@@ -2,8 +2,11 @@
 # play-alert.sh — base-harness sound alert (Claude adapters only, inherited by every role).
 #
 # Plays a short chiptune cue so you can look away while Claude works:
-#   needs-input   coin — Claude needs you (AskUserQuestion / permission prompt / elicitation)
-#   done          1-up — a turn finished (Stop)
+#   needs-input   coin     — Claude needs you (AskUserQuestion / permission prompt / elicitation)
+#   done          1-up     — a turn finished (Stop)
+#   failed        aw       — a tool errored (PostToolUseFailure) / turn ended in error (StopFailure)
+#   blocked       bump     — an action was denied (PermissionDenied)
+#   agent-done    power-up — a background agent / subagent finished (SubagentStop)
 #
 # Wired in each role's adapters/claude/settings.json; the sound is chosen by $1.
 # The hook payload arrives on stdin but is not needed here, so it is ignored.
@@ -18,7 +21,7 @@ set -u
 
 name="${1:-}"
 case "$name" in
-  needs-input | done) : ;;
+  needs-input | done | failed | blocked | agent-done) : ;;
   *) exit 0 ;;  # unknown/absent cue — no-op rather than error
 esac
 
