@@ -15,20 +15,27 @@ account. **Optional:** [`gh`](https://cli.github.com/) (repo creation), `docker`
 MCP server), `shellcheck` (to lint the scripts), and Obsidian + ClawVault (for the human view of
 `product-context`). — [`README.md`](../../README.md):24–27
 
-## The guided path (recommended): `npm create` + `/setup`
+## The guided path (recommended): installer + `/setup`
 
-Since the installer landed, the fastest way in is two commands and a conversation:
+Since the installer landed, the fastest way in is one scaffold command and a conversation —
+with two doors, so the framework repo can stay private:
 
 ```sh
-npm create agentic-workspace my-project      # scaffold: framework + fresh git repo + discovery role
-cd my-project && claude                      # open your CLI agent at the root
+# Door 1 — you were handed a snapshot installer file (no GitHub/npm access needed):
+npx ./create-agentic-workspace-<version>.tgz my-project
+
+# Door 2 — you have collaborator access to the framework repo:
+npm create @joelling/agentic-workspace my-project   # clone; framework kept as 'upstream'
+
+cd my-project && claude                              # open your CLI agent at the root
 # then, inside the agent:  /setup
 ```
 
-The initializer is deterministic and choice-free — it lays the framework at a pinned tag,
-starts a fresh root repo (`npm create @joelling/agentic-workspace` instead keeps the
-framework as an `upstream` remote for easy updates), records `.framework-version`, and
-composes the `discovery` role so `.claude/` and the `/setup` command exist. Everything that
+The initializer is deterministic and choice-free — the snapshot artifact
+(built by `scripts/package-installer`, committed content only via `git archive`) scaffolds
+a fresh root repo of your own; the collaborator package clones with your git credentials
+and keeps the `upstream` remote for framework updates. Both record `.framework-version` and
+compose the `discovery` role so `.claude/` and the `/setup` command exist. Everything that
 needs judgment lives in **`/setup`** ([`harnesses/base/commands/setup.md`](../../harnesses/base/commands/setup.md)):
 it detects your environment, asks greenfield-vs-link-vs-look, creates or links the two
 content repos (created remotely via `gh`/`glab`, **cloned** in by `scripts/bootstrap` —

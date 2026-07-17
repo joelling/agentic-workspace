@@ -69,30 +69,41 @@ folders) on [github.com](https://github.com). Sign up if you don't have one; fre
 
 ### 2 · Create your workspace
 
+You should have been given an **installer file** — it's named like
+`create-agentic-workspace-0.1.0.tgz`. Save it somewhere easy, e.g. your Downloads folder.
+(Don't double-click it — it's run by the command below, not opened.)
+
 Go to wherever you keep projects — for example your Documents folder:
 
 ```sh
 cd ~/Documents
 ```
 
-Then create the workspace (replace `my-project` with any name you like):
+Then create the workspace from the installer file (replace `my-project` with any name you
+like, and match the file name you were given):
 
 ```sh
-npm create agentic-workspace my-project
+npx ~/Downloads/create-agentic-workspace-0.1.0.tgz my-project
 ```
 
-You should see it download the framework, then:
+The first time, `npx` may ask `Ok to proceed? (y)` — press `y`. Then you should see:
 
 ```
-✓ new git repo created with an initial commit
-✓ 'discovery' role composed (.claude/ + CLAUDE.md ready)
+  mode:   bundled snapshot → fresh repo (no upstream)
+  ✓ new git repo created with an initial commit
+  ✓ 'discovery' role composed (.claude/ + CLAUDE.md ready)
 
 Done! Your agentic workspace is ready at …
 ```
 
-> Prefer to stay linked to this framework repo for easy updates? Use
-> `npm create @joelling/agentic-workspace my-project` instead — same result, but the
-> framework stays connected as an `upstream` remote you can pull updates from.
+Everything is inside the file — this step needs no internet, no GitHub account, and no
+sign-ins.
+
+> **Have collaborator access to the framework repo instead?** Then you don't need the
+> file: `npm create @joelling/agentic-workspace my-project` clones the framework with
+> your own GitHub access and keeps it connected as an `upstream` remote you can pull
+> framework updates from. (The hand-me-a-file route gets updates by being handed a newer
+> file.)
 
 ### 3 · Open it in Claude Code
 
@@ -139,6 +150,25 @@ doctor: OK — all invariants hold
 - Anything else → run `scripts/doctor` in the workspace folder; its messages name the fix.
   The full troubleshooting table lives in
   [`docs/playbook/04-onboarding.md`](docs/playbook/04-onboarding.md).
+
+---
+
+## Share the framework (maintainers)
+
+The repo can stay **private** — sharing happens by artifact, not by repo access:
+
+```sh
+scripts/package-installer            # snapshot HEAD → dist/create-agentic-workspace-<v>.tgz
+scripts/package-installer v0.1.0     # …or snapshot a tag
+```
+
+(On a Mac you can also just double-click `scripts/package-installer.command`.) The
+resulting `.tgz` is the whole product — hand it to someone over any channel and they run
+step 2 above. The payload is cut with `git archive`, so it contains **committed content
+only**: `.env`, `product-context/`, `product-codebase/` and `.audit/` can never leak into
+an artifact. Each release tag also gets the snapshot attached to its GitHub Release, and
+publishes `@joelling/create-agentic-workspace` for collaborators
+(`.github/workflows/publish-installer.yml`).
 
 ---
 
@@ -250,6 +280,7 @@ scripts/harness agent <agent>  # swap agent mid-project, keep the active role
 scripts/harness status         # show the active role/agent + resolved glue
 scripts/doctor                 # assert structural invariants + adapter parity (exits 0 when healthy)
 scripts/scaffold-context       # (optional) lay the destination taxonomy into your content repos
+scripts/package-installer      # build the pass-around snapshot installer into dist/
 scripts/sync-status            # provenance/staleness sweep over product-context
 scripts/sync-traceability      # research → requirement → spec → code chain integrity
 scripts/graph-compile          # compile the typed knowledge-graph index (+ ClawVault projection)
@@ -297,7 +328,7 @@ agentic-workspace/              ← THIS repo (the shared framework you fork)
 │   ├── discovery/ definition/ design/ develop/   ← each: CLAUDE.md · ROLE.md · process/ · skills/ · scopes · adapters/{claude,codex}
 ├── scripts/                    ← harness · doctor · bootstrap · env-check · mcp/* · scaffold-context · sync-* · clawvault-index
 ├── templates/                  ← starter-context / starter-codebase seeds for fresh content repos
-├── installer/                  ← the npm initializer (create-agentic-workspace); excluded from scaffolds
+├── installer/                  ← the installer bin (@joelling/create-agentic-workspace + the snapshot artifact); excluded from scaffolds
 ├── workspace.manifest.yaml     ← template; copy → .local and point at YOUR repos
 ├── CLAUDE.root.template.md     ← how the root context is composed on each switch
 ├── .env.example  ·  README.md
