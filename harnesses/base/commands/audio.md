@@ -1,6 +1,6 @@
 ---
 description: Turn Claude's chiptune sound alerts on/off, or pick the macOS output device and cue volume
-argument-hint: [on|off|status|devices|device <name>|device off|volume <0-100>|volume off]
+argument-hint: [on|off|status|devices|device <name>|device off|volume <0-100>|volume off|doctor]
 allowed-tools: Bash($CLAUDE_PROJECT_DIR/.claude/hooks/sound-alerts.sh:*), Bash(.claude/hooks/sound-alerts.sh:*)
 ---
 
@@ -33,7 +33,18 @@ Run the toggler with the requested action and report its result verbatim (the
   cues down. `100` = the cue's authored level, `0` = silent.
 - `volume off` reverts to the authored level; `volume` with no number shows the current setting.
 
+**Diagnose**
+- `doctor` runs an end-to-end self-check and reports each layer (mute state, pinned device, volume,
+  whether `ffmpeg`/`afplay` are on `PATH`, the resolved CoreAudio device index) then plays **one real
+  test cue synchronously** through the same routing code the hook fires, printing a PASS/FAIL verdict.
+  Run this first whenever "the alert stopped working" — it distinguishes a missing `ffmpeg`, an
+  unavailable pinned device, and a mute from a genuinely-silent path. Plays even when muted (says so).
+
 Notes:
+- Cues only route to a pinned device when `ffmpeg` is on `PATH`. The hooks prepend the usual Homebrew /
+  MacPorts bin dirs so this holds even when the app is launched from Finder/Dock (which gives a minimal
+  `PATH`); if `ffmpeg` is genuinely absent, the pin can't be honoured and cues fall back to the
+  system-default device. `doctor` tells you which case you're in.
 - The `HARNESS_SOUND_ALERTS=0` env var is a separate **hard** mute for CI/headless runs and always
   wins until it is unset — `/audio on` cannot override it.
 - `HARNESS_SOUND_DEVICE` / `HARNESS_SOUND_VOLUME` env vars act as durable defaults (handy since the
