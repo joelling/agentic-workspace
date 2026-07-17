@@ -19,12 +19,133 @@ It separates two planes:
 
 ---
 
-## Quick start
+## Install — step by step (Mac)
 
-**Requirements:** `git`, a CLI agent (e.g. [Claude Code](https://claude.com/claude-code)), and
-a GitHub account. Optional: [`gh`](https://cli.github.com/), `docker` (for the GitHub MCP
-server), `shellcheck` (to lint the scripts), and Obsidian + ClawVault (for the human view of
-`product-context`).
+No terminal experience needed: every command below is copy-paste, and every step says what
+you should see. (On Linux or Windows-WSL the same flow works — swap the Homebrew bits for
+your package manager. Native Windows isn't supported.)
+
+### 1 · What you need first
+
+**Open Terminal.** Press `⌘ + Space`, type `Terminal`, press Return. That black window is
+where you'll paste the commands below.
+
+**Homebrew** — the "app store for developer tools" on a Mac. Check if you have it:
+
+```sh
+brew --version
+```
+
+If you see a version number, you have it. If you see `command not found`, install it with the
+one-line command at [brew.sh](https://brew.sh) (it will ask for your Mac password — that's
+normal), then re-run the check.
+
+**Node** — the runtime that powers the `npm create` command. Check:
+
+```sh
+node --version
+```
+
+A version number (v18 or higher) means you're set. `command not found` means:
+
+```sh
+brew install node
+```
+
+**Git** — the tool that versions your files. Check:
+
+```sh
+git --version
+```
+
+If macOS pops up a window offering to install "command line developer tools", click
+**Install** and wait — that *is* the git install.
+
+**Claude Code** — the AI agent this workspace drives. Install it from
+[claude.com/claude-code](https://claude.com/claude-code) and sign in once.
+
+**A GitHub account** — your project's files will live in repositories ("repos" — versioned
+folders) on [github.com](https://github.com). Sign up if you don't have one; free is fine.
+
+### 2 · Create your workspace
+
+Go to wherever you keep projects — for example your Documents folder:
+
+```sh
+cd ~/Documents
+```
+
+Then create the workspace (replace `my-project` with any name you like):
+
+```sh
+npm create agentic-workspace my-project
+```
+
+You should see it download the framework, then:
+
+```
+✓ new git repo created with an initial commit
+✓ 'discovery' role composed (.claude/ + CLAUDE.md ready)
+
+Done! Your agentic workspace is ready at …
+```
+
+> Prefer to stay linked to this framework repo for easy updates? Use
+> `npm create @joelling/agentic-workspace my-project` instead — same result, but the
+> framework stays connected as an `upstream` remote you can pull updates from.
+
+### 3 · Open it in Claude Code
+
+```sh
+cd my-project
+claude
+```
+
+(Or open the Claude Code app and choose the `my-project` folder.) The first time, Claude
+Code asks whether you trust this folder — answer **Yes**; that prompt is expected.
+
+### 4 · Run /setup and follow along
+
+In Claude Code, type:
+
+```
+/setup
+```
+
+An onboarding assistant takes it from there. It checks your machine, then asks a handful of
+questions — new project or existing repos, GitHub sign-in, what to name things, which role
+to start in — and it **asks before doing anything on your behalf** (like creating a repo or
+pushing files). Credentials are yours alone: it will point you at the `.env` file to paste
+tokens into yourself, and never reads them.
+
+### 5 · You're done when…
+
+`/setup` ends with a green health check:
+
+```
+doctor: OK — all invariants hold
+```
+
+…and tells you your first move for the role you picked (e.g. in Discovery: drop notes into
+`product-context/inbox/` and say *"triage the inbox"*).
+
+### If something goes wrong
+
+- **`npm: command not found`** → step 1's Node install didn't happen; run `brew install node`.
+- **macOS pops a permissions window** (folder access, developer tools) → approve it and
+  re-run the command; that's the OS, not an error.
+- **`/setup` says a tool is missing** → it names the exact install command; run it, then
+  run `/setup` again — it picks up where it left off.
+- Anything else → run `scripts/doctor` in the workspace folder; its messages name the fix.
+  The full troubleshooting table lives in
+  [`docs/playbook/04-onboarding.md`](docs/playbook/04-onboarding.md).
+
+---
+
+## Manual install (advanced)
+
+The guided path above is just automation over these six steps — they still work anywhere
+`sh` and `git` do:
 
 ```sh
 # 1. Fork  joelling/agentic-workspace  on GitHub, then clone YOUR fork:
@@ -50,11 +171,11 @@ scripts/doctor                              # exits 0 when everything is wired c
 # 6. Launch your CLI agent (claude or codex) from the workspace root.
 ```
 
-That's it — step 5 composes **both agent surfaces** at the root from the role's canonical
-content plus its thin per-agent adapter: Claude Code boots from an assembled `.claude/` +
-`CLAUDE.md`; Codex boots from `.codex/` + `.agents/skills` + a generated `AGENTS.md`. Either
-way the agent starts with: base rules + the active role's brain + your knowledge-base map +
-your codebase conventions.
+Step 5 composes **both agent surfaces** at the root from the role's canonical content plus
+its thin per-agent adapter: Claude Code boots from an assembled `.claude/` + `CLAUDE.md`;
+Codex boots from `.codex/` + `.agents/skills` + a generated `AGENTS.md`. Either way the
+agent starts with: base rules + the active role's brain + your knowledge-base map + your
+codebase conventions.
 
 **Swapping agents mid-project** is one command — `scripts/harness agent codex` (or back with
 `scripts/harness agent claude`). Project memory lives in the git-tracked content planes, not
@@ -64,8 +185,10 @@ in any agent's chat history, so the new agent picks up exactly where the old one
 
 ## Bring your own content
 
-`product-context` and `product-codebase` are **your** repos. In `workspace.manifest.local.yaml`
-(git-ignored, never pushed) point each at either:
+`product-context` and `product-codebase` are **your** repos — and connecting them is
+exactly what `/setup` automates (create-or-link, clone via `scripts/bootstrap`, scaffold the
+starter skeleton). Doing it by hand instead: in `workspace.manifest.local.yaml` (git-ignored,
+never pushed) point each at either:
 
 - **a repo you already have** — e.g. an existing codebase, or a knowledge base you maintain; or
 - **a new empty repo** you create first. With `gh`:
@@ -172,7 +295,9 @@ agentic-workspace/              ← THIS repo (the shared framework you fork)
 ├── harnesses/                  ← control plane — edit & PR back upstream
 │   ├── base/                   ← shared machinery + cross-cutting skills every role inherits
 │   ├── discovery/ definition/ design/ develop/   ← each: CLAUDE.md · ROLE.md · process/ · skills/ · scopes · adapters/{claude,codex}
-├── scripts/                    ← harness · doctor · bootstrap · mcp/* · scaffold-context · sync-* · clawvault-index
+├── scripts/                    ← harness · doctor · bootstrap · env-check · mcp/* · scaffold-context · sync-* · clawvault-index
+├── templates/                  ← starter-context / starter-codebase seeds for fresh content repos
+├── installer/                  ← the npm initializer (create-agentic-workspace); excluded from scaffolds
 ├── workspace.manifest.yaml     ← template; copy → .local and point at YOUR repos
 ├── CLAUDE.root.template.md     ← how the root context is composed on each switch
 ├── .env.example  ·  README.md
@@ -181,10 +306,11 @@ agentic-workspace/              ← THIS repo (the shared framework you fork)
 └── product-codebase/           ← YOUR code
 ```
 
-**Tracked** (the framework): `harnesses/`, `scripts/`, the manifest template, the context
-template, `.env.example`. **Never tracked** (yours / machine-local): `product-context/`,
-`product-codebase/`, `.env`, `workspace.manifest.local.yaml`, and the runtime glue
-(`.claude`, `.mcp.json`, `CLAUDE.md`, `.codex`, `.agents`, `AGENTS.md`, `.harness`, `.audit/`).
+**Tracked** (the framework): `harnesses/`, `scripts/`, `templates/`, `installer/`, the
+manifest template, the context template, `.env.example`. **Never tracked** (yours /
+machine-local): `product-context/`, `product-codebase/`, `.env`,
+`workspace.manifest.local.yaml`, and the runtime glue (`.claude`, `.mcp.json`, `CLAUDE.md`,
+`.codex`, `.agents`, `AGENTS.md`, `.harness`, `.audit/`).
 
 ---
 
