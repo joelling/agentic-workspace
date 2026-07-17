@@ -41,7 +41,8 @@ jobs:
           scripts/package-installer "$GITHUB_REF_NAME"
           git config --global user.email ci@example.invalid
           git config --global user.name CI
-          npx --yes "$(ls dist/create-agentic-workspace-*.tgz)" /tmp/aw-e2e
+          # NB: the ./ prefix matters — a bare dist/… path parses as a GitHub owner/repo shorthand.
+          npx --yes "./$(ls dist/create-agentic-workspace-*.tgz)" /tmp/aw-e2e
           test -f /tmp/aw-e2e/.framework-version
           test -e /tmp/aw-e2e/.claude/commands/setup.md
           test ! -e /tmp/aw-e2e/installer
