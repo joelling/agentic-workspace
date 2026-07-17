@@ -1,9 +1,14 @@
-# Publish the npm initializer on every framework release tag (vX.Y.Z).
+# Release the installer on every framework tag (vX.Y.Z) — private-repo friendly.
 #
-# The installer's semver IS the framework tag it scaffolds: this workflow stamps the tag's
-# version into both packages, publishes create-agentic-workspace (degit mode), then the
-# @joelling/create-agentic-workspace wrapper (upstream mode, depends on the former at the
-# same version). Requires the NPM_TOKEN repository secret (npm automation token).
+# Two artifacts from one bin:
+#   1. @joelling/create-agentic-workspace → published to npm (public package, no framework
+#      inside): collaborators run `npm create @joelling/agentic-workspace`, which git-clones
+#      the private repo with THEIR credentials and keeps it as the `upstream` remote.
+#   2. The pass-around snapshot (dist/create-agentic-workspace-<v>.tgz, framework bundled
+#      via scripts/package-installer) → attached to the GitHub Release for hand-delivery;
+#      recipients need no GitHub or npm access at all.
+#
+# Requires the NPM_TOKEN repository secret (npm automation token).
 name: publish-installer
 
 on:
@@ -12,8 +17,7 @@ on:
       - "v*.*.*"
 
 permissions:
-  contents: read
-  id-token: write # npm --provenance
+  contents: write # gh release create + asset upload
 
 jobs:
   publish:
@@ -26,31 +30,44 @@ jobs:
           node-version: 22
           registry-url: https://registry.npmjs.org
 
-      - name: Stamp the tag version into both packages
+      - name: Stamp the tag version into the installer package
         run: |
           VERSION="${GITHUB_REF_NAME#v}"
-          echo "publishing v$VERSION"
+          echo "releasing v$VERSION"
           npm --prefix installer pkg set version="$VERSION"
-          npm --prefix installer/scoped pkg set version="$VERSION"
-          npm --prefix installer/scoped pkg set dependencies.create-agentic-workspace="$VERSION"
 
-      - name: Smoke-test the initializer against this tag's tree (no network)
+      - name: Build the snapshot installer and e2e-test it (no network)
         run: |
-          git archive --prefix aw-smoke/ -o /tmp/aw-smoke.tar.gz "$GITHUB_REF_NAME"
-          AW_TARBALL=/tmp/aw-smoke.tar.gz node installer/bin/create-agentic-workspace.js /tmp/aw-smoke-target
-          test -f /tmp/aw-smoke-target/.framework-version
-          test -e /tmp/aw-smoke-target/.claude/commands/setup.md
-          test ! -e /tmp/aw-smoke-target/installer
-          /tmp/aw-smoke-target/scripts/doctor
+          scripts/package-installer "$GITHUB_REF_NAME"
+          git config --global user.email ci@example.invalid
+          git config --global user.name CI
+          npx --yes "$(ls dist/create-agentic-workspace-*.tgz)" /tmp/aw-e2e
+          test -f /tmp/aw-e2e/.framework-version
+          test -e /tmp/aw-e2e/.claude/commands/setup.md
+          test ! -e /tmp/aw-e2e/installer
+          test ! -e /tmp/aw-e2e/.github
+          /tmp/aw-e2e/scripts/doctor
 
-      - name: Publish create-agentic-workspace
-        run: npm publish --provenance --access public
+      - name: Publish @joelling/create-agentic-workspace (collaborator clone mode)
+        run: npm publish --access public
         working-directory: installer
         env:
           NODE_AUTH_TOKEN: ${{ secrets.NPM_TOKEN }}
 
-      - name: Publish @joelling/create-agentic-workspace
-        run: npm publish --provenance --access public
-        working-directory: installer/scoped
+      - name: Attach the snapshot installer to the GitHub Release
+        run: |
+          gh release create "$GITHUB_REF_NAME" dist/create-agentic-workspace-*.tgz \
+            --verify-tag \
+            --title "agentic-workspace $GITHUB_REF_NAME" \
+            --notes-file - <<'EOF'
+          **Pass-around installer attached** — hand the `.tgz` to someone and they run:
+
+          ```sh
+          npx ./create-agentic-workspace-<version>.tgz my-project
+          ```
+
+          (Node 18+ only; no GitHub or npm access needed.) Collaborators with repo access
+          can instead use `npm create @joelling/agentic-workspace my-project`.
+          EOF
         env:
-          NODE_AUTH_TOKEN: ${{ secrets.NPM_TOKEN }}
+          GH_TOKEN: ${{ github.token }}

@@ -1,25 +1,34 @@
 #!/usr/bin/env node
 // create-agentic-workspace — scaffold the agentic-workspace framework root.
 //
-//   npm create agentic-workspace my-project              degit mode (fresh repo, no upstream)
-//   npm create @joelling/agentic-workspace my-project    upstream mode (clone, origin→upstream)
+// One bin, two artifacts, and the mode follows the artifact:
+//
+//   npx ./create-agentic-workspace-<v>.tgz my-project    the PASS-AROUND SNAPSHOT
+//       (built by scripts/package-installer; carries payload/framework.tar.gz)
+//       → bundled/degit mode: extract the snapshot, fresh git repo, no upstream,
+//         no network, no GitHub access needed.
+//
+//   npm create @joelling/agentic-workspace my-project    the COLLABORATOR PACKAGE
+//       (published to npm without a payload)
+//       → upstream mode: git-clone the framework repo with YOUR git credentials
+//         (works against the private repo), keep it as the `upstream` remote.
 //
 // Deterministic and choice-free by design: it lays down the framework, composes the
 // `discovery` role so `.claude/` (and the /setup command) exist, and hands off to the
 // in-agent `/setup` onboarding for every decision that needs judgment (content repos,
 // credentials, role choice). See the repo README for the guided journey.
 //
-// Flags:
-//   --upstream        clone the framework repo and keep it as the `upstream` remote
-//                     (default when run via the @joelling-scoped package)
-//   --ref <ref>       framework tag/branch to scaffold (default: v<installer version>,
-//                     falling back to `main` if that tag does not exist yet)
-//   --repo <o/r>      GitHub repo to fetch from (default: joelling/agentic-workspace)
+// Flags (override the auto-detected mode):
+//   --upstream        force clone mode (framework repo kept as `upstream` remote)
+//   --degit           force fresh-repo mode (bundled payload, or a network tarball)
+//   --ref <ref>       framework tag/branch (clone/network mode; network default:
+//                     v<installer version>, falling back to `main`)
+//   --repo <o/r>      GitHub repo to fetch/clone from (default: joelling/agentic-workspace)
 //   --force           allow scaffolding into a non-empty directory
 //   --help            print usage
 //
-// Test/CI escape hatches (no network): AW_TARBALL=<path.tar.gz> for degit mode,
-// AW_GIT_URL=<url> for upstream mode.
+// Test/CI escape hatches (no network): AW_TARBALL=<path.tar.gz> overrides the
+// bundled payload for degit mode; AW_GIT_URL=<url> overrides the clone URL.
 
 import { spawnSync } from "node:child_process";
 import {
@@ -45,6 +54,10 @@ const pkg = require("../package.json");
 const DEFAULT_REPO = "joelling/agentic-workspace";
 const INITIAL_ROLE = "discovery";
 
+// A snapshot artifact (built by scripts/package-installer) ships the framework
+// beside this bin; its presence selects bundled/degit mode by default.
+const bundledPayload = fileURLToPath(new URL("../payload/framework.tar.gz", import.meta.url));
+
 const c = {
   bold: (s) => `\x1b[1m${s}\x1b[0m`,
   green: (s) => `\x1b[32m${s}\x1b[0m`,
@@ -57,15 +70,18 @@ function usage() {
   console.log(`
 ${c.bold("create-agentic-workspace")} v${pkg.version}
 
-  npm create agentic-workspace <directory> [-- --flags]
+  npx ./create-agentic-workspace-<version>.tgz <directory>   (snapshot you were handed)
+  npm create @joelling/agentic-workspace <directory>         (collaborators: clone + upstream)
 
 Scaffolds the agentic-workspace framework into <directory> (default: current
 directory), composes the '${INITIAL_ROLE}' role, and tells you to open your CLI
-agent there and run /setup.
+agent there and run /setup. Mode is auto-detected: a bundled snapshot scaffolds
+a fresh repo of your own; the npm package clones with 'upstream' kept.
 
 Flags (pass after --):
-  --upstream     keep the framework repo as an 'upstream' remote (clone mode)
-  --ref <ref>    framework tag or branch to scaffold (default: v${pkg.version}, then main)
+  --upstream     force clone mode (framework repo kept as 'upstream' remote)
+  --degit        force fresh-repo mode (bundled payload or network tarball)
+  --ref <ref>    framework tag or branch (clone/network mode)
   --repo <o/r>   source GitHub repo (default: ${DEFAULT_REPO})
   --force        scaffold into a non-empty directory
   --help         this message
@@ -96,7 +112,7 @@ function runQuiet(cmd, args, opts = {}) {
 
 const args = process.argv.slice(2);
 let target = "";
-let mode = "degit";
+let mode = ""; // resolved after parsing: flags win, else the artifact decides
 let ref = "";
 let repo = DEFAULT_REPO;
 let force = false;
@@ -132,6 +148,11 @@ for (let i = 0; i < args.length; i++) {
       target = a;
   }
 }
+
+// Auto-detect: a snapshot artifact (or AW_TARBALL) means fresh-repo mode; the
+// payload-less npm package means clone-with-upstream mode.
+const hasSnapshot = Boolean(process.env.AW_TARBALL) || existsSync(bundledPayload);
+if (!mode) mode = hasSnapshot ? "degit" : "upstream";
 
 // ---- preflight ------------------------------------------------------------
 
@@ -181,7 +202,15 @@ if (existsSync(targetDir)) {
 }
 
 console.log(`\n${c.bold("create-agentic-workspace")} v${pkg.version}`);
-console.log(`  mode:   ${mode === "degit" ? "fresh repo (no upstream)" : "clone + upstream remote"}`);
+console.log(
+  `  mode:   ${
+    mode === "degit"
+      ? hasSnapshot
+        ? "bundled snapshot → fresh repo (no upstream)"
+        : "fresh repo (no upstream)"
+      : "clone + upstream remote"
+  }`
+);
 console.log(`  target: ${targetDir}\n`);
 
 // ---- fetch the framework --------------------------------------------------
@@ -225,6 +254,11 @@ async function scaffoldDegit() {
     file = process.env.AW_TARBALL;
     resolvedRef = ref || `local:${file}`;
     console.log(`  using local tarball ${file} ${c.dim("(AW_TARBALL)")}`);
+  } else if (existsSync(bundledPayload)) {
+    file = bundledPayload;
+    // scripts/package-installer stamps the snapshot's ref+sha into the artifact.
+    resolvedRef = pkg.awFramework || `snapshot:v${pkg.version}`;
+    console.log(`  using the bundled framework snapshot ${c.dim(`(${resolvedRef})`)}`);
   } else {
     console.log(`  downloading ${repo} @ ${resolvedRef} …`);
     file = await fetchTarball(resolvedRef);

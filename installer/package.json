@@ -1,7 +1,7 @@
 {
-  "name": "create-agentic-workspace",
+  "name": "@joelling/create-agentic-workspace",
   "version": "0.1.0",
-  "description": "Scaffold an agentic-workspace: role-scoped harnesses for running a CLI coding agent (Claude Code / Codex) across Discovery → Definition → Design → Develop.",
+  "description": "Scaffold an agentic-workspace: role-scoped harnesses for running a CLI coding agent (Claude Code / Codex) across Discovery → Definition → Design → Develop. Clones the (private) framework repo with it kept as an 'upstream' remote — collaborator access required. For the pass-around snapshot installer, see scripts/package-installer in the framework repo.",
   "keywords": [
     "create",
     "scaffold",
