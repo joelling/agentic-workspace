@@ -44,7 +44,10 @@ don't invent" — that guards grounding; this guards the blast radius of acting 
 
 - Operate on one repo at a time with `git -C <path>` or by `cd`-ing into it.
 - **Never** run `git init` anywhere — the root is already the framework repo, harnesses are
-  folders within it, and content repos are *cloned*, never initialised.
+  folders within it, and content repos are *cloned*, never initialised. The one sanctioned
+  initialiser is the installer (`create-agentic-workspace`, degit mode, **root repo only**);
+  even the `/setup` onboarding never inits a content repo — it creates the remote
+  (`gh`/`glab`) and lets `scripts/bootstrap` clone it.
 - Never stage or commit across repo boundaries in a single commit; framework changes commit to
   the root repo, content changes to `product-context` / `product-codebase`.
 - `scripts/doctor` exists to catch nesting accidents and stray `.git` dirs — run it if

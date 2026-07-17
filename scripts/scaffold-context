@@ -1,10 +1,12 @@
 #!/bin/sh
 # scaffold-context — (OPTIONAL) lay the destination taxonomy into the content planes.
 #
-# Creates the empty folder skeleton the role skills write into, dropping a .gitkeep in each leaf.
-# Idempotent; never overwrites an existing file. It writes into product-context/ and
-# product-codebase/ — YOUR content repos — so run it yourself on a fresh fork once they're cloned.
-# No-op for anything that already exists.
+# Creates the empty folder skeleton the role skills write into, dropping a .gitkeep in each leaf,
+# and seeds the starter entry files (product-context/INDEX.md, product-codebase/CLAUDE.md, READMEs)
+# from templates/starter-* where absent — the root CLAUDE.md imports both, so a fresh content plane
+# needs them from day 0. Idempotent; never overwrites an existing file. It writes into
+# product-context/ and product-codebase/ — YOUR content repos — so run it yourself on a fresh
+# workspace once they're cloned. No-op for anything that already exists.
 set -eu
 
 script_dir="$(cd "$(dirname "$0")" && pwd)"
@@ -13,7 +15,15 @@ pc="$root/product-context"
 cb="$root/product-codebase"
 
 made=0
+seeded=0
 keep() { mkdir -p "$1"; [ -e "$1/.gitkeep" ] || { : > "$1/.gitkeep"; made=$((made + 1)); }; }
+# seed <template-rel-path> <dest> — copy a starter file only when the destination is absent.
+seed() {
+  src="$root/templates/$1"
+  dst="$2"
+  [ -f "$src" ] || return 0
+  [ -e "$dst" ] || { cp "$src" "$dst"; seeded=$((seeded + 1)); echo "seeded: ${dst#"$root"/}"; }
+}
 
 if [ -d "$pc" ]; then
   # shared, cross-role folders — an intake buffer Discovery triages, and the
@@ -32,14 +42,19 @@ if [ -d "$pc" ]; then
     keep "$pc/design/$d"
   done
   keep "$pc/design/figma/composition-logs"
+  # starter entry files (never overwrites — safe on a repo that already has content)
+  seed starter-context/INDEX.md "$pc/INDEX.md"
+  seed starter-context/README.md "$pc/README.md"
 else
   echo "scaffold-context: no product-context at $pc (run scripts/bootstrap first)" >&2
 fi
 
 if [ -d "$cb" ]; then
   for d in tokens components code-connect; do keep "$cb/src/design-system/$d"; done
+  seed starter-codebase/CLAUDE.md "$cb/CLAUDE.md"
+  seed starter-codebase/README.md "$cb/README.md"
 else
   echo "scaffold-context: no product-codebase at $cb (run scripts/bootstrap first)" >&2
 fi
 
-echo "scaffold-context: done ($made new .gitkeep markers)"
+echo "scaffold-context: done ($made new .gitkeep markers, $seeded starter files seeded)"
