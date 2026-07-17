@@ -1,0 +1,74 @@
+#!/bin/sh
+# package-installer — build the pass-around snapshot installer (a single .tgz).
+#
+#   scripts/package-installer [ref]     snapshot <ref> (default: HEAD) into
+#                                       dist/create-agentic-workspace-<version>.tgz
+#
+# The artifact bundles the installer bin PLUS a framework snapshot taken with
+# `git archive` — committed content only, so untracked/ignored material (.env,
+# product-context/, product-codebase/, .audit/) can never ride along. The repo
+# stays private; you hand the .tgz to someone and they run:
+#
+#   npx ./create-agentic-workspace-<version>.tgz my-project
+#
+# No GitHub access, no npm account, no network needed on their side (just Node).
+set -eu
+
+script_dir="$(cd "$(dirname "$0")" && pwd)"
+root="$(cd "$script_dir/.." && pwd)"
+ref="${1:-HEAD}"
+
+command -v npm >/dev/null 2>&1 || { echo "package-installer: npm not found (install Node)" >&2; exit 1; }
+git -C "$root" rev-parse --verify --quiet "$ref^{commit}" >/dev/null \
+  || { echo "package-installer: unknown ref '$ref'" >&2; exit 1; }
+
+sha="$(git -C "$root" rev-parse --short "$ref")"
+if [ "$ref" = "HEAD" ]; then
+  label="$(git -C "$root" rev-parse --abbrev-ref HEAD)@$sha"
+else
+  label="$ref@$sha"
+fi
+stamp="$(date +%Y-%m-%d)"
+base_version="$(node -p "require('$root/installer/package.json').version")"
+version="$base_version-snapshot.$sha"
+
+# The snapshot contains committed content only — say so if the tree is dirty.
+if [ "$ref" = "HEAD" ] && [ -n "$(git -C "$root" status --porcelain)" ]; then
+  echo "note: working tree has uncommitted changes — the snapshot contains only COMMITTED content ($label)"
+fi
+
+work="$(mktemp -d "${TMPDIR:-/tmp}/aw-package.XXXXXX")"
+trap 'rm -rf "$work"' EXIT
+mkdir -p "$work/package/bin" "$work/package/payload" "$root/dist"
+
+git -C "$root" archive --prefix framework/ -o "$work/package/payload/framework.tar.gz" "$ref"
+cp "$root/installer/bin/create-agentic-workspace.js" "$work/package/bin/"
+
+# The generated manifest: unscoped name (never published — run from the file),
+# semver-snapshot version, and the exact framework ref the bin reports.
+cat > "$work/package/package.json" <<EOF
+{
+  "name": "create-agentic-workspace",
+  "version": "$version",
+  "description": "Agentic-workspace snapshot installer ($label, $stamp). Run: npx ./create-agentic-workspace-$version.tgz my-project",
+  "license": "MIT",
+  "private": false,
+  "type": "module",
+  "awFramework": "$label ($stamp)",
+  "bin": { "create-agentic-workspace": "bin/create-agentic-workspace.js" },
+  "files": ["bin", "payload"],
+  "engines": { "node": ">=18" }
+}
+EOF
+
+(cd "$work/package" && npm pack --silent --pack-destination "$root/dist" >/dev/null)
+
+artifact="$root/dist/create-agentic-workspace-$version.tgz"
+[ -f "$artifact" ] || { echo "package-installer: npm pack did not produce $artifact" >&2; exit 1; }
+
+size="$(du -h "$artifact" | awk '{print $1}')"
+echo "package-installer: built $artifact ($size, framework $label)"
+echo
+echo "Hand that file to someone; they run:"
+echo "  npx ./create-agentic-workspace-$version.tgz my-project"
+echo "(needs Node 18+; no GitHub or npm account required)"

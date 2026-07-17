@@ -41,3 +41,6 @@ harnesses/*/worktrees/
 
 # Obsidian editor state (personal, volatile — do not track)
 .obsidian/
+
+# packaged snapshot installers (scripts/package-installer)
+/dist/
