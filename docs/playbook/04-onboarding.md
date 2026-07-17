@@ -1,4 +1,4 @@
-<!-- artifact: playbook ch.04 | mode: onboarding | updated: 2026-07-10 | evidence: README.md, scripts/bootstrap, scripts/harness, scripts/doctor, .env.example, workspace.manifest.yaml -->
+<!-- artifact: playbook ch.04 | mode: onboarding | updated: 2026-07-17 | evidence: README.md, installer/bin/create-agentic-workspace.js, harnesses/base/commands/setup.md, scripts/bootstrap, scripts/harness, scripts/doctor, .env.example, workspace.manifest.yaml -->
 
 # 4 · Getting Started (Onboarding)
 
@@ -14,6 +14,39 @@ session, and finally through the failures you are most likely to hit. It expands
 account. **Optional:** [`gh`](https://cli.github.com/) (repo creation), `docker` (to run the GitHub
 MCP server), `shellcheck` (to lint the scripts), and Obsidian + ClawVault (for the human view of
 `product-context`). — [`README.md`](../../README.md):24–27
+
+## The guided path (recommended): installer + `/setup`
+
+Since the installer landed, the fastest way in is one scaffold command and a conversation —
+with two doors, so the framework repo can stay private:
+
+```sh
+# Door 1 — you were handed a snapshot installer file (no GitHub/npm access needed):
+npx ./create-agentic-workspace-<version>.tgz my-project
+
+# Door 2 — you have collaborator access to the framework repo:
+npm create @joelling/agentic-workspace my-project   # clone; framework kept as 'upstream'
+
+cd my-project && claude                              # open your CLI agent at the root
+# then, inside the agent:  /setup
+```
+
+The initializer is deterministic and choice-free — the snapshot artifact
+(built by `scripts/package-installer`, committed content only via `git archive`) scaffolds
+a fresh root repo of your own; the collaborator package clones with your git credentials
+and keeps the `upstream` remote for framework updates. Both record `.framework-version` and
+compose the `discovery` role so `.claude/` and the `/setup` command exist. Everything that
+needs judgment lives in **`/setup`** ([`harnesses/base/commands/setup.md`](../../harnesses/base/commands/setup.md)):
+it detects your environment, asks greenfield-vs-link-vs-look, creates or links the two
+content repos (created remotely via `gh`/`glab`, **cloned** in by `scripts/bootstrap` —
+never `git init`), walks you past `.env` without ever touching token values
+(`scripts/env-check` reports presence only), seeds the starter skeleton
+(`scripts/scaffold-context`), composes your chosen role, and gates on a green
+`scripts/doctor`. It is safely re-runnable — each step checks before acting, so a failed
+run resumes where it stopped.
+
+The manual paths below remain fully supported (the guided path is automation over them) and
+explain the *why* behind each step.
 
 ## The path: just looking vs. real setup
 

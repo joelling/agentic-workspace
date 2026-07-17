@@ -151,7 +151,7 @@ raw number:
 
 Tune the two base primitives so `parent padding + child padding` = the intended horizontal content
 inset and `2 × parent padding` = the intended vertical rhythm. Because they are aliases, retuning one
-primitive re-spaces every screen at once. (Lumo currently: parent gap → `spacing/0`, parent padding →
+primitive re-spaces every screen at once. (Worked example of a tuned set: parent gap → `spacing/0`, parent padding →
 `spacing/10`, child gap → `spacing/14`, child padding → `spacing/14`, grandchild gap → `spacing/8`,
 grandchild padding → `spacing/0`; live values in Figma + code, layout model in `foundation-library/FOUNDATION.md`.)
 

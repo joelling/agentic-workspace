@@ -20,7 +20,15 @@ echo "doctor: checking agentic-workspace at $root"
 if [ -d "$root/.git" ]; then
   ok "root is the agentic-workspace git repo"
 else
-  bad "root is not a git repo (clone agentic-workspace, or run: git init)"
+  bad "root is not a git repo (scaffold with 'npm create agentic-workspace', or clone agentic-workspace)"
+fi
+
+# 1b. Setup hygiene (advisory): credentials file and scaffold provenance.
+if [ ! -f "$root/.env" ]; then
+  note "no .env — run /setup in your agent, or: cp .env.example .env"
+fi
+if [ ! -f "$root/.framework-version" ]; then
+  note "no .framework-version (fine for hand-clones; installer scaffolds record the framework tag here)"
 fi
 
 # 2. Each harness is a FOLDER in this repo, not a nested repo, with canonical

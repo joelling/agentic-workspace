@@ -3,6 +3,10 @@
 # Both adapters (claude .mcp.json, codex config.toml) invoke this wrapper so
 # env mapping lives in one place instead of agent-specific ${VAR} interpolation.
 set -eu
+# Load the workspace .env if present (same pattern as figma-console-mcp) so a
+# token set via /setup works without exporting it in the launching shell.
+root="$(cd "$(dirname "$0")/../.." && pwd)"
+[ -f "$root/.env" ] && { set -a; . "$root/.env"; set +a; }
 exec docker run -i --rm \
   -e GITHUB_PERSONAL_ACCESS_TOKEN="${GITHUB_TOKEN:?set GITHUB_TOKEN in .env}" \
   ghcr.io/github/github-mcp-server

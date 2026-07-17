@@ -1,0 +1,35 @@
+#!/bin/sh
+# env-check — report which workspace credentials are set, WITHOUT printing values.
+#
+# Lets the agent (whose settings deny Read(.env)) verify that credentials exist
+# before wiring MCP servers, while the values themselves never enter a transcript.
+# Exit 0 always — presence is advisory; the MCP wrappers enforce what they require.
+set -eu
+
+script_dir="$(cd "$(dirname "$0")" && pwd)"
+root="$(cd "$script_dir/.." && pwd)"
+
+if [ ! -f "$root/.env" ]; then
+  echo "env-check: no .env file — create one with: cp .env.example .env"
+  exit 0
+fi
+
+# Source in a subshell-safe way; values stay in this process only.
+set -a
+. "$root/.env"
+set +a
+
+report() {
+  name="$1"
+  note="$2"
+  eval "val=\${$name:-}"
+  if [ -n "$val" ]; then
+    echo "  SET    $name  ($note)"
+  else
+    echo "  unset  $name  ($note)"
+  fi
+}
+
+echo "env-check: $root/.env"
+report GITHUB_TOKEN "GitHub MCP — all roles"
+report FIGMA_TOKEN "Figma MCP — design/develop only; optional"

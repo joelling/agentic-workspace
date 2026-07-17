@@ -186,7 +186,7 @@ the screen mode never *creates* library parts; it consumes them and routes gaps 
 Once the screen is composed, **prove the match** — this is the step the old loop lacked entirely:
 
 1. **Render the running screen.** Serve it (dev gallery `/dev`, or the screen's `/s/SCR-xxx` route)
-   and screenshot it at the **frame's own device size** (e.g. 393×852 for the Lumo Slice-0 frames).
+   and screenshot it at the **frame's own device size** (e.g. 393×852 for an iPhone-sized mobile frame).
 2. **Diff against the frame.** Place the running-screen screenshot beside the Figma frame screenshot
    from the read gate. Check all four [construction-parity](#construction-parity--build-it-the-way-design-built-it)
    dimensions: **typography** (family, weight, size), **colour**, **spacing rhythm / the
