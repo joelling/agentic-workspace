@@ -104,6 +104,8 @@ let force = false;
 for (let i = 0; i < args.length; i++) {
   const a = args[i];
   switch (a) {
+    case "--": // npm strips this before flags; tolerate it when invoked directly
+      break;
     case "--help":
     case "-h":
       usage();
@@ -286,7 +288,9 @@ function scaffoldUpstream() {
   }
   run("git", ["remote", "rename", "origin", "upstream"], { cwd: targetDir, stdio: "ignore" });
   const sha = runQuiet("git", ["rev-parse", "--short", "HEAD"], { cwd: targetDir });
-  resolvedRef = ref || (sha.ok ? `main@${sha.stdout}` : "main");
+  const branch = runQuiet("git", ["rev-parse", "--abbrev-ref", "HEAD"], { cwd: targetDir });
+  resolvedRef =
+    ref || (sha.ok ? `${branch.ok ? branch.stdout : "HEAD"}@${sha.stdout}` : "HEAD");
   writeFileSync(join(targetDir, ".framework-version"), `${resolvedRef}\n`);
   // Keep the marker file local-only in clone mode (don't dirty the worktree's status).
   appendFileSync(join(targetDir, ".git", "info", "exclude"), ".framework-version\n");
