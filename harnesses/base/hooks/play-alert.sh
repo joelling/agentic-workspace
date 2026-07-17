@@ -31,6 +31,23 @@
 # hook itself never blocks the turn.
 set -u
 
+# --- PATH hardening (must precede any `command -v`) --------------------------------------
+# Hooks fire with whatever PATH the agent inherited. When the desktop app is launched from
+# Finder/Dock (not a terminal) that PATH is minimal — /usr/bin:/bin — and excludes Homebrew /
+# MacPorts. `command -v ffmpeg` then fails, the macOS output-device pin is silently skipped,
+# and cues fall back to the system-default device (e.g. earphones) instead of the pinned
+# speakers — sounding, from the user's chair, like "the alert stopped working". Prepend the
+# usual local bin dirs so ffmpeg (and paplay/aplay/ffplay) resolve regardless of launch
+# context; afplay lives in /usr/bin and is always reachable. The --route worker re-execs $0,
+# so it runs this too.
+for _bindir in /opt/homebrew/bin /usr/local/bin /opt/local/bin; do
+  case ":$PATH:" in
+    *":$_bindir:"*) ;;
+    *) [ -d "$_bindir" ] && PATH="$_bindir:$PATH" ;;
+  esac
+done
+export PATH
+
 # --- detached worker: resolve a macOS output device by NAME and route this cue to it ---
 # Spawned only by the foreground below via `nohup "$0" --route ...`, so the synchronous ffmpeg
 # device listing runs OFF the hook's critical path and is resolved FRESH every time.
@@ -46,8 +63,11 @@ if [ "${1:-}" = "--route" ]; then
   afplay_v=""
   paplay_v=""
   if [ -n "$vol_pct" ]; then
-    volflag="-vol $((vol_pct * 256 / 100))"
     afplay_v="$(awk -v p="$vol_pct" 'BEGIN{printf "%.4f", p/100}' 2>/dev/null)"
+    # ffmpeg 7.x+ removed the -vol option (it errors out: "Unrecognized option 'vol'"), which
+    # silently broke every routed cue that had a volume set. The `volume` audio filter is a core
+    # filter present on all ffmpeg versions, so -af volume=<0..1> is the portable replacement.
+    volflag="-af volume=$afplay_v"
     paplay_v="$((vol_pct * 65536 / 100))"
   fi
 
