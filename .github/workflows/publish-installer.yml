@@ -1,0 +1,56 @@
+# Publish the npm initializer on every framework release tag (vX.Y.Z).
+#
+# The installer's semver IS the framework tag it scaffolds: this workflow stamps the tag's
+# version into both packages, publishes create-agentic-workspace (degit mode), then the
+# @joelling/create-agentic-workspace wrapper (upstream mode, depends on the former at the
+# same version). Requires the NPM_TOKEN repository secret (npm automation token).
+name: publish-installer
+
+on:
+  push:
+    tags:
+      - "v*.*.*"
+
+permissions:
+  contents: read
+  id-token: write # npm --provenance
+
+jobs:
+  publish:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          registry-url: https://registry.npmjs.org
+
+      - name: Stamp the tag version into both packages
+        run: |
+          VERSION="${GITHUB_REF_NAME#v}"
+          echo "publishing v$VERSION"
+          npm --prefix installer pkg set version="$VERSION"
+          npm --prefix installer/scoped pkg set version="$VERSION"
+          npm --prefix installer/scoped pkg set dependencies.create-agentic-workspace="$VERSION"
+
+      - name: Smoke-test the initializer against this tag's tree (no network)
+        run: |
+          git archive --prefix aw-smoke/ -o /tmp/aw-smoke.tar.gz "$GITHUB_REF_NAME"
+          AW_TARBALL=/tmp/aw-smoke.tar.gz node installer/bin/create-agentic-workspace.js /tmp/aw-smoke-target
+          test -f /tmp/aw-smoke-target/.framework-version
+          test -e /tmp/aw-smoke-target/.claude/commands/setup.md
+          test ! -e /tmp/aw-smoke-target/installer
+          /tmp/aw-smoke-target/scripts/doctor
+
+      - name: Publish create-agentic-workspace
+        run: npm publish --provenance --access public
+        working-directory: installer
+        env:
+          NODE_AUTH_TOKEN: ${{ secrets.NPM_TOKEN }}
+
+      - name: Publish @joelling/create-agentic-workspace
+        run: npm publish --provenance --access public
+        working-directory: installer/scoped
+        env:
+          NODE_AUTH_TOKEN: ${{ secrets.NPM_TOKEN }}

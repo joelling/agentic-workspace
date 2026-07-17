@@ -1,0 +1,24 @@
+{
+  "name": "@joelling/create-agentic-workspace",
+  "version": "0.1.0",
+  "description": "Scaffold an agentic-workspace linked to upstream (clone mode) — maintainer/upgrade flavour of create-agentic-workspace.",
+  "license": "MIT",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/joelling/agentic-workspace.git",
+    "directory": "installer/scoped"
+  },
+  "type": "module",
+  "bin": {
+    "create-agentic-workspace": "bin/create-agentic-workspace.js"
+  },
+  "files": [
+    "bin"
+  ],
+  "engines": {
+    "node": ">=18"
+  },
+  "dependencies": {
+    "create-agentic-workspace": "0.1.0"
+  }
+}
