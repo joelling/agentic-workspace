@@ -64,7 +64,7 @@ jobs:
           **Pass-around installer attached** — hand the `.tgz` to someone and they run:
 
           ```sh
-          npx ./create-agentic-workspace-<version>.tgz my-project
+          npx -y file:./create-agentic-workspace-<version>.tgz my-project
           ```
 
           (Node 18+ only; no GitHub or npm access needed.) Collaborators with repo access

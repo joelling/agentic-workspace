@@ -22,7 +22,7 @@ with two doors, so the framework repo can stay private:
 
 ```sh
 # Door 1 — you were handed a snapshot installer file (no GitHub/npm access needed):
-npx ./create-agentic-workspace-<version>.tgz my-project
+npx -y file:./create-agentic-workspace-<version>.tgz my-project
 
 # Door 2 — you have collaborator access to the framework repo:
 npm create @joelling/agentic-workspace my-project   # clone; framework kept as 'upstream'

@@ -80,13 +80,14 @@ cd ~/Documents
 ```
 
 Then create the workspace from the installer file (replace `my-project` with any name you
-like, and match the file name you were given):
+like — no spaces — and match the file name you were given). The `file:` prefix and the
+quotes matter; copy the shape exactly:
 
 ```sh
-npx ~/Downloads/create-agentic-workspace-0.1.0.tgz my-project
+npx -y "file:$HOME/Downloads/create-agentic-workspace-0.1.0.tgz" my-project
 ```
 
-The first time, `npx` may ask `Ok to proceed? (y)` — press `y`. Then you should see:
+You should see:
 
 ```
   mode:   bundled snapshot → fresh repo (no upstream)
@@ -143,6 +144,9 @@ doctor: OK — all invariants hold
 ### If something goes wrong
 
 - **`npm: command not found`** → step 1's Node install didn't happen; run `brew install node`.
+- **`Permission denied` naming the `.tgz` file** → the `file:` prefix was dropped from the
+  step-2 command (older npm versions then try to run the file directly). Re-copy the
+  command exactly, `file:` included.
 - **macOS pops a permissions window** (folder access, developer tools) → approve it and
   re-run the command; that's the OS, not an error.
 - **`/setup` says a tool is missing** → it names the exact install command; run it, then
