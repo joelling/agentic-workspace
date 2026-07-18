@@ -118,6 +118,10 @@ if [ -f "$root/.harness" ]; then
     link="${link_pair%% *}"
     expect="${link_pair#* }"
     if [ -L "$root/$link" ]; then
+      if [ ! -e "$root/$link" ]; then
+        bad "$link is a BROKEN symlink — workspace moved after composition? Run: scripts/harness use $active"
+        continue
+      fi
       target="$(readlink "$root/$link")"
       case "$target" in
         *"$expect") ok "$link resolves to $expect" ;;
