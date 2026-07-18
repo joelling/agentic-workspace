@@ -61,6 +61,19 @@ read_harness() {
   fi
 }
 
+# handoff_nudge <role> — print a one-line reminder of open handoffs addressed to <role> when the
+# handoff CLI is present. Read-only; never fails the caller (composition must not break on it).
+handoff_nudge() {
+  hn_role="$1"
+  [ -x "$root/scripts/handoff" ] || return 0
+  hn_counts="$("$root/scripts/handoff" list --to "$hn_role" --count 2>/dev/null)" || return 0
+  hn_open="${hn_counts%% *}"
+  hn_ready="${hn_counts##* }"
+  case "$hn_open" in ''|*[!0-9]*) return 0 ;; esac   # empty or non-numeric -> silent
+  [ "$hn_open" -gt 0 ] 2>/dev/null || return 0
+  echo "harness: $hn_open handoff(s) addressed to $hn_role ($hn_ready ready) — run: scripts/handoff list"
+}
+
 # rel_link <target> <link> — create <link> pointing at <target> with a RELATIVE
 # path (both must live under $root), so a workspace survives being moved or
 # renamed after composition. Absolute links die on the first Finder drag.
@@ -252,6 +265,7 @@ cmd_use() {
   compose_codex "$role"
   printf '%s %s\n' "$role" "$agent" > "$root/.harness"
   echo "harness: activated '$role' (agent: $agent)"
+  handoff_nudge "$role"
 }
 
 cmd_agent() {
@@ -282,6 +296,7 @@ cmd_status() {
   if [ -n "$active_role" ]; then
     echo "active role: $active_role"
     echo "active agent: $active_agent"
+    handoff_nudge "$active_role"
   else
     echo "active role: (none — run: harness use <role>)"
   fi

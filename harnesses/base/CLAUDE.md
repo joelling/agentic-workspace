@@ -40,6 +40,11 @@ always **paired with a recommendation**, never a bare question. When a decision 
 edge or consequence, **name it** rather than silently implementing. (Extends "flag the gap,
 don't invent" — that guards grounding; this guards the blast radius of acting on it.)
 
+When the flagged work belongs to **another role's write-scope**, don't just mention it and don't
+switch roles mid-task: **file a durable handoff** (`/handoff`, or `scripts/handoff file`) so it
+can't be forgotten, then continue the current thread. The owning role picks it up on its next
+`scripts/harness use`. (See the `handoff` cross-cutting mode below.)
+
 ## Repo isolation (the most dangerous mistake)
 
 - Operate on one repo at a time with `git -C <path>` or by `cd`-ing into it.
@@ -111,10 +116,10 @@ env vars are durable defaults that a `/audio` flag overrides.
 
 ## Cross-cutting modes (carried into every role)
 
-Three ported modes ride above the role split; their skills live canonically in
-`harnesses/base/skills/` and are composed into the workspace root together with the active
-role's skills by `scripts/harness use` (the same way the audit hook is carried), so they are
-available whichever role — and whichever agent — is active:
+Several ported modes ride above the role split; their skills live canonically in
+`harnesses/base/skills/` (handoff's surface is instead a command + CLI) and are composed into the
+workspace root together with the active role's skills by `scripts/harness use` (the same way the
+audit hook is carried), so they are available whichever role — and whichever agent — is active:
 
 - **design-lint** — cross-role health check over the product context (orphans, staleness,
   traceability gaps, principle drift). **Advisory**: it reports by severity and never auto-fixes.
@@ -126,6 +131,10 @@ available whichever role — and whichever agent — is active:
   `harnesses/base/GRAPH-SCHEMA.md`) rather than a parallel wiki.
 - **workflow-update** — edits a role's `process/` chapter and propagates the change to that
   role's `skills/` and role `CLAUDE.md`. Control-plane maintenance.
+- **handoff** — durable **any-role → any-role** queue for work a session finds but does not own.
+  File it (`/handoff`, or `scripts/handoff file`) instead of switching roles mid-task; the owning
+  role sees it on its next `harness use`. Command-backed (surface is a command + CLI, not a skill);
+  writes only the active role's own content-repo `handoffs/`. SSOT: `harnesses/base/process/01-handoff.md`.
 
 ## Design non-negotiables (inherited by every role)
 

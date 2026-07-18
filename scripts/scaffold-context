@@ -30,6 +30,8 @@ if [ -d "$pc" ]; then
   # ADR home decisions are recorded into (proposed by any role, shared-write).
   keep "$pc/inbox"
   keep "$pc/decisions"
+  # cross-role handoff queue (the context-plane half; the code plane gets its own below)
+  keep "$pc/handoffs"
   # research (Discovery)
   keep "$pc/research/studies"
   keep "$pc/research/user-models/personas"
@@ -51,6 +53,7 @@ fi
 
 if [ -d "$cb" ]; then
   for d in tokens components code-connect; do keep "$cb/src/design-system/$d"; done
+  keep "$cb/handoffs"   # cross-role handoff queue (the code-plane half)
   seed starter-codebase/CLAUDE.md "$cb/CLAUDE.md"
   seed starter-codebase/README.md "$cb/README.md"
 else
