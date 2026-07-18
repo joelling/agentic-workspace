@@ -1,14 +1,16 @@
 # Release the installer on every framework tag (vX.Y.Z) — private-repo friendly.
 #
-# Two artifacts from one bin:
+# Three delivery doors from one bin, the repo stays private:
 #   1. @joelling/create-agentic-workspace → published to npm (public package, no framework
 #      inside): collaborators run `npm create @joelling/agentic-workspace`, which git-clones
 #      the private repo with THEIR credentials and keeps it as the `upstream` remote.
 #   2. The pass-around snapshot (dist/create-agentic-workspace-<v>.tgz, framework bundled
 #      via scripts/package-installer) → attached to the GitHub Release for hand-delivery;
 #      recipients need no GitHub or npm access at all.
+#   3. Hosted URL (Vercel) → the same snapshot served as latest.tgz at a stable public URL,
+#      so anyone can `npx -y https://…/latest.tgz my-project`. Runs only if VERCEL_TOKEN is set.
 #
-# Requires the NPM_TOKEN repository secret (npm automation token).
+# Secrets: NPM_TOKEN (door 1). VERCEL_TOKEN + VERCEL_ORG_ID + VERCEL_PROJECT_ID (door 3, optional).
 name: publish-installer
 
 on:
@@ -18,6 +20,11 @@ on:
 
 permissions:
   contents: write # gh release create + asset upload
+
+env:
+  VERCEL_TOKEN: ${{ secrets.VERCEL_TOKEN }}
+  VERCEL_ORG_ID: ${{ secrets.VERCEL_ORG_ID }}
+  VERCEL_PROJECT_ID: ${{ secrets.VERCEL_PROJECT_ID }}
 
 jobs:
   publish:
@@ -54,6 +61,10 @@ jobs:
         working-directory: installer
         env:
           NODE_AUTH_TOKEN: ${{ secrets.NPM_TOKEN }}
+
+      - name: Deploy the snapshot to a hosted URL (Vercel) — if configured
+        if: env.VERCEL_TOKEN != ''
+        run: scripts/deploy-hosting --ref "$GITHUB_REF_NAME"
 
       - name: Attach the snapshot installer to the GitHub Release
         run: |

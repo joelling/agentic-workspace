@@ -1,0 +1,77 @@
+#!/bin/sh
+# deploy-hosting — publish the pass-around snapshot installer to a static host
+# (Vercel) so people install from a stable public URL instead of a handed-over file:
+#
+#   npx -y https://<your-project>.vercel.app/latest.tgz my-project
+#
+# The framework repo stays PRIVATE — only this self-contained snapshot (built by
+# scripts/package-installer, committed content only) is served. Assembles a tiny
+# static site: latest.tgz (always newest) + a versioned copy + a landing page.
+#
+#   scripts/deploy-hosting              build + assemble + deploy to Vercel prod
+#   scripts/deploy-hosting --assemble   build + assemble only (prints the dir, no deploy)
+#   scripts/deploy-hosting --ref v0.1.0 snapshot a tag instead of HEAD
+#
+# Deploy needs the Vercel CLI (fetched via npx) and VERCEL_TOKEN in the env, plus
+# VERCEL_ORG_ID + VERCEL_PROJECT_ID to target your project. Missing token -> it
+# assembles the site and tells you how to finish, exit 0 (CI-safe, never blocks).
+set -eu
+
+script_dir="$(cd "$(dirname "$0")" && pwd)"
+root="$(cd "$script_dir/.." && pwd)"
+
+ref="HEAD"
+assemble_only=0
+while [ "$#" -gt 0 ]; do
+  case "$1" in
+    --assemble) assemble_only=1 ;;
+    --ref) ref="${2:?--ref needs a value}"; shift ;;
+    *) echo "usage: deploy-hosting [--assemble] [--ref <ref>]" >&2; exit 2 ;;
+  esac
+  shift
+done
+
+# 1. Build the snapshot (reuses the packager; committed content only).
+"$root/scripts/package-installer" "$ref" >/dev/null
+tgz="$(ls -t "$root"/dist/create-agentic-workspace-*.tgz | head -1)"
+[ -f "$tgz" ] || { echo "deploy-hosting: no snapshot built" >&2; exit 1; }
+version="$(basename "$tgz" | sed 's/^create-agentic-workspace-//; s/\.tgz$//')"
+
+# 2. Assemble the static site.
+site="$root/dist/site"
+rm -rf "$site"; mkdir -p "$site"
+cp "$tgz" "$site/"
+cp "$tgz" "$site/latest.tgz"
+cp "$root/hosting/vercel.json" "$site/vercel.json"
+
+# The stable URL is only known after the first deploy; the landing page shows a
+# relative-safe command that always resolves against wherever the site is served.
+url_placeholder="https://<your-project>.vercel.app/latest.tgz"
+sed -e "s|__URL__|$url_placeholder|g" \
+    -e "s|__VERSION__|$version|g" \
+    -e "s|__GUIDE__|https://github.com/joelling/agentic-workspace/blob/main/docs/INSTALL.md|g" \
+    "$root/hosting/index.html" > "$site/index.html"
+
+echo "deploy-hosting: assembled $site (version $version)"
+
+if [ "$assemble_only" -eq 1 ]; then
+  echo "  → static site ready; deploy it with:  npx vercel deploy '$site' --prod"
+  exit 0
+fi
+
+# 3. Deploy to Vercel (only if configured).
+if [ -z "${VERCEL_TOKEN:-}" ]; then
+  cat <<EOF
+deploy-hosting: VERCEL_TOKEN not set — assembled the site but did not deploy.
+  To deploy from here:
+    export VERCEL_TOKEN=…            # https://vercel.com/account/tokens
+    npx vercel deploy '$site' --prod --yes --token="\$VERCEL_TOKEN"
+  (One-time: run 'npx vercel link' in $site, or set VERCEL_ORG_ID + VERCEL_PROJECT_ID.)
+EOF
+  exit 0
+fi
+
+echo "deploy-hosting: deploying to Vercel (production) …"
+deploy_url="$(npx --yes vercel deploy "$site" --prod --yes --token="$VERCEL_TOKEN" 2>&1 | tail -1)"
+echo "deploy-hosting: deployed → $deploy_url"
+echo "  install command:  npx -y ${deploy_url%/}/latest.tgz my-project"
