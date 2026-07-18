@@ -1,0 +1,377 @@
+#!/usr/bin/env python3
+"""
+handoff — the cross-role finding queue CLI.
+
+Durable, any-role -> any-role tickets for work a session finds but does not own. Records are
+append-only markdown under each content repo's handoffs/; status is DERIVED by pairing file<->close
+events at read time (never a mutated field), mirroring the codebase's balance-as-Sigma-ledger
+pattern. The load-bearing invariant: **every actor writes only its own repo** — a ticket lives in
+the FILER's repo tagged `to: <owner>`, and `list` reads BOTH repos to surface it.
+
+`handoff` is the sole writer. Because it is a shell invocation (Bash), it writes past the per-role
+Write-tool scope globs (scope-guard gates file-mutating tools, not bash) — the only way any role may
+write a repo-root handoffs/ dir without widening its scope.
+
+SSOT: harnesses/base/process/01-handoff.md
+
+Usage:
+  scripts/handoff file  --what "<one line>" [--ref IDs] [--why ...] [--needs ...] \
+                        [--to ROLE] [--blocked-by IDs] [--no-commit]
+  scripts/handoff list  [--to ROLE] [--from ROLE] [--all] [--ready] [--count]
+  scripts/handoff claim <id> [--no-commit]
+  scripts/handoff close <id> [--resolved-by REF] [--no-commit]
+  scripts/handoff route --ref IDs
+"""
+import argparse
+import datetime
+import os
+import random
+import re
+import string
+import subprocess
+import sys
+
+ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+CONTEXT = os.path.join(ROOT, "product-context")
+CODEBASE = os.path.join(ROOT, "product-codebase")
+REPOS = (CONTEXT, CODEBASE)
+
+ROLES = ("discovery", "definition", "design", "develop")
+
+# prefix -> owning role. Static map keyed off harnesses/base/GRAPH-SCHEMA.md's node-kind table,
+# joined with product-context/INDEX.md + the role `scopes`. NOT derived by parsing the corpus
+# (only graph-compile parses corpus structure). Keep in sync with GRAPH-SCHEMA when kinds change.
+PREFIX_ROLE = {
+    "PER": "discovery", "STU": "discovery",
+    "DS": "definition", "BR": "definition", "EXC": "definition", "INT": "definition",
+    "DF": "definition", "NOTIF": "definition", "FLD": "definition",
+    "SCR": "definition",          # shared-write with design; default definition (flagged below)
+    "SPEC": "design", "RF": "design", "GP": "design", "PA": "design",
+    "ADR": "human",               # decisions/ is denied to every role -> propose-to-human sink
+}
+SHARED_NOTE = {"SCR": "SCR is shared-write (definition+design); defaulted to definition"}
+
+
+def role_repo(role):
+    """The content repo a role owns (and the only one the CLI writes when that role is active)."""
+    return CODEBASE if role == "develop" else CONTEXT
+
+
+def active_role():
+    """The active role from the workspace .harness file (first field), or None."""
+    path = os.path.join(ROOT, ".harness")
+    if os.path.isfile(path):
+        with open(path, encoding="utf-8") as fh:
+            fields = fh.readline().split()
+        if fields and fields[0] in ROLES:
+            return fields[0]
+    return None
+
+
+def split_ids(value):
+    """Parse a comma/space separated id string into a clean list."""
+    if not value:
+        return []
+    return [tok for tok in re.split(r"[,\s]+", value.strip()) if tok]
+
+
+def route(refs):
+    """Return (role, note) for the first recognised ref prefix; else Develop (code plane)."""
+    for ref in refs:
+        prefix = ref.split("-", 1)[0].upper()
+        if prefix in PREFIX_ROLE:
+            role = PREFIX_ROLE[prefix]
+            if prefix in SHARED_NOTE:
+                return role, SHARED_NOTE[prefix]
+            if role == "human":
+                return role, "decisions/ is denied to every role — propose to a human, not a role ticket"
+            return role, ""
+    if refs:
+        return "develop", "unrecognised ref prefix — defaulted to develop (code plane)"
+    return "develop", "no ref — defaulted to develop (code plane)"
+
+
+def new_id():
+    now = datetime.datetime.now()
+    tail = "".join(random.choices(string.ascii_lowercase + string.digits, k=3))
+    return "HANDOFF-%s-%s" % (now.strftime("%Y%m%d-%H%M%S"), tail)
+
+
+def today():
+    return datetime.date.today().isoformat()
+
+
+FM_RE = re.compile(r"^---\n(.*?)\n---\n", re.S)
+
+
+def parse_record(path):
+    """Return the frontmatter dict of a record file (minimal `key: value` parser)."""
+    with open(path, encoding="utf-8") as fh:
+        text = fh.read()
+    match = FM_RE.match(text)
+    fm = {}
+    if match:
+        for line in match.group(1).splitlines():
+            if ":" in line:
+                key, _, val = line.partition(":")
+                fm[key.strip()] = val.strip()
+    return fm
+
+
+def all_events():
+    """Every record across BOTH repos' handoffs/ dirs, tagged with its repo."""
+    events = []
+    for repo in REPOS:
+        directory = os.path.join(repo, "handoffs")
+        if not os.path.isdir(directory):
+            continue
+        for name in sorted(os.listdir(directory)):
+            if not name.endswith(".md"):
+                continue
+            fm = parse_record(os.path.join(directory, name))
+            if fm.get("handoff"):
+                fm["_repo"] = repo
+                events.append(fm)
+    return events
+
+
+def tickets():
+    """Fold append-only events into a dict of derived tickets keyed by handoff id."""
+    by_id = {}
+    for ev in all_events():
+        hid = ev["handoff"]
+        ticket = by_id.setdefault(hid, {"id": hid, "status": "open", "blocked_by": []})
+        event = ev.get("event", "file")
+        if event == "file":
+            ticket.update({
+                "from": ev.get("from", ""),
+                "to": ev.get("to", ""),
+                "ref": ev.get("ref", ""),
+                "what": ev.get("what", ""),
+                "blocked_by": [b.strip("[] ") for b in split_ids(ev.get("blocked_by", "")) if b.strip("[] ")],
+                "repo": ev["_repo"],
+            })
+        elif event == "claim":
+            if ticket["status"] == "open":
+                ticket["status"] = "claimed"
+        elif event == "close":
+            ticket["status"] = "done"
+            ticket["resolved_by"] = ev.get("resolved_by", "")
+    return by_id
+
+
+def is_ready(ticket, all_tickets):
+    """Ready = every blocked_by dependency is resolved (done). Unknown deps block (conservative)."""
+    for dep in ticket.get("blocked_by", []):
+        dt = all_tickets.get(dep)
+        if dt is None or dt.get("status") != "done":
+            return False
+    return True
+
+
+def git_commit(repo, relpath, message):
+    """Commit a single record file to its own repo. Never raises — warns and continues."""
+    try:
+        subprocess.run(["git", "-C", repo, "add", relpath], check=True, capture_output=True)
+        subprocess.run(["git", "-C", repo, "commit", "-m", message], check=True, capture_output=True)
+    except (subprocess.CalledProcessError, FileNotFoundError) as exc:
+        detail = getattr(exc, "stderr", b"")
+        detail = detail.decode().strip() if isinstance(detail, bytes) else str(exc)
+        sys.stderr.write("handoff: git commit skipped (%s)\n" % (detail or exc))
+
+
+def write_record(repo, filename, frontmatter, body, commit_msg, no_commit):
+    """Write one record into <repo>/handoffs/ and (optionally) commit just that file."""
+    directory = os.path.join(repo, "handoffs")
+    os.makedirs(directory, exist_ok=True)
+    path = os.path.join(directory, filename)
+    lines = ["---"]
+    for key, val in frontmatter:
+        lines.append("%s: %s" % (key, val))
+    lines.append("---")
+    lines.append("<!-- artifact: %s | mode: handoff | updated: %s -->" % (frontmatter[0][1], today()))
+    lines.append("")
+    lines.append(body.rstrip())
+    lines.append("")
+    with open(path, "w", encoding="utf-8") as fh:
+        fh.write("\n".join(lines))
+    if not no_commit:
+        git_commit(repo, os.path.join("handoffs", filename), commit_msg)
+    return path
+
+
+# --------------------------------------------------------------------------- commands
+
+def cmd_file(args):
+    role = active_role()
+    if role is None:
+        sys.stderr.write("handoff: no active role (.harness) — run: scripts/harness use <role>\n")
+        return 1
+    refs = split_ids(args.ref)
+    if args.to:
+        to, note = args.to, "explicit --to"
+        if args.to not in ROLES and args.to != "human":
+            sys.stderr.write("handoff: --to must be one of %s or 'human'\n" % ", ".join(ROLES))
+            return 2
+    else:
+        to, note = route(refs)
+    hid = new_id()
+    blocked = [b for b in split_ids(args.blocked_by)]
+    fm = [
+        ("handoff", hid),
+        ("event", "file"),
+        ("from", role),
+        ("to", to),
+        ("ref", ", ".join(refs)),
+        ("blocked_by", "[%s]" % ", ".join(blocked)),
+        ("what", args.what),
+    ]
+    body_lines = [
+        "**Why:** %s" % (args.why or "—"),
+        "**Needs (downstream):** %s" % (args.needs or "—"),
+    ]
+    if refs:
+        body_lines.append("")
+        body_lines.append("Refs: " + " ".join("[[%s]]" % r for r in refs))
+    repo = role_repo(role)  # the FILER's own repo — never the owner's
+    write_record(repo, "%s.md" % hid, fm, "\n".join(body_lines),
+                 "chore(handoff): file %s -> %s" % (hid, to), args.no_commit)
+    where = os.path.relpath(repo, ROOT)
+    print("handoff: filed %s  to:%s  (in %s/handoffs/)" % (hid, to, where))
+    if note:
+        print("  routing: %s" % note)
+    return 0
+
+
+def _event_record(args, event, extra_fm=None, body="", msg_suffix=""):
+    role = active_role()
+    if role is None:
+        sys.stderr.write("handoff: no active role (.harness) — run: scripts/harness use <role>\n")
+        return 1
+    hid = args.id
+    if hid not in tickets():
+        sys.stderr.write("handoff: unknown ticket '%s' (scripts/handoff list --all)\n" % hid)
+        return 1
+    fm = [("handoff", hid), ("event", event), ("from", role)]
+    if extra_fm:
+        fm.extend(extra_fm)
+    repo = role_repo(role)  # the actor's own repo
+    write_record(repo, "%s.%s.md" % (hid, event), fm, body,
+                 "chore(handoff): %s %s%s" % (event, hid, msg_suffix), args.no_commit)
+    print("handoff: %s %s (recorded in %s/handoffs/)" % (event, hid, os.path.relpath(repo, ROOT)))
+    return 0
+
+
+def cmd_claim(args):
+    return _event_record(args, "claim", body="Claimed by %s." % (active_role() or "?"))
+
+
+def cmd_close(args):
+    resolved = args.resolved_by or ""
+    return _event_record(
+        args, "close",
+        extra_fm=[("resolved_by", resolved)],
+        body="Closed by %s. Resolved by: %s." % (active_role() or "?", resolved or "—"),
+        msg_suffix=(" (resolved by %s)" % resolved) if resolved else "",
+    )
+
+
+def cmd_route(args):
+    refs = split_ids(args.ref)
+    if not refs:
+        sys.stderr.write("handoff: route needs --ref <IDs>\n")
+        return 2
+    role, note = route(refs)
+    print("handoff: %s -> %s%s" % (", ".join(refs), role, ("  (%s)" % note) if note else ""))
+    return 0
+
+
+def cmd_list(args):
+    role = active_role()
+    everything = tickets()
+    rows = list(everything.values())
+
+    if not args.all:
+        rows = [t for t in rows if t.get("status") != "done"]
+    if args.to:
+        rows = [t for t in rows if t.get("to") == args.to]
+    elif args.from_role:
+        rows = [t for t in rows if t.get("from") == args.from_role]
+    elif not args.all and role:
+        rows = [t for t in rows if t.get("to") == role]
+
+    for t in rows:
+        t["_ready"] = is_ready(t, everything)
+    if args.ready:
+        rows = [t for t in rows if t["_ready"]]
+
+    if args.count:
+        open_rows = [t for t in rows if t.get("status") != "done"]
+        ready_ct = sum(1 for t in open_rows if t["_ready"])
+        print("%d %d" % (len(open_rows), ready_ct))
+        return 0
+
+    if not rows:
+        scope = args.to or args.from_role or (role if not args.all else None)
+        print("handoff: no tickets" + (" for %s" % scope if scope else ""))
+        return 0
+
+    rows.sort(key=lambda t: (not t["_ready"], t["id"]))
+    for t in rows:
+        flag = "ready" if t["_ready"] else "BLOCKED"
+        line = "[%s/%s] %s  to:%s" % (t.get("status", "open"), flag, t["id"], t.get("to", "?"))
+        if t.get("ref"):
+            line += "  ref:%s" % t["ref"]
+        line += "  — %s" % t.get("what", "")
+        if not t["_ready"]:
+            line += "  (blocked by: %s)" % ", ".join(t.get("blocked_by", []))
+        print(line)
+    return 0
+
+
+def build_parser():
+    p = argparse.ArgumentParser(prog="handoff", description="Cross-role finding queue.")
+    sub = p.add_subparsers(dest="cmd", required=True)
+
+    f = sub.add_parser("file", help="file a new handoff")
+    f.add_argument("--what", required=True, help="one-line finding")
+    f.add_argument("--ref", default="", help="artefact id(s), comma/space separated")
+    f.add_argument("--why", default="", help="the consequence / why it matters")
+    f.add_argument("--needs", default="", help="what the fix unblocks downstream")
+    f.add_argument("--to", default="", help="override the auto-routed owning role")
+    f.add_argument("--blocked-by", dest="blocked_by", default="", help="handoff id(s) this waits on")
+    f.add_argument("--no-commit", dest="no_commit", action="store_true")
+    f.set_defaults(func=cmd_file)
+
+    l = sub.add_parser("list", help="list handoffs (reads both repos)")
+    l.add_argument("--to", default="", help="filter by owning role")
+    l.add_argument("--from", dest="from_role", default="", help="filter by filer role")
+    l.add_argument("--all", action="store_true", help="include done and every role")
+    l.add_argument("--ready", action="store_true", help="only unblocked tickets")
+    l.add_argument("--count", action="store_true", help="print '<open> <ready>' only")
+    l.set_defaults(func=cmd_list)
+
+    c = sub.add_parser("claim", help="mark a handoff in progress")
+    c.add_argument("id")
+    c.add_argument("--no-commit", dest="no_commit", action="store_true")
+    c.set_defaults(func=cmd_claim)
+
+    cl = sub.add_parser("close", help="resolve a handoff")
+    cl.add_argument("id")
+    cl.add_argument("--resolved-by", dest="resolved_by", default="", help="the fix (spec id / commit)")
+    cl.add_argument("--no-commit", dest="no_commit", action="store_true")
+    cl.set_defaults(func=cmd_close)
+
+    r = sub.add_parser("route", help="dry-run: show which role a ref resolves to")
+    r.add_argument("--ref", default="", help="artefact id(s)")
+    r.set_defaults(func=cmd_route)
+    return p
+
+
+def main(argv):
+    args = build_parser().parse_args(argv)
+    return args.func(args)
+
+
+if __name__ == "__main__":
+    sys.exit(main(sys.argv[1:]))

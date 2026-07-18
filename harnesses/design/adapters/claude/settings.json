@@ -16,6 +16,7 @@
       "Bash(git branch:*)",
       "Bash(git -C:*)",
       "Bash(gh:*)",
+      "Bash(scripts/handoff:*)",
       "Write(product-context/specs/**)",
       "Edit(product-context/specs/**)",
       "Write(product-context/design/**)",

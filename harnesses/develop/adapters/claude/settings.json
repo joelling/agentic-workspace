@@ -16,6 +16,7 @@
       "Bash(git branch:*)",
       "Bash(git -C:*)",
       "Bash(gh:*)",
+      "Bash(scripts/handoff:*)",
       "Bash(npm:*)",
 "mcp__figma-console__figma_get_status",
 "mcp__figma-console__figma_take_screenshot",
