@@ -175,7 +175,7 @@ pick a door — all three keep the repo private:
 | Door | How they install | Setup |
 |---|---|---|
 | **Hand off the file** | `npx -y "file:./create-agentic-workspace-<v>.tgz" my-project` | none — send the `.tgz` any way you like |
-| **Hosted URL** | `npx -y https://<host>/latest.tgz my-project` | `scripts/deploy-hosting` (Vercel) — see below |
+| **Hosted URL** | `npx -y https://agentic-workspace-one.vercel.app/latest.tgz my-project` | `scripts/deploy-hosting` (Vercel) — see below |
 | **Collaborator (npm)** | `npm create @joelling/agentic-workspace my-project` | give them repo read access; they clone with their own git creds |
 
 **Hosted URL (nicest for handing out):** serve the snapshot at a stable public link so people

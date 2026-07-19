@@ -44,13 +44,9 @@ cp "$tgz" "$site/"
 cp "$tgz" "$site/latest.tgz"
 cp "$root/hosting/vercel.json" "$site/vercel.json"
 
-# The stable URL is only known after the first deploy; the landing page shows a
-# relative-safe command that always resolves against wherever the site is served.
-url_placeholder="https://<your-project>.vercel.app/latest.tgz"
-sed -e "s|__URL__|$url_placeholder|g" \
-    -e "s|__VERSION__|$version|g" \
-    -e "s|__GUIDE__|https://github.com/joelling/agentic-workspace/blob/main/docs/INSTALL.md|g" \
-    "$root/hosting/index.html" > "$site/index.html"
+# The landing page self-references its own live URL in JS (location.origin), so only
+# the version is stamped in — no host to substitute.
+sed -e "s|__VERSION__|$version|g" "$root/hosting/index.html" > "$site/index.html"
 
 echo "deploy-hosting: assembled $site (version $version)"
 

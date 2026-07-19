@@ -3,7 +3,7 @@
 A plain-English guide to go from nothing to a working workspace. Every command is
 copy-paste, and every step tells you what you should see. No terminal experience needed.
 
-> **Before you share this:** replace `https://YOUR-HOST/latest.tgz` below with your real
+> **Before you share this:** replace `https://agentic-workspace-one.vercel.app/latest.tgz` below with your real
 > hosted URL (see [Share the framework](../README.md#share-the-framework-maintainers)), or
 > tell the person which `.tgz` file to use (the **file** variant is noted at each step).
 
@@ -41,7 +41,7 @@ Then run the installer. Pick the line that matches how you were given it:
 **A — you were given a link (most common):**
 
 ```sh
-npx -y https://YOUR-HOST/latest.tgz my-project
+npx -y https://agentic-workspace-one.vercel.app/latest.tgz my-project
 ```
 
 **B — you were given a file** (e.g. `create-agentic-workspace-0.1.0.tgz` in Downloads):
