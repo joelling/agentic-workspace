@@ -55,19 +55,24 @@ if [ "$assemble_only" -eq 1 ]; then
   exit 0
 fi
 
-# 3. Deploy to Vercel (only if configured).
-if [ -z "${VERCEL_TOKEN:-}" ]; then
+# 3. Deploy to Vercel. Prefer VERCEL_TOKEN (CI); else fall back to a cached
+#    `vercel login` (local). Only if neither is available do we stop with help.
+if [ -n "${VERCEL_TOKEN:-}" ]; then
+  auth="--token=$VERCEL_TOKEN"
+elif npx --yes vercel whoami >/dev/null 2>&1; then
+  auth=""   # cached login (npx vercel login)
+else
   cat <<EOF
-deploy-hosting: VERCEL_TOKEN not set — assembled the site but did not deploy.
-  To deploy from here:
-    export VERCEL_TOKEN=…            # https://vercel.com/account/tokens
-    npx vercel deploy '$site' --prod --yes --token="\$VERCEL_TOKEN"
-  (One-time: run 'npx vercel link' in $site, or set VERCEL_ORG_ID + VERCEL_PROJECT_ID.)
+deploy-hosting: not authenticated — assembled the site but did not deploy.
+  Log in once:  npx vercel login       (then re-run this)
+  …or in CI:    export VERCEL_TOKEN=…   ( https://vercel.com/account/tokens )
+  …or deploy the assembled dir yourself:  npx vercel deploy '$site' --prod
 EOF
   exit 0
 fi
 
 echo "deploy-hosting: deploying to Vercel (production) …"
-deploy_url="$(npx --yes vercel deploy "$site" --prod --yes --token="$VERCEL_TOKEN" 2>&1 | tail -1)"
+# shellcheck disable=SC2086
+deploy_url="$(npx --yes vercel deploy "$site" --prod --yes $auth 2>&1 | grep -Eo 'https://[^ ]+' | tail -1)"
 echo "deploy-hosting: deployed → $deploy_url"
-echo "  install command:  npx -y ${deploy_url%/}/latest.tgz my-project"
+[ -n "$deploy_url" ] && echo "  install:  npx -y ${deploy_url%/}/latest.tgz my-project"
