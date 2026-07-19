@@ -75,8 +75,19 @@
 
         <li>
           <div>
+            <p class="lbl">Go to the folder where you want the project.</p>
+            <p class="sub">For your <b>Documents</b> folder, type this and press Enter:</p>
+            <div class="box">
+              <pre class="cmd"><span class="p">$ </span>cd Documents</pre>
+            </div>
+            <p class="sub">Prefer <b>Downloads</b>? Use <span class="k">cd Downloads</span>. Any other folder? Type <span class="k">cd</span> and a space, then drag the folder from Finder onto this window and press Enter.</p>
+          </div>
+        </li>
+
+        <li>
+          <div>
             <p class="lbl">Paste this line and press Enter.</p>
-            <p class="sub">It builds your project in a new folder called <span class="k">my-project</span> — change that name if you like.</p>
+            <p class="sub">It builds your project right here, in a new folder called <span class="k">my-project</span> — change that name if you like.</p>
             <div class="box">
               <div class="cmd-row">
                 <pre class="cmd" id="cmd"><span class="p">$ </span>npx -y https://…/latest.tgz my-project</pre>
