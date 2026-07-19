@@ -118,6 +118,10 @@ if [ -f "$root/.harness" ]; then
     link="${link_pair%% *}"
     expect="${link_pair#* }"
     if [ -L "$root/$link" ]; then
+      if [ ! -e "$root/$link" ]; then
+        bad "$link is a BROKEN symlink — workspace moved after composition? Run: scripts/harness use $active"
+        continue
+      fi
       target="$(readlink "$root/$link")"
       case "$target" in
         *"$expect") ok "$link resolves to $expect" ;;
@@ -260,6 +264,11 @@ for s in sync-spec-conformance sync-token-conformance; do
     bad "design-conformance canary missing or not executable: scripts/$s"
   fi
 done
+if [ -x "$root/scripts/handoff" ]; then
+  ok "handoff CLI present: scripts/handoff"
+else
+  bad "handoff CLI missing or not executable: scripts/handoff"
+fi
 if [ -f "$root/product-codebase/package.json" ]; then
   if grep -q '"lint:design"' "$root/product-codebase/package.json"; then
     ok "product-codebase carries the design-conformance gate (lint:design)"

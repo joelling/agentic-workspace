@@ -9,9 +9,11 @@
 # product-context/, product-codebase/, .audit/) can never ride along. The repo
 # stays private; you hand the .tgz to someone and they run:
 #
-#   npx ./create-agentic-workspace-<version>.tgz my-project
+#   npx -y file:./create-agentic-workspace-<version>.tgz my-project
 #
 # No GitHub access, no npm account, no network needed on their side (just Node).
+# The file: prefix is REQUIRED — without it, npm <=10's npx executes an existing
+# local file directly via sh instead of installing it as a package tarball.
 set -eu
 
 script_dir="$(cd "$(dirname "$0")" && pwd)"
@@ -69,6 +71,7 @@ artifact="$root/dist/create-agentic-workspace-$version.tgz"
 size="$(du -h "$artifact" | awk '{print $1}')"
 echo "package-installer: built $artifact ($size, framework $label)"
 echo
-echo "Hand that file to someone; they run:"
-echo "  npx ./create-agentic-workspace-$version.tgz my-project"
-echo "(needs Node 18+; no GitHub or npm account required)"
+echo "Hand that file to someone; they run (from the folder holding the file):"
+echo "  npx -y file:./create-agentic-workspace-$version.tgz my-project"
+echo "(needs Node 18+; no GitHub or npm account required. Keep the file: prefix —"
+echo " older npm versions mis-run the tarball without it)"

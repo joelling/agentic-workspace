@@ -3,7 +3,7 @@
 //
 // One bin, two artifacts, and the mode follows the artifact:
 //
-//   npx ./create-agentic-workspace-<v>.tgz my-project    the PASS-AROUND SNAPSHOT
+//   npx -y file:./create-agentic-workspace-<v>.tgz my-project    the PASS-AROUND SNAPSHOT
 //       (built by scripts/package-installer; carries payload/framework.tar.gz)
 //       → bundled/degit mode: extract the snapshot, fresh git repo, no upstream,
 //         no network, no GitHub access needed.
@@ -70,7 +70,7 @@ function usage() {
   console.log(`
 ${c.bold("create-agentic-workspace")} v${pkg.version}
 
-  npx ./create-agentic-workspace-<version>.tgz <directory>   (snapshot you were handed)
+  npx -y file:./create-agentic-workspace-<version>.tgz <directory>   (snapshot you were handed)
   npm create @joelling/agentic-workspace <directory>         (collaborators: clone + upstream)
 
 Scaffolds the agentic-workspace framework into <directory> (default: current
@@ -194,7 +194,7 @@ if (existsSync(targetDir)) {
   if (entries.length > 0 && !force) {
     fatal(
       `${targetDir} is not empty.`,
-      "Pick a new folder name (npm create agentic-workspace my-project) or pass --force."
+      "Pick a new folder name (e.g. my-project, no spaces) or pass --force."
     );
   }
 } else {

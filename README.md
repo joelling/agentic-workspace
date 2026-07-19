@@ -80,13 +80,14 @@ cd ~/Documents
 ```
 
 Then create the workspace from the installer file (replace `my-project` with any name you
-like, and match the file name you were given):
+like — no spaces — and match the file name you were given). The `file:` prefix and the
+quotes matter; copy the shape exactly:
 
 ```sh
-npx ~/Downloads/create-agentic-workspace-0.1.0.tgz my-project
+npx -y "file:$HOME/Downloads/create-agentic-workspace-0.1.0.tgz" my-project
 ```
 
-The first time, `npx` may ask `Ok to proceed? (y)` — press `y`. Then you should see:
+You should see:
 
 ```
   mode:   bundled snapshot → fresh repo (no upstream)
@@ -143,6 +144,9 @@ doctor: OK — all invariants hold
 ### If something goes wrong
 
 - **`npm: command not found`** → step 1's Node install didn't happen; run `brew install node`.
+- **`Permission denied` naming the `.tgz` file** → the `file:` prefix was dropped from the
+  step-2 command (older npm versions then try to run the file directly). Re-copy the
+  command exactly, `file:` included.
 - **macOS pops a permissions window** (folder access, developer tools) → approve it and
   re-run the command; that's the OS, not an error.
 - **`/setup` says a tool is missing** → it names the exact install command; run it, then
@@ -155,20 +159,44 @@ doctor: OK — all invariants hold
 
 ## Share the framework (maintainers)
 
-The repo can stay **private** — sharing happens by artifact, not by repo access:
+The repo can stay **private** — sharing happens by artifact, not by repo access. Build the
+self-contained snapshot once:
 
 ```sh
 scripts/package-installer            # snapshot HEAD → dist/create-agentic-workspace-<v>.tgz
 scripts/package-installer v0.1.0     # …or snapshot a tag
 ```
 
-(On a Mac you can also just double-click `scripts/package-installer.command`.) The
-resulting `.tgz` is the whole product — hand it to someone over any channel and they run
-step 2 above. The payload is cut with `git archive`, so it contains **committed content
-only**: `.env`, `product-context/`, `product-codebase/` and `.audit/` can never leak into
-an artifact. Each release tag also gets the snapshot attached to its GitHub Release, and
-publishes `@joelling/create-agentic-workspace` for collaborators
-(`.github/workflows/publish-installer.yml`).
+(On a Mac you can also just double-click `scripts/package-installer.command`.) The payload is
+cut with `git archive`, so it contains **committed content only**: `.env`,
+`product-context/`, `product-codebase/` and `.audit/` can never leak into an artifact. Then
+pick a door — all three keep the repo private:
+
+| Door | How they install | Setup |
+|---|---|---|
+| **Hand off the file** | `npx -y "file:./create-agentic-workspace-<v>.tgz" my-project` | none — send the `.tgz` any way you like |
+| **Hosted URL** | `npx -y https://agentic-workspace-one.vercel.app/latest.tgz my-project` | `scripts/deploy-hosting` (Vercel) — see below |
+| **Collaborator (npm)** | `npm create @joelling/agentic-workspace my-project` | give them repo read access; they clone with their own git creds |
+
+**Hosted URL (nicest for handing out):** serve the snapshot at a stable public link so people
+just run one URL — and `latest.tgz` always points at your newest build:
+
+```sh
+export VERCEL_TOKEN=…                 # https://vercel.com/account/tokens
+scripts/deploy-hosting                # build snapshot + deploy to Vercel prod
+scripts/deploy-hosting --assemble     # or: just build the static site, deploy it yourself
+```
+
+One-time Vercel setup: create a project, then set `VERCEL_TOKEN` (+ `VERCEL_ORG_ID` and
+`VERCEL_PROJECT_ID`, from `npx vercel link`) as env vars locally or as repo secrets. With the
+secrets set, every `v*.*.*` tag auto-deploys the snapshot *and* publishes the collaborator
+package *and* attaches the `.tgz` to the GitHub Release
+(`.github/workflows/publish-installer.yml`). Only a *public* URL is anonymous — the framework
+files are downloadable by anyone with the link (the repo stays private; the artifact does
+not gate its contents). Any static host works; Vercel is just the wired default.
+
+**Hand this to whoever's installing:** [`docs/INSTALL.md`](docs/INSTALL.md) — the plain-English,
+Mac, step-by-step guide (swap in your hosted URL first).
 
 ---
 

@@ -1,0 +1,135 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="robots" content="noindex" />
+    <title>agentic-workspace</title>
+    <style>
+      :root {
+        --bg: #0b0d10; --panel: #14171c; --panel-2: #191d23;
+        --line: #242a32; --ink: #e7eaf0; --muted: #9aa4b2; --faint: #656e7a;
+        --acc: #7ee787;
+        --mono: ui-monospace, SFMono-Regular, "SF Mono", Menlo, Consolas, monospace;
+        --sans: -apple-system, BlinkMacSystemFont, "Segoe UI", Inter, sans-serif;
+      }
+      * { box-sizing: border-box; }
+      body {
+        margin: 0; min-height: 100vh; background: var(--bg); color: var(--ink);
+        font-family: var(--sans); line-height: 1.55; -webkit-font-smoothing: antialiased;
+        display: flex; align-items: center; justify-content: center;
+      }
+      .sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); }
+      .wrap { width: 100%; max-width: 560px; padding: 3rem 1.5rem; }
+      .mark { font-family: var(--mono); font-size: .85rem; color: var(--acc); margin: 0; }
+      .intro { color: var(--muted); font-size: 1rem; margin: .4rem 0 2.25rem; }
+
+      ol.steps { list-style: none; margin: 0; padding: 0; counter-reset: s; }
+      ol.steps > li { display: grid; grid-template-columns: 26px 1fr; gap: 14px; padding-bottom: 1.6rem; }
+      ol.steps > li::before {
+        counter-increment: s; content: counter(s);
+        font-family: var(--mono); font-size: .8rem; color: var(--acc);
+        width: 26px; height: 26px; border: 1px solid var(--line); border-radius: 50%;
+        display: flex; align-items: center; justify-content: center; margin-top: 1px;
+      }
+      .lbl { font-size: 1rem; color: var(--ink); margin: 2px 0 0; }
+      .sub { font-size: .88rem; color: var(--muted); margin: .25rem 0 0; }
+      .sub kbd { font-family: var(--mono); font-size: .82rem; background: var(--panel-2); border: 1px solid var(--line); border-radius: 4px; padding: 1px 5px; color: var(--ink); }
+      .sub .k { font-family: var(--mono); color: var(--acc); }
+
+      .box { margin: .6rem 0 0; background: var(--panel); border: 1px solid var(--line); border-radius: 10px; overflow: hidden; }
+      .cmd-row { display: flex; align-items: stretch; }
+      .cmd { flex: 1; margin: 0; padding: .85rem 1rem; overflow-x: auto; font-family: var(--mono); font-size: .9rem; }
+      .cmd .p { color: var(--acc); user-select: none; }
+      .cmd .line { display: block; }
+      .copy {
+        flex: none; border: none; border-left: 1px solid var(--line);
+        background: var(--panel); color: var(--muted);
+        font-family: var(--sans); font-size: .82rem; padding: 0 1rem; cursor: pointer;
+        transition: background .12s, color .12s;
+      }
+      .copy:hover { background: var(--panel-2); color: var(--ink); }
+      .copy.ok { color: var(--acc); }
+
+      .note { font-size: .85rem; color: var(--muted); margin: .5rem 0 0; padding-top: 1.4rem; border-top: 1px solid var(--line); }
+      .note a { color: var(--acc); text-decoration: none; }
+      .note a:hover { text-decoration: underline; }
+
+      footer { margin: 1.75rem 0 0; }
+      footer .meta { font-family: var(--mono); font-size: .74rem; color: var(--faint); }
+    </style>
+  </head>
+  <body>
+    <main class="wrap">
+      <h1 class="sr-only">Install agentic-workspace</h1>
+      <p class="mark">agentic-workspace</p>
+      <p class="intro">A ready-to-use Claude Code project. Set it up in about a minute — no accounts, no configuration.</p>
+
+      <ol class="steps">
+        <li>
+          <div>
+            <p class="lbl">Open the Terminal app.</p>
+            <p class="sub">Press <kbd>⌘</kbd> <kbd>Space</kbd>, type <b>Terminal</b>, press Enter. A text window opens — that's where the steps below go.</p>
+          </div>
+        </li>
+
+        <li>
+          <div>
+            <p class="lbl">Paste this line and press Enter.</p>
+            <p class="sub">It builds your project in a new folder called <span class="k">my-project</span> — change that name if you like.</p>
+            <div class="box">
+              <div class="cmd-row">
+                <pre class="cmd" id="cmd"><span class="p">$ </span>npx -y https://…/latest.tgz my-project</pre>
+                <button class="copy" id="copy" type="button" aria-label="Copy the install command">copy</button>
+              </div>
+            </div>
+            <p class="sub">Takes a few seconds. When it finishes, it prints <b>Done!</b></p>
+          </div>
+        </li>
+
+        <li>
+          <div>
+            <p class="lbl">Open the project and start Claude Code.</p>
+            <p class="sub">Paste these two lines (press Enter after each).</p>
+            <div class="box">
+              <pre class="cmd"><span class="line"><span class="p">$ </span>cd my-project</span><span class="line"><span class="p">$ </span>claude</span></pre>
+            </div>
+          </div>
+        </li>
+
+        <li>
+          <div>
+            <p class="lbl">Inside Claude, type <span class="k">/setup</span></p>
+            <p class="sub">Claude is now open. Type <span class="k">/setup</span> and press Enter — it asks a few simple questions and sets everything up for you.</p>
+          </div>
+        </li>
+      </ol>
+
+      <p class="note">First time on this computer? You'll need
+        <a href="https://nodejs.org" target="_blank" rel="noopener">Node.js</a> and
+        <a href="https://claude.com/claude-code" target="_blank" rel="noopener">Claude Code</a>
+        installed first (both are free).</p>
+
+      <footer>
+        <span class="meta">v__VERSION__</span>
+      </footer>
+    </main>
+
+    <script>
+      (function () {
+        var origin = location.origin && location.origin.indexOf("http") === 0
+          ? location.origin : "https://agentic-workspace-one.vercel.app";
+        var command = "npx -y " + origin + "/latest.tgz my-project";
+        document.getElementById("cmd").innerHTML = '<span class="p">$ </span>' +
+          command.replace(/[&<>]/g, function (c) { return { "&": "&amp;", "<": "&lt;", ">": "&gt;" }[c]; });
+        var btn = document.getElementById("copy");
+        btn.addEventListener("click", function () {
+          navigator.clipboard.writeText(command).then(function () {
+            btn.textContent = "copied"; btn.classList.add("ok");
+            setTimeout(function () { btn.textContent = "copy"; btn.classList.remove("ok"); }, 1500);
+          });
+        });
+      })();
+    </script>
+  </body>
+</html>

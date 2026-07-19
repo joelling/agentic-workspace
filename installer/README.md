@@ -5,7 +5,7 @@ One bin, two artifacts, and the mode follows the artifact — designed so the
 
 | Door | Artifact | Mode | Who it's for |
 |---|---|---|---|
-| `npx ./create-agentic-workspace-<v>.tgz my-project` | **Snapshot .tgz** built by `scripts/package-installer` (framework bundled in `payload/`) | **bundled/degit** — extract the snapshot, fresh git repo of your own, no upstream, no network | Anyone you hand the file to — no GitHub or npm access needed |
+| `npx -y file:./create-agentic-workspace-<v>.tgz my-project` | **Snapshot .tgz** built by `scripts/package-installer` (framework bundled in `payload/`) | **bundled/degit** — extract the snapshot, fresh git repo of your own, no upstream, no network | Anyone you hand the file to — no GitHub or npm access needed |
 | `npm create @joelling/agentic-workspace my-project` | **`@joelling/create-agentic-workspace`** on npm (public package, *no* framework inside) | **upstream** — `git clone` with the runner's own git credentials; framework kept as the `upstream` remote | Collaborators with read access to the (private) repo |
 
 Both then compose the `discovery` role (so `.claude/` and the `/setup` command exist),

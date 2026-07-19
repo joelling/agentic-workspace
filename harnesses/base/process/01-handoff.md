@@ -1,0 +1,87 @@
+# Handoff — cross-role finding queue (base) — process chapter
+
+> Method SSOT for the `handoff` mode: the durable, **any-role → any-role** queue for work a
+> session discovers but does not own. Read-only reference — change it through the
+> `workflow-update` skill, which propagates to the command + base `CLAUDE.md`.
+>
+> Unlike the other cross-cutting modes, handoff's runtime surface is a **command + CLI**
+> (`/handoff` + [`scripts/handoff`](../../../scripts/handoff)), not a `skills/*/SKILL.md`.
+
+## Why
+
+A session in one role routinely finds work owned by another — Develop hits a wrong spec (Design)
+or a missing `EXC`/`INT`/`DF` (Definition); Design finds a requirement gap (Definition); a code
+finding can even implicate research (Discovery). The base rule is *flag the gap, switch roles* —
+but a flag dropped in chat is forgettable, and switching mid-thread is expensive (role is
+per-workspace filesystem state; brain and MCP only reload at session start). Handoff makes the
+flag **durable**: file it as a ticket, keep working the current thread, and let the owning role
+pick it up when it is next composed.
+
+## The model — append-only records, status derived at read
+
+The queue lives in **both content repos** — `product-context/handoffs/` and
+`product-codebase/handoffs/` — as committed markdown, one file per event. It is **not** a
+git-ignored cache: the existing git-ignored dirs (`.audit/`, `.graph/`, `.clawvault/`) are
+derived-only; a queue is authoritative, so it is committed where sources live.
+
+Records are **append-only**; status is **derived by pairing** `file` ↔ `close` events on their
+shared `handoff:` id at read time — never a mutated status field. This mirrors the codebase's own
+balance-as-Σ-ledger pattern (`StarLedgerEntry` + `src/data/derive.ts`).
+
+### The repo-isolation invariant (load-bearing)
+
+> **Every actor writes only its own repo.** A ticket is written to the repo of the role that
+> *files* it, never the role that owns it. A Develop session that finds Design work writes the
+> ticket into `product-codebase/handoffs/` tagged `to: design`; the Design session later reads
+> **both** repos and sees it. Closure is a separate record written to the *closer's* own repo.
+
+So a ticket physically lives in the **finder's** repo, not the owner's — the aggregating reader
+(`scripts/handoff list`, and the `harness use` nudge) hides the split. This is deliberate: it is
+the only shape that preserves repo isolation while presenting one logical cross-repo queue.
+
+`scripts/handoff` is the **sole writer**. Because it is a shell invocation
+(`Bash(scripts/handoff:*)`), it writes *past* the per-role Write-tool scope globs (`scope-guard`
+gates file-mutating *tools*, not bash) — the only way any role may write a repo-root `handoffs/`
+dir without widening its scope. The CLI `mkdir -p`s the dir on first use and commits the one
+record to the active role's own repo (`--no-commit` opts out).
+
+## Routing — finding → owning role
+
+The `to:` field is auto-derived from the finding's `ref` (an artefact id) via a static
+prefix → home → role map, keyed off [`GRAPH-SCHEMA.md`](../GRAPH-SCHEMA.md)'s node-kind table
+joined with [`INDEX.md`](../../../product-context/INDEX.md) and the role `scopes` — **not** by
+parsing the corpus (only `graph-compile` parses corpus structure). An explicit `--to <role>`
+overrides.
+
+| Ref prefix(es) | Home | Owning role |
+|---|---|---|
+| `PER`, `STU` | `research/` | Discovery |
+| `DS`, `BR`, `EXC`, `INT`, `DF`, `NOTIF`, `FLD` | `requirements/` | Definition |
+| `SCR` | `requirements/ia/screen-inventory.md` | Definition **or** Design (shared-write) — default Definition, flagged as shared |
+| `SPEC`, `RF`, `GP`, `PA` (+ design artefacts) | `specs/` · `design/` | Design |
+| `ADR` | `decisions/` | **human** — propose-only sink; `decisions/` is denied to every role, so this is never an actionable role ticket |
+| _no ref, or a code path_ | `product-codebase/` | Develop |
+
+## Verbs (`/handoff` → `scripts/handoff`)
+
+- `file --what <text> [--ref <ids>] [--to <role>] [--blocked-by <ids>] [--no-commit]` — route +
+  write a `file` record into the active role's own repo.
+- `list [--to <role>] [--from <role>] [--all] [--ready] [--count]` — read **both** repos, pair
+  events, show open tickets (default: those addressed to the active role), ready (unblocked)
+  first, blocked flagged; `--count` prints totals (used by the nudge).
+- `claim <id>` / `close <id> [--resolved-by <ref>]` — append a `claim` / `close` record to the
+  actor's own repo.
+- `route --ref <ids>` — dry-run: print the role each ref resolves to.
+
+## The rule — file, don't switch
+
+When a session finds work outside its role's write-scope: **file a handoff, then continue the
+current thread** — do not switch roles mid-task. Batch the switch later; the target role's
+compose-time nudge surfaces its queue. This is the durable form of the base "flag the gap, surface
+the consequence" rule — the finding becomes a record that cannot be forgotten, not a line in chat.
+
+## Where outputs land
+
+Writes only the **active role's own content-repo** `handoffs/` dir, via the CLI. Never the root
+framework repo, never the other plane's repo, never a role's product artefacts. Status is derived,
+never stored.

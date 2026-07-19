@@ -61,6 +61,39 @@ read_harness() {
   fi
 }
 
+# handoff_nudge <role> — print a one-line reminder of open handoffs addressed to <role> when the
+# handoff CLI is present. Read-only; never fails the caller (composition must not break on it).
+handoff_nudge() {
+  hn_role="$1"
+  [ -x "$root/scripts/handoff" ] || return 0
+  hn_counts="$("$root/scripts/handoff" list --to "$hn_role" --count 2>/dev/null)" || return 0
+  hn_open="${hn_counts%% *}"
+  hn_ready="${hn_counts##* }"
+  case "$hn_open" in ''|*[!0-9]*) return 0 ;; esac   # empty or non-numeric -> silent
+  [ "$hn_open" -gt 0 ] 2>/dev/null || return 0
+  echo "harness: $hn_open handoff(s) addressed to $hn_role ($hn_ready ready) — run: scripts/handoff list"
+}
+
+# rel_link <target> <link> — create <link> pointing at <target> with a RELATIVE
+# path (both must live under $root), so a workspace survives being moved or
+# renamed after composition. Absolute links die on the first Finder drag.
+rel_link() {
+  rl_target_rel="${1#"$root"/}"
+  rl_link_dir="$(dirname "$2")"
+  rl_link_dir_rel="${rl_link_dir#"$root"}"
+  rl_link_dir_rel="${rl_link_dir_rel#/}"
+  rl_up=""
+  if [ -n "$rl_link_dir_rel" ]; then
+    rl_old_ifs="$IFS"
+    IFS=/
+    for rl_seg in $rl_link_dir_rel; do
+      [ -n "$rl_seg" ] && rl_up="../$rl_up"
+    done
+    IFS="$rl_old_ifs"
+  fi
+  ln -sfn "$rl_up$rl_target_rel" "$2"
+}
+
 # assemble_dir <dest> <src>... — rebuild <dest> as a union of per-entry symlinks
 # to each <src>'s children; later sources win on a name clash (role over base).
 assemble_dir() {
@@ -72,7 +105,7 @@ assemble_dir() {
     [ -d "$src" ] || continue
     for entry in "$src"/*; do
       [ -e "$entry" ] || continue
-      ln -sfn "$entry" "$dest/$(basename "$entry")"
+      rel_link "$entry" "$dest/$(basename "$entry")"
     done
   done
 }
@@ -102,15 +135,15 @@ compose_claude() {
 
   rm -rf "$root/.claude"
   mkdir -p "$root/.claude"
-  ln -sfn "$harness_dir/adapters/claude/settings.json" "$root/.claude/settings.json"
-  ln -sfn "$root/harnesses/base/hooks" "$root/.claude/hooks"
+  rel_link "$harness_dir/adapters/claude/settings.json" "$root/.claude/settings.json"
+  rel_link "$root/harnesses/base/hooks" "$root/.claude/hooks"
   if [ -d "$harness_dir/agents" ]; then
-    ln -sfn "$harness_dir/agents" "$root/.claude/agents"
+    rel_link "$harness_dir/agents" "$root/.claude/agents"
   fi
   assemble_dir "$root/.claude/skills" "$root/harnesses/base/skills" "$harness_dir/skills"
   assemble_dir "$root/.claude/commands" "$root/harnesses/base/commands" "$harness_dir/commands"
 
-  ln -sfn "$harness_dir/adapters/claude/mcp.json" "$root/.mcp.json"
+  rel_link "$harness_dir/adapters/claude/mcp.json" "$root/.mcp.json"
   sed "s/__ROLE__/$role/g" "$template" > "$root/CLAUDE.md"
 }
 
@@ -176,8 +209,8 @@ compose_codex() {
 
   rm -rf "$root/.codex" "$root/.agents"
   mkdir -p "$root/.codex" "$root/.agents"
-  ln -sfn "$harness_dir/adapters/codex/config.toml" "$root/.codex/config.toml"
-  ln -sfn "$harness_dir/adapters/codex/hooks.json" "$root/.codex/hooks.json"
+  rel_link "$harness_dir/adapters/codex/config.toml" "$root/.codex/config.toml"
+  rel_link "$harness_dir/adapters/codex/hooks.json" "$root/.codex/hooks.json"
   assemble_dir "$root/.agents/skills" "$root/harnesses/base/skills" "$harness_dir/skills"
   gen_cmd_skills "$role"
   gen_agents_md "$role"
@@ -232,6 +265,7 @@ cmd_use() {
   compose_codex "$role"
   printf '%s %s\n' "$role" "$agent" > "$root/.harness"
   echo "harness: activated '$role' (agent: $agent)"
+  handoff_nudge "$role"
 }
 
 cmd_agent() {
@@ -262,6 +296,7 @@ cmd_status() {
   if [ -n "$active_role" ]; then
     echo "active role: $active_role"
     echo "active agent: $active_agent"
+    handoff_nudge "$active_role"
   else
     echo "active role: (none — run: harness use <role>)"
   fi
