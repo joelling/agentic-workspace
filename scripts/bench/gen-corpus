@@ -1,0 +1,187 @@
+#!/usr/bin/env python3
+"""gen-corpus <num_stories> <out_dir> — write a deterministic synthetic vault.
+
+Layout produced:
+    <out_dir>/vault/        the markdown vault (what graph-compile / grep read)
+    <out_dir>/oracle.json   ground-truth answers (kept OUTSIDE the vault so a
+                            corpus scan never sees it)
+
+Shapes match harnesses/base/GRAPH-SCHEMA.md exactly, so scripts/graph-compile
+parses every intended node and edge. The corpus is built as dedicated per-story
+"verticals" so each story's closure is a fixed, predictable set of 8 files with
+no cross-story bleed — which makes the with-graph / without-graph answers
+provably comparable.
+
+Per story k (1..N):
+  DS-k  --constrained-by-->  BR-k        (bracket [BR-k] in an acceptance criterion)
+  DS-k  --handles-exception-> EXC-k      (bracket [EXC-k])
+  DS-k  --depends-on-------->  INT-k      (**Depends on:** line)
+  DS-k  --moves-data-------->  DF-k       (**Moves data:** line)
+  DS-k  --renders-on-------->  SCR-k      (**Renders on:** line)
+  DS-k  --cites------------->  STU-j      (prose ref, j = study of k)
+  SCR-k --serves----------->   DS-k       (**Stories served:** in the SCR block)
+  SCR-k --collects--------->   FLD-2k-1,  FLD-2k   (data-dictionary rows)
+
+Registers are consolidated (all BR blocks in one file, etc.), exactly like a
+real vault. A small shared pool of studies + personas cite across stories, so
+"who references STU-j" grows with corpus size.
+
+Deterministic: no randomness, no clock. Same N -> byte-identical corpus.
+"""
+import json
+import os
+import sys
+
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+from benchlib import HOME, fid, home_file, study_file  # noqa: E402
+
+STUDY_POOL = 8     # shared studies cited across stories
+PERSONA_POOL = 8   # personas, each citing a study
+DATE = "2026-01-01"
+
+
+def prov(kind, evidence=None):
+    ev = f" | evidence: {evidence}" if evidence else ""
+    return f"<!-- artifact: {kind} | mode: bench | updated: {DATE}{ev} -->\n"
+
+
+def study_of(k, pool):
+    return ((k - 1) % pool) + 1
+
+
+def write(path, text):
+    os.makedirs(os.path.dirname(path), exist_ok=True)
+    with open(path, "w", encoding="utf-8") as f:
+        f.write(text)
+
+
+def main(argv):
+    if len(argv) != 3:
+        sys.exit("usage: gen-corpus <num_stories> <out_dir>")
+    n = int(argv[1])
+    container = os.path.abspath(argv[2])
+    vault = os.path.join(container, "vault")
+    if n < 1:
+        sys.exit("num_stories must be >= 1")
+    pstudy = min(n, STUDY_POOL)
+    ppersona = min(n, PERSONA_POOL)
+
+    def v(rel):
+        return os.path.join(vault, rel)
+
+    # --- story files ---------------------------------------------------------
+    for k in range(1, n + 1):
+        ds, j = fid("DS", k), study_of(k, pstudy)
+        stu = fid("STU", j)
+        write(v(home_file(ds)),
+              prov("story", f"{stu}@v1") + f"""
+# {ds} — Synthetic story {k}
+
+**Statement:** Synthetic story {k} for benchmarking.
+
+## Acceptance criteria
+
+- AC1: constrained by [{fid('BR', k)}] [[{fid('BR', k)}]]
+- AC2: handles [{fid('EXC', k)}] [[{fid('EXC', k)}]]
+
+## Edges
+
+**Depends on:** {fid('INT', k)} [[{fid('INT', k)}]]
+**Moves data:** {fid('DF', k)} [[{fid('DF', k)}]]
+**Renders on:** {fid('SCR', k)} [[{fid('SCR', k)}]]
+
+## Provenance
+
+Evidence: {stu} [[{stu}]]
+""")
+
+    # --- consolidated registers (one file each, N blocks) --------------------
+    def register(prefix, title, block):
+        lines = [prov(title), f"\n# {title}\n"]
+        lines += [block(k) for k in range(1, n + 1)]
+        write(v(HOME[prefix]), "".join(lines))
+
+    register("BR", "business-rules-register",
+             lambda k: f"\n### {fid('BR', k)} — Rule {k}\n\n"
+                       f"Applies to {fid('DS', k)} [[{fid('DS', k)}]].\n")
+    register("EXC", "exception-register",
+             lambda k: f"\n### {fid('EXC', k)} — Exception {k}\n\n"
+                       f"Raised by {fid('DS', k)} [[{fid('DS', k)}]].\n")
+    register("INT", "integration-register",
+             lambda k: f"\n### {fid('INT', k)} — Integration {k}\n\n"
+                       f"Consumed by {fid('DS', k)} [[{fid('DS', k)}]].\n")
+    register("DF", "data-flows",
+             lambda k: f"\n### {fid('DF', k)} — Data flow {k}\n\n"
+                       f"Feeds {fid('DS', k)} [[{fid('DS', k)}]].\n")
+
+    # screen inventory: SCR-k block serves DS-k
+    scr = [prov("screen-inventory"), "\n# Screen inventory\n"]
+    for k in range(1, n + 1):
+        scr.append(f"\n### {fid('SCR', k)} — Screen {k}\n\n"
+                   f"**Stories served:** {fid('DS', k)} [[{fid('DS', k)}]]\n")
+    write(v(HOME["SCR"]), "".join(scr))
+
+    # data dictionary: two FLD rows per screen (collects edges)
+    dd = [prov("data-dictionary"), "\n# Data dictionary\n\n",
+          "| ID | Field | Screens |\n|---|---|---|\n"]
+    for k in range(1, n + 1):
+        for f_no in (2 * k - 1, 2 * k):
+            dd.append(f"| {fid('FLD', f_no)} | Field {f_no} | "
+                      f"{fid('SCR', k)} [[{fid('SCR', k)}]] |\n")
+    write(v(HOME["FLD"]), "".join(dd))
+
+    # --- studies (leaf nodes, shared pool) -----------------------------------
+    for j in range(1, pstudy + 1):
+        write(v(study_file(j)),
+              prov("study") + f"\n# {fid('STU', j)} — Study {j}\n\n"
+              f"Synthetic study outcome {j}.\n")
+
+    # --- personas (each cites a study) ---------------------------------------
+    for x in range(1, ppersona + 1):
+        j = study_of(x, pstudy)
+        write(v(home_file(fid("PER", x))),
+              prov("persona", f"{fid('STU', j)}@v1")
+              + f"\n# {fid('PER', x)} — Persona {x}\n\n"
+              f"Cites {fid('STU', j)} [[{fid('STU', j)}]].\n")
+
+    # --- index (chrome) + a minimal release-slices ---------------------------
+    write(v("INDEX.md"),
+          "# Synthetic benchmark vault\n\n"
+          "<!-- graph:begin -->\n<!-- graph:end -->\n")
+    write(v("requirements/stories/release-slices.md"),
+          prov("release-slices")
+          + f"\n# Release slices\n\n## Slice 0\n\n"
+          f"**Stories:** {fid('DS', 1)} [[{fid('DS', 1)}]]\n")
+
+    # --- oracle: ground-truth answers, from bookkeeping ----------------------
+    reverse = {fid("STU", j): [] for j in range(1, pstudy + 1)}
+    for k in range(1, n + 1):
+        reverse[fid("STU", study_of(k, pstudy))].append(home_file(fid("DS", k)))
+    for x in range(1, ppersona + 1):
+        reverse[fid("STU", study_of(x, pstudy))].append(home_file(fid("PER", x)))
+    for stu in reverse:
+        reverse[stu] = sorted(reverse[stu])
+
+    closure = {}
+    for k in range(1, n + 1):
+        closure[fid("DS", k)] = sorted({
+            home_file(fid("DS", k)),
+            HOME["BR"], HOME["EXC"], HOME["INT"], HOME["DF"],
+            HOME["SCR"], HOME["FLD"],
+            study_file(study_of(k, pstudy)),
+        })
+
+    oracle = {
+        "num_stories": n, "study_pool": pstudy, "persona_pool": ppersona,
+        "reverse": reverse,   # STU-id -> files that reference it
+        "closure": closure,   # DS-id  -> files in its vertical
+    }
+    os.makedirs(container, exist_ok=True)
+    with open(os.path.join(container, "oracle.json"), "w", encoding="utf-8") as f:
+        f.write(json.dumps(oracle, indent=1) + "\n")
+    print(f"gen-corpus: {n} stories -> {vault} "
+          f"({pstudy} studies, {ppersona} personas)")
+
+
+if __name__ == "__main__":
+    main(sys.argv)

@@ -1,0 +1,91 @@
+#!/usr/bin/env python3
+"""grep-query <vault> reverse|closure <ID> — answer WITHOUT the compiled graph.
+
+The honest "no index" baseline: it scans the raw markdown with ripgrep, the tool
+an agent actually reaches for when there is no graph. It uses only the public
+home convention from harnesses/base/GRAPH-SCHEMA.md to map an id to its defining
+file — never the compiled graph. That convention is charitable to grep (it saves
+scans), so if the graph still wins, the result is robust.
+
+Prints one JSON line: {"result": [sorted rel paths], "work_ms": <float>}.
+work_ms times the scanning only (interpreter startup measured by bench-run).
+
+  reverse  — every file referencing an id: `rg -l -w -F <id>` minus the id's own
+             defining file. One pass; grep's strong case.
+  closure  — a story's vertical: an iterative BFS that re-discovers each hop's
+             neighbours by scanning (no persisted adjacency). Consolidated
+             registers force an O(corpus) scan per hop; grep's weak case.
+"""
+import os
+import re
+import sys
+import time
+
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+from benchlib import HOME, home_file, prefix_of, rg, rg_files  # noqa: E402
+
+ID_RE = re.compile(r"\b([A-Z]{2,8}-\d+)\b")
+# artefact-local counters that look like ids but are not graph nodes
+IGNORE = {"AC", "AP", "OH", "US", "LNT", "ISO", "RFC", "SHA", "UTF", "WCAG"}
+
+
+def read(path):
+    try:
+        with open(path, encoding="utf-8") as f:
+            return f.read()
+    except OSError:
+        return ""
+
+
+def ids_in(text):
+    return {t for t in ID_RE.findall(text) if t.split("-")[0] not in IGNORE}
+
+
+def out_refs(vault, node):
+    """IDs `node` points to, re-discovered by scanning (no index)."""
+    p, path = prefix_of(node), os.path.join(vault, home_file(node))
+    ids = set()
+    if p in ("DS", "PER", "STU"):
+        ids |= ids_in(read(path))                       # own small file
+    elif p == "FLD":
+        for ln in rg(node, path, flags=("-F", "-w")):    # its dictionary row
+            ids |= ids_in(ln)
+    else:                                                # BR/EXC/INT/DF/SCR block
+        for ln in rg(f"### {node}", path, flags=("-A", "2")):
+            ids |= ids_in(ln)
+    if p == "SCR":                                       # fields this screen collects
+        for ln in rg(node, os.path.join(vault, HOME["FLD"]), flags=("-F", "-w")):
+            ids |= ids_in(ln)
+    ids.discard(node)
+    return ids
+
+
+def grep_reverse(vault, ident):
+    own = home_file(ident)
+    return sorted(f for f in rg_files(ident, vault, flags=("-w", "-F")) if f != own)
+
+
+def grep_closure(vault, seed):
+    visited, frontier = {seed}, [seed]
+    while frontier:
+        n = frontier.pop(0)
+        for nb in out_refs(vault, n):
+            if nb not in visited:
+                visited.add(nb)
+                frontier.append(nb)
+    return sorted({home_file(x) for x in visited if home_file(x)})
+
+
+def main(argv):
+    if len(argv) != 4 or argv[2] not in ("reverse", "closure"):
+        sys.exit("usage: grep-query <vault> reverse|closure <ID>")
+    vault, op, ident = os.path.abspath(argv[1]), argv[2], argv[3]
+    t0 = time.perf_counter()
+    result = grep_reverse(vault, ident) if op == "reverse" else grep_closure(vault, ident)
+    work_ms = (time.perf_counter() - t0) * 1000.0
+    import json
+    print(json.dumps({"result": result, "work_ms": work_ms}))
+
+
+if __name__ == "__main__":
+    main(sys.argv)

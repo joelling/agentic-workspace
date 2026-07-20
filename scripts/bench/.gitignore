@@ -1,0 +1,6 @@
+# Everything the benchmark generates is disposable — never commit it.
+# Corpora, compiled graphs, and result files all land under generated/.
+generated/
+
+# Python bytecode cache from importing benchlib.py
+__pycache__/

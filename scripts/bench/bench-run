@@ -1,0 +1,260 @@
+#!/usr/bin/env python3
+"""bench-run — measure with-graph vs without-graph across corpus sizes.
+
+For each size it: generates a synthetic corpus, times the graph COMPILE
+(charged to the with-graph side), then times both query paths (graph-query vs
+grep-query) for two operations — reverse lookup and transitive closure —
+gating every answer against the generated oracle (and cross-checking closure
+against the real `graph-compile --closure`). It writes results.csv + a readable
+results.md, then deletes the corpus so peak disk stays at one corpus.
+
+The headline number is the BREAK-EVEN query count:
+    N* = T_compile / (T_grep - T_graph)
+i.e. how many queries between edits before compiling the graph pays off. If
+grep is also faster per query, the graph never pays off ("never").
+
+Usage:
+    scripts/bench/bench-run [--sizes 100,500,2000] [--reps 15]
+                            [--compile-reps 3] [--probes 8] [--keep-corpora]
+"""
+import json
+import os
+import shutil
+import statistics
+import subprocess
+import sys
+import time
+
+HERE = os.path.dirname(os.path.abspath(__file__))
+ROOT = os.path.dirname(os.path.dirname(HERE))
+GRAPH_COMPILE = os.path.join(ROOT, "scripts", "graph-compile")
+GEN, GRAPHQ, GREPQ = (os.path.join(HERE, s) for s in ("gen-corpus", "graph-query", "grep-query"))
+GENERATED = os.path.join(HERE, "generated")
+CORPORA = os.path.join(GENERATED, "corpora")
+RESULTS = os.path.join(GENERATED, "results")
+
+
+def opt(argv, name, default):
+    return argv[argv.index(name) + 1] if name in argv else default
+
+
+def timed(cmd, env=None):
+    t0 = time.perf_counter()
+    r = subprocess.run(cmd, capture_output=True, text=True, env=env)
+    return (time.perf_counter() - t0) * 1000.0, r
+
+
+def median(xs):
+    return statistics.median(xs)
+
+
+def p90(xs):
+    s = sorted(xs)
+    return s[min(len(s) - 1, int(round(0.9 * (len(s) - 1))))]
+
+
+def spaced(n, count):
+    if n <= count:
+        return list(range(1, n + 1))
+    step = (n - 1) / (count - 1)
+    return sorted({1 + int(round(i * step)) for i in range(count)})
+
+
+def query_samples(tool, arg, op, ident, reps):
+    """Run a query tool `reps` times; return (walls, works, result)."""
+    walls, works, result = [], [], None
+    for _ in range(reps):
+        wall, r = timed([sys.executable, tool, arg, op, ident])
+        if r.returncode != 0:
+            sys.exit(f"{os.path.basename(tool)} failed: {r.stderr.strip()}")
+        payload = json.loads(r.stdout)
+        walls.append(wall)
+        works.append(payload["work_ms"])
+        result = payload["result"]
+    return walls, works, result
+
+
+def compile_closure_files(vault, seed, env):
+    """Real `graph-compile --closure` file set, for cross-validation."""
+    _, r = timed([sys.executable, GRAPH_COMPILE, "--vault", vault, "--closure", seed], env=env)
+    return sorted(json.loads(r.stdout)["files"]) if r.returncode == 0 else None
+
+
+def measure_size(n, reps, compile_reps, probes, keep):
+    corpus = os.path.join(CORPORA, f"corpus-{n}")
+    if os.path.isdir(corpus):
+        shutil.rmtree(corpus)
+    subprocess.run([sys.executable, GEN, str(n), corpus], check=True,
+                   capture_output=True, text=True)
+    vault = os.path.join(corpus, "vault")
+    oracle = json.load(open(os.path.join(corpus, "oracle.json")))
+    env = {**os.environ, "GRAPH_COMPILE_STAMP": "bench"}
+
+    # --- compile (the with-graph up-front cost) ------------------------------
+    compile_walls = []
+    for _ in range(compile_reps):
+        wall, r = timed([sys.executable, GRAPH_COMPILE, "--vault", vault], env=env)
+        if r.returncode != 0:
+            sys.exit(f"graph-compile failed: {r.stderr.strip()}")
+        compile_walls.append(wall)
+    t_compile = median(compile_walls)
+    graph_json = os.path.join(vault, ".graph", "graph.json")
+    g = json.load(open(graph_json))
+    n_nodes, n_edges = len(g["nodes"]), len(g["edges"])
+    kb = os.path.getsize(graph_json) / 1024.0
+
+    # --- probes --------------------------------------------------------------
+    closure_seeds = [f"DS-{i:05d}" for i in spaced(n, probes)]
+    reverse_targets = [f"STU-{j:05d}" for j in range(1, oracle["study_pool"] + 1)][:probes]
+
+    rows = []
+    for op, idents, truth in (
+        ("closure", closure_seeds, oracle["closure"]),
+        ("reverse", reverse_targets, oracle["reverse"]),
+    ):
+        gw, gwk, rw, rwk, ok = [], [], [], [], True
+        for ident in idents:
+            g_walls, g_works, g_res = query_samples(GRAPHQ, graph_json, op, ident, reps)
+            r_walls, r_works, r_res = query_samples(GREPQ, vault, op, ident, reps)
+            expected = sorted(truth[ident])
+            if sorted(g_res) != expected or sorted(r_res) != expected:
+                ok = False
+                print(f"  MISMATCH {op} {ident}:")
+                print(f"    expected({len(expected)}) graph({len(g_res)}) grep({len(r_res)})")
+                print(f"    graph-expected: {set(g_res) ^ set(expected)}")
+                print(f"    grep-expected:  {set(r_res) ^ set(expected)}")
+            if op == "closure":
+                cc = compile_closure_files(vault, ident, env)
+                if cc is not None and cc != expected:
+                    ok = False
+                    print(f"  MISMATCH graph-compile --closure {ident}: {set(cc) ^ set(expected)}")
+            gw += g_walls; gwk += g_works; rw += r_walls; rwk += r_works
+        rows.append(dict(
+            size=n, op=op, nodes=n_nodes, edges=n_edges, graph_kb=kb,
+            t_compile=t_compile,
+            graph_wall=median(gw), graph_wall_p90=p90(gw), graph_work=median(gwk),
+            grep_wall=median(rw), grep_wall_p90=p90(rw), grep_work=median(rwk),
+            correct=ok,
+        ))
+        r = rows[-1]
+        r["cold_with_graph"] = r["t_compile"] + r["graph_wall"]
+        r["breakeven_wall"] = breakeven(r["t_compile"], r["graph_wall"], r["grep_wall"])
+        r["breakeven_work"] = breakeven(r["t_compile"], r["graph_work"], r["grep_work"])
+        tag = "ok " if ok else "FAIL"
+        print(f"  [{tag}] {op:8} compile={t_compile:7.1f}ms "
+              f"graph={r['graph_wall']:6.2f}ms grep={r['grep_wall']:6.2f}ms "
+              f"break-even={fmt_be(r['breakeven_wall'])}")
+
+    if not keep:
+        shutil.rmtree(corpus)
+    return rows
+
+
+def breakeven(t_compile, t_graph, t_grep):
+    return t_compile / (t_grep - t_graph) if t_grep > t_graph else None
+
+
+def fmt_be(x):
+    return "never" if x is None else f"{x:.0f} queries"
+
+
+def write_reports(all_rows):
+    os.makedirs(RESULTS, exist_ok=True)
+    cols = ["size", "op", "nodes", "edges", "graph_kb", "t_compile",
+            "graph_wall", "graph_wall_p90", "graph_work",
+            "grep_wall", "grep_wall_p90", "grep_work",
+            "cold_with_graph", "breakeven_wall", "breakeven_work", "correct"]
+    with open(os.path.join(RESULTS, "results.csv"), "w") as f:
+        f.write(",".join(cols) + "\n")
+        for r in all_rows:
+            f.write(",".join(fmt_csv(r[c]) for c in cols) + "\n")
+    with open(os.path.join(RESULTS, "results.json"), "w") as f:
+        json.dump(all_rows, f, indent=2)
+    write_markdown(all_rows)
+
+
+def fmt_csv(v):
+    if isinstance(v, bool):
+        return "yes" if v else "NO"
+    if v is None:
+        return "never"
+    if isinstance(v, float):
+        return f"{v:.3f}"
+    return str(v)
+
+
+def write_markdown(all_rows):
+    lines = [
+        "# Benchmark results — with graph vs without graph", "",
+        "Median milliseconds. Two per-query clocks are reported:", "",
+        "- **work** = the algorithm only (graph: read+parse graph.json + walk;",
+        "  grep: ripgrep scans). This is the fair index-vs-scan comparison.",
+        "- **wall** = end-to-end process time. Both query tools are Python, so",
+        "  both carry a ~20 ms interpreter-startup floor; treat wall as the real",
+        "  cost of one invocation and `wall - work` as that shared floor.", "",
+        "`compile` is the graph build cost, charged entirely to the with-graph",
+        "side. **break-even N*** = `compile / (grep_work - graph_work)` = how many",
+        "queries between edits before the graph repays its compile. `never` = grep",
+        "is also faster per query, so the compile is pure overhead here.", ""]
+    for op in ("closure", "reverse"):
+        lines += [
+            f"## {op}", "",
+            "| stories | nodes | graph.json | compile (ms) | graph work | grep work | "
+            "graph wall | grep wall | cold: compile+1q | break-even |",
+            "|--:|--:|--:|--:|--:|--:|--:|--:|--:|--:|"]
+        for r in [x for x in all_rows if x["op"] == op]:
+            flag = "" if r["correct"] else " ⚠️WRONG"
+            lines.append(
+                f"| {r['size']} | {r['nodes']} | {r['graph_kb']:.0f} KB | "
+                f"{r['t_compile']:.1f} | {r['graph_work']:.2f} | {r['grep_work']:.2f} | "
+                f"{r['graph_wall']:.2f} | {r['grep_wall']:.2f} | "
+                f"{r['cold_with_graph']:.1f} | {fmt_be(r['breakeven_work'])}{flag} |")
+        lines.append("")
+    lines += [
+        "## How to read this", "",
+        "- **cold (compile + 1 query)** is the true cost of the first graph-backed",
+        "  answer after an edit — always far slower than a single grep, because the",
+        "  compile must run first.",
+        "- **break-even** tells you when the graph wins: only if you run more than",
+        "  N* queries between edits is the graph cheaper overall.",
+        "- **closure** is the graph's better case (grep re-scans the consolidated",
+        "  registers on every hop); **reverse** is grep's case (one ripgrep pass).",
+        "- Watch the trend down each column: `graph work` grows with corpus size",
+        "  (it re-parses the whole graph.json per query), while `grep work` stays",
+        "  nearly flat (ripgrep only touches matching files). So the graph's edge",
+        "  shrinks — then reverses — as the corpus grows.",
+        "- `never` means grep beat the graph per query too — the compile never pays.",
+        "- Correctness is gated: every answer equals the generated oracle **and** the",
+        "  real `graph-compile --closure`, or the row is marked ⚠️WRONG.", "",
+        "> Caveat: this measures the shipped `graph.json` read pattern (parse the",
+        "> whole file per query, as `design-query` does). A query-optimised store",
+        "> would change the graph's per-query curve; the compile cost would not."]
+    with open(os.path.join(RESULTS, "results.md"), "w") as f:
+        f.write("\n".join(lines) + "\n")
+
+
+def main(argv):
+    if "--report-only" in argv:  # re-render reports from the last results.json
+        all_rows = json.load(open(os.path.join(RESULTS, "results.json")))
+        write_reports(all_rows)
+        print(f"Re-rendered {os.path.relpath(RESULTS, ROOT)}/results.md")
+        return
+    sizes = [int(s) for s in opt(argv, "--sizes", "100,500,2000").split(",")]
+    reps = int(opt(argv, "--reps", "15"))
+    compile_reps = int(opt(argv, "--compile-reps", "3"))
+    probes = int(opt(argv, "--probes", "8"))
+    keep = "--keep-corpora" in argv
+    os.makedirs(CORPORA, exist_ok=True)
+
+    all_rows = []
+    for n in sizes:
+        print(f"size={n} stories ...")
+        all_rows += measure_size(n, reps, compile_reps, probes, keep)
+    write_reports(all_rows)
+    print(f"\nWrote {os.path.relpath(RESULTS, ROOT)}/results.{{md,csv,json}}")
+    if any(not r["correct"] for r in all_rows):
+        sys.exit("FAILED correctness gate — timings above are void until fixed.")
+
+
+if __name__ == "__main__":
+    main(sys.argv)
