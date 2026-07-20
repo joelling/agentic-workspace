@@ -1,0 +1,19 @@
+#!/bin/sh
+# clean — delete the benchmark's generated data.
+#
+#   scripts/bench/clean          remove the big synthetic corpora, keep results/
+#   scripts/bench/clean --all    remove everything under generated/ (incl. results)
+#
+# Nothing here is tracked by git (see scripts/bench/.gitignore), so this only
+# ever removes disposable output. To remove the ENTIRE benchmark tool as well,
+# just delete the folder:  rm -rf scripts/bench
+set -eu
+here="$(cd "$(dirname "$0")" && pwd)"
+
+if [ "${1:-}" = "--all" ]; then
+  rm -rf "$here/generated"
+  echo "clean: removed $here/generated (corpora + results)"
+else
+  rm -rf "$here/generated/corpora"
+  echo "clean: removed $here/generated/corpora (results kept)"
+fi

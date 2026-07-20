@@ -1,0 +1,63 @@
+#!/usr/bin/env python3
+"""graph-query <graph.json> reverse|closure <ID> — answer from the COMPILED graph.
+
+This is the "with graph" path: it reads the prebuilt product-context/.graph/
+graph.json (what the SessionStart hook produced and what design-query reads) and
+walks it in memory. It never recompiles — the compile cost is measured
+separately by bench-run and charged to the with-graph total.
+
+Prints one JSON line: {"result": [sorted rel paths], "work_ms": <float>}.
+work_ms times load+query only (interpreter startup is measured by bench-run's
+wall clock, reported alongside).
+
+closure replicates scripts/graph-compile Compiler.closure(): transitive walk over
+every outgoing edge plus incoming `serves` edges.
+"""
+import json
+import sys
+import time
+
+
+def load(path):
+    with open(path, encoding="utf-8") as f:
+        return json.load(f)
+
+
+def reverse(graph, target):
+    """Every file that references `target` (distinct edge origins)."""
+    return sorted({e["origin"]["file"]
+                   for e in graph["edges"] if e["target"] == target})
+
+
+def closure(graph, seed):
+    """Files in the FK-closure of a story (out-edges + incoming serves)."""
+    paths = {n["id"]: n.get("path") for n in graph["nodes"]}
+    out_by_src, serves_by_target = {}, {}
+    for e in graph["edges"]:
+        out_by_src.setdefault(e["source"], []).append(e)
+        if e["kind"] == "serves":
+            serves_by_target.setdefault(e["target"], []).append(e)
+    visited, frontier = {seed}, [seed]
+    while frontier:
+        n = frontier.pop(0)
+        for e in out_by_src.get(n, []) + serves_by_target.get(n, []):
+            other = e["target"] if e["source"] == n else e["source"]
+            if other not in visited:
+                visited.add(other)
+                frontier.append(other)
+    return sorted({paths[n] for n in visited if paths.get(n)})
+
+
+def main(argv):
+    if len(argv) != 4 or argv[2] not in ("reverse", "closure"):
+        sys.exit("usage: graph-query <graph.json> reverse|closure <ID>")
+    graph_path, op, ident = argv[1], argv[2], argv[3]
+    t0 = time.perf_counter()
+    graph = load(graph_path)
+    result = reverse(graph, ident) if op == "reverse" else closure(graph, ident)
+    work_ms = (time.perf_counter() - t0) * 1000.0
+    print(json.dumps({"result": result, "work_ms": work_ms}))
+
+
+if __name__ == "__main__":
+    main(sys.argv)
