@@ -90,11 +90,17 @@ Codex), with the role winning on a name clash. The three cross-cutting skills (`
 `design-query`, `workflow-update`), the shared `/commit` command, and the hooks therefore exist
 **exactly once**, in `harnesses/base/` — the old `sync-base` copy propagation is retired.
 
-## Write-scope enforced at the permission layer
+## Write-scope enforced at the permission layer — and at the git layer
 
 The traceability wall from [Chapter 2](02-why-it-exists.md) is not a convention — it is deny-lists in
-each harness's `scopes` manifest + `adapters/claude/settings.json` (and the codex `scope-guard.sh`
-hook). The Design harness, for example, allows writes to `specs/`
+each harness's `scopes` manifest + `adapters/claude/settings.json`, backed by a **git pre-commit
+hook** in each content repo ([`git-scope-guard.sh`](../../harnesses/base/hooks/git-scope-guard.sh),
+installed by `scripts/install-git-hooks`) that re-checks every staged path against the same manifest
+through the shared matcher (`scope-lib.sh`) — so shell writes that slip past the tool layer are
+caught at commit time, on every agent runtime. The hook blocks agent sessions and only advises
+humans (whose flows, like ADRs into `decisions/`, are sanctioned). The codex `scope-guard.sh`
+PreToolUse wiring is declared intent until codex loads project-scope hooks
+([`CODEX-PORT.md`](../../harnesses/CODEX-PORT.md) gap 4). The Design harness, for example, allows writes to `specs/`
 and `design/` and **denies** everything else, including all of `product-codebase/`
 ([`harnesses/design/adapters/claude/settings.json`](../../harnesses/design/adapters/claude/settings.json)):
 

@@ -149,13 +149,21 @@ skills/commands into every role because activation symlinked only the active rol
 Now activation assembles the union directly, so cross-cutting machinery exists exactly once
 in `harnesses/base/` and cannot drift between roles.
 
-**Write-scope has one source of truth.** Each role's `scopes` manifest is canonical
-(precedence: exact-path allow > deny > glob allow > default deny within the content planes).
-Claude Code enforces it natively via the mirrored `Write(...)`/`Edit(...)` globs in
-`adapters/claude/settings.json`; Codex has no per-path permission globs, so
-`harnesses/base/hooks/scope-guard.sh` (a PreToolUse hook) enforces the manifest at runtime.
-`scripts/doctor` fails when the mirror drifts, and also asserts adapter parity for MCP server
-ids and hook wiring.
+**Write-scope has one source of truth — and three enforcement layers.** Each role's `scopes`
+manifest is canonical (precedence: exact-path allow > deny > glob allow > default deny within the
+content planes). Claude Code enforces it natively via the mirrored `Write(...)`/`Edit(...)` globs
+in `adapters/claude/settings.json`; `harnesses/base/hooks/scope-guard.sh` (a PreToolUse hook)
+enforces the same manifest wherever an agent runtime fires project hooks. Beneath both tool
+layers, `harnesses/base/hooks/git-scope-guard.sh` — a pre-commit hook installed into each content
+repo by `scripts/install-git-hooks` (run by `scripts/bootstrap`) — re-checks every **staged path**
+against the manifest through the same shared matcher (`hooks/scope-lib.sh`), so a path allowed at
+tool time is exactly a path allowed at commit time. The commit is the one chokepoint every
+runtime shares: it closes the shell-write gap (redirects, `tee`, npm scripts) on both agents. It
+blocks **agent** sessions (detected by environment: `CLAUDECODE` / `CODEX_SANDBOX`, or opt-in
+`AW_SCOPE_ENFORCE=1`) and only advises **humans**, whose sanctioned flows — like committing an ADR
+into `decisions/`, denied to every role by design — stay friction-free. `scripts/doctor` fails
+when the settings mirror drifts or the git hook is missing, and also asserts adapter parity for
+MCP server ids and hook wiring.
 
 **Mid-project agent swap** is `scripts/harness agent codex` — both surfaces are always
 composed, so only the `.harness` record (`role agent`, consumed by the audit log) changes.
@@ -165,8 +173,9 @@ Project memory is the git-tracked content planes, never an agent's chat history.
 
 | Gap | Mitigation |
 |---|---|
-| No per-path write globs | `workspace-write` sandbox + `scope-guard.sh` default-deny + doctor parity |
-| Shell-redirect writes bypass path checks | heuristic surface only; approvals + audit trail catch the rest (gap partially exists on Claude too) |
+| No per-path write globs | `workspace-write` sandbox + git-layer pre-commit scope hook (both agents) + doctor parity |
+| Project-scope hooks not loaded (user-level only, experimental flag, Bash tool only, no `SessionStart`) | `.codex/hooks.json` kept as parity-checked declared intent; enforcement lives in the git-layer hook; refresh graph/`AGENTS.md` via `harness use` — see `CODEX-PORT.md` gap 4 |
+| Shell-redirect writes bypass tool-path checks | caught at commit time by the git-layer scope hook (both agents); approvals cover the working tree (gap partially exists on Claude too) |
 | No subagent isolation | `agents/*.md` listed in `AGENTS.md` as read-and-follow playbooks |
 | Command `allowed-tools` pre-authorization lost | commands surface as generated `cmd-<name>` skills; approvals prompt instead |
 | `AGENTS.md` has no `@import` | stable brains inlined; volatile maps directive-read; `scripts/harness refresh` re-generates at session start |

@@ -57,8 +57,9 @@ that governs it cannot.
 
 **Why not just prompt the agent to behave?** Because a prompt is a hope. Here the scope is a
 mechanical guarantee — enforced by each role's `scopes` manifest, mirrored in the claude adapter's
-settings deny-lists and the codex scope-guard hook (Chapter 3), so
-the wall holds even when the model would rather cut through it.
+settings deny-lists, and re-checked at commit time by a git pre-commit hook in each content repo
+(Chapter 3), so the wall holds even when the model would rather cut through it — including through
+a shell redirect the tool layer never sees.
 
 ### Thesis 2 — Reference the richer SSOT; never mirror it
 
