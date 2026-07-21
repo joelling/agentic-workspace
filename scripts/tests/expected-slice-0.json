@@ -1,0 +1,44 @@
+{
+  "slice": "0",
+  "seeds": [
+    "DS-001"
+  ],
+  "build_ready": true,
+  "closure": {
+    "DS": [
+      "DS-001"
+    ],
+    "BR": [
+      "BR-01"
+    ],
+    "EXC": [
+      "EXC-01"
+    ],
+    "INT": [
+      "INT-01"
+    ],
+    "DF": [
+      "DF-01"
+    ],
+    "SCR": [
+      "SCR-001"
+    ],
+    "FLD": [
+      "FLD-01",
+      "FLD-02"
+    ],
+    "NOTIF": []
+  },
+  "happy_path_only": [],
+  "screens_not_ready": [],
+  "freeze": {
+    "requirements/stories/release-slices.md": "2026-06-05",
+    "requirements/ia/screen-inventory.md": "2026-06-02",
+    "requirements/ia/data-dictionary.md": "2026-06-02",
+    "requirements/process-flows/business-rules-register.md": "2026-05-20",
+    "requirements/process-flows/exception-register.md": "2026-05-20",
+    "requirements/ia/integration-register.md": "2026-05-25",
+    "requirements/ia/data-flows.md": "2026-05-25",
+    "specs/ARCHITECTURE.md": "v?"
+  }
+}

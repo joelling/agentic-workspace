@@ -12,6 +12,7 @@
 #                 + scripts/tests/run-evals  — meta-tests for the eval harness itself
 #   parity tests  scripts/tests/run-parity   — parity-diff vs synthetic PNG fixtures
 #   gate tests    scripts/tests/run-gate     — the stage-1 strictness ladder arms/holds
+#   slice tests   scripts/tests/run-slice    — snapshot-slice vs its legacy-equivalent goldens
 #   shellcheck    warning severity over the sh surface (shebang-discovered, so
 #                 new scripts are linted automatically; the sourced scope-lib.sh
 #                 is found via its `# shellcheck shell=sh` directive)
@@ -55,6 +56,9 @@ jobs:
 
       - name: graph-gate fixture tests (staged strictness ladder)
         run: scripts/tests/run-gate
+
+      - name: snapshot-slice fixture tests (graph-consumer goldens)
+        run: scripts/tests/run-slice
 
       - name: shellcheck (sh surface, warning severity)
         run: |
