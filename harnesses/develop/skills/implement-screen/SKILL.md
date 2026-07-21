@@ -77,12 +77,15 @@ re-invented in code:
    the frame's structure and the spec's behaviour/states — [construction parity](#construction-parity--build-it-the-way-design-built-it).
 5. **Cover the ACs with tests** (`test-author` sub-agent), co-located `*.test.tsx`.
 6. **Parity check (mandatory to produce, advisory verdict).** Serve the screen (`/dev` or
-   `/s/SCR-xxx`), screenshot it at the frame's device size, place it **beside** the frame screenshot,
-   and diff all four parity dimensions: typography, colour, **spacing / the parent-child-grandchild
-   tree**, component variants, **illustrations (the exported asset, not a redraw)**, layout, states.
-   **Ignore the frame's OS device chrome** (status bar / home indicator) — the app doesn't render it,
-   so a mismatch there is expected and correct, never a drift to fix. Record a parity-ledger entry and
-   attach **both screenshots** to the PR. Report every real drift plainly.
+   `/s/SCR-xxx`), screenshot it at the frame's device size, then compute the evidence:
+   `scripts/parity-diff frame.png screen.png --ignore-top <status-bar px> --ignore-bottom
+   <home-indicator px>` — it emits the diff image (drift in red, excluded OS chrome tinted, never
+   silently dropped) and the numeric drift. Then **read** the diff across the four parity
+   dimensions: typography, colour, **spacing / the parent-child-grandchild tree**, component
+   variants, **illustrations (the exported asset, not a redraw)**, layout, states. Append the
+   ledger row with `--ledger src/screens/parity-ledger.md --screen … --frame-name … --spec …
+   --verdict match|drift` and attach **both screenshots + the diff image** to the PR. Report every
+   real drift plainly.
 7. **PR** linking the spec, with the parity diff attached. A human gates the merge.
 
 ## Dependency check
@@ -117,7 +120,9 @@ re-invented in code:
 
 ## Parity ledger (`product-codebase/src/screens/parity-ledger.md`)
 
-Append one row per screen checked — advisory, code-side evidence:
+One row per screen checked — advisory, code-side evidence. `scripts/parity-diff --ledger` appends
+it (seeding a fresh ledger from this skill's template) with the measured `px-diff N%` embedded in
+the notes; the verdict you pass is the human/agent reading of the diff, never the number alone:
 
 ```markdown
 <!-- artifact: product-codebase/src/screens/parity-ledger.md | mode: implement-screen | updated: <DATE> -->
@@ -135,7 +140,8 @@ Screenshots live in the PR (binary); the ledger is the greppable index.
 
 - The screen under `src/screens/<area>/`, composed from `src/design-system/components/*`, token-bound.
 - Co-located tests covering the spec's acceptance criteria.
-- A `parity-ledger.md` entry + the frame/running-screen screenshots attached to the PR.
+- A `parity-ledger.md` entry (via `scripts/parity-diff --ledger`) + the frame/running-screen
+  screenshots and the `*.parity-diff.png` evidence image attached to the PR.
 
 ## Figma MCP
 

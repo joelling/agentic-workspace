@@ -4,8 +4,11 @@
 
 Append-only, code-side evidence that each shipped screen was diffed against its approved Figma frame.
 **Advisory:** drift is reported here and resolved consciously (fixed in code, or the frame flagged to
-Design) — never silently shipped. The screenshots themselves live in the screen's PR; this ledger is
-the greppable index. One row per screen per check (a re-check after a frame revision adds a new row).
+Design) — never silently shipped. Rows are appended by `scripts/parity-diff --ledger`, which embeds
+the measured `px-diff N%` (threshold + ignored chrome bands) in the notes; the Verdict is the
+human/agent reading of the diff image, never the number alone. The screenshots + diff image live in
+the screen's PR; this ledger is the greppable index. One row per screen per check (a re-check after
+a frame revision adds a new row).
 
 | Screen (SCR) | Figma frame (name · node-id) | Checked | Verdict | Drift notes | Spec |
 |---|---|---|---|---|---|
