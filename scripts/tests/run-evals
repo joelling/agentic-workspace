@@ -1,0 +1,85 @@
+#!/bin/sh
+# tests/run-evals — meta-tests for the trigger-eval harness (scripts/evals/).
+#
+# Exercises the harness against a synthetic skill skeleton in mktemp, so the
+# machinery is proven independent of the real fixtures: a passing menu, a
+# seeded description regression (documented trigger phrase removed → tier 1
+# must FAIL), fixture validation (unknown expect skill), an expect-none row,
+# and the tier-2 path through a mock model command (a good mock must pass
+# --strict-model; a garbage mock must fail it gracefully). The real fixtures
+# are gated directly by `scripts/evals/run` in CI; this suite guards the
+# harness itself. Exits 0 when all pass.
+set -u
+
+script_dir="$(cd "$(dirname "$0")" && pwd)"
+root="$(cd "$script_dir/../.." && pwd)"
+runner="$root/scripts/evals/run"
+
+tmp="$(mktemp -d)"
+trap 'rm -rf "$tmp"' EXIT
+
+fail=0
+ok()  { printf '  ok    %s\n' "$1"; }
+bad() { printf '  FAIL  %s\n' "$1"; fail=1; }
+
+# ---- synthetic skeleton -----------------------------------------------------
+mk_skill() { # <harness> <name> <description>
+  d="$tmp/ws/harnesses/$1/skills/$2"
+  mkdir -p "$d"
+  printf -- '---\nname: %s\ndescription: %s\n---\n\nbody\n' "$2" "$3" > "$d/SKILL.md"
+}
+mk_skill base    s-base  'Shared canary mode. Triggers on: "shared canary", "cross role check".'
+mk_skill develop s-dev   'Builds the widget. Triggers on: "build the widget", "widget parity".'
+mk_skill develop s-other 'Unrelated mode. Triggers on: "other thing entirely".'
+
+fixtures="$tmp/triggers.jsonl"
+cat > "$fixtures" <<'EOF'
+{"role": "develop", "utterance": "build the widget now", "expect": "s-dev", "mode": "verbatim"}
+{"role": "develop", "utterance": "shared canary please", "expect": "s-base", "mode": "verbatim"}
+{"role": "develop", "utterance": "please refill the espresso machine", "expect": "none", "mode": "none"}
+EOF
+
+run_evals() { "$runner" --skills-root "$tmp/ws" --fixtures "$1" --quiet >/dev/null 2>&1; }
+
+# 1. green skeleton passes
+if run_evals "$fixtures"; then ok "tier 1 passes on the green skeleton (incl. base∪role menu + none row)"
+else bad "tier 1 failed on the green skeleton"; fi
+
+# 2. removing a documented trigger phrase is caught
+mk_skill develop s-dev 'Builds the widget. Triggers on: "widget parity".'
+if run_evals "$fixtures"; then bad "tier 1 missed a removed trigger phrase"
+else ok "tier 1 FAILS when a documented trigger phrase is removed (regression caught)"; fi
+mk_skill develop s-dev 'Builds the widget. Triggers on: "build the widget", "widget parity".'
+
+# 3. fixture validation: unknown expect skill hard-errors
+printf '{"role": "develop", "utterance": "x", "expect": "no-such-skill", "mode": "verbatim"}\n' > "$tmp/bad.jsonl"
+if run_evals "$tmp/bad.jsonl"; then bad "fixture validation let an unknown skill through"
+else ok "fixture validation rejects an unknown expect skill"; fi
+
+# 4. tier 2 through a good mock model passes --strict-model
+cat > "$tmp/mock-good.py" <<'EOF'
+import sys; sys.stdin.read()
+print('routing: [{"i": 1, "skill": "s-dev"}, {"i": 2, "skill": "s-base"}, {"i": 3, "skill": "none"}]')
+EOF
+if "$runner" --skills-root "$tmp/ws" --fixtures "$fixtures" --model --strict-model \
+     --model-cmd "python3 $tmp/mock-good.py" --quiet >/dev/null 2>&1; then
+  ok "tier 2 passes through a well-behaved model command (JSON amid prose parsed)"
+else bad "tier 2 failed with the good mock"; fi
+
+# 5. tier 2 with a garbage model fails --strict-model gracefully
+printf 'import sys; sys.stdin.read(); print("no json here")\n' > "$tmp/mock-bad.py"
+if "$runner" --skills-root "$tmp/ws" --fixtures "$fixtures" --model --strict-model \
+     --model-cmd "python3 $tmp/mock-bad.py" --quiet >/dev/null 2>&1; then
+  bad "tier 2 passed despite unparseable model output"
+else ok "tier 2 fails strict mode gracefully on unparseable model output"; fi
+
+# 6. the real fixtures pass against the real skills (same gate CI runs)
+if "$runner" --quiet >/dev/null 2>&1; then ok "real fixtures pass tier 1 against the shipped skills"
+else bad "real fixtures FAIL tier 1 — run: scripts/evals/run"; fi
+
+if [ "$fail" -eq 0 ]; then
+  echo "tests/run-evals: OK — the trigger-eval harness behaves"
+  exit 0
+fi
+echo "tests/run-evals: FAILED — see above" >&2
+exit 1

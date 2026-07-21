@@ -1,0 +1,74 @@
+// Trigger-eval fixtures — one JSON object per line: {"role", "utterance", "expect", "mode"}.
+// mode: "verbatim" rows use documented trigger vocabulary and are asserted deterministically
+// (tier 1, CI-gating); "paraphrase" rows are natural phrasings a model should still route
+// (tier 2 only); expect "none" rows must trigger nothing anywhere in the role's menu.
+// House rule: every skill keeps ≥1 verbatim row; adding/renaming a skill updates this file
+// (workflow-update propagates it). Comments start with //.
+//
+// ---- base skills (exercised from several roles' menus) ----
+{"role": "develop", "utterance": "run a health check on the project", "expect": "design-lint", "mode": "verbatim"}
+{"role": "definition", "utterance": "what do we know about onboarding friction", "expect": "design-query", "mode": "verbatim"}
+{"role": "design", "utterance": "update the workflow for the wireframe mode", "expect": "workflow-update", "mode": "verbatim"}
+{"role": "discovery", "utterance": "run a token lint — any hardcoded hex left anywhere?", "expect": "design-conformance", "mode": "verbatim"}
+// ---- discovery ----
+{"role": "discovery", "utterance": "start discovery for the new project", "expect": "design-discovery", "mode": "verbatim"}
+{"role": "discovery", "utterance": "process these interview transcripts", "expect": "design-discovery", "mode": "verbatim"}
+{"role": "discovery", "utterance": "conclude STU-001 and report the verdicts", "expect": "design-discovery", "mode": "verbatim"}
+{"role": "discovery", "utterance": "build personas from the concluded study evidence", "expect": "design-user-models", "mode": "verbatim"}
+{"role": "discovery", "utterance": "map the jobs to be done", "expect": "design-user-models", "mode": "verbatim"}
+// ---- definition ----
+{"role": "definition", "utterance": "map the user journey for claim submission", "expect": "design-journeys", "mode": "verbatim"}
+{"role": "definition", "utterance": "draft the service blueprint end to end", "expect": "design-journeys", "mode": "verbatim"}
+{"role": "definition", "utterance": "capture the business rules and exception paths", "expect": "design-process-flows", "mode": "verbatim"}
+{"role": "definition", "utterance": "build the story map and release slices", "expect": "design-stories", "mode": "verbatim"}
+{"role": "definition", "utterance": "run an INVEST audit over the backlog", "expect": "design-stories", "mode": "verbatim"}
+{"role": "definition", "utterance": "define the information architecture and screen inventory", "expect": "design-ia", "mode": "verbatim"}
+{"role": "definition", "utterance": "update the integration register with the new provider", "expect": "design-ia", "mode": "verbatim"}
+// ---- design: craft ----
+{"role": "design", "utterance": "define the interaction model for the dashboard", "expect": "design-interaction", "mode": "verbatim"}
+{"role": "design", "utterance": "establish the colour palette and typography", "expect": "design-visual", "mode": "verbatim"}
+{"role": "design", "utterance": "write the microcopy and error messages for checkout", "expect": "design-content", "mode": "verbatim"}
+{"role": "design", "utterance": "audit contrast and keyboard navigation for WCAG", "expect": "design-accessibility", "mode": "verbatim"}
+{"role": "design", "utterance": "write scenario scripts for the usability testing round", "expect": "design-research", "mode": "verbatim"}
+{"role": "design", "utterance": "run a heuristic evaluation of the current flows", "expect": "design-validation", "mode": "verbatim"}
+{"role": "design", "utterance": "set up design system versioning and the contribution guide", "expect": "design-governance", "mode": "verbatim"}
+// ---- design: synthesis / develop loop ----
+{"role": "design", "utterance": "draft the canvas brief for SCR-012", "expect": "design-canvas", "mode": "verbatim"}
+{"role": "design", "utterance": "snapshot the slice for the next sprint", "expect": "design-canvas", "mode": "verbatim"}
+{"role": "design", "utterance": "wireframe this screen before we go to figma", "expect": "design-wireframe", "mode": "verbatim"}
+{"role": "design", "utterance": "start a figma sprint for slice 1", "expect": "design-screen-compose", "mode": "verbatim"}
+{"role": "design", "utterance": "build the prototype and wire flows between screens", "expect": "design-prototype", "mode": "verbatim"}
+{"role": "design", "utterance": "bootstrap the design system foundation library", "expect": "design-foundation-library", "mode": "verbatim"}
+// ---- design: figma execution ----
+{"role": "design", "utterance": "bind variable for the button fill", "expect": "figma-tokens", "mode": "verbatim"}
+{"role": "design", "utterance": "make this a component with variants", "expect": "figma-component", "mode": "verbatim"}
+{"role": "design", "utterance": "reconnect figma, the plugin is stuck", "expect": "figma-connect", "mode": "verbatim"}
+{"role": "design", "utterance": "add page for the checkout flow", "expect": "figma-page-setup", "mode": "verbatim"}
+{"role": "design", "utterance": "move the finished components into the parking lot", "expect": "figma-parking-lot", "mode": "verbatim"}
+{"role": "design", "utterance": "fill the page with library components per the spec", "expect": "figma-screen-compose", "mode": "verbatim"}
+{"role": "design", "utterance": "run a figma audit for hardcoded values", "expect": "figma-audit", "mode": "verbatim"}
+{"role": "design", "utterance": "migrate components to the master library", "expect": "figma-library-mode", "mode": "verbatim"}
+{"role": "design", "utterance": "harmonize the designer changes from figma", "expect": "figma-handoff", "mode": "verbatim"}
+{"role": "design", "utterance": "what components exist in the inventory right now", "expect": "figma-inventory", "mode": "verbatim"}
+{"role": "design", "utterance": "create a docs page for the token collections", "expect": "figma-docs", "mode": "verbatim"}
+{"role": "design", "utterance": "set up the three DLS files for a new project", "expect": "figma-file-setup", "mode": "verbatim"}
+// ---- develop ----
+{"role": "develop", "utterance": "build the code tokens from figma", "expect": "design-component-library", "mode": "verbatim"}
+{"role": "develop", "utterance": "run the Style Dictionary build again", "expect": "design-component-library", "mode": "verbatim"}
+{"role": "develop", "utterance": "export the illustrations from figma into the asset library", "expect": "design-component-library", "mode": "verbatim"}
+{"role": "develop", "utterance": "build the screen 1:1 from the figma frame", "expect": "implement-screen", "mode": "verbatim"}
+{"role": "develop", "utterance": "produce a screenshot diff against the frame", "expect": "implement-screen", "mode": "verbatim"}
+// ---- paraphrases (tier 2 only — no documented phrase, a model should still route) ----
+{"role": "design", "utterance": "the product has no visual identity yet — help me establish one", "expect": "design-visual", "mode": "paraphrase"}
+{"role": "definition", "utterance": "what should we build first for the MVP?", "expect": "design-stories", "mode": "paraphrase"}
+{"role": "develop", "utterance": "the app renders the wrong typeface compared to the mock", "expect": "implement-screen", "mode": "paraphrase"}
+{"role": "discovery", "utterance": "here are 12 survey responses, make sense of them", "expect": "design-discovery", "mode": "paraphrase"}
+{"role": "design", "utterance": "is this flow going to confuse people?", "expect": "design-validation", "mode": "paraphrase"}
+{"role": "definition", "utterance": "when the payment provider times out, what should happen?", "expect": "design-process-flows", "mode": "paraphrase"}
+{"role": "design", "utterance": "the figma tab froze again", "expect": "figma-connect", "mode": "paraphrase"}
+{"role": "develop", "utterance": "the colors in code have drifted from the figma variables", "expect": "design-component-library", "mode": "paraphrase"}
+// ---- expect-none (must trigger nothing) ----
+{"role": "design", "utterance": "what's the weather in singapore today", "expect": "none", "mode": "none"}
+{"role": "develop", "utterance": "write a haiku about databases", "expect": "none", "mode": "none"}
+{"role": "discovery", "utterance": "bump the npm dependency versions", "expect": "none", "mode": "none"}
+{"role": "definition", "utterance": "rotate the api keys for staging", "expect": "none", "mode": "none"}
