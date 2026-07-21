@@ -58,56 +58,27 @@ esac
 
 [ -n "$paths" ] || exit 0
 
-# normalize <path> — strip the workspace-root prefix and leading ./
-normalize() {
-  p="$1"
-  case "$p" in
-    "$root"/*) p="${p#"$root"/}" ;;
-  esac
-  while [ "${p#./}" != "$p" ]; do p="${p#./}"; done
-  printf '%s' "$p"
-}
+# Matching lives in the shared lib (also used by the git-layer pre-commit hook)
+# so both enforcement layers carry ONE semantics. Missing lib fails open, like
+# the missing-jq / missing-manifest cases above — doctor asserts its presence.
+lib="$root/harnesses/base/hooks/scope-lib.sh"
+[ -f "$lib" ] || exit 0
+# shellcheck source=scope-lib.sh
+. "$lib"
+scope_reason=""
 
 check_path() {
-  p="$(normalize "$1")"
-  [ -n "$p" ] || return 0
-
-  # 1. exact-path allow
-  while read -r kind pattern; do
-    case "$kind" in allow) ;; *) continue ;; esac
-    case "$pattern" in *\**) continue ;; esac
-    [ "$p" = "$pattern" ] && return 0
-  done < "$scopes"
-
-  # 2. deny
-  while read -r kind pattern; do
-    case "$kind" in deny) ;; *) continue ;; esac
-    # shellcheck disable=SC2254
-    case "$p" in $pattern)
-      echo "scope-guard: '$p' is outside the $role role's write-scope (deny: $pattern in harnesses/$role/scopes)" >&2
-      return 2 ;;
-    esac
-  done < "$scopes"
-
-  # 3. glob allow
-  while read -r kind pattern; do
-    case "$kind" in allow) ;; *) continue ;; esac
-    # shellcheck disable=SC2254
-    case "$p" in $pattern) return 0 ;; esac
-  done < "$scopes"
-
-  # 4. default deny inside the governed content planes
-  case "$p" in
-    product-context/*|product-codebase/*)
-      echo "scope-guard: '$p' is not in the $role role's write-scope (harnesses/$role/scopes) — switch roles rather than widening scope" >&2
-      return 2
-      ;;
-  esac
-  return 0
+  p="$(scope_normalize "$1" "$root")"
+  scope_check "$p" "$scopes" && return 0
+  cp_rc=$?
+  if [ "$cp_rc" -eq 1 ]; then
+    echo "scope-guard: '$p' is outside the $role role's write-scope ($scope_reason in harnesses/$role/scopes)" >&2
+  else
+    echo "scope-guard: '$p' is not in the $role role's write-scope (harnesses/$role/scopes) — switch roles rather than widening scope" >&2
+  fi
+  return 2
 }
 
-# The manifests use ** which POSIX case treats as * (matches across /) — the
-# intended semantics. Comment lines and blanks are skipped by the kind filter.
 rc=0
 old_ifs="$IFS"
 IFS='

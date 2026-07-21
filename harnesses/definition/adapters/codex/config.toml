@@ -3,9 +3,13 @@
 # NOTE: notify/model_provider/profile/otel/base-url keys are ignored at project
 # scope by codex — none are used here.
 #
-# workspace-write is the outer wall (nothing outside the repo); the per-path
-# role write-scope (harnesses/definition/scopes) is enforced by the PreToolUse
-# scope-guard hook wired in hooks.json.
+# workspace-write is the outer wall (nothing outside the repo). The per-path
+# role write-scope (harnesses/definition/scopes) is ENFORCED by the git-layer
+# pre-commit hook in each content repo (harnesses/base/hooks/git-scope-guard.sh);
+# the PreToolUse scope-guard wiring in hooks.json is declared intent only —
+# current codex loads hooks solely from user-level ~/.codex/hooks.json (behind
+# the experimental codex_hooks flag, Bash tool only, no SessionStart). See
+# harnesses/CODEX-PORT.md residual gap 4.
 
 approval_policy = "on-request"
 sandbox_mode = "workspace-write"

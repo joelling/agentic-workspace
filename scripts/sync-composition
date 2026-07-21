@@ -11,8 +11,6 @@ root="$(cd "$script_dir/.." && pwd)"
 logs="$root/product-context/design/figma/composition-logs"
 [ -d "$logs" ] || { echo "sync-composition: no composition logs yet"; exit 0; }
 
-n=0
-orphan=0
 find "$logs" -name '*.md' 2>/dev/null | while IFS= read -r f; do
   grep -qiE 'SPEC-|specs/' "$f" || echo "  composition log without a spec reference: ${f#"$root"/}"
 done

@@ -10,8 +10,6 @@ root="$(cd "$script_dir/.." && pwd)"
 pc="$root/product-context"
 [ -d "$pc" ] || { echo "sync-traceability: no product-context — nothing to check"; exit 0; }
 
-issues=0
-
 # Every spec must cite at least one requirement.
 if [ -d "$pc/specs" ]; then
   find "$pc/specs" -name '*.md' ! -name '_*' 2>/dev/null | while IFS= read -r f; do

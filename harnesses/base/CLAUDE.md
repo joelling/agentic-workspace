@@ -70,6 +70,12 @@ Each role may write only to its designated target(s). Reading the product contex
 broad; writing it is narrow and role-scoped. If you need to write somewhere your role
 can't, that is a signal to **switch roles** — not to widen your own scope.
 
+Enforcement is layered: the agent tool permissions gate Write/Edit, and a **git pre-commit
+hook** in each content repo re-checks every staged path against the role's scopes manifest —
+shell writes (redirects, scripts) do not bypass it. A blocked commit means switch roles or
+file a handoff, never `--no-verify` (that escape is for humans, whose direct commits — e.g.
+ADRs into `decisions/` — are advised, not blocked).
+
 ## Secrets & tools
 
 - Never print, log, or commit tokens. `.env` and `.audit/` are off-limits to commits.
@@ -82,7 +88,8 @@ can't, that is a signal to **switch roles** — not to widen your own scope.
 ## Audit
 
 Every tool-use is logged by the base audit hook to `.audit/agent-actions.log`. This is
-inherited; no role opts out.
+inherited; no role opts out. (Claude surface — codex does not yet load project-scope hooks,
+so its trail is approvals + git history; see `harnesses/CODEX-PORT.md` gap 4.)
 
 ## Alerts
 

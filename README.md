@@ -307,6 +307,7 @@ scripts/harness use <role> [--agent claude|codex]   # recompose the workspace fo
 scripts/harness agent <agent>  # swap agent mid-project, keep the active role
 scripts/harness status         # show the active role/agent + resolved glue
 scripts/doctor                 # assert structural invariants + adapter parity (exits 0 when healthy)
+scripts/install-git-hooks      # (re)wire the git-layer write-scope hook into the content repos
 scripts/scaffold-context       # (optional) lay the destination taxonomy into your content repos
 scripts/package-installer      # build the pass-around snapshot installer into dist/
 scripts/sync-status            # provenance/staleness sweep over product-context
@@ -314,6 +315,8 @@ scripts/sync-traceability      # research → requirement → spec → code chai
 scripts/graph-compile          # compile the typed knowledge-graph index (+ ClawVault projection)
 scripts/graph-compile --check  # graph health: dangling refs, FK/wikilink drift (non-zero on errors)
 scripts/tests/run              # regression-test graph-compile against the fixture vault
+scripts/tests/run-scope        # fixture-test both write-scope enforcement layers
+scripts/tests/run-compose      # smoke every role × agent composition (committed HEAD)
 ```
 
 The graph index also rebuilds itself at session start (a `SessionStart` hook in every
@@ -380,8 +383,11 @@ from one canonical content set: it assembles `.claude/` (role adapter settings +
 hooks + a base ∪ role union of skills and commands) and `.mcp.json` for Claude Code, and
 `.codex/` + `.agents/skills` + a generated `AGENTS.md` (base brain + role brain inlined,
 volatile maps directive-read) for Codex, then records `role agent` in `.harness`. Role
-write-scopes are canonical in each role's `scopes` manifest — enforced natively by the claude
-adapter's `settings.json` globs and on codex by the `scope-guard.sh` PreToolUse hook — and
-`scripts/doctor` fails on any drift between the two adapters (MCP servers, hooks, scopes).
+write-scopes are canonical in each role's `scopes` manifest — enforced in the Claude tool layer
+by the adapter's `settings.json` globs, at the **git layer for every runtime** by a content-repo
+pre-commit hook (`git-scope-guard.sh`: agents blocked, humans advised — installed by
+`scripts/install-git-hooks` via `bootstrap`), and declared for codex by the `scope-guard.sh`
+PreToolUse hook (active once codex loads project-scope hooks; see `harnesses/CODEX-PORT.md`) —
+and `scripts/doctor` fails on any drift between the two adapters (MCP servers, hooks, scopes).
 Credentials are per-harness via env vars mapped in the shared `scripts/mcp/*` launchers —
 prefer a **local** MCP server for sensitive client data, since a remote one is data egress.

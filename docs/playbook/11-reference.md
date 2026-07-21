@@ -115,7 +115,7 @@ never a source — when it disagrees with the markdown, the markdown wins.**
 | `harnesses/base/process/00-cross-cutting.md` | The Ingest/Query/Lint lens + 3 cross-cutting modes |
 | `harnesses/<role>/CLAUDE.md` | The role brain (delta on base) |
 | `harnesses/<role>/process/00-overview.md` | The role's method index (SSOT) |
-| `harnesses/<role>/scopes` + `adapters/claude/settings.json` + `adapters/codex/hooks.json` | Write-scope (canonical manifest, claude globs, codex scope-guard) |
+| `harnesses/<role>/scopes` + `adapters/claude/settings.json` + `base/hooks/git-scope-guard.sh` | Write-scope (canonical manifest; claude globs; git pre-commit hook, every runtime) |
 | `harnesses/<role>/.mcp.json` | Per-harness MCP wiring |
 | `harnesses/base/GRAPH-SCHEMA.md` | Knowledge-graph vocabulary SSOT (node/edge/diagnostic types) |
 | `harnesses/PORT-AUDIT.md` | Lineage / port audit ledger |

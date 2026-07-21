@@ -45,6 +45,12 @@ gates file-mutating *tools*, not bash) — the only way any role may write a rep
 dir without widening its scope. The CLI `mkdir -p`s the dir on first use and commits the one
 record to the active role's own repo (`--no-commit` opts out).
 
+The git-layer scope hook (`harnesses/base/hooks/git-scope-guard.sh`, the content-repo pre-commit
+guard) carves out `handoffs/` **in the active role's own repo** for exactly this flow — the CLI's
+auto-commit passes the commit check without any manifest widening. The carve-out is
+own-repo-only: a `handoffs/` path staged into the *other* plane's repo is still blocked, which is
+the invariant above, enforced.
+
 ## Routing — finding → owning role
 
 The `to:` field is auto-derived from the finding's `ref` (an artefact id) via a static

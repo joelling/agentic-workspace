@@ -1,0 +1,188 @@
+#!/bin/sh
+# tests/run-scope — fixture harness for the write-scope enforcement layers.
+#
+# Exercises the ONE matcher (harnesses/base/hooks/scope-lib.sh) through both of
+# its entry points, in a throwaway workspace skeleton under mktemp:
+#
+#   tool layer   scope-guard.sh      hook payloads piped on stdin (formalises the
+#                                    manual matrix in harnesses/CODEX-PORT.md §Verification)
+#   git layer    git-scope-guard.sh  real `git commit`s through the pre-commit
+#                                    symlink laid by scripts/install-git-hooks
+#
+# The fake content repos are git-init'ed inside the tempdir, never the real
+# planes — the "never git init" house rule guards the workspace, not fixtures.
+# Agent detection is environment-driven (CLAUDECODE / CODEX_SANDBOX /
+# AW_SCOPE_ENFORCE=1), so every git-layer case pins those vars explicitly with
+# `env -u`/`env VAR=` — the suite passes identically inside and outside an
+# agent session. Exits 0 when all pass.
+set -u
+
+script_dir="$(cd "$(dirname "$0")" && pwd)"
+root="$(cd "$script_dir/../.." && pwd)"
+
+tmp="$(mktemp -d)"
+trap 'rm -rf "$tmp"' EXIT
+
+fail=0
+ok()  { printf '  ok    %s\n' "$1"; }
+bad() { printf '  FAIL  %s\n' "$1"; fail=1; }
+
+# ---- skeleton workspace -----------------------------------------------------
+ws="$tmp/ws"
+mkdir -p "$ws/harnesses/base/hooks" "$ws/scripts"
+for f in scope-lib.sh scope-guard.sh git-scope-guard.sh; do
+  cp "$root/harnesses/base/hooks/$f" "$ws/harnesses/base/hooks/$f"
+done
+for r in design develop; do
+  mkdir -p "$ws/harnesses/$r"
+  cp "$root/harnesses/$r/scopes" "$ws/harnesses/$r/scopes"
+done
+cp "$root/scripts/install-git-hooks" "$ws/scripts/install-git-hooks"
+
+guard="$ws/harnesses/base/hooks/scope-guard.sh"
+
+# run_guard <payload-json> — tool-layer guard with the skeleton as project dir.
+run_guard() {
+  printf '%s' "$1" | CLAUDE_PROJECT_DIR="$ws" "$guard" >/dev/null 2>&1
+}
+
+# ---- tool layer (scope-guard.sh) -------------------------------------------
+printf 'develop claude\n' > "$ws/.harness"
+
+if run_guard '{"tool_name":"Write","tool_input":{"file_path":"product-codebase/src/app.ts"}}'; then
+  ok "tool: in-scope Write allowed (develop → product-codebase)"
+else bad "tool: in-scope Write was denied"; fi
+
+if run_guard '{"tool_name":"Write","tool_input":{"file_path":"product-context/specs/SPEC-x.md"}}'; then
+  bad "tool: out-of-scope Write was allowed"
+else ok "tool: out-of-scope Write denied (develop cannot write product-context)"; fi
+
+if run_guard '{"tool_name":"apply_patch","tool_input":{"patch":"*** Update File: product-context/requirements/stories/DS-001.md\nx"}}'; then
+  bad "tool: apply_patch smuggled a denied target"
+else ok "tool: apply_patch targets extracted and denied"; fi
+
+if run_guard '{"tool_name":"shell","tool_input":{"command":"echo x > product-context/x.md"}}'; then
+  ok "tool: non-file tool passes through (residual gap — the git layer catches it)"
+else bad "tool: non-file tool was blocked"; fi
+
+printf 'design claude\n' > "$ws/.harness"
+if run_guard '{"tool_name":"Write","tool_input":{"file_path":"product-context/requirements/ia/screen-inventory.md"}}'; then
+  ok "tool: design exact-allow beats the sibling ia/* denies"
+else bad "tool: design screen-inventory exact-allow broken"; fi
+if run_guard '{"tool_name":"Write","tool_input":{"file_path":"product-context/requirements/ia/data-dictionary.md"}}'; then
+  bad "tool: design sibling ia deny not applied"
+else ok "tool: design sibling ia/* still denied"; fi
+
+rm -f "$ws/.harness"
+if run_guard '{"tool_name":"Write","tool_input":{"file_path":"product-context/anything.md"}}'; then
+  ok "tool: no active role → no opinion"
+else bad "tool: blocked without an active role"; fi
+
+# ---- git layer (git-scope-guard.sh via the installed pre-commit) -----------
+for repo in product-context product-codebase; do
+  git init -q "$ws/$repo"
+  git -C "$ws/$repo" config user.email test@example.invalid
+  git -C "$ws/$repo" config user.name run-scope
+done
+"$ws/scripts/install-git-hooks" >/dev/null
+
+case "$(readlink "$ws/product-codebase/.git/hooks/pre-commit" 2>/dev/null || true)" in
+  *git-scope-guard.sh) ok "git: install-git-hooks wires the pre-commit symlink" ;;
+  *) bad "git: install-git-hooks did not wire pre-commit" ;;
+esac
+install_out="$("$ws/scripts/install-git-hooks")"
+case "$install_out" in
+  *"already wired"*) ok "git: install-git-hooks is idempotent" ;;
+  *) bad "git: install-git-hooks not idempotent: $install_out" ;;
+esac
+
+# stage <repo> <relpath> — write + stage one file in a fixture repo.
+stage() {
+  st_dir="$ws/$1/$(dirname "$2")"
+  mkdir -p "$st_dir"
+  printf 'x\n' >> "$ws/$1/$2"
+  git -C "$ws/$1" add "$2"
+}
+
+# commit_as <agent|human|force> <repo> <msg> — commit with a pinned env posture.
+commit_as() {
+  ca_mode="$1"; ca_repo="$ws/$2"; ca_msg="$3"
+  case "$ca_mode" in
+    agent) env -u CODEX_SANDBOX -u AW_SCOPE_ENFORCE CLAUDECODE=1 \
+             git -C "$ca_repo" commit -q -m "$ca_msg" >/dev/null 2>&1 ;;
+    human) env -u CLAUDECODE -u CODEX_SANDBOX -u AW_SCOPE_ENFORCE \
+             git -C "$ca_repo" commit -q -m "$ca_msg" >/dev/null 2>&1 ;;
+    force) env -u CLAUDECODE -u CODEX_SANDBOX AW_SCOPE_ENFORCE=1 \
+             git -C "$ca_repo" commit -q -m "$ca_msg" >/dev/null 2>&1 ;;
+  esac
+}
+
+# unstage <repo> — clear the index after a blocked commit (works pre-first-commit).
+unstage() {
+  git -C "$ws/$1" reset -q >/dev/null 2>&1 || git -C "$ws/$1" rm -rq --cached . >/dev/null 2>&1 || :
+}
+
+printf 'develop claude\n' > "$ws/.harness"
+
+stage product-codebase src/app.ts
+if commit_as agent product-codebase t1; then
+  ok "git: agent in-scope commit passes (first commit — empty-tree diff path)"
+else bad "git: agent in-scope commit was blocked"; unstage product-codebase; fi
+
+stage product-context specs/SPEC-1.md
+if commit_as agent product-context t2; then
+  bad "git: agent out-of-scope commit was allowed"
+else ok "git: agent out-of-scope commit blocked (develop cannot commit product-context)"; fi
+
+if commit_as human product-context t3; then
+  ok "git: human commit of the same staged paths passes (advisory posture)"
+else bad "git: human commit was blocked"; unstage product-context; fi
+
+git -C "$ws/product-context" rm -q specs/SPEC-1.md >/dev/null 2>&1
+if commit_as agent product-context t4; then
+  bad "git: agent out-of-scope DELETION was allowed"
+else ok "git: agent out-of-scope deletion blocked (retire, don't delete)"; fi
+git -C "$ws/product-context" reset -q --hard >/dev/null 2>&1
+
+stage product-context notes.md
+if commit_as force product-context t5; then
+  bad "git: AW_SCOPE_ENFORCE=1 did not block without agent env"
+else ok "git: AW_SCOPE_ENFORCE=1 blocks a human shell that opted in"; fi
+unstage product-context
+rm -f "$ws/product-context/notes.md"
+
+stage product-codebase handoffs/HO-1.md
+if commit_as agent product-codebase t6; then
+  ok "git: own-repo handoffs/ carve-out commits (scripts/handoff flow)"
+else bad "git: own-repo handoffs/ carve-out blocked"; unstage product-codebase; fi
+
+stage product-context handoffs/HO-2.md
+if commit_as agent product-context t7; then
+  bad "git: OTHER-repo handoffs/ was allowed (repo-isolation invariant broken)"
+else ok "git: other-repo handoffs/ still blocked (repo-isolation invariant)"; fi
+git -C "$ws/product-context" reset -q --hard >/dev/null 2>&1
+rm -rf "$ws/product-context/handoffs"
+
+stage product-context INDEX.md
+if commit_as agent product-context t8; then
+  ok "git: product-context/INDEX.md carve-out commits (generated graph block)"
+else bad "git: INDEX.md carve-out blocked"; unstage product-context; fi
+
+printf 'design claude\n' > "$ws/.harness"
+stage product-context specs/SPEC-2.md
+if commit_as agent product-context t9; then
+  ok "git: design in-scope commit passes (glob allow specs/**)"
+else bad "git: design in-scope commit blocked"; unstage product-context; fi
+
+rm -f "$ws/.harness"
+stage product-context research/notes.md
+if commit_as agent product-context t10; then
+  ok "git: no active role → hook stands down"
+else bad "git: blocked without an active role"; unstage product-context; fi
+
+if [ "$fail" -eq 0 ]; then
+  echo "tests/run-scope: OK — both enforcement layers match the manifests"
+  exit 0
+fi
+echo "tests/run-scope: FAILED — see above" >&2
+exit 1

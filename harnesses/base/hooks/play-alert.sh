@@ -119,7 +119,7 @@ case "$name" in
 esac
 
 # Resolve assets relative to this script so it works through the .claude/hooks symlink.
-dir="$(CDPATH= cd -- "$(dirname -- "$0")" && pwd)" || exit 0
+dir="$(CDPATH='' cd -- "$(dirname -- "$0")" && pwd)" || exit 0
 sound="$dir/sounds/$name.wav"
 [ -f "$sound" ] || exit 0
 

@@ -78,5 +78,7 @@ if [ "$check" -eq 1 ]; then
 fi
 
 echo
+"$script_dir/install-git-hooks"
+
 echo "bootstrap: done ($cloned cloned, $present already present)"
 echo "next: scripts/harness use <role>   # then launch your agent from the workspace root"

@@ -12,12 +12,16 @@ pc="$root/product-context"
 
 total=0
 missing=0
-# Artefact markdown only — skip vault chrome and templates.
-for f in $(find "$pc" -name '*.md' -not -path '*/.*' \
-            ! -name 'INDEX.md' ! -name 'README.md' ! -name 'CLAWVAULT.md' ! -name 'Board.md' ! -name '_*' 2>/dev/null); do
+# Artefact markdown only — skip vault chrome and templates. (Heredoc while-read,
+# not for-over-find: counters must survive the loop, and paths stay line-safe.)
+while IFS= read -r f; do
+  [ -n "$f" ] || continue
   total=$((total + 1))
   grep -qE '<!-- artifact:.*mode:.*-->' "$f" || { echo "  no provenance header: ${f#"$root"/}"; missing=$((missing + 1)); }
-done
+done <<EOF
+$(find "$pc" -name '*.md' -not -path '*/.*' \
+    ! -name 'INDEX.md' ! -name 'README.md' ! -name 'CLAWVAULT.md' ! -name 'Board.md' ! -name '_*' 2>/dev/null)
+EOF
 
 echo "sync-status: $((total - missing))/$total artefacts carry a provenance header"
 exit 0

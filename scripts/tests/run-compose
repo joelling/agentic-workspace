@@ -1,0 +1,52 @@
+#!/bin/sh
+# tests/run-compose — composition smoke: every role × agent surface composes
+# and doctor stays green afterwards.
+#
+# Clones the repo's committed HEAD into mktemp (`git clone` of the local repo),
+# so uncommitted changes are NOT exercised — commit first. This automates the
+# 4×2 matrix from harnesses/CODEX-PORT.md §Verification: any regression in
+# `scripts/harness use`, an adapter file, or a doctor invariant turns a row
+# red. Content repos are absent in the clone, which is doctor's supported
+# note-path. Exits 0 when all eight compose+doctor rows pass.
+set -u
+
+script_dir="$(cd "$(dirname "$0")" && pwd)"
+root="$(cd "$script_dir/../.." && pwd)"
+
+fail=0
+ok()  { printf '  ok    %s\n' "$1"; }
+bad() { printf '  FAIL  %s\n' "$1"; fail=1; }
+
+if ! git -C "$root" rev-parse --verify HEAD >/dev/null 2>&1; then
+  echo "tests/run-compose: not a git checkout (or no commits) — nothing to smoke"
+  exit 0
+fi
+
+tmp="$(mktemp -d)"
+trap 'rm -rf "$tmp"' EXIT
+
+if ! git clone -q "$root" "$tmp/ws" 2>/dev/null; then
+  echo "tests/run-compose: local clone failed" >&2
+  exit 1
+fi
+
+for role in discovery definition design develop; do
+  for agent in claude codex; do
+    if ! "$tmp/ws/scripts/harness" use "$role" --agent "$agent" >/dev/null 2>&1; then
+      bad "harness use failed: $role × $agent"
+      continue
+    fi
+    if "$tmp/ws/scripts/doctor" >/dev/null 2>&1; then
+      ok "compose + doctor green: $role × $agent"
+    else
+      bad "doctor red after compose: $role × $agent (repro: scripts/harness use $role --agent $agent && scripts/doctor)"
+    fi
+  done
+done
+
+if [ "$fail" -eq 0 ]; then
+  echo "tests/run-compose: OK — all 8 role × agent surfaces compose green"
+  exit 0
+fi
+echo "tests/run-compose: FAILED — see above" >&2
+exit 1

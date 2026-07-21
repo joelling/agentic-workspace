@@ -55,13 +55,17 @@ for h in $roles; do
     fi
   done
 done
-for req in hooks/audit-log.sh hooks/scope-guard.sh hooks/play-alert.sh; do
+for req in hooks/audit-log.sh hooks/scope-guard.sh hooks/git-scope-guard.sh hooks/play-alert.sh; do
   if [ ! -x "$root/harnesses/base/$req" ]; then
     bad "missing or not executable: harnesses/base/$req"
   fi
 done
+if [ ! -f "$root/harnesses/base/hooks/scope-lib.sh" ]; then
+  bad "missing: harnesses/base/hooks/scope-lib.sh (the shared scope matcher — both guards fail open without it)"
+fi
 
-# 3. Content repos are optional, git-ignored clones; if present they must be git repos.
+# 3. Content repos are optional, git-ignored clones; if present they must be git repos
+#    AND carry the git-layer scope hook (the runtime-agnostic write-scope wall).
 for c in $content; do
   if [ ! -e "$root/$c" ]; then
     note "$c absent — run scripts/bootstrap to clone your repo"
@@ -69,6 +73,18 @@ for c in $content; do
     bad "$c exists but is not a git repo (expected a linked clone)"
   else
     ok "content repo linked: $c"
+    hookspath="$(git -C "$root/$c" config --get core.hooksPath 2>/dev/null || true)"
+    hook="$root/$c/.git/hooks/pre-commit"
+    if [ -n "$hookspath" ]; then
+      note "$c: hooks managed via core.hooksPath ($hookspath) — chain git-scope-guard.sh there (scripts/install-git-hooks prints the line)"
+    elif [ -e "$hook" ] || [ -L "$hook" ]; then
+      case "$(readlink "$hook" 2>/dev/null || true)" in
+        *git-scope-guard.sh) ok "$c: git-layer scope hook wired (pre-commit)" ;;
+        *) note "$c: foreign pre-commit hook — chain git-scope-guard.sh into it (scripts/install-git-hooks prints the line)" ;;
+      esac
+    else
+      bad "$c: git-layer scope hook missing — run: scripts/install-git-hooks"
+    fi
   fi
 done
 
@@ -99,6 +115,7 @@ if [ -f "$root/.harness" ]; then
   read -r active active_agent < "$root/.harness" || true
   active_agent="${active_agent:-claude}"
   ok ".harness present: role=$active agent=$active_agent"
+  # shellcheck disable=SC2194  # constant word, variable patterns — the membership idiom
   case " claude codex " in
     *" $active_agent "*) : ;;
     *) bad ".harness names unknown agent '$active_agent' (expected: claude codex)" ;;
@@ -244,12 +261,19 @@ if [ -d "$root/product-context" ]; then
   fi
 fi
 
-# 9. graph-compile regression harness (advisory): if the fixture tests exist, they must pass.
+# 9. Fixture-test harnesses (advisory): if a suite exists, it must pass.
 if [ -x "$root/scripts/tests/run" ]; then
   if "$root/scripts/tests/run" >/dev/null 2>&1; then
     ok "graph-compile fixture tests pass"
   else
     note "graph-compile fixture tests FAIL — run: scripts/tests/run"
+  fi
+fi
+if [ -x "$root/scripts/tests/run-scope" ]; then
+  if "$root/scripts/tests/run-scope" >/dev/null 2>&1; then
+    ok "scope-enforcement fixture tests pass"
+  else
+    note "scope-enforcement fixture tests FAIL — run: scripts/tests/run-scope"
   fi
 fi
 
