@@ -1,0 +1,356 @@
+#!/usr/bin/env python3
+"""
+parity-diff — deterministic frame-vs-running-screen evidence for implement-screen.
+
+The develop method mandates PRODUCING a screenshot-diff for every screen (verdict
+advisory — a human decides); this tool makes the produced evidence mechanical
+instead of eyeballed: a pixel diff image plus numeric drift, with the frame's OS
+device chrome excluded EXPLICITLY (tinted in the diff image, never silently
+dropped). Stdlib-only, like every scripts/ tool: it carries its own minimal PNG
+codec (8-bit, non-interlaced, colour types 0/2/3/4/6, filters 0-4 — what Figma
+exports and Playwright screenshots actually are) so no Pillow/npm install stands
+between a fresh fork and its first parity check.
+
+Usage:
+  scripts/parity-diff <frame.png> <screen.png> [options]
+
+Options:
+  --out DIR             where diff.png is written (default: alongside <screen.png>)
+  --threshold N         per-channel tolerance 0-255; deltas ≤ N count as same
+                        (default 24 — absorbs antialiasing, not design drift)
+  --ignore X,Y,W,H      exclude a region (repeatable)
+  --ignore-top N        exclude the top N px (the iOS status bar in the frame)
+  --ignore-bottom N     exclude the bottom N px (the home-indicator bar)
+  --json                print metrics as JSON instead of the human summary
+  --ledger FILE         append a parity-ledger row (seeded from the skill template
+                        on first write); requires --screen/--frame-name/--spec/--verdict
+  --screen TEXT         ledger: screen id + name (e.g. "SCR-001 Welcome")
+  --frame-name TEXT     ledger: frame name · node-id (e.g. "Onboard · Welcome · 4:3391")
+  --spec TEXT           ledger: driving spec id (e.g. "SPEC-onb-1")
+  --verdict V           ledger: match | drift | pending (the HUMAN call; the measured
+                        px-diff is recorded alongside it either way)
+  --notes TEXT          ledger: drift notes to append after the measured numbers
+
+Exit codes: 0 diff produced (whatever the drift — the verdict is advisory);
+1 usage/decode error; 2 images are not comparable (dimension mismatch — the
+screen was captured at the wrong device size, itself a finding).
+"""
+import argparse
+import datetime
+import json
+import os
+import struct
+import sys
+import zlib
+
+ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+LEDGER_TEMPLATE = os.path.join(
+    ROOT, "harnesses", "develop", "skills", "implement-screen", "templates",
+    "screen-parity-ledger.md",
+)
+
+_SIG = b"\x89PNG\r\n\x1a\n"
+
+
+class PngError(Exception):
+    pass
+
+
+def _paeth(a, b, c):
+    p = a + b - c
+    pa, pb, pc = abs(p - a), abs(p - b), abs(p - c)
+    if pa <= pb and pa <= pc:
+        return a
+    return b if pb <= pc else c
+
+
+def read_png(path):
+    """Decode a PNG to (width, height, flat RGB bytearray, alpha_seen).
+
+    8-bit, non-interlaced only; colour types 0 (gray), 2 (RGB), 3 (palette),
+    4 (gray+alpha), 6 (RGBA). Alpha is composited over white — screenshots are
+    effectively opaque and the comparison is visual."""
+    with open(path, "rb") as fh:
+        data = fh.read()
+    if data[:8] != _SIG:
+        raise PngError(f"{path}: not a PNG")
+    pos, ihdr, idat, plte = 8, None, [], b""
+    while pos < len(data):
+        (length,) = struct.unpack(">I", data[pos : pos + 4])
+        ctype = data[pos + 4 : pos + 8]
+        body = data[pos + 8 : pos + 8 + length]
+        pos += 12 + length
+        if ctype == b"IHDR":
+            ihdr = struct.unpack(">IIBBBBB", body)
+        elif ctype == b"PLTE":
+            plte = body
+        elif ctype == b"IDAT":
+            idat.append(body)
+        elif ctype == b"IEND":
+            break
+    if ihdr is None:
+        raise PngError(f"{path}: missing IHDR")
+    w, h, depth, colour, _comp, _filt, interlace = ihdr
+    if depth != 8:
+        raise PngError(f"{path}: bit depth {depth} unsupported (re-export as 8-bit)")
+    if interlace != 0:
+        raise PngError(f"{path}: interlaced PNG unsupported (re-export non-interlaced)")
+    channels = {0: 1, 2: 3, 3: 1, 4: 2, 6: 4}.get(colour)
+    if channels is None:
+        raise PngError(f"{path}: colour type {colour} unsupported")
+
+    raw = zlib.decompress(b"".join(idat))
+    stride = w * channels
+    if len(raw) < h * (stride + 1):
+        raise PngError(f"{path}: truncated image data")
+
+    # Reverse the per-row filters (0 None, 1 Sub, 2 Up, 3 Average, 4 Paeth).
+    prev = bytearray(stride)
+    rows = []
+    pos = 0
+    for _y in range(h):
+        f = raw[pos]
+        line = bytearray(raw[pos + 1 : pos + 1 + stride])
+        pos += 1 + stride
+        if f == 1:
+            for i in range(channels, stride):
+                line[i] = (line[i] + line[i - channels]) & 0xFF
+        elif f == 2:
+            for i in range(stride):
+                line[i] = (line[i] + prev[i]) & 0xFF
+        elif f == 3:
+            for i in range(stride):
+                left = line[i - channels] if i >= channels else 0
+                line[i] = (line[i] + ((left + prev[i]) >> 1)) & 0xFF
+        elif f == 4:
+            for i in range(stride):
+                left = line[i - channels] if i >= channels else 0
+                up_left = prev[i - channels] if i >= channels else 0
+                line[i] = (line[i] + _paeth(left, prev[i], up_left)) & 0xFF
+        elif f != 0:
+            raise PngError(f"{path}: unknown filter type {f}")
+        rows.append(line)
+        prev = line
+
+    # Expand every row to flat RGB, compositing alpha over white.
+    rgb = bytearray(w * h * 3)
+    alpha_seen = False
+    out = 0
+    for line in rows:
+        if colour == 2:
+            rgb[out : out + stride] = line
+            out += stride
+            continue
+        for x in range(w):
+            if colour == 0:
+                g = line[x]
+                r_, g_, b_ = g, g, g
+            elif colour == 3:
+                p = line[x] * 3
+                r_, g_, b_ = plte[p], plte[p + 1], plte[p + 2]
+            elif colour == 4:
+                g, a = line[x * 2], line[x * 2 + 1]
+                alpha_seen = alpha_seen or a != 255
+                r_ = g_ = b_ = (g * a + 255 * (255 - a)) // 255
+            else:  # 6
+                i = x * 4
+                r_, g_, b_, a = line[i], line[i + 1], line[i + 2], line[i + 3]
+                alpha_seen = alpha_seen or a != 255
+                if a != 255:
+                    r_ = (r_ * a + 255 * (255 - a)) // 255
+                    g_ = (g_ * a + 255 * (255 - a)) // 255
+                    b_ = (b_ * a + 255 * (255 - a)) // 255
+            rgb[out] = r_
+            rgb[out + 1] = g_
+            rgb[out + 2] = b_
+            out += 3
+    return w, h, rgb, alpha_seen
+
+
+def write_png(path, w, h, rgb):
+    """Encode a flat RGB bytearray as an 8-bit truecolour PNG (filter 0 rows)."""
+    def chunk(ctype, body):
+        return (
+            struct.pack(">I", len(body)) + ctype + body
+            + struct.pack(">I", zlib.crc32(ctype + body) & 0xFFFFFFFF)
+        )
+
+    stride = w * 3
+    raw = bytearray()
+    for y in range(h):
+        raw.append(0)
+        raw += rgb[y * stride : (y + 1) * stride]
+    with open(path, "wb") as fh:
+        fh.write(_SIG)
+        fh.write(chunk(b"IHDR", struct.pack(">IIBBBBB", w, h, 8, 2, 0, 0, 0)))
+        fh.write(chunk(b"IDAT", zlib.compress(bytes(raw), 6)))
+        fh.write(chunk(b"IEND", b""))
+
+
+def parse_region(spec):
+    try:
+        x, y, w, h = (int(v) for v in spec.split(","))
+        if w <= 0 or h <= 0 or x < 0 or y < 0:
+            raise ValueError
+        return (x, y, w, h)
+    except ValueError:
+        raise SystemExit(f"parity-diff: bad --ignore region '{spec}' (want X,Y,W,H)")
+
+
+def ignore_mask(w, h, regions):
+    """Row-wise list of (start,end) x-span lists — cheap, regions are few."""
+    mask = [[] for _ in range(h)]
+    for (rx, ry, rw, rh) in regions:
+        for y in range(max(0, ry), min(h, ry + rh)):
+            mask[y].append((max(0, rx), min(w, rx + rw)))
+    return mask
+
+
+def diff(frame, screen, w, h, threshold, regions):
+    """Compare flat RGB buffers → (differing, considered, ignored, diff_rgb)."""
+    mask = ignore_mask(w, h, regions)
+    out = bytearray(w * h * 3)
+    differing = ignored = 0
+    for y in range(h):
+        row = y * w * 3
+        spans = mask[y]
+        for x in range(w):
+            i = row + x * 3
+            fr, fg, fb = frame[i], frame[i + 1], frame[i + 2]
+            luma = (fr * 299 + fg * 587 + fb * 114) // 1000
+            dim = 178 + (luma * 77) // 255  # pale rendering of the frame
+            if any(s <= x < e for s, e in spans):
+                ignored += 1  # excluded chrome: pale blue tint — visible, not hidden
+                out[i], out[i + 1], out[i + 2] = dim - 40, dim - 20, dim
+                continue
+            d = max(
+                abs(fr - screen[i]), abs(fg - screen[i + 1]), abs(fb - screen[i + 2])
+            )
+            if d > threshold:
+                differing += 1
+                out[i], out[i + 1], out[i + 2] = 225, 30, 45  # drift: red
+            else:
+                out[i] = out[i + 1] = out[i + 2] = dim
+    return differing, (w * h) - ignored, ignored, out
+
+
+def append_ledger(path, args, pct, threshold, ignore_desc):
+    """Append one evidence row; seed a fresh ledger from the skill template
+    (referenced at runtime, never copied into this script)."""
+    if not os.path.exists(path):
+        try:
+            with open(LEDGER_TEMPLATE, encoding="utf-8") as fh:
+                lines = [ln for ln in fh.read().splitlines() if not ln.startswith("| SCR-001")]
+            head = "\n".join(lines).replace("<DATE>", datetime.date.today().isoformat()) + "\n"
+        except OSError:
+            head = ("# Screen ↔ Figma frame parity ledger (advisory)\n\n"
+                    "| Screen (SCR) | Figma frame (name · node-id) | Checked | Verdict | Drift notes | Spec |\n"
+                    "|---|---|---|---|---|---|\n")
+        os.makedirs(os.path.dirname(os.path.abspath(path)), exist_ok=True)
+        with open(path, "w", encoding="utf-8") as fh:
+            fh.write(head)
+    evidence = f"px-diff {pct:.2f}% (thr {threshold}{', ignored ' + ignore_desc if ignore_desc else ''})"
+    notes = f"{evidence}" + (f" — {args.notes}" if args.notes else "")
+    row = (f"| {args.screen} | {args.frame_name} | {datetime.date.today().isoformat()} "
+           f"| {args.verdict} | {notes} | {args.spec} |\n")
+    with open(path, "a", encoding="utf-8") as fh:
+        fh.write(row)
+    return row.strip()
+
+
+def main(argv):
+    ap = argparse.ArgumentParser(prog="parity-diff", add_help=True)
+    ap.add_argument("frame_png")
+    ap.add_argument("screen_png")
+    ap.add_argument("--out")
+    ap.add_argument("--threshold", type=int, default=24)
+    ap.add_argument("--ignore", action="append", default=[], metavar="X,Y,W,H")
+    ap.add_argument("--ignore-top", type=int, default=0)
+    ap.add_argument("--ignore-bottom", type=int, default=0)
+    ap.add_argument("--json", action="store_true")
+    ap.add_argument("--ledger")
+    ap.add_argument("--screen", default="", help="ledger: screen id + name")
+    ap.add_argument("--frame-name", default="", help="ledger: frame name · node-id")
+    ap.add_argument("--spec", default="", help="ledger: driving spec id")
+    ap.add_argument("--verdict", choices=("match", "drift", "pending"), default=None)
+    ap.add_argument("--notes", default="")
+    args = ap.parse_args(argv)
+
+    if args.ledger and not (args.screen and args.frame_name and args.spec and args.verdict):
+        print("parity-diff: --ledger needs --screen, --frame-name, --spec and --verdict", file=sys.stderr)
+        return 1
+
+    try:
+        fw, fhh, frame_rgb, _ = read_png(args.frame_png)
+        sw, shh, screen_rgb, _ = read_png(args.screen_png)
+    except (OSError, PngError, zlib.error) as exc:
+        print(f"parity-diff: {exc}", file=sys.stderr)
+        return 1
+
+    if (fw, fhh) != (sw, shh):
+        print(
+            f"parity-diff: images are not comparable — frame is {fw}x{fhh}, screen is {sw}x{shh}.\n"
+            f"  Capture the running screen at the frame's own device size (the method's rule),\n"
+            f"  then re-run. A size mismatch is itself a finding, not a diff.",
+            file=sys.stderr,
+        )
+        return 2
+
+    regions = [parse_region(s) for s in args.ignore]
+    ignore_desc_parts = []
+    if args.ignore_top > 0:
+        regions.append((0, 0, fw, args.ignore_top))
+        ignore_desc_parts.append(f"top {args.ignore_top}px")
+    if args.ignore_bottom > 0:
+        regions.append((0, fhh - args.ignore_bottom, fw, args.ignore_bottom))
+        ignore_desc_parts.append(f"bottom {args.ignore_bottom}px")
+    if args.ignore:
+        ignore_desc_parts.append(f"{len(args.ignore)} region(s)")
+    ignore_desc = " + ".join(ignore_desc_parts)
+
+    differing, considered, ignored, out_rgb = diff(
+        frame_rgb, screen_rgb, fw, fhh, args.threshold, regions
+    )
+    pct = (differing / considered * 100.0) if considered else 0.0
+
+    out_dir = args.out or (os.path.dirname(os.path.abspath(args.screen_png)))
+    os.makedirs(out_dir, exist_ok=True)
+    stem = os.path.splitext(os.path.basename(args.screen_png))[0]
+    diff_path = os.path.join(out_dir, f"{stem}.parity-diff.png")
+    write_png(diff_path, fw, fhh, out_rgb)
+
+    metrics = {
+        "frame": args.frame_png,
+        "screen": args.screen_png,
+        "width": fw,
+        "height": fhh,
+        "threshold": args.threshold,
+        "ignored_px": ignored,
+        "considered_px": considered,
+        "differing_px": differing,
+        "diff_pct": round(pct, 2),
+        "diff_image": diff_path,
+        "ignored_regions": ignore_desc or "none",
+    }
+
+    ledger_row = None
+    if args.ledger:
+        ledger_row = append_ledger(args.ledger, args, pct, args.threshold, ignore_desc)
+        metrics["ledger"] = args.ledger
+
+    if args.json:
+        print(json.dumps(metrics, indent=2))
+    else:
+        print(f"parity-diff: {fw}x{fhh}, {differing}/{considered} px differ ({pct:.2f}%) "
+              f"at threshold {args.threshold}"
+              + (f"; ignored {ignored} px ({ignore_desc})" if ignored else ""))
+        print(f"  diff image: {diff_path}")
+        if ledger_row:
+            print(f"  ledger row: {ledger_row}")
+        print("  verdict is advisory — a human reads the diff and decides (drift is resolved")
+        print("  consciously: fix the code, re-sync tokens, or flag the frame to Design).")
+    return 0
+
+
+if __name__ == "__main__":
+    sys.exit(main(sys.argv[1:]))

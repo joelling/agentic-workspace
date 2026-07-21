@@ -312,6 +312,7 @@ scripts/scaffold-context       # (optional) lay the destination taxonomy into yo
 scripts/package-installer      # build the pass-around snapshot installer into dist/
 scripts/sync-status            # provenance/staleness sweep over product-context
 scripts/sync-traceability      # research → requirement → spec → code chain integrity
+scripts/parity-diff a.png b.png  # frame-vs-screen pixel diff (implement-screen evidence; stdlib-only)
 scripts/graph-compile          # compile the typed knowledge-graph index (+ ClawVault projection)
 scripts/graph-compile --check  # graph health: dangling refs, FK/wikilink drift (non-zero on errors)
 scripts/tests/run              # regression-test graph-compile against the fixture vault

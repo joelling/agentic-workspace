@@ -1,0 +1,210 @@
+#!/bin/sh
+# tests/run-parity — fixture harness for scripts/parity-diff.
+#
+# Generates synthetic PNGs in mktemp with a tiny stdlib writer that exercises
+# every decoder path parity-diff claims (filter types 0-4, colour types
+# 0/2/3/6, alpha compositing), then asserts the diff semantics: exact
+# differing-pixel counts, threshold behaviour in both directions, ignore
+# regions (incl. --ignore-top/--ignore-bottom), the dimension-mismatch exit
+# code, ledger seeding + append, and that the emitted diff image round-trips
+# through the tool's own decoder. Exits 0 when all pass.
+set -u
+
+script_dir="$(cd "$(dirname "$0")" && pwd)"
+root="$(cd "$script_dir/../.." && pwd)"
+pd="$root/scripts/parity-diff"
+
+tmp="$(mktemp -d)"
+trap 'rm -rf "$tmp"' EXIT
+
+fail=0
+ok()  { printf '  ok    %s\n' "$1"; }
+bad() { printf '  FAIL  %s\n' "$1"; fail=1; }
+
+# ---- synthetic fixtures -----------------------------------------------------
+python3 - "$tmp" <<'EOF'
+import struct, sys, zlib
+out = sys.argv[1]
+
+def paeth(a, b, c):
+    p = a + b - c
+    pa, pb, pc = abs(p - a), abs(p - b), abs(p - c)
+    return a if pa <= pb and pa <= pc else (b if pb <= pc else c)
+
+def png(path, w, h, rows, colour, channels, filters, plte=b""):
+    """rows: list of unfiltered bytearrays; filters: per-row filter type to APPLY."""
+    def chunk(t, b):
+        return struct.pack(">I", len(b)) + t + b + struct.pack(">I", zlib.crc32(t + b) & 0xFFFFFFFF)
+    raw = bytearray()
+    prev = bytearray(w * channels)
+    for y, cur in enumerate(rows):
+        f = filters[y % len(filters)]
+        raw.append(f)
+        line = bytearray(cur)
+        if f == 1:
+            for i in range(len(cur) - 1, -1, -1):
+                left = cur[i - channels] if i >= channels else 0
+                line[i] = (cur[i] - left) & 0xFF
+        elif f == 2:
+            for i in range(len(cur)):
+                line[i] = (cur[i] - prev[i]) & 0xFF
+        elif f == 3:
+            for i in range(len(cur)):
+                left = cur[i - channels] if i >= channels else 0
+                line[i] = (cur[i] - ((left + prev[i]) >> 1)) & 0xFF
+        elif f == 4:
+            for i in range(len(cur)):
+                left = cur[i - channels] if i >= channels else 0
+                ul = prev[i - channels] if i >= channels else 0
+                line[i] = (cur[i] - paeth(left, prev[i], ul)) & 0xFF
+        raw += line
+        prev = bytearray(cur)
+    body = b""
+    with open(path, "wb") as fh:
+        fh.write(b"\x89PNG\r\n\x1a\n")
+        fh.write(chunk(b"IHDR", struct.pack(">IIBBBBB", w, h, 8, colour, 0, 0, 0)))
+        if plte:
+            fh.write(chunk(b"PLTE", plte))
+        fh.write(chunk(b"IDAT", zlib.compress(bytes(raw))))
+        fh.write(chunk(b"IEND", b""))
+
+W, H = 100, 80
+def rgb_rows(paint):
+    rows = []
+    for y in range(H):
+        r = bytearray()
+        for x in range(W):
+            r += bytes(paint(x, y))
+        rows.append(r)
+    return rows
+
+def base_paint(x, y):
+    if 10 <= x < 30 and 10 <= y < 20:
+        return (200, 30, 30)          # red rect
+    if 50 <= x < 80 and 40 <= y < 60:
+        return (30, 60, 200)          # blue rect
+    return (255, 255, 255)
+
+def moved_paint(x, y):               # blue rect shifted +10px in x
+    if 10 <= x < 30 and 10 <= y < 20:
+        return (200, 30, 30)
+    if 60 <= x < 90 and 40 <= y < 60:
+        return (30, 60, 200)
+    return (255, 255, 255)
+
+def tint_paint(x, y):                # +10 red everywhere (under default threshold)
+    r, g, b = base_paint(x, y)
+    return (min(255, r + 10), g, b)
+
+# frame: RGB with all five filter types cycling — the decoder must reverse each
+png(f"{out}/frame.png", W, H, rgb_rows(base_paint), 2, 3, [0, 1, 2, 3, 4])
+# same content as RGBA with opaque alpha (colour type 6 + compositing path)
+rows6 = []
+for y in range(H):
+    r = bytearray()
+    for x in range(W):
+        r += bytes(base_paint(x, y)) + b"\xff"
+    rows6.append(r)
+png(f"{out}/same-rgba.png", W, H, rows6, 6, 4, [4, 2])
+png(f"{out}/moved.png", W, H, rgb_rows(moved_paint), 2, 3, [0])
+png(f"{out}/tint.png", W, H, rgb_rows(tint_paint), 2, 3, [1])
+png(f"{out}/small.png", 50, 50, [bytearray(b"\xff" * 150) for _ in range(50)], 2, 3, [0])
+# grayscale (type 0) gradient + identical copy with Up filter
+grows = [bytearray((min(255, x * 3 + y) for x in range(10))) for y in range(10)]
+png(f"{out}/gray-a.png", 10, 10, grows, 0, 1, [0])
+png(f"{out}/gray-b.png", 10, 10, grows, 0, 1, [2])
+# palette (type 3): 2-entry palette checkerboard vs its RGB twin
+plte = bytes((255, 255, 255, 10, 20, 30))
+prow = [bytearray(((x + y) % 2 for x in range(10))) for y in range(10)]
+png(f"{out}/pal.png", 10, 10, prow, 3, 1, [0], plte=plte)
+rgbrows = [bytearray() for _ in range(10)]
+for y in range(10):
+    for x in range(10):
+        rgbrows[y] += bytes((255, 255, 255) if (x + y) % 2 == 0 else (10, 20, 30))
+png(f"{out}/pal-rgb.png", 10, 10, rgbrows, 2, 3, [0])
+EOF
+[ $? -eq 0 ] || { bad "fixture generation failed"; echo "tests/run-parity: FAILED" >&2; exit 1; }
+
+# jfield <json> <key> — print a numeric field from --json output
+jfield() { printf '%s' "$1" | python3 -c "import json,sys; print(json.load(sys.stdin)['$2'])"; }
+
+# 1. identical content across colour types / filters → 0 differing
+out="$("$pd" "$tmp/frame.png" "$tmp/same-rgba.png" --out "$tmp" --json)" \
+  && [ "$(jfield "$out" differing_px)" = "0" ] \
+  && ok "identical content diffs 0 px (RGB×filters 0-4 vs RGBA×Paeth/Up, alpha composited)" \
+  || bad "identical-content diff not 0 (got: $(jfield "$out" differing_px 2>/dev/null || echo err))"
+
+out="$("$pd" "$tmp/gray-a.png" "$tmp/gray-b.png" --out "$tmp" --json)" \
+  && [ "$(jfield "$out" differing_px)" = "0" ] \
+  && ok "grayscale (type 0) decodes and matches across filters" || bad "grayscale mismatch"
+
+out="$("$pd" "$tmp/pal.png" "$tmp/pal-rgb.png" --out "$tmp" --json)" \
+  && [ "$(jfield "$out" differing_px)" = "0" ] \
+  && ok "palette (type 3) expands to the same RGB as its truecolour twin" || bad "palette mismatch"
+
+# 2. moved rect: exactly 2 × 10 × 20 = 400 px differ (the non-overlapping strips)
+out="$("$pd" "$tmp/frame.png" "$tmp/moved.png" --out "$tmp" --json)"
+[ "$(jfield "$out" differing_px)" = "400" ] \
+  && ok "moved rect counts exactly 400 differing px (5.00%)" \
+  || bad "moved rect: expected 400 differing px, got $(jfield "$out" differing_px)"
+
+# 3. threshold semantics: +10 tint is under 24, over 5. White saturates
+#    (min(255, 255+10) = 255), so only the two rects' 200 + 600 px shift.
+out="$("$pd" "$tmp/frame.png" "$tmp/tint.png" --out "$tmp" --json)"
+[ "$(jfield "$out" differing_px)" = "0" ] \
+  && ok "+10 channel tint absorbed by the default threshold (antialiasing tolerance)" \
+  || bad "tint leaked through default threshold"
+out="$("$pd" "$tmp/frame.png" "$tmp/tint.png" --out "$tmp" --threshold 5 --json)"
+[ "$(jfield "$out" differing_px)" = "800" ] \
+  && ok "--threshold 5 flags the 800 tinted rect px (white saturates, stays equal)" \
+  || bad "tight threshold wrong (got $(jfield "$out" differing_px), want 800)"
+
+# 4. ignore regions: masking the rect band kills the moved-rect diff, visibly counted
+out="$("$pd" "$tmp/frame.png" "$tmp/moved.png" --out "$tmp" --ignore 0,40,100,20 --json)"
+[ "$(jfield "$out" differing_px)" = "0" ] && [ "$(jfield "$out" ignored_px)" = "2000" ] \
+  && ok "--ignore region excludes the drift and reports 2000 ignored px" \
+  || bad "--ignore region wrong (diff $(jfield "$out" differing_px), ignored $(jfield "$out" ignored_px))"
+# top band (20px) swallows the red rect (y 10-20); blue rect (y 40-60) survives
+out="$("$pd" "$tmp/frame.png" "$tmp/tint.png" --out "$tmp" --threshold 5 --ignore-top 20 --ignore-bottom 20 --json)"
+[ "$(jfield "$out" differing_px)" = "600" ] && [ "$(jfield "$out" considered_px)" = "4000" ] \
+  && ok "--ignore-top/--ignore-bottom carve chrome bands out (red rect excluded, blue survives)" \
+  || bad "chrome bands wrong (diff $(jfield "$out" differing_px), considered $(jfield "$out" considered_px))"
+
+# 5. dimension mismatch → exit 2 (a finding, not a diff)
+"$pd" "$tmp/frame.png" "$tmp/small.png" --out "$tmp" >/dev/null 2>&1
+[ $? -eq 2 ] && ok "dimension mismatch exits 2 with no diff produced" \
+             || bad "dimension mismatch did not exit 2"
+
+# 6. the emitted diff image round-trips through the tool's own decoder
+"$pd" "$tmp/frame.png" "$tmp/moved.png" --out "$tmp" >/dev/null
+diffimg="$tmp/moved.parity-diff.png"
+[ -f "$diffimg" ] || bad "diff image not written"
+out="$("$pd" "$diffimg" "$diffimg" --out "$tmp" --json)" \
+  && [ "$(jfield "$out" differing_px)" = "0" ] \
+  && ok "diff image is a valid PNG (round-trips through the decoder)" \
+  || bad "diff image failed to round-trip"
+
+# 7. ledger: seeded from the skill template on first write, then appends
+ledger="$tmp/ledger/parity-ledger.md"
+"$pd" "$tmp/frame.png" "$tmp/moved.png" --out "$tmp" --ledger "$ledger" \
+  --screen "SCR-999 Test" --frame-name "Test · Frame · 1:1" --spec SPEC-t-1 \
+  --verdict drift --notes "blue rect shifted" >/dev/null
+if grep -q "parity ledger (advisory)" "$ledger" && grep -q "px-diff 5.00%" "$ledger" \
+   && grep -q "SCR-999 Test" "$ledger" && ! grep -q "SCR-001" "$ledger"; then
+  ok "ledger seeded from the skill template (sample row stripped) + evidence row appended"
+else
+  bad "ledger seeding/append wrong (see $ledger)"
+fi
+"$pd" "$tmp/frame.png" "$tmp/frame.png" --out "$tmp" --ledger "$ledger" \
+  --screen "SCR-999 Test" --frame-name "Test · Frame · 1:1" --spec SPEC-t-1 \
+  --verdict match >/dev/null
+[ "$(grep -c 'SCR-999' "$ledger")" = "2" ] \
+  && ok "second run appends a second row (append-only, one row per check)" \
+  || bad "ledger re-append wrong"
+
+if [ "$fail" -eq 0 ]; then
+  echo "tests/run-parity: OK — parity-diff matches the fixture expectations"
+  exit 0
+fi
+echo "tests/run-parity: FAILED — see above" >&2
+exit 1

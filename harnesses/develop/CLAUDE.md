@@ -38,7 +38,9 @@ SSOTs are read-only here.
   → organisms → screen**. `design-component-library` builds the code atoms/molecules (+ the exported
   asset library) from **live** Figma; `implement-screen` composes each screen **from that library**
   (never fabricated markup) to match its **Figma frame**, and proves it with a frame-vs-running-screen
-  screenshot-diff. Opening the frame and producing the diff are **mandatory**; the diff's *verdict* is
+  diff computed by **`scripts/parity-diff`** (diff image + numeric px-drift; the frame's OS chrome
+  excluded via `--ignore-top/--ignore-bottom`, visibly tinted). Opening the frame and producing the
+  diff are **mandatory**; the diff's *verdict* is
   advisory (a human decides — drift is consciously resolved, never silently shipped).
 - **Construction parity — one method, both planes.** Develop constructs UI the *same granular way*
   Design constructs it in Figma; the two must not diverge. Four dimensions, none re-invented in code:

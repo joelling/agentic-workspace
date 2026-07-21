@@ -187,16 +187,30 @@ Once the screen is composed, **prove the match** — this is the step the old lo
 
 1. **Render the running screen.** Serve it (dev gallery `/dev`, or the screen's `/s/SCR-xxx` route)
    and screenshot it at the **frame's own device size** (e.g. 393×852 for an iPhone-sized mobile frame).
-2. **Diff against the frame.** Place the running-screen screenshot beside the Figma frame screenshot
-   from the read gate. Check all four [construction-parity](#construction-parity--build-it-the-way-design-built-it)
-   dimensions: **typography** (family, weight, size), **colour**, **spacing rhythm / the
+2. **Diff mechanically — `scripts/parity-diff`.** The evidence is computed, not eyeballed:
+
+   ```sh
+   scripts/parity-diff frame.png screen.png \
+     --ignore-top 47 --ignore-bottom 34        # the frame's OS chrome bands (per device)
+   ```
+
+   It emits a **diff image** (pale frame, drift in red, excluded chrome tinted blue — the
+   exclusion is visible, never silent) and the **numeric drift** (`N differing px, P%` at a
+   per-channel threshold that absorbs antialiasing, default 24). The `--ignore-*` bands implement
+   [What NOT to build](#what-not-to-build-os-device-chrome-status-bar-home-indicator): the OS
+   chrome the app doesn't render is carved out of the comparison *and shown as carved out*. A
+   dimension mismatch (screen captured at the wrong device size) exits 2 — that is a capture
+   error to fix, not a diff. Stdlib-only; no install needed.
+3. **Read the diff — the four dimensions.** The numbers say *how much*; a human/agent reading the
+   diff image says *what and why*. Walk the four
+   [construction-parity](#construction-parity--build-it-the-way-design-built-it) dimensions:
+   **typography** (family, weight, size), **colour**, **spacing rhythm / the
    parent-child-grandchild container tree**, **component variants**, **illustrations & graphics
-   (the exported asset, not a redraw)**, layout structure, and states. **Ignore the frame's OS device
-   chrome** (status bar / home indicator) — that region is Figma mockup furniture the app does not
-   render (see [What NOT to build](#what-not-to-build-os-device-chrome-status-bar-home-indicator)); a
-   chrome mismatch there is expected and correct, never a drift to fix.
-3. **Write the verdict** — record a parity entry (see [Outputs](#outputs)) and attach **both
-   screenshots** to the PR. State each drift plainly.
+   (the exported asset, not a redraw)**, layout structure, and states — and name each real drift's
+   resolution route.
+4. **Write the verdict** — record the parity entry (`parity-diff --ledger … --verdict …` appends
+   the row with the measured px-diff embedded; see [Outputs](#outputs)) and attach **both
+   screenshots + the diff image** to the PR. State each drift plainly.
 
 **The verdict is advisory, not a hard block** (project decision): drift is reported *loudly* and must
 be **consciously resolved** — either fixed in code, or, if the frame itself is wrong, flagged to
@@ -214,11 +228,13 @@ not an option the mode offers.
 - **The screen**, composed from `src/design-system/components/*` (never raw markup for a library
   part), every value token-bound, under `product-codebase/src/screens/<area>/`.
 - **Tests** covering the spec's acceptance criteria, co-located (`*.test.tsx`).
-- **A parity-ledger entry** — append to `product-codebase/src/screens/parity-ledger.md`: screen id
-  (`SCR-NNN`), Figma frame name + `node-id`, date checked, verdict (`match` / `drift` + notes),
-  driving `SPEC-<area>-<n>`. Advisory evidence, greppable, code-side (Develop's write-scope).
-- **PR attachments** — the frame screenshot and the running-screen screenshot, side by side, in the
-  PR that links the spec. A human gates the merge.
+- **A parity-ledger entry** — appended to `product-codebase/src/screens/parity-ledger.md` by
+  `scripts/parity-diff --ledger` (it seeds a fresh ledger from the skill template): screen id
+  (`SCR-NNN`), Figma frame name + `node-id`, date checked, verdict (`match` / `drift` + notes,
+  with the measured `px-diff N%` embedded), driving `SPEC-<area>-<n>`. Advisory evidence,
+  greppable, code-side (Develop's write-scope).
+- **PR attachments** — the frame screenshot, the running-screen screenshot, and the
+  `*.parity-diff.png` evidence image, in the PR that links the spec. A human gates the merge.
 
 ## Gates
 
@@ -227,8 +243,8 @@ not an option the mode offers.
 | Frame resolved | **hard** | No screen code before its Figma frame is resolved and screenshotted. No resolvable pointer → flag the gap, switch to Design. |
 | Library covers the frame | **hard** | Every part the frame uses — atom/molecule **and illustration/graphic** — exists in the code library first (`components/`, `assets/`). Missing → grow the library (`design-component-library`); never fabricate or inline-redraw. |
 | Construction parity | **hard** | Same tokens, same components, the same `parent → child → grandchild` container model (spacing bound to the six semantic tokens; grow+align, no spacer elements), same exported assets — the four dimensions, none re-invented in code. |
-| Parity check produced | **hard** | A screenshot-diff (frame vs running screen) + a parity-ledger entry is produced for every screen. Skipping it is not allowed. |
-| Parity verdict | **advisory** | Drift is reported loudly and consciously resolved (fix in code, or flag the frame to Design). Not an automated build-fail — a human reads the diff and decides. |
+| Parity check produced | **hard** | A `scripts/parity-diff` run (diff image + numeric drift) + a parity-ledger entry is produced for every screen. Skipping it is not allowed. |
+| Parity verdict | **advisory** | Drift is reported loudly and consciously resolved (fix in code, or flag the frame to Design). Not an automated build-fail — a human reads the diff and decides; the number never auto-fails anything. |
 | Token-bound values | hard (house style) | Every colour/spacing/type value binds to a built token — never a raw hex/px. |
 | Branch + merge | hard | Branch per spec; reference the spec ID in commits; a human gates the PR merge — never self-merge. |
 
