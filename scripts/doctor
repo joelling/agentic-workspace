@@ -259,6 +259,17 @@ if [ -d "$root/product-context" ]; then
   if [ -f "$root/product-context/INDEX.md" ] && ! grep -q 'graph:begin' "$root/product-context/INDEX.md"; then
     note "INDEX.md has no generated graph block — add '<!-- graph:begin -->' / '<!-- graph:end -->' markers"
   fi
+  # Stage-1 strictness (the growth ladder's first ratchet): scripts/graph-gate is
+  # advisory below 100 notes and FAILS on error-severity findings at/over it
+  # (AW_GRAPH_STRICT=1/0 forces/defers — the status line always says which).
+  if [ -x "$root/scripts/graph-gate" ]; then
+    gg_status="$("$root/scripts/graph-gate" --status 2>/dev/null)"
+    if "$root/scripts/graph-gate" >/dev/null 2>&1; then
+      ok "graph reference integrity: $gg_status"
+    else
+      bad "graph reference integrity FAILED ($gg_status) — run: scripts/graph-gate"
+    fi
+  fi
 fi
 
 # 9. Fixture-test harnesses (advisory): if a suite exists, it must pass.
@@ -288,6 +299,13 @@ if [ -x "$root/scripts/tests/run-parity" ]; then
     ok "parity-diff fixture tests pass"
   else
     note "parity-diff fixture tests FAIL — run: scripts/tests/run-parity"
+  fi
+fi
+if [ -x "$root/scripts/tests/run-gate" ]; then
+  if "$root/scripts/tests/run-gate" >/dev/null 2>&1; then
+    ok "graph-gate fixture tests pass"
+  else
+    note "graph-gate fixture tests FAIL — run: scripts/tests/run-gate"
   fi
 fi
 

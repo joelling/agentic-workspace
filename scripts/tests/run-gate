@@ -1,0 +1,94 @@
+#!/bin/sh
+# tests/run-gate — fixture harness for scripts/graph-gate (staged strictness).
+#
+# Exercises the arming ladder against a temp copy of the fixture vault (which
+# ships two seeded error-severity defects in DS-002.md, the same ones
+# tests/run relies on): stage 0 stays advisory, AW_GRAPH_STRICT=1 arms and
+# fails, fixing the defects passes the armed gate, the ≥100-note threshold
+# auto-arms, and AW_GRAPH_STRICT=0 holds a big corpus advisory. Env is pinned
+# per case so the suite behaves identically anywhere. Exits 0 when all pass.
+set -u
+
+script_dir="$(cd "$(dirname "$0")" && pwd)"
+root="$(cd "$script_dir/../.." && pwd)"
+gate="$root/scripts/graph-gate"
+fixture="$script_dir/fixture-vault"
+
+tmp="$(mktemp -d)"
+trap 'rm -rf "$tmp"' EXIT
+cp -R "$fixture" "$tmp/vault"
+
+fail=0
+ok()  { printf '  ok    %s\n' "$1"; }
+bad() { printf '  FAIL  %s\n' "$1"; fail=1; }
+
+run_gate() { # <env-mode: auto|force|hold> [extra args...]
+  rg_mode="$1"; shift
+  case "$rg_mode" in
+    auto)  env -u AW_GRAPH_STRICT "$gate" --vault "$tmp/vault" "$@" ;;
+    force) env AW_GRAPH_STRICT=1 "$gate" --vault "$tmp/vault" "$@" ;;
+    hold)  env AW_GRAPH_STRICT=0 "$gate" --vault "$tmp/vault" "$@" ;;
+  esac
+}
+
+# 1. small corpus + seeded defects → stage 0 advisory, exit 0
+out="$(run_gate auto 2>&1)"; rc=$?
+if [ "$rc" -eq 0 ] && printf '%s' "$out" | grep -q "stage 0 advisory" \
+   && printf '%s' "$out" | grep -q "become FAILURES"; then
+  ok "stage 0: seeded defects reported, exit 0 (advisory below the threshold)"
+else
+  bad "stage 0 wrong (rc=$rc)"
+fi
+
+# 2. AW_GRAPH_STRICT=1 arms the small corpus → exit 1
+out="$(run_gate force 2>&1)"; rc=$?
+if [ "$rc" -eq 1 ] && printf '%s' "$out" | grep -q "forced by AW_GRAPH_STRICT=1"; then
+  ok "AW_GRAPH_STRICT=1 arms regardless of size and FAILS on the seeded defects"
+else
+  bad "forced arming wrong (rc=$rc)"
+fi
+
+# 3. --status never fails and names the stage
+out="$(run_gate force --status)" && printf '%s' "$out" | grep -q "stage 1 armed" \
+  && ok "--status names the armed stage without running the check" \
+  || bad "--status wrong: $out"
+
+# 4. fixing the seeded defects passes the ARMED gate (same fix as tests/run)
+story="$tmp/vault/requirements/stories/DS-002.md"
+sed -i.bak -e 's/per \[BR-01\]$/per [BR-01] [[BR-01]]/' \
+           -e 's/BR-99 \[\[BR-99\]\]/BR-01 [[BR-01]]/' "$story" && rm -f "$story.bak"
+if run_gate force >/dev/null 2>&1; then
+  ok "armed gate passes once the defects are fixed"
+else
+  bad "armed gate still failing after the fix"
+fi
+cp -R "$fixture" "$tmp/vault2" && rm -rf "$tmp/vault" && mv "$tmp/vault2" "$tmp/vault"
+
+# 5. ≥100 notes auto-arms (defects still seeded → exit 1 without any env)
+i=0
+mkdir -p "$tmp/vault/inbox/bulk"
+while [ "$i" -lt 100 ]; do
+  printf '# stub note %s\n\nplain prose, no ids.\n' "$i" > "$tmp/vault/inbox/bulk/note-$i.md"
+  i=$((i + 1))
+done
+out="$(run_gate auto 2>&1)"; rc=$?
+if [ "$rc" -eq 1 ] && printf '%s' "$out" | grep -q "auto-armed"; then
+  ok "≥100 notes auto-arms the gate (the documented stage-1 threshold)"
+else
+  bad "auto-arming wrong (rc=$rc): $(printf '%s' "$out" | head -1)"
+fi
+
+# 6. AW_GRAPH_STRICT=0 holds even a big corpus advisory (visible escape hatch)
+out="$(run_gate hold 2>&1)"; rc=$?
+if [ "$rc" -eq 0 ] && printf '%s' "$out" | grep -q "held advisory by AW_GRAPH_STRICT=0"; then
+  ok "AW_GRAPH_STRICT=0 holds a big corpus advisory, and says so"
+else
+  bad "advisory hold wrong (rc=$rc)"
+fi
+
+if [ "$fail" -eq 0 ]; then
+  echo "tests/run-gate: OK — the strictness ladder arms and holds as documented"
+  exit 0
+fi
+echo "tests/run-gate: FAILED — see above" >&2
+exit 1

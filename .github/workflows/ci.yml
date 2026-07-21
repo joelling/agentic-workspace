@@ -11,6 +11,7 @@
 #   trigger evals scripts/evals/run          — the skill routing surface vs its fixtures
 #                 + scripts/tests/run-evals  — meta-tests for the eval harness itself
 #   parity tests  scripts/tests/run-parity   — parity-diff vs synthetic PNG fixtures
+#   gate tests    scripts/tests/run-gate     — the stage-1 strictness ladder arms/holds
 #   shellcheck    warning severity over the sh surface (shebang-discovered, so
 #                 new scripts are linted automatically; the sourced scope-lib.sh
 #                 is found via its `# shellcheck shell=sh` directive)
@@ -51,6 +52,9 @@ jobs:
 
       - name: parity-diff fixture tests
         run: scripts/tests/run-parity
+
+      - name: graph-gate fixture tests (staged strictness ladder)
+        run: scripts/tests/run-gate
 
       - name: shellcheck (sh surface, warning severity)
         run: |
