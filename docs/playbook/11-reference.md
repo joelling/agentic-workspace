@@ -103,7 +103,8 @@ When/how per command: [Chapter 7](07-using-it-daily.md#slash-commands).
 
 ## Skills by role
 
-- **Base (cross-cutting, in every role):** `design-lint`, `design-query`, `workflow-update`.
+- **Base (cross-cutting, in every role):** `design-lint`, `design-conformance`, `design-query`,
+  `quality-loop`, `workflow-update` (plus the command-backed `handoff` queue).
 - **Discovery:** `design-discovery`, `design-user-models`.
 - **Definition:** `design-journeys`, `design-process-flows`, `design-stories`, `design-ia`.
 - **Design (craft):** `design-interaction`, `design-visual`, `design-content`,
@@ -114,7 +115,7 @@ When/how per command: [Chapter 7](07-using-it-daily.md#slash-commands).
   `figma-handoff`, `figma-file-setup`, `figma-page-setup`, `figma-screen-compose`, `figma-tokens`,
   `figma-component`, `figma-inventory`, `figma-parking-lot`, `figma-audit`, `figma-docs`,
   `figma-library-mode`.
-- **Develop:** `design-component-library`.
+- **Develop:** `design-component-library`, `implement-screen`.
 
 ## Key file map
 
@@ -127,7 +128,7 @@ When/how per command: [Chapter 7](07-using-it-daily.md#slash-commands).
 | `.env.example` | Credential template (`GITHUB_TOKEN`, `FIGMA_TOKEN`) |
 | `harnesses/base/CLAUDE.md` | Inherited house rules & non-negotiables |
 | `harnesses/base/ROLE.md` | Agent-neutral shared responsibilities + human gates |
-| `harnesses/base/process/00-cross-cutting.md` | The Ingest/Query/Lint lens + 3 cross-cutting modes |
+| `harnesses/base/process/00-cross-cutting.md` | The Ingest/Query/Lint lens + the cross-cutting modes |
 | `harnesses/<role>/CLAUDE.md` | The role brain (delta on base) |
 | `harnesses/<role>/process/00-overview.md` | The role's method index (SSOT) |
 | `harnesses/<role>/scopes` + `adapters/claude/settings.json` + `base/hooks/git-scope-guard.sh` | Write-scope (canonical manifest; claude globs; git pre-commit hook, every runtime) |

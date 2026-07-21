@@ -1,6 +1,6 @@
 # Cross-cutting modes (base) — process chapter
 
-> Method SSOT for the four modes that ride above the role split. Their skills live in
+> Method SSOT for the cross-cutting modes that ride above the role split. Their skills live in
 > `harnesses/base/skills/` (handoff's surface is instead a command + CLI) and are carried into
 > every role. Read-only reference — change it through the `workflow-update` skill, which
 > propagates to the SKILL.md files (and, for handoff, the command + base `CLAUDE.md`).
@@ -18,12 +18,14 @@ which role owns it):
 (Two modes — `workflow-update` and `handoff` — are **coordination**, not artefact work, so they
 sit outside this triad; their `Kind` is `—`.)
 
-## The four modes
+## The modes
 
 | Mode | Kind | What it does | Outputs |
 |---|---|---|---|
 | `design-lint` | Lint | cross-role health check over `product-context` | advisory findings (chat by default; persisted only within the active role's scope) |
+| `design-conformance` | Lint | material lint across both planes — specs *reference* the token/Figma SSOT, code *uses* the token var | two toolchain-free canary reports (`scripts/sync-spec-conformance`, `scripts/sync-token-conformance`), folded into design-lint; the blocking `lint:design` gate lives inside each UI product-codebase |
 | `design-query` | Query | cited Q&A across the corpus, backed by the ClawVault graph | answers + gated file-backs; `.clawvault/graph-index.json` via `scripts/clawvault-index` |
+| `quality-loop` | Lint | ISO 5055 weakness loop over the framework's own executable surface (`scripts/` + `harnesses/*/hooks/`): scan → fix or reasoned-waive → re-scan | findings from `scripts/quality-gate`; fixes/waivers on the control plane only (mapping: `docs/ISO-5055.md`) |
 | `workflow-update` | — | edits a role's `process/` chapter and propagates to its skills + CLAUDE.md + the trigger fixtures (`scripts/evals/fixtures/triggers.jsonl`) | harness files only (control plane) |
 | `handoff` | — | durable **any-role → any-role** queue for work a session finds but does not own; routes each finding to its owning role | append-only records in each actor's own content-repo `handoffs/`; status derived at read. See [`01-handoff.md`](01-handoff.md) |
 
@@ -31,6 +33,10 @@ sit outside this triad; their `Kind` is `—`.)
 
 - **Lint** never auto-persists. It presents findings; if asked to save, it writes only where the
   active role may write.
+- **Design-conformance** reports through its two sync canaries; the blocking gate
+  (`lint:design`) is provisioned inside the product codebase — never the framework repo.
+- **Quality-loop** fixes land on the control plane (`scripts/`, `harnesses/*/hooks/`) — the one
+  surface every role may repair; both content planes stay untouched.
 - **Query** reads the corpus + graph; its only durable side effect is the ClawVault index (a
   script) and, on confirmation, synthesis pages or file-backs inside the active role's scope.
 - **Workflow-update** writes the control plane (`harnesses/<role>/**`) and nothing else.

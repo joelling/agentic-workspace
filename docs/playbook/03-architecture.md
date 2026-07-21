@@ -1,4 +1,4 @@
-<!-- artifact: playbook ch.03 | mode: enablement | updated: 2026-07-12 | evidence: scripts/harness, scripts/doctor, scripts/snapshot-slice, scripts/graph-compile, harnesses/base/GRAPH-SCHEMA.md, ARCHITECTURE.md, CLAUDE.root.template.md, harnesses/*/adapters/*, harnesses/*/scopes -->
+<!-- artifact: playbook ch.03 | mode: enablement | updated: 2026-07-21 | evidence: scripts/harness, scripts/doctor, scripts/snapshot-slice, scripts/graph-compile, harnesses/base/GRAPH-SCHEMA.md, ARCHITECTURE.md, CLAUDE.root.template.md, harnesses/*/adapters/*, harnesses/*/scopes -->
 
 # 3 · Architecture Deep-Dive
 
@@ -86,8 +86,9 @@ O(1) and reversible — switch roles any time; nothing is merged or rebuilt.
 Activation assembles the workspace root as a **union of base + the active role**: `scripts/harness
 use <role> [--agent claude|codex]` symlinks each base skill/command and each role skill/command into
 the root surfaces (`.claude/skills`, `.claude/commands` for Claude Code; `.agents/skills` for
-Codex), with the role winning on a name clash. The three cross-cutting skills (`design-lint`,
-`design-query`, `workflow-update`), the shared `/commit` command, and the hooks therefore exist
+Codex), with the role winning on a name clash. The cross-cutting skills (`design-lint`,
+`design-conformance`, `design-query`, `quality-loop`, `workflow-update`), the shared `/commit`
+command, and the hooks therefore exist
 **exactly once**, in `harnesses/base/` — the old `sync-base` copy propagation is retired.
 
 ## Write-scope enforced at the permission layer — and at the git layer

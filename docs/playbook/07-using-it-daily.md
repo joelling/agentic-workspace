@@ -44,9 +44,11 @@ skill triggers. Examples of the trigger vocabulary per role:
   audit", "MVP scope", "information architecture", "RBAC", "integration register", "data flows".
 - **Design:** "interaction model", "colour rationale", "voice & tone", "WCAG", "screen spec",
   "compose the screen", "build the prototype", "design system", "tokens".
-- **Develop:** "build the code tokens", "sync the design system to code", "generate component code".
-- **Any role (cross-cutting):** "health check" / "what's out of sync" (`design-lint`), "what do we
-  know about…" (`design-query`), "update the process" (`workflow-update`).
+- **Develop:** "build the code tokens", "sync the design system to code", "generate component
+  code", "build the screen", "screenshot diff".
+- **Any role (cross-cutting):** "health check" / "what's out of sync" (`design-lint`), "run a
+  token lint" (`design-conformance`), "what do we know about…" (`design-query`), "run the
+  quality gate" (`quality-loop`), "update the process" (`workflow-update`), "/handoff".
 
 Full trigger lists live in each role's `CLAUDE.md` and `process/00-overview.md`.
 

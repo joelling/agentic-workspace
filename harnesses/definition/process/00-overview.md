@@ -29,7 +29,8 @@ owning role — propose it; don't cross scope.
 | `design-stories` | Per-story **SSOT files** (`DS-NNN`; statement, AC, edges, INVEST audit) indexed by the **story map** — backbone, walking skeleton, release slices. |
 | `design-ia` | Information architecture — **screen inventory** (`SCR-NNN`, the SSOT for the screen list), sitemap, navigation model, RBAC, data dictionary, notification catalogue (`NOTIF-NNN`), **integration register** (`INT-NN`), **data-flows** (`DF-NN`). |
 
-Cross-cutting modes (`design-lint`, `design-query`, `workflow-update`) ride above the role split —
+Cross-cutting modes (`design-lint`, `design-conformance`, `design-query`, `quality-loop`,
+`workflow-update`, plus the `handoff` queue) ride above the role split —
 see [base/process/00-cross-cutting.md](../../base/process/00-cross-cutting.md).
 
 ## Operational lens — Ingest / Query / Lint

@@ -1,4 +1,4 @@
-<!-- artifact: playbook ch.06 | mode: enablement | updated: 2026-07-10 | evidence: harnesses/*/process/*.md, harnesses/base/process/00-cross-cutting.md, harnesses/design/CLAUDE.md, harnesses/develop/process/00-overview.md -->
+<!-- artifact: playbook ch.06 | mode: enablement | updated: 2026-07-21 | evidence: harnesses/*/process/*.md, harnesses/base/process/00-cross-cutting.md, harnesses/design/CLAUDE.md, harnesses/develop/process/00-overview.md -->
 
 # 6 · The Embedded Design Method
 
@@ -34,8 +34,9 @@ Orthogonal to *which role* owns a mode, every mode does one of three kinds of wo
 - **Query** — aggregate the corpus into a retrieval surface (`design-query`).
 - **Lint** — cross-check artefacts for drift, gaps, or principle violations (`design-lint`).
 
-The three cross-cutting modes implement Query and Lint (plus `workflow-update` for control-plane
-maintenance) and are available in every role. Both **Query and Lint now read the compiled graph**:
+The cross-cutting modes implement Query (`design-query`) and Lint (`design-lint`,
+`design-conformance`, `quality-loop`), with `workflow-update` and `handoff` as coordination for
+control-plane maintenance and cross-role findings; all are available in every role. Both **Query and Lint now read the compiled graph**:
 `design-query` traverses `.graph/graph.json` (and uses `graph-compile --closure DS-NNN` to list
 exactly the files in a story's or slice's closure), and `design-lint` folds in the compiler's
 diagnostics (`dangling-target`, `fk-without-wikilink`, `retired-still-cited`, …) alongside its

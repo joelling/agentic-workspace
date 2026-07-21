@@ -26,7 +26,8 @@ Process chapters: [`00-overview`](process/00-overview.md) (method index) ·
 [`12-governance`](process/12-governance.md) · [`13-canvas`](process/13-canvas.md) ·
 [`14-wireframe`](process/14-wireframe.md) · [`15-screen-compose`](process/15-screen-compose.md) ·
 [`16-prototype`](process/16-prototype.md) · [`17-foundation-library`](process/17-foundation-library.md).
-Cross-cutting `design-lint` / `design-query` / `workflow-update` are inherited from base.
+Cross-cutting `design-lint` / `design-conformance` / `design-query` / `quality-loop` /
+`workflow-update` (plus the `handoff` queue) are inherited from base.
 
 ## MCP
 

@@ -37,7 +37,8 @@ spec) is orchestrated by the **`/implement-spec`** command, which is now **Figma
 screen a spec builds it resolves + screenshots the frame, confirms the library covers it (growing it
 first if not), runs `implement-screen` to compose, and produces a frame-vs-running-screen parity diff.
 The `code-reviewer` / `test-author` sub-agents assist. Cross-cutting modes (`design-lint`,
-`design-query`, `workflow-update`) ride above the role split — see
+`design-conformance`, `design-query`, `quality-loop`, `workflow-update`, plus the `handoff`
+queue) ride above the role split — see
 [base/process/00-cross-cutting.md](../../base/process/00-cross-cutting.md).
 
 > **Why Figma-first (the mistake this prevents).** The spec is thin on visuals *by design* — it

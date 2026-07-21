@@ -53,7 +53,8 @@ Grouped by the work they do; all write inside the Design write-scope unless note
 |---|---|
 | `design-foundation-library` | Umbrella for the continuous Figma design system (the 3-file DLS) — tokens, components, inventory, docs, audits, library migration. |
 
-Cross-cutting modes (`design-lint`, `design-query`, `workflow-update`) ride above the role split —
+Cross-cutting modes (`design-lint`, `design-conformance`, `design-query`, `quality-loop`,
+`workflow-update`, plus the `handoff` queue) ride above the role split —
 see [base/process/00-cross-cutting.md](../../base/process/00-cross-cutting.md). Figma-mechanical
 audits live in `figma-audit`; Nielsen heuristics in `design-validation`; cross-role semantic health
 in `design-lint`. Run all three before a library migration; don't duplicate their work.
