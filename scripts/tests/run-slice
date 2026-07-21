@@ -1,0 +1,97 @@
+#!/bin/sh
+# tests/run-slice — regression harness for scripts/snapshot-slice (the graph consumer).
+#
+# snapshot-slice was rewritten from a private regex walker to a consumer of the
+# compiled graph (sprint POLICY over graph-compile's typed edges — the single
+# parser). The blessed expectations (expected-slice-{0,1}.json) were captured
+# from the LEGACY walker on the fixture vault and matched byte-for-byte at the
+# migration, so this suite guards both the consolidation and future drift:
+#   1. slice 0 + slice 1 JSON match the blessed legacy-equivalent goldens
+#   2. seeds agree with graph-compile --closure (shared slice_seeds — by construction)
+#   3. sprint policy is NARROWER than the full closure (a build manifest never
+#      pulls the research neighbourhood)
+#   4. the readiness-index TABLE row works as the figma-readiness fallback
+#      (both verdict directions), and the temp key never leaks into graph.json
+# Exits 0 when all pass.
+set -u
+
+script_dir="$(cd "$(dirname "$0")" && pwd)"
+root="$(cd "$script_dir/../.." && pwd)"
+ss="$root/scripts/snapshot-slice"
+gc="$root/scripts/graph-compile"
+fixture="$script_dir/fixture-vault"
+
+tmp="$(mktemp -d)"
+trap 'rm -rf "$tmp"' EXIT
+
+fail=0
+ok()  { printf '  ok    %s\n' "$1"; }
+bad() { printf '  FAIL  %s\n' "$1"; fail=1; }
+
+# 1. blessed goldens (legacy-equivalent output, byte-for-byte)
+for n in 0 1; do
+  "$ss" "$n" --json --vault "$fixture" > "$tmp/slice-$n.json"
+  if diff -q "$tmp/slice-$n.json" "$script_dir/expected-slice-$n.json" >/dev/null; then
+    ok "slice $n JSON matches the blessed legacy-equivalent golden"
+  else
+    bad "slice $n diverges from expected-slice-$n.json (diff to inspect)"
+  fi
+done
+
+# 2. seeds agree with the compiler's closure (one slice reader, by construction)
+ss_seeds="$(python3 -c "import json,sys;print(json.load(open('$tmp/slice-1.json'))['seeds'])")"
+gc_seeds="$("$gc" --vault "$fixture" --closure "Slice 1" | python3 -c "import json,sys;print(json.load(sys.stdin)['seeds'])")"
+[ "$ss_seeds" = "$gc_seeds" ] \
+  && ok "seeds identical to graph-compile --closure (shared slice_seeds)" \
+  || bad "seed drift: snapshot $ss_seeds vs closure $gc_seeds"
+
+# 3. sprint policy ⊂ full closure: every sprint entity is in the full walk, and
+#    the full walk reaches the research neighbourhood the sprint one excludes
+python3 - "$tmp/slice-1.json" <<EOF
+import json, subprocess, sys
+sprint = json.load(open(sys.argv[1]))
+full = json.loads(subprocess.run(
+    ["$gc", "--vault", "$fixture", "--closure", "Slice 1"],
+    capture_output=True, text=True).stdout)
+nodes = set(full["nodes"])
+sprint_ids = {i for ids in sprint["closure"].values() for i in ids}
+missing = sprint_ids - nodes
+extra_kinds = {n.split("-")[0] for n in nodes} - set("DS BR EXC INT DF SCR FLD NOTIF".split())
+sys.exit(0 if not missing and extra_kinds else 1)
+EOF
+[ $? -eq 0 ] \
+  && ok "sprint policy is a strict subset of the full closure (research excluded by design)" \
+  || bad "subset relation broken between sprint policy and the full closure"
+
+# 4. readiness-index TABLE fallback: swap the inline field for a table row
+cp -R "$fixture" "$tmp/vault"
+inv="$tmp/vault/requirements/ia/screen-inventory.md"
+grep -v '^figma-readiness:' "$inv" > "$inv.n" && mv "$inv.n" "$inv"
+cat >> "$inv" <<'EOF'
+
+## Figma-readiness index
+
+| Screen | Frame | Readiness |
+|---|---|---|
+| SCR-001 | Sign-in | ready — verified 2026-06-10 |
+EOF
+out="$("$ss" 0 --json --vault "$tmp/vault")"
+printf '%s' "$out" | python3 -c "import json,sys; d=json.load(sys.stdin); sys.exit(0 if d['build_ready'] and not d['screens_not_ready'] else 1)" \
+  && ok "table-row readiness fallback: slice 0 still build-ready via the index row" \
+  || bad "table-row readiness fallback broken (inline removed, row says ready)"
+sed -i.bak 's/| ready — verified 2026-06-10 |/| pending — awaiting frame |/' "$inv" && rm -f "$inv.bak"
+out="$("$ss" 0 --json --vault "$tmp/vault")"
+printf '%s' "$out" | python3 -c "import json,sys; d=json.load(sys.stdin); sys.exit(0 if not d['build_ready'] and d['screens_not_ready']==['SCR-001'] else 1)" \
+  && ok "table row flipped to pending → SCR-001 reported not ready" \
+  || bad "pending table row not detected"
+"$gc" --vault "$tmp/vault" >/dev/null 2>&1
+grep -q '_row_figma_readiness' "$tmp/vault/.graph/graph.json" \
+  && bad "temp _row_figma_readiness key leaked into graph.json" \
+  || ok "readiness temp key folded and never reaches graph.json"
+
+if [ "$fail" -eq 0 ]; then
+  echo "tests/run-slice: OK — snapshot-slice matches the compiled graph and its goldens"
+  exit 0
+fi
+echo "tests/run-slice: FAILED — see above" >&2
+exit 1

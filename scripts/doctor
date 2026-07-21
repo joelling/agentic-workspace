@@ -308,6 +308,13 @@ if [ -x "$root/scripts/tests/run-gate" ]; then
     note "graph-gate fixture tests FAIL — run: scripts/tests/run-gate"
   fi
 fi
+if [ -x "$root/scripts/tests/run-slice" ]; then
+  if "$root/scripts/tests/run-slice" >/dev/null 2>&1; then
+    ok "snapshot-slice fixture tests pass"
+  else
+    note "snapshot-slice fixture tests FAIL — run: scripts/tests/run-slice"
+  fi
+fi
 
 # 10. Design-conformance capability (material lint, both planes). The two toolchain-free
 #     canaries are framework files — present + executable, like the shared hooks. A UI

@@ -89,7 +89,7 @@ time, including on an empty or partial corpus ([`README.md`](../../README.md):11
 | `scripts/clawvault-index` | **Retired shim** — now calls `graph-compile --projection-only`; kept for old habits |
 | `scripts/harness use <role> [--agent <a>]` | Recompose the root for a role/agent (base ∪ role union; replaces `sync-base`) |
 | `scripts/scaffold-context` | (Optional) lay the destination taxonomy into content repos |
-| `scripts/snapshot-slice` | FK-closure walker feeding `/spec-now` (computes, never writes a manifest) |
+| `scripts/snapshot-slice` | FK-closure walker feeding `/spec-now` — **consumes the compiled graph** (sprint policy over typed edges; computes, never writes a manifest) |
 | `scripts/install-git-hooks` | (Re)wire the write-scope pre-commit hook into both content repos — idempotent; `bootstrap` runs it for you |
 | `scripts/parity-diff` | Frame-vs-running-screen pixel diff for `implement-screen` — diff image + numeric drift, OS-chrome bands excluded visibly, `--ledger` appends the evidence row (stdlib-only, no installs) |
 | `scripts/tests/run` | Fixture-vault regression tests for `graph-compile` |
@@ -99,6 +99,7 @@ time, including on an empty or partial corpus ([`README.md`](../../README.md):11
 | `scripts/tests/run-evals` | Meta-tests for the eval harness itself (synthetic skills, mock model) |
 | `scripts/tests/run-parity` | Fixture tests for `parity-diff` (synthetic PNGs, exact-count assertions) |
 | `scripts/tests/run-gate` | Fixture tests for the stage-1 strictness ladder (arms, holds, fixes) |
+| `scripts/tests/run-slice` | Golden tests for `snapshot-slice` (legacy-equivalent output, policy-subset, readiness fallback) |
 
 **The routing surface is tested.** The agent picks a skill from each skill's frontmatter
 name+description — `scripts/evals/run` keeps that surface honest against a fixture set of

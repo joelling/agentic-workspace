@@ -258,6 +258,15 @@ class Compiler:
                 if RETIRED_MARK.search(line):
                     entity["status"] = "retired"
                 current, current_is_block = block_id, True
+                # readiness-index TABLE form: a `| SCR-NNN | <frame> | ready — … |` row in
+                # the screen home. Cell 3's first word is a readiness fallback, folded into
+                # attrs in finish() only when no inline `figma-readiness:` field set it.
+                if rm and self.kind_of(block_id) == "screen":
+                    cells = [c.strip() for c in line.split("|")]
+                    if len(cells) >= 5 and cells[3]:
+                        word = re.sub(r"[*`~]", "", cells[3]).split()
+                        if word:
+                            entity["_row_figma_readiness"] = word[0].lower()
             elif line.startswith("#") and current_is_block:
                 current, current_is_block = owner, False
             fr = FIGMA_READY.search(line)
@@ -361,6 +370,13 @@ class Compiler:
         for n in self.nodes.values():
             if n["updated"] is None and n["path"]:
                 n["updated"] = self.file_updated.get(n["path"])
+        # figma-readiness dual-form fold: the inline `figma-readiness:` field wins;
+        # the readiness-index table row is the fallback. The temp key never reaches
+        # graph.json either way.
+        for n in self.nodes.values():
+            row_fr = n.pop("_row_figma_readiness", None)
+            if row_fr and "figma_readiness" not in n["attrs"]:
+                n["attrs"]["figma_readiness"] = row_fr
         # dual-representation, resolved per file: a bare-FK line only nags if its entity is never
         # wikilinked anywhere in the file (Obsidian-invisible edge), and a wikilink-only line only
         # nags if its entity never appears as a plain FK in the file. Incidental prose re-mentions
@@ -443,25 +459,31 @@ class Compiler:
         parts.append("\n  ]\n}\n")
         return "".join(parts)
 
+    def slice_seeds(self, seed):
+        """Cumulative seed stories for a slice — Slice N = Slice 0..N, read from
+        release-slices.md. Seed 'DS-NNN' is its own singleton. The ONE home of
+        this parse (closure() and scripts/snapshot-slice both consume it)."""
+        if re.fullmatch(r"DS-\d+", seed):
+            return [seed]
+        m = re.search(r"(\d+)", seed)
+        idx = int(m.group(1)) if m else 0
+        slices = read(os.path.join(self.vault, "requirements/stories/release-slices.md"))
+        seeds = []
+        for i in range(idx + 1):
+            sm = re.search(rf"^##\s*Slice\s*{i}\b.*$", slices, re.M)
+            if not sm:
+                continue
+            nxt = re.search(r"\n##\s", slices[sm.end():])
+            section = slices[sm.end(): sm.end() + nxt.start()] if nxt else slices[sm.end():]
+            for d in re.findall(r"DS-\d+", section):
+                if d not in seeds:
+                    seeds.append(d)
+        return seeds
+
     def closure(self, seed):
         """FK-closure walk: outgoing edges of every kind plus incoming `serves` edges
         (the screen->story junction), transitively. Seed: DS-NNN or 'Slice N' (cumulative)."""
-        seeds = []
-        if re.fullmatch(r"DS-\d+", seed):
-            seeds = [seed]
-        else:
-            m = re.search(r"(\d+)", seed)
-            idx = int(m.group(1)) if m else 0
-            slices = read(os.path.join(self.vault, "requirements/stories/release-slices.md"))
-            for i in range(idx + 1):
-                sm = re.search(rf"^##\s*Slice\s*{i}\b.*$", slices, re.M)
-                if not sm:
-                    continue
-                nxt = re.search(r"\n##\s", slices[sm.end():])
-                section = slices[sm.end(): sm.end() + nxt.start()] if nxt else slices[sm.end():]
-                for d in re.findall(r"DS-\d+", section):
-                    if d not in seeds:
-                        seeds.append(d)
+        seeds = self.slice_seeds(seed)
         out_by_src, serves_by_target = {}, {}
         for e in self.edges:
             out_by_src.setdefault(e["source"], []).append(e)

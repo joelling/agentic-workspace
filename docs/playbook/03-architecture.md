@@ -266,24 +266,34 @@ These are "method scaffolding that lives *under* the workspace's `SPEC-<area>-<n
 `[BR-NN]`/`[EXC-NN]` tags; its edges are `depends-on(INT-NN)`, `moves-data(DF-NN)`,
 `renders-on(SCR-NNN)`. Tags are resolved by reading the owning file, never by copying its text.
 
-## The one real program: `snapshot-slice`
+## The sprint walker: `snapshot-slice` (a graph consumer)
 
-Almost everything in `scripts/` is a lean, report-only shell pass. The exception is
-[`scripts/snapshot-slice`](../../scripts/snapshot-slice) (Python 3, stdlib only) — a **deterministic
-foreign-key-closure walker** that backs the `/spec-now` command:
+[`scripts/snapshot-slice`](../../scripts/snapshot-slice) (Python 3, stdlib only) backs the
+`/spec-now` command — a **deterministic FK-closure walker with a build-readiness audit**. It used
+to carry its own ID-tokenising regexes; it now **consumes the compiled graph**: it loads
+`graph-compile` as a module and applies *sprint policy* over the typed nodes and edges the single
+parser produced — it re-parses nothing.
 
-- It reads the canonical sources (release slices, screen inventory, data dictionary, the registers,
-  `specs/ARCHITECTURE.md`) and tokenises IDs with the grammar above
-  (`\b((?:BR|EXC|NOTIF|INT|DF|SCR|FLD|DS)-\d+)\b`).
-- Seeded from a release slice (cumulative — Slice N pulls slices 0..N), it walks each story's FK
-  references and reverse edges (screen→stories, screen→fields) to the **transitive closure**.
-- It then runs a **build-readiness audit**: a story with no EXC/INT/DF edges is flagged
-  *happy-path only* (unanalysed, not "clean"); a screen without `figma-readiness: ready` is not
+- **Seeds** come from the compiler's own cumulative slice reader (Slice N pulls slices 0..N —
+  one home for that parse, shared with `graph-compile --closure`).
+- **Sprint policy is deliberately narrower than the full closure**: BR/EXC/INT/DF/FLD/NOTIF reach
+  the manifest through any typed edge, but a screen enters **only** via a `renders-on` edge (or
+  the inventory's `serves` reverse edge) — a prose mention never drags a screen into a build
+  closure, and the research neighbourhood (`STU-`/`PER-`, which the full walk reaches via `cites`)
+  stays out of a build manifest by design. Policy lives in the walker; parsing lives in the
+  compiler.
+- The **build-readiness audit** is unchanged doctrine: a story with no EXC/INT/DF edges is flagged
+  *happy-path only* (unanalysed, not "clean"); a screen whose `figma_readiness` node attr isn't
+  `ready` (the compiler captures both the inline field and the readiness-index table row) is not
   build-ready.
 - It emits human text or `--json` — but **never writes a manifest**. A human freezes the slice.
+  The rewrite was verified byte-for-byte against the legacy walker's output and is pinned by
+  golden fixtures (`scripts/tests/run-slice`).
 
-This encodes two theses at once: a sprint is a *graph walk that audits its own coverage* (Thesis 4),
-and *computation is separated from ratification* (Thesis 5 — the script computes, a human freezes).
+This encodes three theses at once: a sprint is a *graph walk that audits its own coverage*
+(Thesis 4), *computation is separated from ratification* (Thesis 5 — the script computes, a human
+freezes), and **one parser rules the corpus** — nothing but `graph-compile` may regex the markdown
+for structure.
 
 ## Invariants: `scripts/doctor`
 
