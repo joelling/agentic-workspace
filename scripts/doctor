@@ -276,6 +276,13 @@ if [ -x "$root/scripts/tests/run-scope" ]; then
     note "scope-enforcement fixture tests FAIL — run: scripts/tests/run-scope"
   fi
 fi
+if [ -x "$root/scripts/evals/run" ]; then
+  if "$root/scripts/evals/run" --quiet >/dev/null 2>&1; then
+    ok "trigger evals pass (tier 1, deterministic)"
+  else
+    note "trigger evals FAIL — run: scripts/evals/run"
+  fi
+fi
 
 # 10. Design-conformance capability (material lint, both planes). The two toolchain-free
 #     canaries are framework files — present + executable, like the shared hooks. A UI
