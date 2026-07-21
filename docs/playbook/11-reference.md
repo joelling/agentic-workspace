@@ -115,7 +115,10 @@ When/how per command: [Chapter 7](07-using-it-daily.md#slash-commands).
   `figma-handoff`, `figma-file-setup`, `figma-page-setup`, `figma-screen-compose`, `figma-tokens`,
   `figma-component`, `figma-inventory`, `figma-parking-lot`, `figma-audit`, `figma-docs`,
   `figma-library-mode`.
-- **Develop:** `design-component-library`, `implement-screen`.
+- **Develop:** `design-component-library`, `implement-screen`, `codebase-design`, `tdd`,
+  `diagnosing-bugs` (the method trio ported from mattpocock/skills — see
+  [`harnesses/MATTPOCOCK-PORT.md`](../../harnesses/MATTPOCOCK-PORT.md)); the `code-reviewer`
+  sub-agent reviews two-axis (Spec ∥ Standards + the Fowler smell baseline).
 
 ## Key file map
 

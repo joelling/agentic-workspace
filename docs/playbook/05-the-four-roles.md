@@ -127,9 +127,14 @@ Write-scope shifts left-to-right, from knowledge base toward code
 - **Modes:** `design-component-library` — the code-side mirror of the Figma design system (Style
   Dictionary tokens generated from Figma variables, framework components, the `figma-mapping.json`
   bridge, optional Code Connect) — and `implement-screen` — each screen built 1:1 from its Figma
-  frame with construction parity, proven by a `scripts/parity-diff` frame-vs-screen diff. The
-  day-to-day implementation loop is the `/implement-spec` command
-  plus the `code-reviewer` / `test-author` sub-agents
+  frame with construction parity, proven by a `scripts/parity-diff` frame-vs-screen diff. Around
+  the build sit three **method modes** (chapters 20–22): `codebase-design` (deep modules at clean
+  seams — the shared module/interface/seam vocabulary), `tdd` (red→green vertical slices at
+  pre-agreed seams; each AC → ≥1 legibly-named test), and `diagnosing-bugs` (the six-phase
+  feedback-loop discipline; regression test before fix). The day-to-day implementation loop is
+  the `/implement-spec` command — now test-first —
+  plus the `code-reviewer` / `test-author` sub-agents; `code-reviewer` reviews along two axes
+  (Spec ∥ Standards + the Fowler smell baseline)
   ([`harnesses/develop/process/00-overview.md`](../../harnesses/develop/process/00-overview.md)).
 - **Signature rule — the asymmetry rule (enforced):** if a spec is wrong, switch to Design and amend
   it; do not diverge silently in code.

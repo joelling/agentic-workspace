@@ -45,7 +45,8 @@ skill triggers. Examples of the trigger vocabulary per role:
 - **Design:** "interaction model", "colour rationale", "voice & tone", "WCAG", "screen spec",
   "compose the screen", "build the prototype", "design system", "tokens".
 - **Develop:** "build the code tokens", "sync the design system to code", "generate component
-  code", "build the screen", "screenshot diff".
+  code", "build the screen", "screenshot diff", "tdd", "diagnose" / "debug this", "deep module" /
+  "where should the seam go".
 - **Any role (cross-cutting):** "health check" / "what's out of sync" (`design-lint`), "run a
   token lint" (`design-conformance`), "what do we know about…" (`design-query`), "grill me" /
   "stress-test my thinking" (`grilling`), "run the quality gate" (`quality-loop`), "update the

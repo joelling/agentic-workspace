@@ -34,14 +34,23 @@ imagination. Building UI from the spec markdown alone is the exact mistake this 
       screenshot**, log a `src/screens/parity-ledger.md` entry, and attach both screenshots to the
       PR. Resolve drift consciously (fix in code; token drift → `design-component-library` re-sync;
       frame wrong → flag to Design). Never ship drift silently.
-4. **Implement only what the spec sanctions.** For server-mutating ops, consume the spec's
-   offline-write class + RPC-idempotency guard — don't reinvent them. If the spec is wrong or
-   incomplete (including a missing frame pointer), **stop and switch to the Design harness to amend
+4. **Implement only what the spec sanctions — test-first.** Work the red→green loop of
+   [`process/21-tdd.md`](../process/21-tdd.md): for each AC, a failing test at a pre-agreed seam
+   (seams confirmed against the ACs; vocabulary from
+   [`process/20-codebase-design.md`](../process/20-codebase-design.md)) → the minimal
+   implementation to green, one vertical slice at a time; refactoring waits for review. For
+   server-mutating ops, consume the spec's offline-write class + RPC-idempotency guard — don't
+   reinvent them. If the spec is wrong or incomplete (including a missing frame pointer, or a red
+   test that reveals the spec itself is wrong), **stop and switch to the Design harness to amend
    it** — do not silently diverge in code.
-5. **Tests:** add/adjust tests so each acceptance criterion is covered (`test-author` sub-agent).
-   Run the project's tests.
+5. **Tests close, they don't start.** By here every AC already has its legibly-named test from
+   the red→green loop (`test-author` sub-agent assists); verify the AC→test mapping is complete
+   and run the full project suite. An unexplained failure — or step-3.4 parity drift the standard
+   routes don't account for — runs the diagnosis loop
+   ([`process/22-diagnosing-bugs.md`](../process/22-diagnosing-bugs.md)).
 6. **Commit** to the codebase repo with Conventional Commits that **reference $ARGUMENTS** in the body.
 7. **PR** linking $ARGUMENTS, with the per-screen frame-vs-running-screen parity diffs attached
-   (`code-reviewer` sub-agent can pre-review). **A human gates the merge** — never self-merge.
+   (`code-reviewer` sub-agent can pre-review — two-axis: Spec ∥ Standards). **A human gates the
+   merge** — never self-merge.
 
 $ARGUMENTS

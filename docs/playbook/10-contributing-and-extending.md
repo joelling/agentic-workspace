@@ -73,6 +73,32 @@ invariants (including adapter parity), then re-run `scripts/harness use <role>` 
 the change touched `scripts/` or `harnesses/*/hooks/`, also run `scripts/quality-gate` — CI runs
 the same checks (plus the fixture suites and the ISO 5055 gate) on every PR.
 
+### Writing a skill well
+
+The authoring doctrine (adapted from mattpocock/skills `writing-great-skills`, MIT — see
+[`harnesses/MATTPOCOCK-PORT.md`](../../harnesses/MATTPOCOCK-PORT.md); the working checklist also
+lives in the `workflow-update` skill):
+
+- **Predictability is the root virtue.** A skill exists to wrangle determinism out of a
+  stochastic system — the agent taking the same *process* every run, not producing the same
+  output. Every rule below serves that.
+- **The description is the routing surface — and it is tested.** This workspace routes
+  model-invoked skills on their frontmatter descriptions, and `scripts/evals/run` gates that
+  text deterministically: the scorer awards the longest quoted phrase matched as a contiguous
+  token run, ties fail, and a phrase claimed by two skills in one role menu is a collision note.
+  So: front-load the leading trigger word, keep one quoted phrase per genuinely distinct branch
+  (synonyms are duplication), and add the verbatim fixture row in the same change. (Upstream's
+  user-invoked/`disable-model-invocation` axis is noted, not adopted — here every skill is
+  description-routed and fixture-gated.)
+- **Information hierarchy: chapter deep, SKILL.md terse, reference disclosed.** The process
+  chapter is the law; the SKILL.md is its terse runtime projection; bulky reference discloses
+  into sibling files reached by pointers (the way `codebase-design` carries `DEEPENING.md`).
+  Steps end on *checkable* completion criteria — "every AC has its legibly-named test", not
+  "write good tests" — because a vague criterion invites premature completion.
+- **Prune relentlessly.** Every line is context load. Cut no-ops (lines the model obeys by
+  default), collapse restatements into one strong leading word (a *tight* loop; the loop goes
+  *red*), and delete sediment rather than letting stale layers settle.
+
 ## The playbook rides along
 
 This playbook is the framework's **user manual** — it must describe the framework as shipped, not

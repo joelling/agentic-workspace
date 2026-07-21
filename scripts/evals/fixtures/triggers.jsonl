@@ -15,6 +15,10 @@
 {"role": "definition", "utterance": "grill me on this rollout plan before I commit to it", "expect": "grilling", "mode": "verbatim"}
 {"role": "develop", "utterance": "stress-test my thinking on the caching approach, one question at a time", "expect": "grilling", "mode": "verbatim"}
 {"role": "design", "utterance": "poke holes in this idea until every open decision is settled", "expect": "grilling", "mode": "paraphrase"}
+{"role": "develop", "utterance": "let's do tdd on this spec — red-green-refactor", "expect": "tdd", "mode": "verbatim"}
+{"role": "develop", "utterance": "help me diagnose this bug, it only fails sometimes", "expect": "diagnosing-bugs", "mode": "verbatim"}
+{"role": "develop", "utterance": "where should the seam go for the sync module — I want a deep module here", "expect": "codebase-design", "mode": "verbatim"}
+{"role": "develop", "utterance": "this endpoint got slower after the last merge, find out why", "expect": "diagnosing-bugs", "mode": "paraphrase"}
 // ---- discovery ----
 {"role": "discovery", "utterance": "start discovery for the new project", "expect": "design-discovery", "mode": "verbatim"}
 {"role": "discovery", "utterance": "process these interview transcripts", "expect": "design-discovery", "mode": "verbatim"}

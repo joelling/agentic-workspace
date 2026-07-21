@@ -140,6 +140,19 @@ Figma is authoritative for token values; any code↔Figma drift resolves by *reb
 This is Thesis 2 ("reference, don't mirror") applied to the design system: values live in exactly one
 place.
 
+## The implementation method (around the build)
+
+Inside the Develop role, three method modes wrap every implementation pass
+([`harnesses/develop/process/20-codebase-design.md`](../../harnesses/develop/process/20-codebase-design.md)
+· [`21-tdd.md`](../../harnesses/develop/process/21-tdd.md)
+· [`22-diagnosing-bugs.md`](../../harnesses/develop/process/22-diagnosing-bugs.md)): design the
+module's seam before code (`codebase-design` — deep modules, the deletion test, design-it-twice),
+test-drive each acceptance criterion red-first at the pre-agreed seam (`tdd` — vertical slices;
+refactoring waits for review), and run failures through a feedback-loop diagnosis instead of
+theory-first code reading (`diagnosing-bugs` — regression test before fix). The `code-reviewer`
+sub-agent then reviews two-axis (Spec ∥ Standards + the Fowler smell baseline), so a change that
+does the wrong thing well — or the right thing badly — can't hide one failure behind the other.
+
 ## The two-phase pattern (bootstrap / continuous)
 
 Several modes — `design-foundation-library`, `design-component-library`, `design-governance`,
