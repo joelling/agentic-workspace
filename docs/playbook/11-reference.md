@@ -46,6 +46,7 @@ copying its text.
 | `sync-retirement` | check | Retire-don't-delete pointer integrity |
 | `sync-composition` | check | Figma composition-log ↔ spec ↔ inventory consistency |
 | `graph-compile` | index | Compile the corpus into the typed graph (`.graph/graph.json`) + ClawVault projection; `--check` diagnostics; `--closure` walks a story/slice |
+| `graph-gate` | gate | Staged strictness over `--check`: stage 0 advisory < 100 notes, stage 1 failing at ≥ 100 (doctor + `/spec-now` freeze refusal); `AW_GRAPH_STRICT` overrides |
 | `graph-schema.json` | schema | Machine twin of `GRAPH-SCHEMA.md` (loaded by `graph-compile`) |
 | `clawvault-index` | shim | Retired — calls `graph-compile --projection-only` |
 | `snapshot-slice` | compute | FK-closure walker feeding `/spec-now` (computes, never writes) |
@@ -57,6 +58,7 @@ copying its text.
 | `evals/run` | eval | Trigger evals over the skill routing surface (tier 1 deterministic, CI-gated; `--model` advisory) |
 | `tests/run-evals` | test | Meta-tests for the trigger-eval harness (synthetic skills, mock model) |
 | `tests/run-parity` | test | Fixture tests for `parity-diff` (synthetic PNGs, all decoder paths, exact counts) |
+| `tests/run-gate` | test | Fixture tests for `graph-gate` (stage 0/1, auto-arm threshold, overrides) |
 
 ## Graph layer
 

@@ -179,8 +179,8 @@ so the manifest is the spec-plane object that unit needs. **`/spec-now` produces
 story files' foreign keys — `[BR-NN]`/`[EXC-NN]` on acceptance criteria, `depends-on(INT-NN)`,
 `moves-data(DF-NN)`, `renders-on(SCR-NNN)`, `depends-on(DS-NNN)` — to their transitive closure across the
 analysis that carries each edge (see *Resolving a register FK* below), then **freeze** that set. The walk is
-tooled by `scripts/snapshot-slice` (**forthcoming** — promoted separately; until it lands, assemble the
-closure by hand from the story files' edges). A fix gated to a *later* slice is left out: the closure pulls
+tooled by `scripts/snapshot-slice` (run `scripts/snapshot-slice <slice> --json` — deterministic; assemble by
+hand only if the tool is unavailable). A fix gated to a *later* slice is left out: the closure pulls
 architecture patches **by slice**, so a Slice-0 snapshot never drags in a Slice-1 fix (e.g. an `auto`-mode
 idempotency patch that only DS-014 needs).
 
@@ -208,6 +208,15 @@ not; the declaration is the line between rigour and ceremony. Frozen means froze
 register/artefact versions **and the `figma-readiness` states** it closed over, so a later edit shows as
 drift against the snapshot rather than silently changing a sprint mid-flight.
 
+**Reference integrity gates the freeze.** Before any manifest is cut, run `scripts/graph-gate` — the staged
+strictness switch over `graph-compile --check`. **Stage 1 armed** (≥ 100 notes, or `AW_GRAPH_STRICT=1`):
+error-severity findings in `requirements/` / `specs/` — dangling references, FK↔wikilink drift, retired
+artefacts still cited — **refuse the freeze**; a slice must not be ratified over a broken chain. List each
+finding with its file and route it to the owning role. **Stage 0** (below the threshold): the same findings
+are recorded in the manifest's build-readiness audit as advisory blockers — visible, not blocking. This is
+the growth ladder's first ratchet ([`ARCHITECTURE.md`](../../../ARCHITECTURE.md) §6) arriving exactly where
+the ladder said it would: at the freeze gate, where artefacts become canonical.
+
 ## Offline-write policy — a spec principle Design carries
 
 Every **mutating operation** a spec sanctions is classified for offline behaviour, and the choice is
@@ -230,7 +239,7 @@ patch, not in the story AC.
 | File | Contains |
 |---|---|
 | `product-context/specs/SPEC-<area>-<n>.md` | one complete spec per screen, following `design-canvas/templates/spec.tpl.md`; states/frames as sections; visual referenced to Figma — the **leaf** |
-| `product-context/specs/SPRINT-<slice>.md` | the **frozen transitive closure** over the requirement FK graph for a slice — from `design-canvas/templates/sprint-manifest.tpl.md`; selects the leaf specs, records the register/artefact versions + `figma-readiness` states closed over, and flags stories whose EXC/INT/DF analysis cannot be resolved, or whose screens are not `figma-readiness: ready`, as not build-ready (produced by `/spec-now`; walked by hand until `scripts/snapshot-slice` lands) |
+| `product-context/specs/SPRINT-<slice>.md` | the **frozen transitive closure** over the requirement FK graph for a slice — from `design-canvas/templates/sprint-manifest.tpl.md`; selects the leaf specs, records the register/artefact versions + `figma-readiness` states closed over, and flags stories whose EXC/INT/DF analysis cannot be resolved, or whose screens are not `figma-readiness: ready`, as not build-ready (produced by `/spec-now`, walked by `scripts/snapshot-slice`, reference-integrity-gated by `scripts/graph-gate`) |
 | `figma-readiness` field on `screen-inventory.md` rows | the live readiness index (shared-write) — set by the handshake, gated on by `/spec-now` |
 
 ## ClawVault overlay

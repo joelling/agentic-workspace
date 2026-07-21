@@ -105,15 +105,19 @@ threshold bites — never speculatively ([`ARCHITECTURE.md`](../../ARCHITECTURE.
 
 | Stage | Roughly | What turns on |
 |---|---|---|
-| 0 (current) | < 100 notes | one compiler, typed index, auto-build at session start, **everything advisory** |
-| 1 | 100–500 notes | `doctor` starts **failing** on broken references; the `/spec-now` freeze gate refuses a slice with dangling edges |
+| 0 | < 100 notes | one compiler, typed index, auto-build at session start, **everything advisory** |
+| 1 **(built — arms itself)** | 100–500 notes | `doctor` starts **failing** on broken references; the `/spec-now` freeze gate refuses a slice with dangling edges — both via `scripts/graph-gate` (auto-arms at ≥ 100 notes) |
 | 2 | 500–2,000 notes | incremental compilation; compiler-assisted synthesis pages; optional pre-commit checks |
 | 3 | beyond / multi-product | one graph per vault + a small cross-vault edge file; a local semantic-search index for raw research prose |
 
 What deliberately stays *off* the roadmap is as important: no external graph database, and no
 GraphRAG-style summarization layer — the agent already walks the typed graph and reads the real
-artefacts with citations. As an operator you don't configure these stages; you just know the strictness
-you feel today (advisory) becomes a hard gate later, and only where artefacts are canonical.
+artefacts with citations. You don't configure the stages — **stage 1 is built and arms itself** when
+the corpus reaches 100 notes: doctor's graph-integrity row flips from advisory to failing and
+`/spec-now` starts refusing broken slices. `AW_GRAPH_STRICT=1` arms it early, `=0` holds it advisory
+during a triage — either override is named in `scripts/graph-gate --status`, so nothing is silently
+forced. Strictness lands only where artefacts are canonical (`requirements/`, `specs/`); drafting
+spaces stay cheap.
 
 ## Two kinds of "roles" — don't conflate them
 

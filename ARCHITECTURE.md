@@ -109,8 +109,8 @@ bites, never speculatively:
 
 | Stage | Roughly | What turns on |
 |---|---|---|
-| 0 (this build) | < 100 notes | one compiler, typed index, auto-build, everything advisory |
-| 1 | 100–500 notes | the old checkers converge on the graph; `doctor` starts *failing* on broken references; the release freeze gate refuses to ratify a slice with dangling edges |
+| 0 | < 100 notes | one compiler, typed index, auto-build, everything advisory |
+| 1 **(built — arms itself)** | 100–500 notes | `doctor` starts *failing* on broken references and the `/spec-now` freeze gate refuses to ratify a slice with dangling edges — both via `scripts/graph-gate`, which auto-arms at ≥ 100 notes (`AW_GRAPH_STRICT=1/0` forces/defers, always visibly in its status line) |
 | 2 | 500–2,000 notes | incremental compilation; compiler-assisted synthesis pages to keep the agent's reading load flat; optional pre-commit checks |
 | 3 | beyond, or multi-product | one graph per vault with a small cross-vault edge file; a local semantic-search index for raw research prose — the one corpus where ID lookup genuinely fails |
 

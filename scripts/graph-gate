@@ -1,0 +1,85 @@
+#!/bin/sh
+# graph-gate — the staged strictness switch for graph reference integrity.
+#
+# Implements stage 1 of the documented growth ladder (ARCHITECTURE.md §6:
+# strictness arrives when the corpus can bear it, never speculatively):
+#
+#   stage 0 (advisory)  corpus below the threshold — `graph-compile --check`
+#                       findings are printed, exit 0.
+#   stage 1 (armed)     corpus at/over 100 notes — error-severity findings in
+#                       the strict dirs (requirements/, specs/) FAIL: exit 1.
+#                       doctor turns red, and the /spec-now freeze gate refuses
+#                       to ratify a slice over dangling references.
+#
+# Overrides (both visible in --status, so nothing is silently forced):
+#   AW_GRAPH_STRICT=1   arm regardless of corpus size (early adopters)
+#   AW_GRAPH_STRICT=0   hold advisory regardless (escape hatch during a triage)
+#
+# Usage:
+#   graph-gate              run the gate (exit 0 pass/advisory; 1 armed + errors)
+#   graph-gate --status     print the stage line only, never fails
+#   graph-gate --vault DIR  gate a different vault (used by scripts/tests/run-gate)
+set -u
+
+script_dir="$(cd "$(dirname "$0")" && pwd)"
+root="$(cd "$script_dir/.." && pwd)"
+
+vault="$root/product-context"
+status_only=0
+while [ "$#" -gt 0 ]; do
+  case "$1" in
+    --status) status_only=1; shift ;;
+    --vault) vault="${2:?graph-gate: --vault needs a directory}"; shift 2 ;;
+    *) echo "usage: graph-gate [--status] [--vault DIR]" >&2; exit 2 ;;
+  esac
+done
+
+if [ ! -d "$vault" ]; then
+  echo "graph-gate: no vault at $vault — nothing to gate"
+  exit 0
+fi
+
+threshold=100
+notes="$(find "$vault" -name '*.md' -not -path '*/.*' 2>/dev/null | wc -l | tr -d ' ')"
+
+armed=0
+case "${AW_GRAPH_STRICT:-}" in
+  1) armed=1; why="forced by AW_GRAPH_STRICT=1" ;;
+  0) armed=0; why="held advisory by AW_GRAPH_STRICT=0" ;;
+  *)
+    if [ "$notes" -ge "$threshold" ]; then
+      armed=1; why="auto-armed at ≥ $threshold notes"
+    else
+      why="below the $threshold-note threshold"
+    fi
+    ;;
+esac
+
+if [ "$armed" -eq 1 ]; then
+  stage_line="stage 1 armed — reference-integrity errors FAIL ($notes notes; $why)"
+else
+  stage_line="stage 0 advisory ($notes notes; $why)"
+fi
+
+if [ "$status_only" -eq 1 ]; then
+  echo "$stage_line"
+  exit 0
+fi
+
+check_out="$("$root/scripts/graph-compile" --check --vault "$vault" 2>&1)"
+check_rc=$?
+
+echo "graph-gate: $stage_line"
+if [ "$check_rc" -eq 0 ]; then
+  echo "graph-gate: reference integrity clean"
+  exit 0
+fi
+printf '%s\n' "$check_out"
+if [ "$armed" -eq 1 ]; then
+  echo "graph-gate: FAILED — error-severity findings in the strict dirs (requirements/, specs/)." >&2
+  echo "  Fix the dangling references / FK↔wikilink drift above (each finding names its file)," >&2
+  echo "  or hold the gate advisory during a triage with AW_GRAPH_STRICT=0 (visible in --status)." >&2
+  exit 1
+fi
+echo "graph-gate: advisory — the findings above become FAILURES once the corpus reaches $threshold notes (stage 1)."
+exit 0

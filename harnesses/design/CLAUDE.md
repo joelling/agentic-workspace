@@ -47,7 +47,9 @@ that accompany them. Figma is available in this harness.
 - A sprint spec is a **frozen FK-closure** over a release slice — it selects+freezes the per-screen
   specs, pulls architecture patches by slice, and flags stories whose EXC/INT/DF analysis cannot be
   resolved (a register, an inline process-flow exception table, the data-dictionary, or a declared
-  `INT: none`), **or whose screens are not `figma-readiness: ready`**, as not build-ready. Run
+  `INT: none`), **or whose screens are not `figma-readiness: ready`**, as not build-ready — and it
+  **refuses to freeze over broken references once stage-1 strictness is armed** (`scripts/graph-gate`:
+  advisory below 100 notes, failing at/over; `AW_GRAPH_STRICT` overrides, visibly). Run
   **`/spec-now`** to snapshot the next slice.
 - Use `/draft-spec`. Sub-agents: `spec-writer`, `design-critic`.
 - **A human approves a new/changed spec before it becomes a contract.**
