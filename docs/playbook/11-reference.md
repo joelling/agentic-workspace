@@ -60,6 +60,9 @@ copying its text.
 | `tests/run-parity` | test | Fixture tests for `parity-diff` (synthetic PNGs, all decoder paths, exact counts) |
 | `tests/run-gate` | test | Fixture tests for `graph-gate` (stage 0/1, auto-arm threshold, overrides) |
 | `tests/run-slice` | test | Golden tests for `snapshot-slice` (legacy-equivalent goldens, seed agreement, readiness fallback) |
+| `iso5055-scan` | check | ISO 5055 weakness scan over the framework's sh+python surface — shellcheck (info) + stdlib-AST checks, CWE × characteristic tagging, reasoned waivers ([`docs/ISO-5055.md`](../ISO-5055.md)) |
+| `quality-gate` | gate | Armed wrapper over `iso5055-scan` — exit 1 on any error-severity weakness; `--status`; `AW_QUALITY_STRICT=0` holds advisory (CI runs it blocking) |
+| `tests/run-quality` | test | Fixture tests for `iso5055-scan` + `quality-gate` (seeded weak/clean specimens, waiver semantics, live-tree regression) |
 
 ## Graph layer
 
@@ -178,7 +181,9 @@ and amend the spec (traceable), then implement. See [Chapter 5](05-the-four-role
 output to an upstream source. That is the core discipline working. See [Chapter 2](02-why-it-exists.md).
 
 **Where's the CI?** Two answers. The **framework repo** has real CI: every PR runs `doctor`, the
-three fixture suites, and shellcheck (`.github/workflows/ci.yml`). Your **corpus** has no CI server;
+fixture suites, the trigger evals, and the ISO 5055 quality gate — `scripts/quality-gate`, which
+subsumes the old shellcheck step at a stricter bar (`.github/workflows/ci.yml`,
+[`docs/ISO-5055.md`](../ISO-5055.md)). Your **corpus** has no CI server;
 `scripts/doctor` + the `sync-*` scripts + `graph-compile --check` + `design-lint` are its health
 surface. See [Chapter 9](09-operating-and-management.md).
 

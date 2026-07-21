@@ -13,10 +13,15 @@ pc="$root/product-context"
 
 n=0
 bad=0
-for f in $(grep -rilE 'status: retired|\[retired\]' "$pc" --include='*.md' 2>/dev/null); do
+# here-doc feed (not a pipe) so the counters survive the loop; line-wise read so
+# paths with spaces cannot split — the same idiom doctor's stray-.git sweep uses.
+while IFS= read -r f; do
+  [ -n "$f" ] || continue
   n=$((n + 1))
   grep -qE 'superseded_by|merged_into|supersedes' "$f" || { echo "  retired without pointer: ${f#"$root"/}"; bad=$((bad + 1)); }
-done
+done <<EOF
+$(grep -rilE 'status: retired|\[retired\]' "$pc" --include='*.md' 2>/dev/null)
+EOF
 
 if [ "$n" -eq 0 ]; then
   echo "sync-retirement: no retired artefacts"

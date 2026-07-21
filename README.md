@@ -293,7 +293,7 @@ inside the role's write-scope.
 | **Definition** | `design-journeys`, `design-process-flows`, `design-stories`, `design-ia` |
 | **Design** | `design-interaction/-visual/-content/-accessibility/-research/-validation/-governance/-canvas/-wireframe`, `design-screen-compose` + `figma-*`, `design-foundation-library`, `design-prototype` |
 | **Develop** | `design-component-library` |
-| **All roles** (from base) | `design-lint` · `design-query` · `workflow-update` |
+| **All roles** (from base) | `design-lint` · `design-query` · `workflow-update` · `quality-loop` |
 
 Each role's `process/00-overview.md` is its method index; the per-mode chapters under `process/` are
 the SSOT that the `workflow-update` skill keeps in lockstep with the skills.
@@ -316,7 +316,10 @@ scripts/parity-diff a.png b.png  # frame-vs-screen pixel diff (implement-screen 
 scripts/graph-compile          # compile the typed knowledge-graph index (+ ClawVault projection)
 scripts/graph-compile --check  # graph health: dangling refs, FK/wikilink drift (non-zero on errors)
 scripts/graph-gate             # staged strictness: advisory < 100 notes, FAILING at ≥ 100 (stage 1)
+scripts/quality-gate           # ISO 5055 weakness gate over the framework's own sh+python code (docs/ISO-5055.md)
+scripts/iso5055-scan           # the scanner underneath (CWE × characteristic; --json; reasoned waivers)
 scripts/tests/run              # regression-test graph-compile against the fixture vault
+scripts/tests/run-quality      # fixture-test the weakness scanner + quality gate
 scripts/tests/run-scope        # fixture-test both write-scope enforcement layers
 scripts/tests/run-compose      # smoke every role × agent composition (committed HEAD)
 ```

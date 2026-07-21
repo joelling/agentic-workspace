@@ -14,7 +14,17 @@ Check, in order:
    testable?
 3. **Conventions** — does it follow `product-codebase/CLAUDE.md` (build/test, architecture,
    house style)?
-4. **Correctness & edge cases** — obvious bugs, error handling, boundary conditions.
+4. **Structural quality (the four ISO 5055 characteristics** — the same lens
+   `scripts/quality-gate` holds the framework's own code to; see `docs/ISO-5055.md`**)**:
+   - **Security** — unneutralized input reaching a command/query/path (CWE-78/89/22),
+     secrets in code, insecure temp files, unsafe deserialization.
+   - **Reliability** — swallowed or over-broad exception handling, unchecked return
+     values, leaked handles/connections, boundary conditions, control flow that can't
+     mean what it says.
+   - **Performance Efficiency** — expensive resources acquired inside loops, N+1 calls,
+     missing batching where the spec implies scale.
+   - **Maintainability** — functions past ~20 cyclomatic complexity, copy-paste blocks,
+     dead code, hardcoded literals that belong to a token or constant.
 
 If the change reveals the spec itself is wrong, say so explicitly — that is a signal to
 amend the spec in the Design harness, not to diverge in code. Output prioritised findings

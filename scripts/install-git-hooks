@@ -12,6 +12,7 @@ set -eu
 script_dir="$(cd "$(dirname "$0")" && pwd)"
 root="$(cd "$script_dir/.." && pwd)"
 hook_rel="../../../harnesses/base/hooks/git-scope-guard.sh"
+# shellcheck disable=SC2016  # the $(…) must reach the hook file literally — it expands at commit time
 chain_line='sh "$(git rev-parse --show-toplevel)/../harnesses/base/hooks/git-scope-guard.sh" || exit 1'
 
 for repo in product-context product-codebase; do

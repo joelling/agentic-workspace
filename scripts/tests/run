@@ -64,8 +64,11 @@ before_pre="$(sed -n '1,/graph:begin/p' "$tmp/vault/INDEX.md")"
 "$compile" --vault "$tmp/vault" --index >/dev/null
 out2="$("$compile" --vault "$tmp/vault" --index)"
 after_pre="$(sed -n '1,/graph:begin/p' "$tmp/vault/INDEX.md")"
-[ "$before_pre" = "$after_pre" ] && ok "--index leaves content outside the markers untouched" \
-                                 || bad "--index modified content outside the markers"
+if [ "$before_pre" = "$after_pre" ]; then
+  ok "--index leaves content outside the markers untouched"
+else
+  bad "--index modified content outside the markers"
+fi
 case "$out2" in
   *"already fresh"*) ok "--index is idempotent (second run: already fresh)" ;;
   *) bad "--index second run not idempotent: $out2" ;;

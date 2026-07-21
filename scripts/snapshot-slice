@@ -77,19 +77,40 @@ def arch_version(vault):
     return m.group(1) if m else "v?"
 
 
-def main(argv):
-    slice_name = argv[0] if argv and not argv[0].startswith("-") else "0"
-    as_json = "--json" in argv
-    vault = os.path.join(ROOT, "product-context")
-    if "--vault" in argv:
-        vault = os.path.abspath(argv[argv.index("--vault") + 1])
-    if not os.path.isdir(vault):
-        print("snapshot-slice: no product-context — nothing to walk")
-        return 0
+def _key(s):
+    return (s.split("-")[0], int(s.split("-")[1]))
 
-    c = load_compiler(vault)
-    seeds = c.slice_seeds(slice_name)
 
+def _ids_line(ids):
+    return ", ".join(sorted(ids, key=_key)) or "—"
+
+
+def story_refs(c, ds, out_by_src, serves_by_target):
+    """Sprint policy for ONE story: which registered entities its vertical pulls."""
+    refs = {t: set() for t in TYPES if t != "DS"}
+    for e in out_by_src.get(ds, []):
+        target = e["target"]
+        if target == ds:
+            continue
+        pfx = target.split("-")[0]
+        if pfx == "SCR":
+            # a genuine `renders-on` EDGE only — a prose mention (e.g. a provenance note
+            # that a proposed id was reassigned) must not drag a screen into the closure
+            if e["kind"] == "renders-on":
+                refs["SCR"].add(target)
+        elif pfx in refs:
+            refs[pfx].add(target)
+    for e in serves_by_target.get(ds, []):        # reverse edge from the inventory
+        refs["SCR"].add(e["source"])
+    for scr in sorted(refs["SCR"]):
+        for e in out_by_src.get(scr, []):
+            if e["kind"] == "collects" and e["target"].startswith("FLD-"):
+                refs["FLD"].add(e["target"])
+    return refs
+
+
+def walk_closure(c, seeds):
+    """Sprint policy over the compiled graph -> (closure by type, per-story detail)."""
     out_by_src, serves_by_target = {}, {}
     for e in c.edges:
         out_by_src.setdefault(e["source"], []).append(e)
@@ -102,31 +123,16 @@ def main(argv):
         node = c.nodes.get(ds)
         prov = (node["path"].replace("requirements/", "", 1)
                 if node and node.get("path") else "(MISSING story file)")
-        refs = {t: set() for t in TYPES if t != "DS"}
-        for e in out_by_src.get(ds, []):
-            target = e["target"]
-            if target == ds:
-                continue
-            pfx = target.split("-")[0]
-            if pfx == "SCR":
-                # a genuine `renders-on` EDGE only — a prose mention (e.g. a provenance note
-                # that a proposed id was reassigned) must not drag a screen into the closure
-                if e["kind"] == "renders-on":
-                    refs["SCR"].add(target)
-            elif pfx in refs:
-                refs[pfx].add(target)
-        for e in serves_by_target.get(ds, []):        # reverse edge from the inventory
-            refs["SCR"].add(e["source"])
-        for scr in sorted(refs["SCR"]):
-            for e in out_by_src.get(scr, []):
-                if e["kind"] == "collects" and e["target"].startswith("FLD-"):
-                    refs["FLD"].add(e["target"])
+        refs = story_refs(c, ds, out_by_src, serves_by_target)
         per_story[ds] = {"prov": prov, "refs": refs}
         for t, ids in refs.items():
             closure[t] |= ids
     closure["DS"] = set(seeds)
+    return closure, per_story
 
-    # ---- build-readiness audit (doctrine unchanged) --------------------------
+
+def audit(c, vault, seeds, closure, per_story):
+    """Build-readiness audit (doctrine unchanged) -> (analysed, happy_only, not_ready, freeze)."""
     analysed = [ds for ds in seeds
                 if per_story[ds]["refs"]["EXC"] or per_story[ds]["refs"]["INT"]
                 or per_story[ds]["refs"]["DF"]]
@@ -136,42 +142,26 @@ def main(argv):
         node = c.nodes.get(scr)
         return node["attrs"].get("figma_readiness") if node else None
 
-    scr_ready = {s: readiness(s) for s in closure["SCR"]}
-    not_ready = sorted(s for s, r in scr_ready.items() if r != "ready")
-
+    not_ready = sorted(s for s in closure["SCR"] if readiness(s) != "ready")
     freeze = {rel: c.file_updated.get(rel, "?") for rel in FREEZE_RELS if rel in c.files}
     freeze["specs/ARCHITECTURE.md"] = arch_version(vault)
-    build_ready = not happy_only and not not_ready
+    return analysed, happy_only, not_ready, freeze
 
-    # ---- emit (contract unchanged — /spec-now consumes this) -----------------
-    def _key(s):
-        return (s.split("-")[0], int(s.split("-")[1]))
 
-    def line(ids):
-        return ", ".join(sorted(ids, key=_key)) or "—"
-
-    def slice_index(name):
-        m = re.search(r"(\d+)", str(name))
-        return int(m.group(1)) if m else 0
-
-    if as_json:
-        print(json.dumps({
-            "slice": slice_name, "seeds": seeds, "build_ready": build_ready,
-            "closure": {t: sorted(v, key=_key) for t, v in closure.items()},
-            "happy_path_only": happy_only, "screens_not_ready": not_ready,
-            "freeze": freeze,
-        }, indent=2))
-        return 0
-
-    L = [f"snapshot-slice  «Slice {slice_index(slice_name)}»  ({len(seeds)} cumulative seed stories)",
+def render_text(slice_name, seeds, closure, per_story, analysed, happy_only,
+                not_ready, freeze, build_ready):
+    m = re.search(r"(\d+)", str(slice_name))
+    idx = int(m.group(1)) if m else 0
+    L = [f"snapshot-slice  «Slice {idx}»  ({len(seeds)} cumulative seed stories)",
          f"  build-ready: {'YES' if build_ready else 'NO'}"]
     L.append("\n  closure: " + " · ".join(f"{len(closure[t])} {t}" for t in TYPES))
-    L.append("\n  ⚠ NOT build-ready — reasons:") if not build_ready else None
+    if not build_ready:
+        L.append("\n  ⚠ NOT build-ready — reasons:")
     if happy_only:
-        L.append(f"    • {len(happy_only)}/{len(seeds)} stories are happy-path-only (no EXC/INT/DF vertical walked): {line(happy_only)}")
+        L.append(f"    • {len(happy_only)}/{len(seeds)} stories are happy-path-only (no EXC/INT/DF vertical walked): {_ids_line(happy_only)}")
         L.append("      → hand each unwalked story's vertical to Definition before the slice can freeze.")
     if not_ready:
-        L.append(f"    • {len(not_ready)} screens are not `figma-readiness: ready`: {line(not_ready)}")
+        L.append(f"    • {len(not_ready)} screens are not `figma-readiness: ready`: {_ids_line(not_ready)}")
         L.append("      → prep in Figma, then run the design-canvas readiness handshake to mark each `ready`.")
     L.append("\n  per-story closure:")
     for ds in seeds:
@@ -181,13 +171,42 @@ def main(argv):
         for t, lab in [("BR", "rules"), ("EXC", "exc"), ("INT", "int"), ("DF", "df"),
                        ("SCR", "scr"), ("FLD", "fld"), ("NOTIF", "notif")]:
             if r[t]:
-                L.append(f"        {lab}: {line(r[t])}")
+                L.append(f"        {lab}: {_ids_line(r[t])}")
     L.append("\n  freeze set (pinned versions — the closure is frozen against these):")
     for name, v in sorted(freeze.items()):
         L.append(f"    {name} @ {v}")
     L.append("\n  NOTE: this is the deterministic closure only. /spec-now applies the readiness gate and writes")
     L.append("        product-context/specs/SPRINT-<slice>.md (status: draft → a human freezes it).")
-    print("\n".join(x for x in L if x is not None))
+    return "\n".join(L)
+
+
+def main(argv):
+    slice_name = argv[0] if argv and not argv[0].startswith("-") else "0"
+    as_json = "--json" in argv
+    vault = os.path.join(ROOT, "product-context")
+    if "--vault" in argv:
+        vault = os.path.abspath(argv[argv.index("--vault") + 1])
+    if not os.path.isdir(vault):
+        print("snapshot-slice: no product-context — nothing to walk")
+        return 0
+
+    c = load_compiler(vault)
+    seeds = c.slice_seeds(slice_name)
+    closure, per_story = walk_closure(c, seeds)
+    analysed, happy_only, not_ready, freeze = audit(c, vault, seeds, closure, per_story)
+    build_ready = not happy_only and not not_ready
+
+    # ---- emit (contract unchanged — /spec-now consumes this) -----------------
+    if as_json:
+        print(json.dumps({
+            "slice": slice_name, "seeds": seeds, "build_ready": build_ready,
+            "closure": {t: sorted(v, key=_key) for t, v in closure.items()},
+            "happy_path_only": happy_only, "screens_not_ready": not_ready,
+            "freeze": freeze,
+        }, indent=2))
+        return 0
+    print(render_text(slice_name, seeds, closure, per_story, analysed, happy_only,
+                      not_ready, freeze, build_ready))
     return 0
 
 

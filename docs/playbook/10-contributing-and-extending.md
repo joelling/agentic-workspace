@@ -69,8 +69,9 @@ The uniform anatomy of a harness makes extension mechanical:
   frontmatter. On Codex each command is surfaced as a generated `cmd-<name>` skill.
 
 After any control-plane change, run `scripts/doctor` to confirm you haven't broken structural
-invariants (including adapter parity), then re-run `scripts/harness use <role>` to recompose. CI
-runs the same checks (plus the fixture suites and shellcheck) on every PR.
+invariants (including adapter parity), then re-run `scripts/harness use <role>` to recompose. If
+the change touched `scripts/` or `harnesses/*/hooks/`, also run `scripts/quality-gate` — CI runs
+the same checks (plus the fixture suites and the ISO 5055 gate) on every PR.
 
 ## The playbook rides along
 

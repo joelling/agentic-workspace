@@ -13,11 +13,15 @@
 #   parity tests  scripts/tests/run-parity   — parity-diff vs synthetic PNG fixtures
 #   gate tests    scripts/tests/run-gate     — the stage-1 strictness ladder arms/holds
 #   slice tests   scripts/tests/run-slice    — snapshot-slice vs its legacy-equivalent goldens
-#   shellcheck    warning severity over the sh surface (shebang-discovered, so
-#                 new scripts are linted automatically; the sourced scope-lib.sh
-#                 is found via its `# shellcheck shell=sh` directive)
+#   quality tests scripts/tests/run-quality  — iso5055-scan/quality-gate vs seeded fixtures
+#   quality gate  scripts/quality-gate       — the ISO 5055 weakness gate over the sh+python
+#                 surface (shebang-discovered, so new scripts are covered automatically).
+#                 Subsumes the retired ad-hoc shellcheck step at a stricter bar: shellcheck
+#                 runs INSIDE the scanner at info severity (was: warning), plus the python
+#                 AST checks and curated sh patterns. Mapping: docs/ISO-5055.md.
 #
-# ubuntu-latest ships jq, python3, git, and shellcheck — no setup steps needed.
+# ubuntu-latest ships jq, python3, git, and shellcheck — no setup steps needed
+# (shellcheck present ⇒ the gate runs at full sh+python coverage).
 name: ci
 
 on:
@@ -60,13 +64,8 @@ jobs:
       - name: snapshot-slice fixture tests (graph-consumer goldens)
         run: scripts/tests/run-slice
 
-      - name: shellcheck (sh surface, warning severity)
-        run: |
-          set -eu
-          files=$(find scripts harnesses/base/hooks -type f \
-                    ! -path 'scripts/tests/fixture-vault/*' ! -path 'scripts/bench/generated/*' \
-                    -exec sh -c 'head -2 "$1" 2>/dev/null | grep -qE "^#!/bin/sh|^#!/usr/bin/env sh|^# shellcheck shell=sh" && printf "%s\n" "$1"' _ {} \;)
-          printf 'linting:\n%s\n' "$files"
-          [ -n "$files" ] || { echo "sh-surface discovery found nothing — check the find expression"; exit 1; }
-          # shellcheck disable=SC2086  # word splitting of the file list is intended
-          shellcheck --severity=warning $files
+      - name: quality-gate fixture tests (scanner + gate vs seeded weaknesses)
+        run: scripts/tests/run-quality
+
+      - name: ISO 5055 quality gate (armed — sh+python surface weakness-free)
+        run: scripts/quality-gate

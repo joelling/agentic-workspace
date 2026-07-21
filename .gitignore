@@ -39,6 +39,9 @@ harnesses/*/worktrees/
 # --- OS cruft ---
 .DS_Store
 
+# python bytecode caches (derived — the repo never tracks build artefacts)
+__pycache__/
+
 # Obsidian editor state (personal, volatile — do not track)
 .obsidian/
 

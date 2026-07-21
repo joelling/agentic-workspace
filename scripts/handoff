@@ -286,11 +286,9 @@ def cmd_route(args):
     return 0
 
 
-def cmd_list(args):
-    role = active_role()
-    everything = tickets()
+def _list_rows(args, role, everything):
+    """The list filter chain: status, --to/--from, the role default, --ready."""
     rows = list(everything.values())
-
     if not args.all:
         rows = [t for t in rows if t.get("status") != "done"]
     if args.to:
@@ -299,11 +297,28 @@ def cmd_list(args):
         rows = [t for t in rows if t.get("from") == args.from_role]
     elif not args.all and role:
         rows = [t for t in rows if t.get("to") == role]
-
     for t in rows:
         t["_ready"] = is_ready(t, everything)
     if args.ready:
         rows = [t for t in rows if t["_ready"]]
+    return rows
+
+
+def _list_line(t):
+    flag = "ready" if t["_ready"] else "BLOCKED"
+    line = "[%s/%s] %s  to:%s" % (t.get("status", "open"), flag, t["id"], t.get("to", "?"))
+    if t.get("ref"):
+        line += "  ref:%s" % t["ref"]
+    line += "  — %s" % t.get("what", "")
+    if not t["_ready"]:
+        line += "  (blocked by: %s)" % ", ".join(t.get("blocked_by", []))
+    return line
+
+
+def cmd_list(args):
+    role = active_role()
+    everything = tickets()
+    rows = _list_rows(args, role, everything)
 
     if args.count:
         open_rows = [t for t in rows if t.get("status") != "done"]
@@ -318,14 +333,7 @@ def cmd_list(args):
 
     rows.sort(key=lambda t: (not t["_ready"], t["id"]))
     for t in rows:
-        flag = "ready" if t["_ready"] else "BLOCKED"
-        line = "[%s/%s] %s  to:%s" % (t.get("status", "open"), flag, t["id"], t.get("to", "?"))
-        if t.get("ref"):
-            line += "  ref:%s" % t["ref"]
-        line += "  — %s" % t.get("what", "")
-        if not t["_ready"]:
-            line += "  (blocked by: %s)" % ", ".join(t.get("blocked_by", []))
-        print(line)
+        print(_list_line(t))
     return 0
 
 

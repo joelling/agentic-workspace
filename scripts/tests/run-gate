@@ -49,9 +49,11 @@ else
 fi
 
 # 3. --status never fails and names the stage
-out="$(run_gate force --status)" && printf '%s' "$out" | grep -q "stage 1 armed" \
-  && ok "--status names the armed stage without running the check" \
-  || bad "--status wrong: $out"
+if out="$(run_gate force --status)" && printf '%s' "$out" | grep -q "stage 1 armed"; then
+  ok "--status names the armed stage without running the check"
+else
+  bad "--status wrong: $out"
+fi
 
 # 4. fixing the seeded defects passes the ARMED gate (same fix as tests/run)
 story="$tmp/vault/requirements/stories/DS-002.md"

@@ -205,8 +205,11 @@ for h in $roles; do
     ok "$h: scopes manifest mirrors settings.json write globs"
   else
     bad "$h: scope drift between harnesses/$h/scopes and adapters/claude/settings.json"
-    diff_out="$(printf '%s\n' "$settings_scopes" > /tmp/dr-settings.$$; printf '%s\n' "$manifest_scopes" > /tmp/dr-manifest.$$; diff /tmp/dr-settings.$$ /tmp/dr-manifest.$$ | sed 's/^/          /'; rm -f /tmp/dr-settings.$$ /tmp/dr-manifest.$$)"
-    printf '%s\n' "$diff_out"
+    drift_dir="$(mktemp -d)"
+    printf '%s\n' "$settings_scopes" > "$drift_dir/settings"
+    printf '%s\n' "$manifest_scopes" > "$drift_dir/manifest"
+    diff "$drift_dir/settings" "$drift_dir/manifest" | sed 's/^/          /'
+    rm -rf "$drift_dir"
   fi
 done
 
@@ -313,6 +316,23 @@ if [ -x "$root/scripts/tests/run-slice" ]; then
     ok "snapshot-slice fixture tests pass"
   else
     note "snapshot-slice fixture tests FAIL — run: scripts/tests/run-slice"
+  fi
+fi
+if [ -x "$root/scripts/tests/run-quality" ]; then
+  if "$root/scripts/tests/run-quality" >/dev/null 2>&1; then
+    ok "quality-scanner fixture tests pass"
+  else
+    note "quality-scanner fixture tests FAIL — run: scripts/tests/run-quality"
+  fi
+fi
+
+# 9b. ISO 5055 quality gate over the framework's own sh+python surface (advisory
+#     here — CI runs it blocking; the quality-loop skill walks the fix cycle).
+if [ -x "$root/scripts/quality-gate" ]; then
+  if "$root/scripts/quality-gate" >/dev/null 2>&1; then
+    ok "ISO 5055 quality gate: $("$root/scripts/quality-gate" --status 2>/dev/null)"
+  else
+    note "ISO 5055 quality gate FAILS — run: scripts/quality-gate (docs/ISO-5055.md)"
   fi
 fi
 

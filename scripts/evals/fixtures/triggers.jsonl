@@ -10,6 +10,8 @@
 {"role": "definition", "utterance": "what do we know about onboarding friction", "expect": "design-query", "mode": "verbatim"}
 {"role": "design", "utterance": "update the workflow for the wireframe mode", "expect": "workflow-update", "mode": "verbatim"}
 {"role": "discovery", "utterance": "run a token lint — any hardcoded hex left anywhere?", "expect": "design-conformance", "mode": "verbatim"}
+{"role": "develop", "utterance": "run the iso 5055 quality gate over the framework scripts", "expect": "quality-loop", "mode": "verbatim"}
+{"role": "design", "utterance": "any weakness scan findings left to fix?", "expect": "quality-loop", "mode": "verbatim"}
 // ---- discovery ----
 {"role": "discovery", "utterance": "start discovery for the new project", "expect": "design-discovery", "mode": "verbatim"}
 {"role": "discovery", "utterance": "process these interview transcripts", "expect": "design-discovery", "mode": "verbatim"}

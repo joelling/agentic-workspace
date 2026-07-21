@@ -143,6 +143,13 @@ audit hook is carried), so they are available whichever role — and whichever a
 - **workflow-update** — edits a role's `process/` chapter and propagates the change to that
   role's `skills/`, role `CLAUDE.md`, and the trigger-eval fixtures
   (`scripts/evals/fixtures/triggers.jsonl`). Control-plane maintenance.
+- **quality-loop** — the ISO 5055 loop over the framework's OWN executable surface
+  (`scripts/` + `harnesses/*/hooks/`): `scripts/quality-gate` measures CWE-catalogued
+  weaknesses by quality characteristic (Security, Reliability, Performance Efficiency,
+  Maintainability); the loop is scan → fix or reasoned-waive → re-scan until the armed
+  gate is green. Control-plane maintenance; mapping in `docs/ISO-5055.md`. Product code
+  is out of scope here — it has its own gates, and the Develop `code-reviewer` reviews
+  it against the same four characteristics.
 - **handoff** — durable **any-role → any-role** queue for work a session finds but does not own.
   File it (`/handoff`, or `scripts/handoff file`) instead of switching roles mid-task; the owning
   role sees it on its next `harness use`. Command-backed (surface is a command + CLI, not a skill);
