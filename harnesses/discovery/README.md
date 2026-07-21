@@ -10,7 +10,7 @@ synthesis to `product-context/research/`; reads everything else read-only.
 
 Process chapters: [`00-overview`](process/00-overview.md) (method index) ·
 [`01-discovery`](process/01-discovery.md) · [`02-user-models`](process/02-user-models.md).
-Cross-cutting `design-lint` / `design-conformance` / `design-query` / `quality-loop` /
+Cross-cutting `design-lint` / `design-conformance` / `design-query` / `grilling` / `quality-loop` /
 `workflow-update` (plus the `handoff` queue) are inherited from base.
 
 ## This is the harness template

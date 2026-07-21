@@ -89,4 +89,4 @@ Skills, invoked by natural language:
   against the frame. The code twin of the design harness's `design-screen-compose`. Writes screens
   under `product-codebase/src/screens/`.
 
-Cross-cutting (from base, every role): `design-lint`, `design-conformance`, `design-query`, `quality-loop`, `workflow-update` (plus the `handoff` queue).
+Cross-cutting (from base, every role): `design-lint`, `design-conformance`, `design-query`, `grilling`, `quality-loop`, `workflow-update` (plus the `handoff` queue).

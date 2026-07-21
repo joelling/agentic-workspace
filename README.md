@@ -293,7 +293,7 @@ inside the role's write-scope.
 | **Definition** | `design-journeys`, `design-process-flows`, `design-stories`, `design-ia` |
 | **Design** | `design-interaction/-visual/-content/-accessibility/-research/-validation/-governance/-canvas/-wireframe`, `design-screen-compose` + `figma-*`, `design-foundation-library`, `design-prototype` |
 | **Develop** | `design-component-library` · `implement-screen` |
-| **All roles** (from base) | `design-lint` · `design-conformance` · `design-query` · `quality-loop` · `workflow-update` |
+| **All roles** (from base) | `design-lint` · `design-conformance` · `design-query` · `grilling` · `quality-loop` · `workflow-update` |
 
 Each role's `process/00-overview.md` is its method index; the per-mode chapters under `process/` are
 the SSOT that the `workflow-update` skill keeps in lockstep with the skills.

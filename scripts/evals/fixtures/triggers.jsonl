@@ -12,6 +12,9 @@
 {"role": "discovery", "utterance": "run a token lint — any hardcoded hex left anywhere?", "expect": "design-conformance", "mode": "verbatim"}
 {"role": "develop", "utterance": "run the iso 5055 quality gate over the framework scripts", "expect": "quality-loop", "mode": "verbatim"}
 {"role": "design", "utterance": "any weakness scan findings left to fix?", "expect": "quality-loop", "mode": "verbatim"}
+{"role": "definition", "utterance": "grill me on this rollout plan before I commit to it", "expect": "grilling", "mode": "verbatim"}
+{"role": "develop", "utterance": "stress-test my thinking on the caching approach, one question at a time", "expect": "grilling", "mode": "verbatim"}
+{"role": "design", "utterance": "poke holes in this idea until every open decision is settled", "expect": "grilling", "mode": "paraphrase"}
 // ---- discovery ----
 {"role": "discovery", "utterance": "start discovery for the new project", "expect": "design-discovery", "mode": "verbatim"}
 {"role": "discovery", "utterance": "process these interview transcripts", "expect": "design-discovery", "mode": "verbatim"}

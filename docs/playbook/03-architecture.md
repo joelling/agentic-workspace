@@ -87,7 +87,7 @@ Activation assembles the workspace root as a **union of base + the active role**
 use <role> [--agent claude|codex]` symlinks each base skill/command and each role skill/command into
 the root surfaces (`.claude/skills`, `.claude/commands` for Claude Code; `.agents/skills` for
 Codex), with the role winning on a name clash. The cross-cutting skills (`design-lint`,
-`design-conformance`, `design-query`, `quality-loop`, `workflow-update`), the shared `/commit`
+`design-conformance`, `design-query`, `grilling`, `quality-loop`, `workflow-update`), the shared `/commit`
 command, and the hooks therefore exist
 **exactly once**, in `harnesses/base/` — the old `sync-base` copy propagation is retired.
 

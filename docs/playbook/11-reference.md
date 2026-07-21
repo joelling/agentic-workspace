@@ -104,7 +104,7 @@ When/how per command: [Chapter 7](07-using-it-daily.md#slash-commands).
 ## Skills by role
 
 - **Base (cross-cutting, in every role):** `design-lint`, `design-conformance`, `design-query`,
-  `quality-loop`, `workflow-update` (plus the command-backed `handoff` queue).
+  `grilling`, `quality-loop`, `workflow-update` (plus the command-backed `handoff` queue).
 - **Discovery:** `design-discovery`, `design-user-models`.
 - **Definition:** `design-journeys`, `design-process-flows`, `design-stories`, `design-ia`.
 - **Design (craft):** `design-interaction`, `design-visual`, `design-content`,

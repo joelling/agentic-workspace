@@ -15,8 +15,8 @@ which role owns it):
 - **Query** — aggregate the corpus into a retrieval surface (`design-query`).
 - **Lint** — cross-check artefacts for drift, gaps, or principle violations (`design-lint`).
 
-(Two modes — `workflow-update` and `handoff` — are **coordination**, not artefact work, so they
-sit outside this triad; their `Kind` is `—`.)
+(Three modes — `workflow-update`, `handoff`, and `grilling` — are **coordination**, not artefact
+work, so they sit outside this triad; their `Kind` is `—`.)
 
 ## The modes
 
@@ -26,6 +26,7 @@ sit outside this triad; their `Kind` is `—`.)
 | `design-conformance` | Lint | material lint across both planes — specs *reference* the token/Figma SSOT, code *uses* the token var | two toolchain-free canary reports (`scripts/sync-spec-conformance`, `scripts/sync-token-conformance`), folded into design-lint; the blocking `lint:design` gate lives inside each UI product-codebase |
 | `design-query` | Query | cited Q&A across the corpus, backed by the ClawVault graph | answers + gated file-backs; `.clawvault/graph-index.json` via `scripts/clawvault-index` |
 | `quality-loop` | Lint | ISO 5055 weakness loop over the framework's own executable surface (`scripts/` + `harnesses/*/hooks/`): scan → fix or reasoned-waive → re-scan | findings from `scripts/quality-gate`; fixes/waivers on the control plane only (mapping: `docs/ISO-5055.md`) |
+| `grilling` | — | recommendation-bearing interrogation of a plan/decision: dependency-ordered, one question per turn, every question paired with a recommended answer; act only after confirmed shared understanding | none — resolved decisions land in the active thread (and whatever artefact the active role normally records rationale in) |
 | `workflow-update` | — | edits a role's `process/` chapter and propagates to its skills + CLAUDE.md + the trigger fixtures (`scripts/evals/fixtures/triggers.jsonl`) | harness files only (control plane) |
 | `handoff` | — | durable **any-role → any-role** queue for work a session finds but does not own; routes each finding to its owning role | append-only records in each actor's own content-repo `handoffs/`; status derived at read. See [`01-handoff.md`](01-handoff.md) |
 
@@ -39,6 +40,8 @@ sit outside this triad; their `Kind` is `—`.)
   surface every role may repair; both content planes stay untouched.
 - **Query** reads the corpus + graph; its only durable side effect is the ClawVault index (a
   script) and, on confirmation, synthesis pages or file-backs inside the active role's scope.
+- **Grilling** writes nothing — it elicits decisions; recording them belongs to the active
+  role's normal artefacts.
 - **Workflow-update** writes the control plane (`harnesses/<role>/**`) and nothing else.
 - **Handoff** writes only the active role's own content-repo `handoffs/` dir (via
   `scripts/handoff`); status is derived by pairing events across both repos, never stored. Never
@@ -48,6 +51,8 @@ sit outside this triad; their `Kind` is `—`.)
 
 Which upstream subsystems were folded or retired — and why — is recorded in
 [`harnesses/PORT-AUDIT.md`](../../PORT-AUDIT.md), kept out of the live method so this chapter reads
-as a clean, generic reference. The net shape: the graph layer is **ClawVault** over
+as a clean, generic reference. Dispositions for the mattpocock/skills port (2026-07 — the source
+of `grilling` and the Develop method modes) live in
+[`harnesses/MATTPOCOCK-PORT.md`](../../MATTPOCOCK-PORT.md). The net shape: the graph layer is **ClawVault** over
 `product-context` (`scripts/clawvault-index`), the aggregated requirements view is native to
 `product-context/requirements/`, and the human view is Obsidian/ClawVault.

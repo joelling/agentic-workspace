@@ -32,7 +32,7 @@ grows the library if needed, composes the screen, and produces a frame-vs-runnin
 Process chapters: [`00-overview`](process/00-overview.md) (method index) ·
 [`18-component-library`](process/18-component-library.md) ·
 [`19-implement-screen`](process/19-implement-screen.md). Cross-cutting
-`design-lint` / `design-conformance` / `design-query` / `quality-loop` / `workflow-update`
+`design-lint` / `design-conformance` / `design-query` / `grilling` / `quality-loop` / `workflow-update`
 (plus the `handoff` queue) are inherited from base.
 
 MCP credentials are per-harness via `${GITHUB_TOKEN}` (workspace-root `.env.example`), never

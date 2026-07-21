@@ -46,8 +46,8 @@ tier-1-gated), `paraphrase` (natural phrasing, tier 2 only), `expect: "none"`
   `workflow-update` skill propagates it, and CI fails on a fixture pointing at
   a skill that no longer exists.
 
-Baseline (2026-07-21): tier 1 **52/52** (50 at introduction + the quality-loop rows); tier 2
-**58/58** live through `claude -p` at introduction.
+Baseline (2026-07-21): tier 1 **54/54** (50 at introduction + the quality-loop and grilling
+rows); tier 2 **58/58** live through `claude -p` at introduction.
 
 ## What this is not
 

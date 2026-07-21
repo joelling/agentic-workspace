@@ -23,7 +23,7 @@ Base contributes:
   ([`harnesses/base/ROLE.md`](../../harnesses/base/ROLE.md)).
 - **The audit hook** — logs every tool-use (Chapter 3).
 - **The `/commit` command** — single-repo Conventional Commits.
-- **The cross-cutting modes** — `design-lint`, `design-conformance`, `design-query`,
+- **The cross-cutting modes** — `design-lint`, `design-conformance`, `design-query`, `grilling`,
   `quality-loop`, `workflow-update`, plus the `handoff` queue — that ride above
   the role split and are composed into every role's surface at activation
   ([`harnesses/base/process/00-cross-cutting.md`](../../harnesses/base/process/00-cross-cutting.md)).

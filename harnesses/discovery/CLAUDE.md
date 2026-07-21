@@ -43,4 +43,4 @@ Skills, invoked by natural language:
 - **`design-user-models`** — "build personas", "who are the users", "behavioral archetypes". Runs
   on concluded study evidence; `evidence-grounded` personas must cite ≥1 concluded study.
 
-Cross-cutting (from base, every role): `design-lint`, `design-conformance`, `design-query`, `quality-loop`, `workflow-update` (plus the `handoff` queue).
+Cross-cutting (from base, every role): `design-lint`, `design-conformance`, `design-query`, `grilling`, `quality-loop`, `workflow-update` (plus the `handoff` queue).
