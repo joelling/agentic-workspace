@@ -260,12 +260,19 @@ if [ -d "$root/product-context" ]; then
   fi
 fi
 
-# 9. graph-compile regression harness (advisory): if the fixture tests exist, they must pass.
+# 9. Fixture-test harnesses (advisory): if a suite exists, it must pass.
 if [ -x "$root/scripts/tests/run" ]; then
   if "$root/scripts/tests/run" >/dev/null 2>&1; then
     ok "graph-compile fixture tests pass"
   else
     note "graph-compile fixture tests FAIL — run: scripts/tests/run"
+  fi
+fi
+if [ -x "$root/scripts/tests/run-scope" ]; then
+  if "$root/scripts/tests/run-scope" >/dev/null 2>&1; then
+    ok "scope-enforcement fixture tests pass"
+  else
+    note "scope-enforcement fixture tests FAIL — run: scripts/tests/run-scope"
   fi
 fi
 
