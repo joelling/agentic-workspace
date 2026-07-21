@@ -10,6 +10,7 @@
 #   compose smoke scripts/tests/run-compose  — 4 roles × 2 agents compose green
 #   trigger evals scripts/evals/run          — the skill routing surface vs its fixtures
 #                 + scripts/tests/run-evals  — meta-tests for the eval harness itself
+#   parity tests  scripts/tests/run-parity   — parity-diff vs synthetic PNG fixtures
 #   shellcheck    warning severity over the sh surface (shebang-discovered, so
 #                 new scripts are linted automatically; the sourced scope-lib.sh
 #                 is found via its `# shellcheck shell=sh` directive)
@@ -47,6 +48,9 @@ jobs:
         run: |
           scripts/evals/run --quiet
           scripts/tests/run-evals
+
+      - name: parity-diff fixture tests
+        run: scripts/tests/run-parity
 
       - name: shellcheck (sh surface, warning severity)
         run: |

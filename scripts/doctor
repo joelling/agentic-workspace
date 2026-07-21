@@ -283,6 +283,13 @@ if [ -x "$root/scripts/evals/run" ]; then
     note "trigger evals FAIL — run: scripts/evals/run"
   fi
 fi
+if [ -x "$root/scripts/tests/run-parity" ]; then
+  if "$root/scripts/tests/run-parity" >/dev/null 2>&1; then
+    ok "parity-diff fixture tests pass"
+  else
+    note "parity-diff fixture tests FAIL — run: scripts/tests/run-parity"
+  fi
+fi
 
 # 10. Design-conformance capability (material lint, both planes). The two toolchain-free
 #     canaries are framework files — present + executable, like the shared hooks. A UI
@@ -299,6 +306,11 @@ if [ -x "$root/scripts/handoff" ]; then
   ok "handoff CLI present: scripts/handoff"
 else
   bad "handoff CLI missing or not executable: scripts/handoff"
+fi
+if [ -x "$root/scripts/parity-diff" ]; then
+  ok "parity-diff present: scripts/parity-diff"
+else
+  bad "parity-diff missing or not executable: scripts/parity-diff (implement-screen's evidence tool)"
 fi
 if [ -f "$root/product-codebase/package.json" ]; then
   if grep -q '"lint:design"' "$root/product-codebase/package.json"; then
