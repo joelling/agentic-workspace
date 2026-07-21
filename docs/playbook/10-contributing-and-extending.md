@@ -1,4 +1,4 @@
-<!-- artifact: playbook ch.10 | mode: enablement | updated: 2026-07-12 | evidence: README.md, harnesses/base/process/00-cross-cutting.md, harnesses/base/ROLE.md, scripts/harness, harnesses/base/skills/workflow-update/SKILL.md -->
+<!-- artifact: playbook ch.10 | mode: enablement | updated: 2026-07-21 | evidence: README.md, harnesses/base/process/00-cross-cutting.md, harnesses/base/ROLE.md, scripts/harness, harnesses/base/skills/workflow-update/SKILL.md, harnesses/base/CLAUDE.md -->
 
 # 10 · Contributing & Extending
 
@@ -67,7 +67,20 @@ The uniform anatomy of a harness makes extension mechanical:
   frontmatter. On Codex each command is surfaced as a generated `cmd-<name>` skill.
 
 After any control-plane change, run `scripts/doctor` to confirm you haven't broken structural
-invariants (including adapter parity), then re-run `scripts/harness use <role>` to recompose.
+invariants (including adapter parity), then re-run `scripts/harness use <role>` to recompose. CI
+runs the same checks (plus the fixture suites and shellcheck) on every PR.
+
+## The playbook rides along
+
+This playbook is the framework's **user manual** — it must describe the framework as shipped, not
+as remembered. So the house rule (also in [`harnesses/base/CLAUDE.md`](../../harnesses/base/CLAUDE.md)):
+**any change to user-facing behaviour — a script, a slash command, a hook, a gate, a flow — updates
+the affected playbook chapter(s) in the same commit/PR.** The usual suspects are
+[Chapter 7](07-using-it-daily.md) (daily reference: commands, scripts, what-you'll-see) and
+[Chapter 11](11-reference.md) (tables, FAQ, anti-patterns); onboarding-visible changes also touch
+[Chapter 4](04-onboarding.md) (steps, troubleshooting). No tool lints prose drift — this one is on
+the author. (`docs/playbook/playbook.html` is a styled snapshot of the playbook; regenerate it
+deliberately, or expect it to lag the markdown, which is the SSOT.)
 
 ## Evolving the graph schema
 

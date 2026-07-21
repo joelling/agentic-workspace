@@ -1,4 +1,4 @@
-<!-- artifact: playbook ch.09 | mode: management | updated: 2026-07-10 | evidence: harnesses/base/CLAUDE.md, harnesses/base/ROLE.md, scripts/*, harnesses/*/process/00-overview.md, harnesses/base/hooks/audit-log.sh -->
+<!-- artifact: playbook ch.09 | mode: management | updated: 2026-07-21 | evidence: harnesses/base/CLAUDE.md, harnesses/base/ROLE.md, scripts/*, harnesses/*/process/00-overview.md, harnesses/base/hooks/audit-log.sh, harnesses/base/hooks/git-scope-guard.sh, .github/workflows/ci.yml -->
 
 # 9 · Operating & Management Playbook
 
@@ -16,12 +16,16 @@ is to run the health checks, hold the human gates, and keep the corpus from rott
 
 ## Health checks: your dashboard
 
-There is no CI server here; the health surface is a set of report-only scripts plus one advisory
-mode. Run them as a cadence:
+The health surface splits by plane. For the **framework itself** (the control plane), CI is real:
+every PR to the root repo runs `doctor`, the three fixture suites, and shellcheck
+([`.github/workflows/ci.yml`](../../.github/workflows/ci.yml)) — a red check means an invariant
+broke, reproducible locally with the same four commands. For **your corpus** (the context plane)
+there is no CI server; the health surface is a set of report-only scripts plus one advisory mode.
+Run them as a cadence:
 
 | Check | Frequency | Catches |
 |---|---|---|
-| `scripts/doctor` | any time something looks off; after setup changes | broken repo isolation, stray `.git`, bad symlink glue |
+| `scripts/doctor` | any time something looks off; after setup changes | broken repo isolation, stray `.git`, bad symlink glue, missing write-scope git hook, adapter/scope drift |
 | `scripts/sync-status` | after any synthesis pass or build | stale artefacts (provenance drift) |
 | `scripts/sync-traceability` | after any synthesis pass or build | broken research → requirement → spec → code links |
 | `scripts/sync-retirement` | after retiring/superseding artefacts | retired artefacts with dangling pointers |
@@ -113,7 +117,9 @@ you feel today (advisory) becomes a hard gate later, and only where artefacts ar
 ## Two kinds of "roles" — don't conflate them
 
 - **Harness roles** — Discovery/Definition/Design/Develop — govern *the agent's* write-scope. This is
-  the framework's access model, enforced in `settings.json` deny-lists.
+  the framework's access model, enforced in `settings.json` deny-lists at the tool layer and by the
+  content-repo pre-commit guard (`git-scope-guard.sh`) at the git layer — agents blocked, humans
+  advised.
 - **Product RBAC** — the role-based access control *of the product being built* — screen inventory,
   RBAC matrix, CRUD × role — is a **requirements artefact** authored by Definition's `design-ia`.
 
@@ -126,7 +132,8 @@ root — one line per action, tagged with the active role, written by a base `Po
 "no role can opt out" of ([`harnesses/base/hooks/audit-log.sh`](../../harnesses/base/hooks/audit-log.sh),
 [`harnesses/base/CLAUDE.md`](../../harnesses/base/CLAUDE.md)). The log is git-ignored and unreadable
 to the agent (`Read(.audit/**)` is denied). This is your record of what the agent actually did — the
-workspace's black box.
+workspace's black box. (Claude surface: codex does not yet load project-scope hooks, so its trail is
+approvals + git history — [`CODEX-PORT.md`](../../harnesses/CODEX-PORT.md) gap 4.)
 
 ## Security & data-residency posture
 

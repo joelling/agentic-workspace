@@ -1,4 +1,4 @@
-<!-- artifact: playbook ch.07 | mode: operating | updated: 2026-07-10 | evidence: README.md, scripts/*, harnesses/*/commands/*, harnesses/base/CLAUDE.md, harnesses/base/ROLE.md -->
+<!-- artifact: playbook ch.07 | mode: operating | updated: 2026-07-21 | evidence: README.md, scripts/*, harnesses/*/commands/*, harnesses/base/commands/*, harnesses/base/CLAUDE.md, harnesses/base/ROLE.md, harnesses/base/hooks/git-scope-guard.sh -->
 
 # 7 · Operating It Day-to-Day
 
@@ -52,18 +52,25 @@ Full trigger lists live in each role's `CLAUDE.md` and `process/00-overview.md`.
 
 ## Slash commands
 
-Commands are per-role, defined in `harnesses/<role>/commands/`. `/commit` is shared by every role (from base); the rest
-are role-specific:
+Commands live in `harnesses/<role>/commands/`; the base commands (`harnesses/base/commands/`) are
+composed into **every** role, the rest are role-specific:
 
-| Command | Role(s) | Purpose |
+| Command | Role(s) | When to reach for it |
 |---|---|---|
-| `/commit` | all | Conventional Commits, single-repo, never commits `.env`/`.audit/` |
+| `/setup` | all (base) | First run in a fresh scaffold — the guided onboarding conversation (env check, content repos, credentials walk-through, role choice, green doctor). Safely re-runnable; it resumes where it stopped. |
+| `/commit` | all (base) | A unit of work is done — Conventional Commits, single-repo, never commits `.env`/`.audit/` |
+| `/handoff` | all (base) | You found work another role owns — file a durable ticket instead of switching roles mid-task (`file` / `list` / `claim` / `close`; auto-routes from the `--ref` id) |
+| `/audio` | all (base) | Toggle/route the chiptune alert cues — `/audio off`, `/audio on`, `/audio status`, `/audio device <name>`, `/audio volume <0-100>` (Claude surface, macOS device pinning) |
 | `/synthesise-research` | Discovery | Produce synthesis notes from raw inputs |
 | `/triage-inbox` | Discovery | File human quick-captures from `inbox/` into `research/` |
 | `/draft-requirement` | Definition | Draft a requirement from upstream research |
 | `/draft-spec` | Design | Draft a `SPEC-<area>-<n>` from requirements |
 | `/spec-now` | Design | Snapshot the next release slice into a frozen `SPRINT-<slice>` (readiness-gated) |
 | `/implement-spec` | Develop | Branch per spec, cover AC with tests, open a PR linking the spec |
+
+> **Tip — the handoff habit:** the moment a session says "this really belongs to Definition/Design/…",
+> that's a `/handoff file --what "…" --ref <id>` — not a role switch. The owning role sees the queue
+> nudge on its next `scripts/harness use`, and `scripts/handoff list` shows what's addressed to you.
 
 ## The maintenance scripts
 
@@ -82,7 +89,10 @@ time, including on an empty or partial corpus ([`README.md`](../../README.md):11
 | `scripts/harness use <role> [--agent <a>]` | Recompose the root for a role/agent (base ∪ role union; replaces `sync-base`) |
 | `scripts/scaffold-context` | (Optional) lay the destination taxonomy into content repos |
 | `scripts/snapshot-slice` | FK-closure walker feeding `/spec-now` (computes, never writes a manifest) |
+| `scripts/install-git-hooks` | (Re)wire the write-scope pre-commit hook into both content repos — idempotent; `bootstrap` runs it for you |
 | `scripts/tests/run` | Fixture-vault regression tests for `graph-compile` |
+| `scripts/tests/run-scope` | Fixture tests for both write-scope enforcement layers (tool payloads + real commits) |
+| `scripts/tests/run-compose` | Smoke every role × agent composition against committed HEAD (commit first) |
 
 **The graph rebuilds itself.** A `SessionStart` hook runs `graph-compile --quiet` when the agent
 boots, so every session starts on a fresh index and a refreshed generated block in `INDEX.md` — you
@@ -105,6 +115,28 @@ The base commit rules ([`harnesses/base/CLAUDE.md`](../../harnesses/base/CLAUDE.
 - **Never commit across repo boundaries** — framework changes commit to the root repo; content
   changes to `product-context` / `product-codebase`. Operate one repo at a time with `git -C <path>`.
 - **Never commit `.env` or `.audit/`.**
+
+## When a commit is blocked — the write-scope guard
+
+Both content repos carry a pre-commit hook
+([`harnesses/base/hooks/git-scope-guard.sh`](../../harnesses/base/hooks/git-scope-guard.sh), wired by
+`scripts/install-git-hooks`, which `bootstrap` runs for you) that re-checks every **staged path**
+against the active role's `scopes` manifest. It exists because the tool-layer permissions can't see
+shell writes (redirects, `tee`, npm scripts) — the commit is the chokepoint every runtime shares.
+
+What you'll see, and what it means:
+
+| You are | Out-of-scope staged path → | What to do |
+|---|---|---|
+| **The agent** (any runtime) | `git-scope-guard: commit blocked` (exit 1) | Working as designed. Unstage, then **switch roles** (`scripts/harness use <owner>`) or **file a handoff** (`/handoff`). Never bypass. |
+| **A human in a normal shell** | `git-scope-guard: warning — … (human commit allowed)` (commit proceeds) | Nothing, if intentional — human flows like committing an `ADR-<n>` into `decisions/` are sanctioned. The warning is a nudge to double-check the path. |
+| **A human who wants strictness** | set `AW_SCOPE_ENFORCE=1` in your shell | The hook blocks you like an agent; unset to return to advisory. |
+
+Two paths are deliberately exempt: `handoffs/` in the active role's **own** repo (the `/handoff` CLI
+commits there for every role) and `product-context/INDEX.md` (its graph block is regenerated by
+`graph-compile`). If a content repo manages its own hooks (husky et al.), the hook is not installed
+over them — `scripts/install-git-hooks` prints the one-line chaining instruction instead, and
+`scripts/doctor` notes the state.
 
 ## The two human gates you will hit constantly
 
