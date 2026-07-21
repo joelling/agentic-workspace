@@ -24,7 +24,7 @@ sit outside this triad; their `Kind` is `—`.)
 |---|---|---|---|
 | `design-lint` | Lint | cross-role health check over `product-context` | advisory findings (chat by default; persisted only within the active role's scope) |
 | `design-query` | Query | cited Q&A across the corpus, backed by the ClawVault graph | answers + gated file-backs; `.clawvault/graph-index.json` via `scripts/clawvault-index` |
-| `workflow-update` | — | edits a role's `process/` chapter and propagates to its skills + CLAUDE.md | harness files only (control plane) |
+| `workflow-update` | — | edits a role's `process/` chapter and propagates to its skills + CLAUDE.md + the trigger fixtures (`scripts/evals/fixtures/triggers.jsonl`) | harness files only (control plane) |
 | `handoff` | — | durable **any-role → any-role** queue for work a session finds but does not own; routes each finding to its owning role | append-only records in each actor's own content-repo `handoffs/`; status derived at read. See [`01-handoff.md`](01-handoff.md) |
 
 ## Where outputs land

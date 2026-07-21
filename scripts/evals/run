@@ -1,0 +1,199 @@
+#!/usr/bin/env python3
+"""
+run — the prompt-plane trigger-eval harness.
+
+The skills' name+description frontmatter is the text the model routes on; this
+harness keeps that routing surface honest against a fixture set of utterances
+(scripts/evals/fixtures/triggers.jsonl — {"role","utterance","expect","mode"}).
+
+Tiers:
+  tier 1 (always, deterministic, CI-gating): every `verbatim` row must route to
+    its expected skill as the strict argmax of the lexical scorer (quoted-phrase
+    hits + content-token overlap — see triggerlib.py), and every `none` row must
+    stay under the trigger bar in its whole menu. Deterministic canary: it
+    catches edits that drop documented trigger vocabulary, trigger collisions,
+    renamed/missing skills, and composition mistakes — it does not simulate the
+    model. `paraphrase` rows are tier-2-only.
+  tier 2 (--model, advisory unless --strict-model): batch-asks a real model to
+    route every row per role, given exactly the composed menu text. Model
+    command comes from --model-cmd / AW_EVAL_MODEL_CMD (default: `claude -p`),
+    receives the prompt on stdin, and must print a JSON array
+    [{"i":1,"skill":"<name-or-none>"}, ...] (prose around it is tolerated).
+
+Also reported (advisory): skills with zero fixture rows (coverage gaps) and
+quoted trigger phrases claimed by 2+ skills in one menu (collisions; some are
+deliberate umbrella/sub-skill pairs).
+
+Exit: non-zero on tier-1 failures or fixture errors; tier-2 misses are
+advisory unless --strict-model.
+
+Usage:
+  scripts/evals/run [--model] [--model-cmd CMD] [--strict-model] [--quiet]
+                    [--skills-root DIR] [--fixtures FILE] [--role ROLE]
+"""
+import argparse
+import json
+import os
+import shlex
+import subprocess
+import sys
+
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+import triggerlib as tl  # noqa: E402
+
+ROOT = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
+DEFAULT_FIXTURES = os.path.join(os.path.dirname(os.path.abspath(__file__)), "fixtures", "triggers.jsonl")
+MODES = ("verbatim", "paraphrase", "none")
+
+
+def say(quiet, line):
+    if not quiet:
+        print(line)
+
+
+def load_fixtures(path, skills):
+    """Validated fixture rows; hard-errors on schema/role/skill problems so a
+    typo can't silently shrink the eval."""
+    rows, errors = [], []
+    with open(path, encoding="utf-8") as fh:
+        for n, line in enumerate(fh, 1):
+            line = line.strip()
+            if not line or line.startswith("//"):
+                continue
+            try:
+                row = json.loads(line)
+            except ValueError as exc:
+                errors.append(f"line {n}: not JSON ({exc})")
+                continue
+            role, utt, expect = row.get("role"), row.get("utterance"), row.get("expect")
+            mode = row.get("mode", "verbatim")
+            if role not in tl.ROLES:
+                errors.append(f"line {n}: unknown role '{role}'")
+                continue
+            if mode not in MODES:
+                errors.append(f"line {n}: unknown mode '{mode}'")
+                continue
+            if not utt or not expect:
+                errors.append(f"line {n}: utterance/expect missing")
+                continue
+            if expect != "none" and expect not in tl.menu(skills, role):
+                errors.append(f"line {n}: '{expect}' is not in the composed {role} menu")
+                continue
+            if expect == "none":
+                mode = "none"
+            rows.append({"role": role, "utterance": utt, "expect": expect, "mode": mode, "line": n})
+    return rows, errors
+
+
+def tier1(rows, skills, quiet):
+    failures = 0
+    for row in rows:
+        if row["mode"] == "paraphrase":
+            continue
+        ok, detail = tl.verdict(
+            row["utterance"], row["expect"], tl.menu(skills, row["role"]),
+            require_phrase=(row["mode"] == "verbatim"),
+        )
+        mark = "ok   " if ok else "FAIL "
+        if not ok:
+            failures += 1
+        if not ok or not quiet:
+            print(f"  {mark} [{row['role']:<10}] \"{row['utterance']}\" → {row['expect']}  ({detail})")
+    return failures
+
+
+def advisories(rows, skills, quiet):
+    covered = {(r["role"], r["expect"]) for r in rows if r["expect"] != "none"}
+    for role in tl.ROLES:
+        gaps = [s for s in tl.menu(skills, role) if not any(c[1] == s for c in covered)]
+        # base skills count as covered if any role exercises them
+        gaps = [s for s in gaps if s not in {c[1] for c in covered}]
+        if gaps:
+            say(quiet, f"  note  [{role}] skills with no fixture row: {', '.join(sorted(set(gaps)))}")
+    for role in tl.ROLES:
+        for phrase, names in sorted(tl.phrase_collisions(tl.menu(skills, role)).items()):
+            say(quiet, f"  note  [{role}] phrase \"{phrase}\" claimed by: {', '.join(names)}")
+
+
+def tier2(rows, skills, model_cmd, quiet):
+    misses, ran = 0, 0
+    for role in tl.ROLES:
+        role_rows = [r for r in rows if r["role"] == role]
+        if not role_rows:
+            continue
+        role_menu = tl.menu(skills, role)
+        menu_lines = "\n".join(f"- {n}: {d}" for n, d in sorted(role_menu.items()))
+        utt_lines = "\n".join(f"{i}. {r['utterance']}" for i, r in enumerate(role_rows, 1))
+        prompt = (
+            "You are the skill router for a coding-agent workspace. Below is the menu of\n"
+            "available skills (name: description) for the active role, then numbered user\n"
+            "utterances. For each utterance pick the ONE skill it should invoke, or \"none\"\n"
+            "if no skill applies.\n\n"
+            "Answer with ONLY a JSON array, one object per utterance, no prose:\n"
+            '[{"i": 1, "skill": "<name-or-none>"}, ...]\n\n'
+            f"## Skill menu (role: {role})\n{menu_lines}\n\n## Utterances\n{utt_lines}\n"
+        )
+        try:
+            proc = subprocess.run(
+                shlex.split(model_cmd), input=prompt, capture_output=True, text=True, timeout=300
+            )
+        except (OSError, subprocess.TimeoutExpired) as exc:
+            print(f"  FAIL  [tier2:{role}] model command failed: {exc}")
+            misses += len(role_rows)
+            continue
+        text = proc.stdout
+        start, end = text.find("["), text.rfind("]")
+        try:
+            answers = {a["i"]: str(a["skill"]) for a in json.loads(text[start : end + 1])}
+        except (ValueError, KeyError, TypeError):
+            print(f"  FAIL  [tier2:{role}] unparseable model output (rc={proc.returncode}): {text[:200]!r}")
+            misses += len(role_rows)
+            continue
+        for i, row in enumerate(role_rows, 1):
+            got = answers.get(i, "<missing>")
+            ok = got == row["expect"]
+            ran += 1
+            if not ok:
+                misses += 1
+            if not ok or not quiet:
+                print(f"  {'ok   ' if ok else 'MISS '} [tier2:{role}] \"{row['utterance']}\" → {row['expect']} (model: {got})")
+    return misses, ran
+
+
+def main(argv):
+    ap = argparse.ArgumentParser(prog="evals/run", add_help=True)
+    ap.add_argument("--model", action="store_true", help="also run tier 2 through a real model")
+    ap.add_argument("--model-cmd", default=os.environ.get("AW_EVAL_MODEL_CMD", "claude -p"))
+    ap.add_argument("--strict-model", action="store_true", help="tier-2 misses fail the run")
+    ap.add_argument("--quiet", action="store_true", help="failures and summary only")
+    ap.add_argument("--skills-root", default=ROOT)
+    ap.add_argument("--fixtures", default=DEFAULT_FIXTURES)
+    ap.add_argument("--role", choices=tl.ROLES, help="restrict to one role")
+    args = ap.parse_args(argv)
+
+    skills = tl.load_harness_skills(args.skills_root)
+    rows, errors = load_fixtures(args.fixtures, skills)
+    if args.role:
+        rows = [r for r in rows if r["role"] == args.role]
+    for e in errors:
+        print(f"  FAIL  fixture {e}")
+    t1 = tier1(rows, skills, args.quiet)
+    advisories(rows, skills, args.quiet)
+    verbatim = sum(1 for r in rows if r["mode"] != "paraphrase")
+    print(f"evals/run: tier 1 — {verbatim - t1}/{verbatim} deterministic rows pass"
+          + (f", {t1} FAIL" if t1 else ""))
+
+    t2_misses = 0
+    if args.model:
+        t2_misses, t2_ran = tier2(rows, skills, args.model_cmd, args.quiet)
+        print(f"evals/run: tier 2 — {t2_ran - t2_misses}/{t2_ran} model-routed rows pass"
+              + (f", {t2_misses} miss" if t2_misses else "")
+              + ("" if args.strict_model else " (advisory)"))
+
+    if errors or t1 or (args.strict_model and t2_misses):
+        return 1
+    return 0
+
+
+if __name__ == "__main__":
+    sys.exit(main(sys.argv[1:]))

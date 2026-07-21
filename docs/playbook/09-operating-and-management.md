@@ -32,6 +32,7 @@ Run them as a cadence:
 | `scripts/sync-composition` | during Figma sprints (Design) | composition-log ↔ spec ↔ inventory drift |
 | `scripts/graph-compile --check` | after edits to registers/stories/specs | dangling references, FK↔wikilink drift, retired-still-cited, missing provenance |
 | `design-lint` (mode) | before specs / a Figma session; after research or governance synthesis | persona-confidence gaps, orphaned rules, uncovered states, a11y gaps, principle drift, broken chain links (folds in graph diagnostics) |
+| `scripts/evals/run` | after editing any SKILL.md description; `--model` occasionally | skill-routing drift — lost trigger vocabulary, trigger collisions, uncovered skills |
 
 `design-lint` is **advisory** — "it reports by severity and never auto-fixes"
 ([`harnesses/base/CLAUDE.md`](../../harnesses/base/CLAUDE.md)). Treat its findings as a work queue,

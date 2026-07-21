@@ -93,6 +93,14 @@ time, including on an empty or partial corpus ([`README.md`](../../README.md):11
 | `scripts/tests/run` | Fixture-vault regression tests for `graph-compile` |
 | `scripts/tests/run-scope` | Fixture tests for both write-scope enforcement layers (tool payloads + real commits) |
 | `scripts/tests/run-compose` | Smoke every role × agent composition against committed HEAD (commit first) |
+| `scripts/evals/run` | Trigger evals over the skill routing surface — tier 1 deterministic (CI-gated); `--model` asks a real model to route every fixture (advisory) |
+| `scripts/tests/run-evals` | Meta-tests for the eval harness itself (synthetic skills, mock model) |
+
+**The routing surface is tested.** The agent picks a skill from each skill's frontmatter
+name+description — `scripts/evals/run` keeps that surface honest against a fixture set of
+utterances ([`scripts/evals/README.md`](../../scripts/evals/README.md)). Editing a skill's
+`description` and losing a documented trigger phrase turns CI red; run `scripts/evals/run --model`
+occasionally to hear what a real model does with the same menu (58/58 at introduction).
 
 **The graph rebuilds itself.** A `SessionStart` hook runs `graph-compile --quiet` when the agent
 boots, so every session starts on a fresh index and a refreshed generated block in `INDEX.md` — you
