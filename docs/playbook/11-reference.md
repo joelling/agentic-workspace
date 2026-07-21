@@ -49,7 +49,7 @@ copying its text.
 | `graph-gate` | gate | Staged strictness over `--check`: stage 0 advisory < 100 notes, stage 1 failing at ≥ 100 (doctor + `/spec-now` freeze refusal); `AW_GRAPH_STRICT` overrides |
 | `graph-schema.json` | schema | Machine twin of `GRAPH-SCHEMA.md` (loaded by `graph-compile`) |
 | `clawvault-index` | shim | Retired — calls `graph-compile --projection-only` |
-| `snapshot-slice` | compute | FK-closure walker feeding `/spec-now` (computes, never writes) |
+| `snapshot-slice` | compute | FK-closure walker feeding `/spec-now` — consumes the compiled graph, sprint policy over typed edges (computes, never writes) |
 | `install-git-hooks` | setup | (Re)wire the write-scope pre-commit guard into both content repos (idempotent; run by `bootstrap`) |
 | `parity-diff` | evidence | Frame-vs-screen pixel diff for `implement-screen` — diff image + numeric drift + ledger row; verdict stays human/advisory |
 | `tests/run` | test | Fixture-vault regression tests for `graph-compile` |
@@ -59,6 +59,7 @@ copying its text.
 | `tests/run-evals` | test | Meta-tests for the trigger-eval harness (synthetic skills, mock model) |
 | `tests/run-parity` | test | Fixture tests for `parity-diff` (synthetic PNGs, all decoder paths, exact counts) |
 | `tests/run-gate` | test | Fixture tests for `graph-gate` (stage 0/1, auto-arm threshold, overrides) |
+| `tests/run-slice` | test | Golden tests for `snapshot-slice` (legacy-equivalent goldens, seed agreement, readiness fallback) |
 
 ## Graph layer
 

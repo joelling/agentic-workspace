@@ -42,6 +42,12 @@ superseded by `DS` stories and kept only as narrative `origin:` provenance, so i
 graph) look like IDs but are not graph nodes; anything else ID-shaped and unknown raises an
 `unknown-token` diagnostic instead of silently minting a node kind.
 
+**Node attributes.** Screen nodes carry `attrs.figma_readiness`, captured by the compiler from
+either canonical form: the inline `figma-readiness: <state>` field inside the screen's block, or
+the readiness-index **table row** (`| SCR-NNN | <frame> | ready — … |` — cell 3's first word,
+lowercased; the inline field wins when both exist). Consumers (`snapshot-slice`, the `/spec-now`
+gate) read the attr — they never re-parse the inventory.
+
 **A defining heading/row may emphasise its ID.** The registers' house style wraps the defining
 ID in inline markdown — `| **BR-01** [[BR-01]] |`, `### **SCR-012**` — and strikes it through
 when a row is retired (`~~**EXC-07**~~ *(retired)*`). The compiler reads through a leading run of
