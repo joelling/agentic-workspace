@@ -38,12 +38,14 @@ root="$(cd "$toplevel/.." 2>/dev/null && pwd)" || exit 0
 
 lib="$root/harnesses/base/hooks/scope-lib.sh"
 [ -f "$lib" ] || exit 0
+# shellcheck source=scope-lib.sh
 . "$lib"
 
 role=""
 if [ -f "$root/.harness" ]; then
   read -r role _agent < "$root/.harness" || :
 fi
+# shellcheck disable=SC2194  # constant word, variable patterns — the membership idiom
 case " discovery definition design develop " in
   *" $role "*) : ;;
   *) exit 0 ;;   # no active role — nothing to enforce

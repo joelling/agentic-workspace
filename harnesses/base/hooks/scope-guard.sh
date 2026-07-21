@@ -63,7 +63,9 @@ esac
 # the missing-jq / missing-manifest cases above — doctor asserts its presence.
 lib="$root/harnesses/base/hooks/scope-lib.sh"
 [ -f "$lib" ] || exit 0
+# shellcheck source=scope-lib.sh
 . "$lib"
+scope_reason=""
 
 check_path() {
   p="$(scope_normalize "$1" "$root")"

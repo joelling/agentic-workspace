@@ -1,0 +1,53 @@
+# CI — the framework's invariants, machine-enforced on every change.
+#
+# The workspace's whole promise is drift detection (doctor's adapter parity,
+# the scopes mirror, the fixture suites) — this workflow makes those gates run
+# on every PR instead of only when someone remembers. Four steps, one job:
+#
+#   doctor        structural invariants + adapter parity (+ advisory suites)
+#   graph tests   scripts/tests/run          — graph-compile vs the fixture vault
+#   scope tests   scripts/tests/run-scope    — both enforcement layers vs the manifests
+#   compose smoke scripts/tests/run-compose  — 4 roles × 2 agents compose green
+#   shellcheck    warning severity over the sh surface (shebang-discovered, so
+#                 new scripts are linted automatically; the sourced scope-lib.sh
+#                 is found via its `# shellcheck shell=sh` directive)
+#
+# ubuntu-latest ships jq, python3, git, and shellcheck — no setup steps needed.
+name: ci
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+
+permissions:
+  contents: read
+
+jobs:
+  invariants:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: doctor — structural invariants
+        run: scripts/doctor
+
+      - name: graph-compile fixture tests
+        run: scripts/tests/run
+
+      - name: scope-enforcement fixture tests
+        run: scripts/tests/run-scope
+
+      - name: composition smoke (4 roles × 2 agents)
+        run: scripts/tests/run-compose
+
+      - name: shellcheck (sh surface, warning severity)
+        run: |
+          set -eu
+          files=$(find scripts harnesses/base/hooks -type f \
+                    ! -path 'scripts/tests/fixture-vault/*' ! -path 'scripts/bench/generated/*' \
+                    -exec sh -c 'head -2 "$1" 2>/dev/null | grep -qE "^#!/bin/sh|^#!/usr/bin/env sh|^# shellcheck shell=sh" && printf "%s\n" "$1"' _ {} \;)
+          printf 'linting:\n%s\n' "$files"
+          [ -n "$files" ] || { echo "sh-surface discovery found nothing — check the find expression"; exit 1; }
+          # shellcheck disable=SC2086  # word splitting of the file list is intended
+          shellcheck --severity=warning $files

@@ -1,3 +1,6 @@
+# shellcheck shell=sh
+# shellcheck disable=SC2034  # scope_reason is the out-param read by sourcing callers
+#
 # scope-lib.sh — the ONE write-scope matcher, shared by every enforcement layer.
 #
 # Sourced (never executed) by:

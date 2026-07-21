@@ -115,6 +115,7 @@ if [ -f "$root/.harness" ]; then
   read -r active active_agent < "$root/.harness" || true
   active_agent="${active_agent:-claude}"
   ok ".harness present: role=$active agent=$active_agent"
+  # shellcheck disable=SC2194  # constant word, variable patterns — the membership idiom
   case " claude codex " in
     *" $active_agent "*) : ;;
     *) bad ".harness names unknown agent '$active_agent' (expected: claude codex)" ;;

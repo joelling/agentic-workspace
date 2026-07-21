@@ -213,7 +213,7 @@ do_doctor() {
   [ -z "$vol" ] && vol="$env_volume"
   case "$vol" in ''|*[!0-9]*) vol="" ;; esac
 
-  dir="$(CDPATH= cd -- "$(dirname -- "$0")" && pwd)" || dir="."
+  dir="$(CDPATH='' cd -- "$(dirname -- "$0")" && pwd)" || dir="."
   sound="$dir/sounds/needs-input.wav"
   palert="$dir/play-alert.sh"
   echo ""
