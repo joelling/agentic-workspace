@@ -1,0 +1,105 @@
+#!/bin/sh
+# git-scope-guard.sh — content-repo pre-commit hook enforcing the active role's
+# write-scope at the git layer.
+#
+# The agent-tool layer (claude settings globs; codex scope-guard.sh where hooks
+# fire) gates the Write/Edit tools, but shell writes (redirects, tee, npm
+# scripts) bypass it, and codex does not load project-scope hooks at all. The
+# commit is the one chokepoint every runtime shares — this hook re-checks the
+# STAGED PATHS of a content-repo commit against the same canonical manifest
+# (harnesses/<role>/scopes) via the shared matcher (hooks/scope-lib.sh), so a
+# path allowed at tool time is exactly a path allowed at commit time.
+#
+# Posture: ENFORCE for agents, ADVISE for humans. Agent sessions are detected
+# by environment (Claude Code exports CLAUDECODE; codex sandboxed commands
+# export CODEX_SANDBOX); a human committing directly gets a warning and the
+# commit proceeds — sanctioned human flows, like committing an ADR into
+# decisions/ (denied to every role by design), stay friction-free. Set
+# AW_SCOPE_ENFORCE=1 to opt a human shell into strict mode; agents blocked
+# here must switch roles or file a handoff, never bypass.
+#
+# Infrastructure carve-outs (checked before the manifest, deliberately NOT in
+# the manifests — those also govern the agent Write/Edit tools, where these
+# paths must keep going through their CLIs):
+#   handoffs/**  (active role's OWN repo only)  written+committed by scripts/handoff;
+#                                               the other plane's handoffs/ stays blocked
+#                                               (repo-isolation invariant, process/01-handoff.md)
+#   product-context/INDEX.md                    generated graph block, rewritten by
+#                                               scripts/graph-compile --index at session start
+#
+# Installed as <content-repo>/.git/hooks/pre-commit by scripts/install-git-hooks
+# (a relative symlink; scripts/bootstrap runs it after cloning). Fails open on a
+# missing workspace/manifest/lib — scripts/doctor asserts the wiring.
+set -u
+
+toplevel="$(git rev-parse --show-toplevel 2>/dev/null)" || exit 0
+root="$(cd "$toplevel/.." 2>/dev/null && pwd)" || exit 0
+[ -d "$root/harnesses" ] || exit 0   # not inside an agentic workspace
+
+lib="$root/harnesses/base/hooks/scope-lib.sh"
+[ -f "$lib" ] || exit 0
+. "$lib"
+
+role=""
+if [ -f "$root/.harness" ]; then
+  read -r role _agent < "$root/.harness" || :
+fi
+case " discovery definition design develop " in
+  *" $role "*) : ;;
+  *) exit 0 ;;   # no active role — nothing to enforce
+esac
+scopes="$root/harnesses/$role/scopes"
+[ -f "$scopes" ] || exit 0
+
+enforce=0
+if [ -n "${CLAUDECODE:-}" ] || [ -n "${CODEX_SANDBOX:-}" ] || [ "${AW_SCOPE_ENFORCE:-}" = "1" ]; then
+  enforce=1
+fi
+
+repo="$(basename "$toplevel")"
+# The repo whose handoffs/ this role may commit (mirror of scripts/handoff's
+# role_repo): develop owns the codebase, every other role the context.
+case "$role" in
+  develop) own_repo="product-codebase" ;;
+  *)       own_repo="product-context" ;;
+esac
+
+if git rev-parse --verify HEAD >/dev/null 2>&1; then
+  against=HEAD
+else
+  against="$(git hash-object -t tree /dev/null)"   # first commit: diff vs the empty tree
+fi
+
+# Deletions are violations too — removing a spec from Develop breaks the chain
+# as surely as editing it. --no-renames splits a rename into D+A so both sides
+# are checked. (Paths are assumed space-free, the vault-wide house assumption.)
+staged="$(git diff --cached --name-only --no-renames --diff-filter=ACMD "$against")"
+[ -n "$staged" ] || exit 0
+
+violations=0
+while IFS= read -r path; do
+  [ -n "$path" ] || continue
+  wpath="$repo/$path"
+  case "$path" in
+    handoffs/*)
+      [ "$repo" = "$own_repo" ] && continue   # scripts/handoff writing its own repo
+      ;;
+  esac
+  case "$wpath" in
+    product-context/INDEX.md) continue ;;      # generated graph block (graph-compile --index)
+  esac
+  scope_check "$wpath" "$scopes" && continue
+  violations=$((violations + 1))
+  echo "git-scope-guard: '$wpath' is outside the $role role's write-scope (harnesses/$role/scopes) — switch roles or file a handoff (scripts/handoff)" >&2
+done <<EOF
+$staged
+EOF
+
+if [ "$violations" -gt 0 ]; then
+  if [ "$enforce" -eq 1 ]; then
+    echo "git-scope-guard: commit blocked — $violations staged path(s) outside the $role write-scope. Agents: switch roles or file a handoff. Humans: commit from a normal shell, or git commit --no-verify." >&2
+    exit 1
+  fi
+  echo "git-scope-guard: warning — $violations staged path(s) outside the $role write-scope (human commit allowed; AW_SCOPE_ENFORCE=1 makes this blocking)." >&2
+fi
+exit 0

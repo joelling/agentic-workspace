@@ -1,0 +1,44 @@
+#!/bin/sh
+# install-git-hooks — wire the git-layer scope guard into each content repo.
+#
+# Symlinks <repo>/.git/hooks/pre-commit → harnesses/base/hooks/git-scope-guard.sh
+# (relative, constant depth: hooks → .git → repo → workspace root, so the link
+# survives the workspace being moved or renamed). Idempotent; never overwrites a
+# foreign hook (husky et al.) — it prints the chaining line instead and leaves
+# yours alone. scripts/bootstrap runs this after cloning; scripts/doctor asserts
+# the wiring. Always exits 0 — doctor, not this script, is the enforcer.
+set -eu
+
+script_dir="$(cd "$(dirname "$0")" && pwd)"
+root="$(cd "$script_dir/.." && pwd)"
+hook_rel="../../../harnesses/base/hooks/git-scope-guard.sh"
+chain_line='sh "$(git rev-parse --show-toplevel)/../harnesses/base/hooks/git-scope-guard.sh" || exit 1'
+
+for repo in product-context product-codebase; do
+  dir="$root/$repo"
+  if [ ! -d "$dir/.git" ]; then
+    echo "install-git-hooks: $repo absent — skipped (scripts/bootstrap clones it)"
+    continue
+  fi
+  hookspath="$(git -C "$dir" config --get core.hooksPath 2>/dev/null || true)"
+  if [ -n "$hookspath" ]; then
+    echo "install-git-hooks: $repo manages hooks via core.hooksPath=$hookspath — add this line to that pre-commit:"
+    echo "    $chain_line"
+    continue
+  fi
+  target="$dir/.git/hooks/pre-commit"
+  if [ -e "$target" ] || [ -L "$target" ]; then
+    case "$(readlink "$target" 2>/dev/null || true)" in
+      *git-scope-guard.sh)
+        echo "install-git-hooks: $repo already wired"
+        continue
+        ;;
+    esac
+    echo "install-git-hooks: $repo has its own pre-commit hook — not overwriting. Chain the guard by adding:"
+    echo "    $chain_line"
+    continue
+  fi
+  ln -s "$hook_rel" "$target"
+  echo "install-git-hooks: $repo wired (.git/hooks/pre-commit → git-scope-guard.sh)"
+done
+exit 0
