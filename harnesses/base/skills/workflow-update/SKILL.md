@@ -5,7 +5,8 @@ description: >
   every affected harness file so the skill surface never drifts from the spec. Each role's
   process/ directory (harnesses/<role>/process/) is the single source of truth for that role's
   modes; humans describe the change, this skill makes the edit plus full propagation to
-  harnesses/<role>/skills/<name>/SKILL.md and the role's CLAUDE.md. Triggers on: "update
+  harnesses/<role>/skills/<name>/SKILL.md, the role's CLAUDE.md, and the trigger-eval
+  fixtures (scripts/evals/fixtures/triggers.jsonl). Triggers on: "update
   the workflow", "change the process", "edit the playbook", "update a mode", "add a mode",
   "change dependencies", "update triggers", "fix the process", "process improvement", or when any
   change to how a role works is requested.
@@ -45,8 +46,11 @@ behaviour always matches the documented process.
    Preserve hand-authored detail (templates, examples) — update the relevant section surgically.
 5. **Propagate to the role CLAUDE.md.** If tiers/ordering, triggers, or non-negotiables changed,
    update the role brain's *Pipeline & triggers* pointer.
-6. **Summarise.** State which chapter(s), which SKILL.md file(s), and whether the role CLAUDE.md
-   changed; suggest reviewing `git diff` (root framework repo).
+6. **Propagate to the trigger fixtures.** If a mode was added, renamed, or its triggers/description
+   changed, update the matching rows in `scripts/evals/fixtures/triggers.jsonl` (every skill keeps
+   ≥ 1 verbatim row), then run `scripts/evals/run` — it must stay green; CI gates it.
+7. **Summarise.** State which chapter(s), which SKILL.md file(s), whether the role CLAUDE.md
+   changed, and any fixture rows touched; suggest reviewing `git diff` (root framework repo).
 
 ## Rules
 
@@ -54,7 +58,7 @@ behaviour always matches the documented process.
 - **The process chapter is authority.** On any conflict, the chapter wins; bring the SKILL.md to match.
 - **One change, one propagation cycle.** Don't batch unrelated edits.
 - **New mode → full scaffolding:** new `process/NN-*.md`, update `process/00-overview.md`, create
-  `skills/<name>/SKILL.md`, update the role `CLAUDE.md`, and (if the mode emits artefacts)
-  wire its create-path into the role's write-scope.
+  `skills/<name>/SKILL.md`, update the role `CLAUDE.md`, add ≥ 1 verbatim trigger-fixture row,
+  and (if the mode emits artefacts) wire its create-path into the role's write-scope.
 - **Stay in the control plane.** This skill never writes product content — it shapes the harness
   that produces it.

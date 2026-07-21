@@ -53,6 +53,8 @@ copying its text.
 | `tests/run` | test | Fixture-vault regression tests for `graph-compile` |
 | `tests/run-scope` | test | Fixture tests for both write-scope enforcement layers (tool payloads + real commits) |
 | `tests/run-compose` | test | 4 roles × 2 agents composition smoke against committed HEAD |
+| `evals/run` | eval | Trigger evals over the skill routing surface (tier 1 deterministic, CI-gated; `--model` advisory) |
+| `tests/run-evals` | test | Meta-tests for the trigger-eval harness (synthetic skills, mock model) |
 
 ## Graph layer
 

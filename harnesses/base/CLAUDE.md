@@ -141,7 +141,8 @@ audit hook is carried), so they are available whichever role — and whichever a
   the compiled knowledge graph (`scripts/graph-compile`, vocabulary in
   `harnesses/base/GRAPH-SCHEMA.md`) rather than a parallel wiki.
 - **workflow-update** — edits a role's `process/` chapter and propagates the change to that
-  role's `skills/` and role `CLAUDE.md`. Control-plane maintenance.
+  role's `skills/`, role `CLAUDE.md`, and the trigger-eval fixtures
+  (`scripts/evals/fixtures/triggers.jsonl`). Control-plane maintenance.
 - **handoff** — durable **any-role → any-role** queue for work a session finds but does not own.
   File it (`/handoff`, or `scripts/handoff file`) instead of switching roles mid-task; the owning
   role sees it on its next `harness use`. Command-backed (surface is a command + CLI, not a skill);

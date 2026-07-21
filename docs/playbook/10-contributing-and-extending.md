@@ -55,7 +55,9 @@ The uniform anatomy of a harness makes extension mechanical:
 - **A skill** is a `harnesses/<role>/skills/<name>/SKILL.md` (plus any `templates/`), with a
   process chapter as its SSOT. Add role-specific skills through `workflow-update` so the chapter and
   skill stay in lockstep. Skills are agent-portable (name+description frontmatter) and are composed
-  into both agents' surfaces at activation.
+  into both agents' surfaces at activation. **Every skill keeps ≥ 1 verbatim trigger-fixture row**
+  (`scripts/evals/fixtures/triggers.jsonl`) — `scripts/evals/run` gates the routing surface in CI,
+  so a description edit that drops documented trigger vocabulary fails the build.
 - **A cross-cutting skill** (available in every role) lives canonically in
   `harnesses/base/skills/` — composition unions it into the root on every `harness use`, so there
   is nothing to propagate or re-sync.
