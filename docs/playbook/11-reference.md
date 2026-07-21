@@ -1,4 +1,4 @@
-<!-- artifact: playbook ch.11 | mode: reference | updated: 2026-07-10 | evidence: harnesses/**, scripts/**, README.md -->
+<!-- artifact: playbook ch.11 | mode: reference | updated: 2026-07-21 | evidence: harnesses/**, scripts/**, README.md, .github/workflows/ci.yml -->
 
 # 11 · Reference & Glossary
 
@@ -49,7 +49,10 @@ copying its text.
 | `graph-schema.json` | schema | Machine twin of `GRAPH-SCHEMA.md` (loaded by `graph-compile`) |
 | `clawvault-index` | shim | Retired — calls `graph-compile --projection-only` |
 | `snapshot-slice` | compute | FK-closure walker feeding `/spec-now` (computes, never writes) |
+| `install-git-hooks` | setup | (Re)wire the write-scope pre-commit guard into both content repos (idempotent; run by `bootstrap`) |
 | `tests/run` | test | Fixture-vault regression tests for `graph-compile` |
+| `tests/run-scope` | test | Fixture tests for both write-scope enforcement layers (tool payloads + real commits) |
+| `tests/run-compose` | test | 4 roles × 2 agents composition smoke against committed HEAD |
 
 ## Graph layer
 
@@ -71,11 +74,13 @@ never a source — when it disagrees with the markdown, the markdown wins.**
 
 | Command | Role(s) |
 |---|---|
-| `/commit` | all |
+| `/setup`, `/commit`, `/handoff`, `/audio` | all (base) |
 | `/synthesise-research`, `/triage-inbox` | Discovery |
 | `/draft-requirement` | Definition |
 | `/draft-spec`, `/spec-now` | Design |
 | `/implement-spec` | Develop |
+
+When/how per command: [Chapter 7](07-using-it-daily.md#slash-commands).
 
 ## Sub-agents (`harnesses/<role>/agents/` — Claude Code native; Codex playbook fallback)
 
@@ -144,6 +149,9 @@ never a source — when it disagrees with the markdown, the markdown wins.**
 - **Adding a second thing that parses the corpus for structure** — `graph-compile` is the only one;
   new node/edge kinds go in the schema pair, not a new script.
 - **Self-merging a PR or self-ratifying a spec/slice** — the two human gates are not optional.
+- **Bypassing a blocked commit with `--no-verify` in an agent session** — the block means the path
+  belongs to another role: switch roles or file `/handoff`. `--no-verify` is the *human* override
+  only.
 
 ## FAQ
 
@@ -162,8 +170,15 @@ and amend the spec (traceable), then implement. See [Chapter 5](05-the-four-role
 **Why did the agent refuse to write something and "flag a gap"?** Because it couldn't trace the
 output to an upstream source. That is the core discipline working. See [Chapter 2](02-why-it-exists.md).
 
-**Where's the CI?** There isn't a server; `scripts/doctor` + the `sync-*` scripts + `graph-compile
---check` + `design-lint` are the health surface. See [Chapter 9](09-operating-and-management.md).
+**Where's the CI?** Two answers. The **framework repo** has real CI: every PR runs `doctor`, the
+three fixture suites, and shellcheck (`.github/workflows/ci.yml`). Your **corpus** has no CI server;
+`scripts/doctor` + the `sync-*` scripts + `graph-compile --check` + `design-lint` are its health
+surface. See [Chapter 9](09-operating-and-management.md).
+
+**Why was my commit blocked (or why did a warning print)?** The content repos carry a pre-commit
+guard that checks staged paths against the active role's write-scope. Agents are blocked (switch
+roles or file `/handoff`); humans get a warning and proceed. See
+[Chapter 7](07-using-it-daily.md#when-a-commit-is-blocked--the-write-scope-guard).
 
 **Why compile the graph instead of using a graph database?** Because the primary data is markdown in
 git; a database could only be a second copy that needs syncing forever, and it would break everything

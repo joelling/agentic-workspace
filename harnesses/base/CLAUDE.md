@@ -63,6 +63,10 @@ can't be forgotten, then continue the current thread. The owning role picks it u
 - Conventional Commits: `type(scope): summary` (`feat` `fix` `docs` `chore` `refactor`
   `test` `build` `ci`), imperative, ≤ 72-char subject. The `/commit` command helps.
 - Reference the driving `SPEC-<area>-<n>` in the body when a spec drove the change.
+- **Framework changes carry their docs.** `docs/playbook/` is the user manual; any change to
+  user-facing behaviour (a script, a slash command, a hook, a gate, a flow) updates the affected
+  playbook chapter(s) in the same commit — ch.7 (daily use) and ch.11 (reference tables/FAQ) are
+  the usual suspects. No tool checks prose drift; the author owes it.
 
 ## Write-scope is real
 

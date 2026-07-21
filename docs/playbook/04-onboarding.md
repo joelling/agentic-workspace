@@ -1,4 +1,4 @@
-<!-- artifact: playbook ch.04 | mode: onboarding | updated: 2026-07-17 | evidence: README.md, installer/bin/create-agentic-workspace.js, harnesses/base/commands/setup.md, scripts/bootstrap, scripts/harness, scripts/doctor, .env.example, workspace.manifest.yaml -->
+<!-- artifact: playbook ch.04 | mode: onboarding | updated: 2026-07-21 | evidence: README.md, installer/bin/create-agentic-workspace.js, harnesses/base/commands/setup.md, scripts/bootstrap, scripts/install-git-hooks, scripts/harness, scripts/doctor, .env.example, workspace.manifest.yaml -->
 
 # 4 · Getting Started (Onboarding)
 
@@ -105,7 +105,10 @@ repo you already have, or a new empty repo you create first (e.g. with
 scripts/bootstrap                # or: scripts/bootstrap --check   (dry run, no network)
 ```
 `bootstrap` clones each content repo at its pinned `ref`; it is a no-op for repos already present.
-Use `--check` to see what *would* be cloned without touching the network.
+Use `--check` to see what *would* be cloned without touching the network. After cloning it also runs
+`scripts/install-git-hooks`, which wires the write-scope pre-commit guard into each content repo
+(see [Chapter 7](07-using-it-daily.md#when-a-commit-is-blocked--the-write-scope-guard)) — re-run
+that script any time if `doctor` says the hook is missing.
 
 ```sh
 # 5. Activate a role and check the wiring:
@@ -154,6 +157,10 @@ It is optional and idempotent.
 | Cross-cutting skill missing | Root surfaces stale | `scripts/harness use <role>` (recomposes base ∪ role) |
 | Agent can't read `.env` | By design | Secrets are denied to the agent; pass credentials via env vars in `.mcp.json` |
 | `doctor: note  stray empty dir(s) in product-context` | An external tool left empty PARA dirs | Advisory only; prune with the `rmdir` command doctor prints |
+| `doctor: FAIL  <repo>: git-layer scope hook missing` | Content repo cloned before the guard existed, or hook removed | `scripts/install-git-hooks` (idempotent) |
+| `git-scope-guard: commit blocked` in an agent session | The agent staged a path outside the active role's write-scope | Working as designed — switch roles or file `/handoff`; see [Chapter 7](07-using-it-daily.md#when-a-commit-is-blocked--the-write-scope-guard) |
+| `git-scope-guard: warning` on your own commit | You committed a path outside the *active role's* scope from a normal shell | Allowed (humans are advised, not blocked) — just confirm the path is intentional |
+| CI red on a framework PR | An invariant or fixture broke | Reproduce locally: `scripts/doctor && scripts/tests/run && scripts/tests/run-scope && scripts/tests/run-compose` |
 
 > **Golden rule when anything looks off:** run `scripts/doctor`. It is safe, read-only, and its
 > messages tell you the exact fix.
