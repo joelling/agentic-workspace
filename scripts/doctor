@@ -363,6 +363,11 @@ if [ -f "$root/product-codebase/package.json" ]; then
   else
     note "product-codebase has no lint:design gate yet — provision it (design-conformance skill → audit:frontend)"
   fi
+  if grep -q '"audit:code"' "$root/product-codebase/package.json"; then
+    ok "product-codebase carries the ISO 5055 product gate (audit:code)"
+  else
+    note "product-codebase has no audit:code gate yet — provision it (quality-conformance skill, chapter 23)"
+  fi
 fi
 
 if [ "$fail" -eq 0 ]; then

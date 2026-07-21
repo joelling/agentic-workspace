@@ -19,6 +19,8 @@
 {"role": "develop", "utterance": "help me diagnose this bug, it only fails sometimes", "expect": "diagnosing-bugs", "mode": "verbatim"}
 {"role": "develop", "utterance": "where should the seam go for the sync module — I want a deep module here", "expect": "codebase-design", "mode": "verbatim"}
 {"role": "develop", "utterance": "this endpoint got slower after the last merge, find out why", "expect": "diagnosing-bugs", "mode": "paraphrase"}
+{"role": "develop", "utterance": "set up quality conformance for the product repo", "expect": "quality-conformance", "mode": "verbatim"}
+{"role": "develop", "utterance": "provision iso 5055 for the product code and wire the code audit into ci", "expect": "quality-conformance", "mode": "verbatim"}
 // ---- discovery ----
 {"role": "discovery", "utterance": "start discovery for the new project", "expect": "design-discovery", "mode": "verbatim"}
 {"role": "discovery", "utterance": "process these interview transcripts", "expect": "design-discovery", "mode": "verbatim"}

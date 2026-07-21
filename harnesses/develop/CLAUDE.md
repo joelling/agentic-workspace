@@ -76,7 +76,8 @@ the Figma-first build loop, Phase A/B ordering, where outputs land, gates). Per-
 [`18-component-library`](process/18-component-library.md),
 [`19-implement-screen`](process/19-implement-screen.md),
 [`20-codebase-design`](process/20-codebase-design.md), [`21-tdd`](process/21-tdd.md),
-[`22-diagnosing-bugs`](process/22-diagnosing-bugs.md).
+[`22-diagnosing-bugs`](process/22-diagnosing-bugs.md),
+[`23-quality-conformance`](process/23-quality-conformance.md).
 
 Skills, invoked by natural language:
 
@@ -107,5 +108,10 @@ Skills, invoked by natural language:
   feedback loop", "performance regression". Six-phase diagnosis loop: tight red-capable feedback
   loop FIRST, reproduce + minimise, ranked falsifiable hypotheses, one-variable instrumentation,
   regression test before the fix at a correct seam, cleanup + post-mortem in the commit/PR.
+- **`quality-conformance`** — "quality conformance", "audit:code", "iso 5055 for the product
+  code", "wire the code audit into ci", "mapping manifest", "analyzer drift". Provisions the
+  product-plane ISO 5055 gate: stack-native analyzers across the four characteristics, the
+  rule→CWE→characteristic manifest (`docs/quality/iso5055-map.md`), a blocking `audit:code` in
+  product CI beside `lint:design` (warn-before-block staging). Writes only `product-codebase/`.
 
 Cross-cutting (from base, every role): `design-lint`, `design-conformance`, `design-query`, `grilling`, `quality-loop`, `workflow-update` (plus the `handoff` queue).

@@ -153,8 +153,10 @@ audit hook is carried), so they are available whichever role — and whichever a
   weaknesses by quality characteristic (Security, Reliability, Performance Efficiency,
   Maintainability); the loop is scan → fix or reasoned-waive → re-scan until the armed
   gate is green. Control-plane maintenance; mapping in `docs/ISO-5055.md`. Product code
-  is out of scope here — it has its own gates, and the Develop `code-reviewer` reviews
-  it against the same four characteristics.
+  is out of scope here — it has its own **provisioned** gate (`audit:code` + the mapping
+  manifest, via the Develop `quality-conformance` skill) beside `lint:design`, and the Develop
+  `code-reviewer` reviews it against the same four characteristics; product findings are
+  Develop's to fix (other roles file `/handoff`).
 - **handoff** — durable **any-role → any-role** queue for work a session finds but does not own.
   File it (`/handoff`, or `scripts/handoff file`) instead of switching roles mid-task; the owning
   role sees it on its next `harness use`. Command-backed (surface is a command + CLI, not a skill);

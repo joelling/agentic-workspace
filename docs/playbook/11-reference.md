@@ -117,7 +117,8 @@ When/how per command: [Chapter 7](07-using-it-daily.md#slash-commands).
   `figma-library-mode`.
 - **Develop:** `design-component-library`, `implement-screen`, `codebase-design`, `tdd`,
   `diagnosing-bugs` (the method trio ported from mattpocock/skills — see
-  [`harnesses/MATTPOCOCK-PORT.md`](../../harnesses/MATTPOCOCK-PORT.md)); the `code-reviewer`
+  [`harnesses/MATTPOCOCK-PORT.md`](../../harnesses/MATTPOCOCK-PORT.md)), `quality-conformance`
+  (the product-plane ISO 5055 gate, chapter 23); the `code-reviewer`
   sub-agent reviews two-axis (Spec ∥ Standards + the Fowler smell baseline).
 
 ## Key file map
@@ -187,7 +188,10 @@ output to an upstream source. That is the core discipline working. See [Chapter 
 **Where's the CI?** Two answers. The **framework repo** has real CI: every PR runs `doctor`, the
 fixture suites, the trigger evals, and the ISO 5055 quality gate — `scripts/quality-gate`, which
 subsumes the old shellcheck step at a stricter bar (`.github/workflows/ci.yml`,
-[`docs/ISO-5055.md`](../ISO-5055.md)). Your **corpus** has no CI server;
+[`docs/ISO-5055.md`](../ISO-5055.md)). Your **product code**'s quality gate is provisioned, not
+shipped: the Develop `quality-conformance` skill (chapter 23) wires stack-native analyzers +
+a blocking `audit:code` into the product's own CI, beside `lint:design` — `doctor` notes when
+it's missing. Your **corpus** has no CI server;
 `scripts/doctor` + the `sync-*` scripts + `graph-compile --check` + `design-lint` are its health
 surface. See [Chapter 9](09-operating-and-management.md).
 

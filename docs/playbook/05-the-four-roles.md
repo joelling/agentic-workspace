@@ -128,10 +128,12 @@ Write-scope shifts left-to-right, from knowledge base toward code
   Dictionary tokens generated from Figma variables, framework components, the `figma-mapping.json`
   bridge, optional Code Connect) — and `implement-screen` — each screen built 1:1 from its Figma
   frame with construction parity, proven by a `scripts/parity-diff` frame-vs-screen diff. Around
-  the build sit three **method modes** (chapters 20–22): `codebase-design` (deep modules at clean
-  seams — the shared module/interface/seam vocabulary), `tdd` (red→green vertical slices at
-  pre-agreed seams; each AC → ≥1 legibly-named test), and `diagnosing-bugs` (the six-phase
-  feedback-loop discipline; regression test before fix). The day-to-day implementation loop is
+  the build sit four **method & gate modes** (chapters 20–23): `codebase-design` (deep modules at
+  clean seams — the shared module/interface/seam vocabulary), `tdd` (red→green vertical slices at
+  pre-agreed seams; each AC → ≥1 legibly-named test), `diagnosing-bugs` (the six-phase
+  feedback-loop discipline; regression test before fix), and `quality-conformance` (the
+  product-plane ISO 5055 gate: `audit:code` + the rule→CWE→characteristic manifest in product
+  CI). The day-to-day implementation loop is
   the `/implement-spec` command — now test-first —
   plus the `code-reviewer` / `test-author` sub-agents; `code-reviewer` reviews along two axes
   (Spec ∥ Standards + the Fowler smell baseline)

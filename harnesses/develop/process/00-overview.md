@@ -3,7 +3,8 @@
 > **Develop role** · the converge half of the **solution** diamond. Method index for this role.
 > Read-only reference; the per-mode chapters ([18-component-library](18-component-library.md),
 > [19-implement-screen](19-implement-screen.md), [20-codebase-design](20-codebase-design.md),
-> [21-tdd](21-tdd.md), [22-diagnosing-bugs](22-diagnosing-bugs.md)) are the deep SSOTs. Change
+> [21-tdd](21-tdd.md), [22-diagnosing-bugs](22-diagnosing-bugs.md),
+> [23-quality-conformance](23-quality-conformance.md)) are the deep SSOTs. Change
 > them through the `workflow-update` skill, which propagates to the SKILL.md.
 
 ## Place in the double-diamond
@@ -38,6 +39,7 @@ research/ (Discovery)  →  requirements/ (Definition)  →  specs/ (Design)  �
 | `codebase-design` | A **module/seam design** — the interface sketch + seam-placement decision (a design-it-twice comparison when contested), recorded in the PR/spec thread; the shared vocabulary (module, interface, seam, depth, adapter) every other Develop mode uses. No artefact directory — the design lands as the shape of the code it precedes. |
 | `tdd` | **AC-mapped tests, red-first, at pre-agreed seams** — each acceptance criterion → ≥1 legibly-named test (the `test-author` constraint), co-located with the code; the red→green loop `/implement-spec` runs per slice. |
 | `diagnosing-bugs` | A **pinned reproduction** (the feedback loop), the fix, a **regression test at a correct seam** (or the documented absence of one — itself a finding, routed to `codebase-design`), instrumentation grep-clean, and the confirmed-hypothesis post-mortem line in the commit/PR with the driving spec id. |
+| `quality-conformance` | The **product-plane ISO 5055 gate**: stack-native analyzer config covering the four characteristics, the rule→CWE→characteristic **mapping manifest** (`docs/quality/iso5055-map.md`), and a blocking **`audit:code`** script wired into product CI beside `lint:design` (warn-before-block staging for existing codebases). |
 
 **The build order is bottom-up** — `design-component-library` (atoms/molecules) **then**
 `implement-screen` (organism/screen), mirroring the design phase's own atoms→molecules→organisms→screen
@@ -118,6 +120,8 @@ writes the screens themselves under `product-codebase/src/screens/` (both inside
 | `diagnosing-bugs` | Regression test + cleaned fix | `product-codebase/` — co-located at the correct seam |
 | `diagnosing-bugs` | Throwaway repro/HITL harnesses (deleted at Phase 6 cleanup) | `product-codebase/scripts/debug/` |
 | `codebase-design` | Interface sketch + seam decision (design-it-twice comparison when contested) | the PR / spec thread — no directory |
+| `quality-conformance` | Rule→CWE→characteristic mapping manifest | `product-codebase/docs/quality/iso5055-map.md` |
+| `quality-conformance` | Analyzer config + the blocking `audit:code` script + CI wiring | `product-codebase/` toolchain + CI files |
 
 > **Inputs (read-only):** the driving `product-context/specs/SPEC-<area>-<n>` (behaviour SSOT +
 > Figma frame pointer); the **Figma frame** each screen builds (visual SSOT, via figma-console); the
@@ -143,6 +147,7 @@ writes the screens themselves under `product-codebase/src/screens/` (both inside
 | Tests lead | hard | Within `/implement-spec`, each AC's failing test precedes its implementation at a pre-agreed seam (ch. 21); test-after is the exception and is named in the PR. |
 | Regression test or documented absence | hard | Every diagnosed bug ends with a regression test at a **correct seam**, or the absence-of-seam finding recorded and routed to `codebase-design` (ch. 22). |
 | Instrumentation cleanup | hard | No `[DEBUG-…]` tag and no `scripts/debug/` harness survives the PR (ch. 22 Phase 6). |
+| Product quality gate | staged | `quality-conformance` (ch. 23): `audit:code` + the mapping manifest in product CI — advisory for existing codebases until the manifest's Staging condition arms it; coverage gaps flagged, never faked. |
 | Retire, don't delete | hard | A deprecated code component is marked, not removed, while consumers remain. |
 
 After a build, keep the chain walkable:

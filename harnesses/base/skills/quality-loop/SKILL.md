@@ -13,12 +13,16 @@ description: >
 
 # Quality loop — hold the framework's code at ISO 5055 zero
 
-> **Scope: the control plane's own code.** This loop measures and fixes the framework's
-> sh + python surface — the scripts and hooks this repo ships. It is NOT the gate for
-> your product: `product-codebase` carries its own toolchain (`lint:design`,
-> `audit:frontend`, its stack's linters), and the Develop role's `code-reviewer` agent
-> reviews product code against the same four ISO 5055 characteristics. One method, two
-> planes, separate gates.
+> **Scope: the control plane's own code — with a product-plane twin.** This loop measures and
+> fixes the framework's sh + python surface — the scripts and hooks this repo ships. It is NOT
+> the gate for your product: the product surface carries its own **provisioned** gates —
+> `audit:code` + the rule→CWE→characteristic manifest (Develop's `quality-conformance` skill,
+> chapter 23) beside `lint:design` — and the Develop `code-reviewer` reviews product code
+> against the same four ISO 5055 characteristics. The loop's shape (measure → fix or
+> reasoned-waive → re-measure) is identical on both planes; the dispatch differs: framework
+> findings any role may fix, product findings are **Develop's to fix** — any other role files
+> `/handoff` (each plane's producing role owns the fix). One method, two planes, separate
+> gates.
 
 ISO/IEC 5055:2021 measures software quality by counting CWE-catalogued structural
 weaknesses in code, bucketed into **Security · Reliability · Performance Efficiency ·
