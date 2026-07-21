@@ -85,6 +85,7 @@ time, including on an empty or partial corpus ([`README.md`](../../README.md):11
 | `scripts/sync-retirement` | "retire-don't-delete" pointer integrity (superseded artefacts) |
 | `scripts/sync-composition` | Figma composition-log ↔ spec ↔ inventory consistency (Design) |
 | `scripts/graph-compile` | Compile the corpus into the typed graph index (`.graph/graph.json`) + the ClawVault projection; `--check` reports diagnostics; `--closure DS-NNN` lists a story/slice closure |
+| `scripts/graph-gate` | The staged strictness switch over `--check` — advisory below 100 notes, **failing** at/over (doctor goes red; `/spec-now` refuses to freeze); `--status` names the stage; `AW_GRAPH_STRICT=1/0` forces/defers visibly |
 | `scripts/clawvault-index` | **Retired shim** — now calls `graph-compile --projection-only`; kept for old habits |
 | `scripts/harness use <role> [--agent <a>]` | Recompose the root for a role/agent (base ∪ role union; replaces `sync-base`) |
 | `scripts/scaffold-context` | (Optional) lay the destination taxonomy into content repos |
@@ -97,6 +98,7 @@ time, including on an empty or partial corpus ([`README.md`](../../README.md):11
 | `scripts/evals/run` | Trigger evals over the skill routing surface — tier 1 deterministic (CI-gated); `--model` asks a real model to route every fixture (advisory) |
 | `scripts/tests/run-evals` | Meta-tests for the eval harness itself (synthetic skills, mock model) |
 | `scripts/tests/run-parity` | Fixture tests for `parity-diff` (synthetic PNGs, exact-count assertions) |
+| `scripts/tests/run-gate` | Fixture tests for the stage-1 strictness ladder (arms, holds, fixes) |
 
 **The routing surface is tested.** The agent picks a skill from each skill's frontmatter
 name+description — `scripts/evals/run` keeps that surface honest against a fixture set of

@@ -315,6 +315,7 @@ scripts/sync-traceability      # research → requirement → spec → code chai
 scripts/parity-diff a.png b.png  # frame-vs-screen pixel diff (implement-screen evidence; stdlib-only)
 scripts/graph-compile          # compile the typed knowledge-graph index (+ ClawVault projection)
 scripts/graph-compile --check  # graph health: dangling refs, FK/wikilink drift (non-zero on errors)
+scripts/graph-gate             # staged strictness: advisory < 100 notes, FAILING at ≥ 100 (stage 1)
 scripts/tests/run              # regression-test graph-compile against the fixture vault
 scripts/tests/run-scope        # fixture-test both write-scope enforcement layers
 scripts/tests/run-compose      # smoke every role × agent composition (committed HEAD)

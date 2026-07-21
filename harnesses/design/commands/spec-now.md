@@ -1,7 +1,7 @@
 ---
 description: Snapshot the next release slice into a frozen SPRINT manifest — if it is ready to build
 argument-hint: [optional slice id, e.g. 0 — defaults to the next unfrozen slice]
-allowed-tools: Read, Grep, Glob, Write, Edit, Bash(git -C:*)
+allowed-tools: Read, Grep, Glob, Write, Edit, Bash(git -C:*), Bash(scripts/snapshot-slice:*), Bash(scripts/graph-gate:*)
 ---
 
 Assess whether the next release slice is ready for implementation and, if it is, write its frozen
@@ -21,10 +21,11 @@ over screens or verticals that aren't ready. Method SSOT: `harnesses/design/proc
 
 For each in-slice story file under `requirements/stories/`, walk its foreign keys to their transitive
 closure — `[BR-NN]`/`[EXC-NN]` on AC, `depends-on(INT-NN)`, `moves-data(DF-NN)`, `renders-on(SCR-NNN)`,
-`depends-on(DS-NNN)`. (Tooled by `scripts/snapshot-slice` when it lands; until then, walk by hand.) This
-selection is a graph walk — if you hand-picked, you produced an inventory, not a manifest.
+`depends-on(DS-NNN)`. Run **`scripts/snapshot-slice <slice> --json`** — the deterministic walker (+
+coverage audit); hand-walk only if the tool is unavailable. This selection is a graph walk — if you
+hand-picked, you produced an inventory, not a manifest.
 
-## 3. Readiness gate — two checks per pulled story
+## 3. Readiness gate — three checks
 
 - **Screens ready.** Every screen a story `renders-on` must be **`figma-readiness: ready`** on its
   `requirements/ia/screen-inventory.md` row. That field is the single readiness SSOT; it is set by the
@@ -32,6 +33,11 @@ selection is a graph walk — if you hand-picked, you produced an inventory, not
 - **Verticals resolved.** Every story's EXC / INT / DF analysis must resolve — a register row, an inline
   process-flow exception table, data-dictionary coverage, or a declared `INT: none` (a first-class
   resolution). Absence must be **declared**, not merely missing.
+- **Reference integrity.** Run **`scripts/graph-gate`**. **Armed (stage 1) and failing → the slice is
+  NOT ready**: a manifest must not be frozen over dangling references, FK↔wikilink drift, or retired
+  artefacts still cited — list each finding with its file and owning role. Stage 0 (advisory) → record
+  the findings in the manifest's build-readiness audit as advisory blockers; they do not block the
+  freeze yet.
 
 ## 4. Branch
 
@@ -40,6 +46,9 @@ selection is a graph walk — if you hand-picked, you produced an inventory, not
 - Screens not `ready` → *"prep `SCR-NNN` in Figma, then run the `design-canvas` readiness handshake to
   mark it `ready`."* If the bridge is down, say so.
 - Verticals unresolved → *"hand off `DS-NNN`'s EXC/INT/DF walk to Definition."*
+- Graph-gate armed + failing → name each error finding (`file:line` from the gate output) and route it:
+  a dangling `BR-/EXC-/INT-/DF-/SCR-/FLD-` reference or register drift → Definition (`/handoff`); a
+  spec-side dangling reference or retired-still-cited → fix here in Design.
 
 Stop here. A slice with any not-build-ready story does not get a manifest for those stories — flag the
 gap, don't invent grounding. (This is expected early: with nothing built, Slice 0 will report its
