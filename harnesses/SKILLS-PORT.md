@@ -1,10 +1,15 @@
-# mattpocock/skills port — disposition ledger
+# External skills port — disposition ledger
 
 > The audit trail for material brought in from the external repo
 > **[mattpocock/skills](https://github.com/mattpocock/skills)** (2026-07-21). One disposition
 > row per upstream skill — **including every skip, with its rationale** — mirroring the shape of
 > [`PORT-AUDIT.md`](PORT-AUDIT.md) (the method port) and [`CODEX-PORT.md`](CODEX-PORT.md) (the
 > agent port).
+>
+> **This file is the single home of the upstream attribution.** Author and repo names are
+> deliberately kept OUT of every agent-facing harness surface (CLAUDE.md, skills, process
+> chapters, agents) so they cannot leak into product-context or product-codebase artefacts;
+> the MIT license's copyright notice is preserved here, where the audit trail lives.
 
 **Source pin:** `mattpocock/skills` @ `main` = `ed37663cc5fbef691ddfecd080dff42f7e7e350d`
 (fetched 2026-07-21, raw files, not a clone).

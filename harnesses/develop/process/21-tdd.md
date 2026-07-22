@@ -4,8 +4,8 @@
 > the code; the spec is read-only)
 > This chapter is the deep method behind the `tdd` skill. The skill carries the terse loop;
 > this chapter carries what a good test is, where tests go, the anti-patterns, and the rules.
-> (Ported and adapted from mattpocock/skills `tdd`, MIT — dispositions in
-> [`harnesses/MATTPOCOCK-PORT.md`](../../MATTPOCOCK-PORT.md).)
+> (Ported and adapted from an external MIT-licensed skills library — dispositions and
+> attribution in [`harnesses/SKILLS-PORT.md`](../../SKILLS-PORT.md).)
 
 TDD is the red → green loop. Every section applies on every cycle — consult them before and
 during the loop, not after. Test names and interface vocabulary come from the corpus

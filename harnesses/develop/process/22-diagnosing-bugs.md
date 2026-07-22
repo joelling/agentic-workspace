@@ -4,9 +4,9 @@
 > (instrumentation, fixes, regression tests; throwaway harnesses under
 > `product-codebase/scripts/debug/`, deleted at cleanup)
 > This chapter is the deep method behind the `diagnosing-bugs` skill. Six phases; skip one
-> only when explicitly justified. (Ported and adapted from mattpocock/skills
-> `diagnosing-bugs`, MIT — dispositions in
-> [`harnesses/MATTPOCOCK-PORT.md`](../../MATTPOCOCK-PORT.md).)
+> only when explicitly justified. (Ported and adapted from an external MIT-licensed skills
+> library — dispositions and attribution in
+> [`harnesses/SKILLS-PORT.md`](../../SKILLS-PORT.md).)
 
 Build the mental model from the corpus first — `product-context/INDEX.md`, the relevant
 `SPEC-<area>-<n>`, `product-codebase/CLAUDE.md` — and respect decisions in

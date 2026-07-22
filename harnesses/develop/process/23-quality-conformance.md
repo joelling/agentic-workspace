@@ -3,8 +3,8 @@
 > **Role: Develop** | Skill: `quality-conformance` | Write-scope: `product-codebase/` (analyzer
 > config, the mapping manifest, the `audit:code` script, product CI wiring)
 > This chapter is the deep method behind the `quality-conformance` skill. Upstream-inspired
-> (mattpocock/skills `code-review`'s standards axis, mechanized), authored on the house
-> `iso5055-scan` doctrine — see [`harnesses/MATTPOCOCK-PORT.md`](../../MATTPOCOCK-PORT.md).
+> (an external review method's standards axis, mechanized), authored on the house
+> `iso5055-scan` doctrine — see [`harnesses/SKILLS-PORT.md`](../../SKILLS-PORT.md).
 
 ## Why this mode exists
 

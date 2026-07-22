@@ -12,8 +12,9 @@ understanding of people.
 
 ## Two modes, one boundary
 
-- **`design-validation`** — Nielsen-10 heuristic evaluation, cognitive walkthroughs, usability test
-  plans, and post-build review checklists. Runs at any point on whatever artefacts exist.
+- **`design-validation`** — heuristic evaluation (the classic 10 usability heuristics), cognitive
+  walkthroughs, usability test plans, and post-build review checklists. Runs at any point on
+  whatever artefacts exist.
 - **`design-research`** — two-phase: Phase A writes scenario scripts + a test plan before build; Phase
   B synthesizes completed results into findings (`RF-NNN`), flags persona/story revisions, and feeds
   governance. **Never codifies principles** — that is governance's job.
@@ -40,7 +41,7 @@ pattern is a principle.
 
 ## Process — validation
 
-**1. Heuristic evaluation.** Against Nielsen's 10 (or equivalent); per heuristic: rating, evidence,
+**1. Heuristic evaluation.** Against the classic 10 usability heuristics (or an equivalent set); per heuristic: rating, evidence,
 recommendation. Summarise passed / needs-attention / violations + top 3 issues. If a violation recurs
 across 3+ screens, add a `GOVERNANCE SIGNAL` line — governance Phase B reads these.
 

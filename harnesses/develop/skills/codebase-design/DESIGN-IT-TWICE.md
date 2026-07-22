@@ -1,8 +1,8 @@
 # Design It Twice
 
 When exploring alternative interfaces for a chosen deepening candidate, use this parallel
-sub-agent pattern. Based on "Design It Twice" (Ousterhout) — your first idea is unlikely to be
-the best.
+sub-agent pattern. The principle: your first idea is unlikely to be the best — design the
+interface several radically different ways before committing.
 
 Uses the vocabulary in [SKILL.md](SKILL.md) — **module**, **interface**, **seam**, **adapter**,
 **leverage**.

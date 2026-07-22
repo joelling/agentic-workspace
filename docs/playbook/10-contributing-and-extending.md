@@ -75,8 +75,8 @@ the same checks (plus the fixture suites and the ISO 5055 gate) on every PR.
 
 ### Writing a skill well
 
-The authoring doctrine (adapted from mattpocock/skills `writing-great-skills`, MIT — see
-[`harnesses/MATTPOCOCK-PORT.md`](../../harnesses/MATTPOCOCK-PORT.md); the working checklist also
+The authoring doctrine (adapted from an external MIT-licensed skills library — attribution in
+[`harnesses/SKILLS-PORT.md`](../../harnesses/SKILLS-PORT.md); the working checklist also
 lives in the `workflow-update` skill):
 
 - **Predictability is the root virtue.** A skill exists to wrangle determinism out of a

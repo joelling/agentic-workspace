@@ -35,7 +35,7 @@ Grouped by the work they do; all write inside the Design write-scope unless note
 | `design-content` | Content strategy — voice & tone, terminology, microcopy patterns, content templates. |
 | `design-accessibility` | Accessibility requirements, WCAG AA patterns, ARIA application, keyboard-nav plan, contrast audit. |
 | `design-research` | **Evaluative** research: Phase A scenario scripts + test plan; Phase B findings (`RF-NNN`), persona/story increment flags, governance input. |
-| `design-validation` | Nielsen-10 heuristic evaluation, cognitive walkthroughs, usability test plans, post-build review checklists. |
+| `design-validation` | Heuristic evaluation (the classic 10 usability heuristics), cognitive walkthroughs, usability test plans, post-build review checklists. |
 | `design-governance` | Design principles (`GP-NNN`) and patterns (`PA-NNN`), versioning, contribution + deprecation policy. |
 
 **Synthesis & the Develop loop:**
@@ -56,7 +56,7 @@ Grouped by the work they do; all write inside the Design write-scope unless note
 Cross-cutting modes (`design-lint`, `design-conformance`, `design-query`, `grilling`, `quality-loop`,
 `workflow-update`, plus the `handoff` queue) ride above the role split —
 see [base/process/00-cross-cutting.md](../../base/process/00-cross-cutting.md). Figma-mechanical
-audits live in `figma-audit`; Nielsen heuristics in `design-validation`; cross-role semantic health
+audits live in `figma-audit`; usability heuristics in `design-validation`; cross-role semantic health
 in `design-lint`. Run all three before a library migration; don't duplicate their work.
 
 ## Operational lens — Ingest / Query / Lint

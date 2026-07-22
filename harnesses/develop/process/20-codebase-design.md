@@ -8,8 +8,8 @@
 Design **deep modules**: a lot of behaviour behind a small interface, placed at a clean seam,
 testable through that interface. Use this language and these principles wherever code is being
 designed or restructured. The aim is leverage for callers, locality for maintainers, and
-testability for everyone. (Ported and adapted from mattpocock/skills `codebase-design`, MIT —
-dispositions in [`harnesses/MATTPOCOCK-PORT.md`](../../MATTPOCOCK-PORT.md).)
+testability for everyone. (Ported and adapted from an external MIT-licensed skills library —
+dispositions and attribution in [`harnesses/SKILLS-PORT.md`](../../SKILLS-PORT.md).)
 
 ## Glossary — use these terms exactly
 
@@ -27,7 +27,7 @@ all consume this vocabulary.
   exercise per unit of interface they have to learn. A module is **deep** when a large amount
   of behaviour sits behind a small interface, **shallow** when the interface is nearly as
   complex as the implementation.
-- **Seam** *(Michael Feathers)* — a place where you can alter behaviour without editing in
+- **Seam** — a place where you can alter behaviour without editing in
   that place; the *location* at which a module's interface lives. Where to put the seam is its
   own design decision, distinct from what goes behind it. *Avoid:* boundary (overloaded with
   DDD's bounded context).

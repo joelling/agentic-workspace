@@ -1,6 +1,6 @@
 ---
 name: code-reviewer
-description: Use to review a code change along two axes — Spec (does it implement SPEC-<area>-<n>, and only that?) and Standards (conventions, the four ISO 5055 characteristics, the Fowler smell baseline) — before opening or merging a PR. Reads and critiques; does not rewrite.
+description: Use to review a code change along two axes — Spec (does it implement SPEC-<area>-<n>, and only that?) and Standards (conventions, the four ISO 5055 characteristics, the classic code-smell baseline) — before opening or merging a PR. Reads and critiques; does not rewrite.
 tools: Read, Grep, Glob, Bash(git diff:*), Bash(git log:*), Bash(git show:*)
 model: inherit
 ---
@@ -33,7 +33,7 @@ rerank findings across them. The spec source is the driving `SPEC-<area>-<n>`.
      missing batching where the spec implies scale.
    - **Maintainability** — functions past ~20 cyclomatic complexity, copy-paste blocks,
      dead code, hardcoded literals that belong to a token or constant.
-5. **The smell baseline** (Fowler, *Refactoring* ch. 3) — applies even where nothing is
+5. **The smell baseline** (the twelve classic code smells) — applies even where nothing is
    documented. Each smell is a **labelled judgement call** ("possible Feature Envy"), never a
    hard violation; a documented repo standard overrides the baseline; skip anything tooling
    already enforces (`lint:design`, `audit:code` once provisioned). Fix vocabulary for the

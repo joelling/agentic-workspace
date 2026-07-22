@@ -1,7 +1,7 @@
 ---
 name: design-stories
 description: >
-  Builds a user story map (Jeff Patton method) — backbone activities, walking skeleton, and
+  Builds a user story map — backbone activities, walking skeleton, and
   release slices — plus one rich SSOT file per story. Every story is technology- and UI-agnostic,
   describing user goals and outcomes, not implementation. Use this to structure what to build,
   define MVP scope, and prioritise. Creates into product-context/requirements/stories/ — each
@@ -14,7 +14,7 @@ description: >
   paths, and the exception register reveal hidden backbone activities and scope constraints).
 ---
 
-# User Story Mapping — Jeff Patton method (tech/UI-agnostic)
+# User Story Mapping (tech/UI-agnostic)
 
 > **Definition role · write-scope `product-context/requirements/**` only.**
 >
@@ -37,7 +37,7 @@ value. Stories describe **user goals and outcomes, never implementation**.
 
 ## The mental model
 
-Jeff Patton's story mapping. Picture a wall of sticky notes:
+The classic story-mapping method. Picture a wall of sticky notes:
 
 - **Horizontal backbone** (top row) = major user activities, left to right in workflow order
 - **Under each activity** = user tasks, then individual stories arranged vertically by priority

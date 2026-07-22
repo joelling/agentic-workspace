@@ -51,8 +51,8 @@ work, so they sit outside this triad; their `Kind` is `—`.)
 
 Which upstream subsystems were folded or retired — and why — is recorded in
 [`harnesses/PORT-AUDIT.md`](../../PORT-AUDIT.md), kept out of the live method so this chapter reads
-as a clean, generic reference. Dispositions for the mattpocock/skills port (2026-07 — the source
+as a clean, generic reference. Dispositions for the external skills port (2026-07 — the source
 of `grilling` and the Develop method modes) live in
-[`harnesses/MATTPOCOCK-PORT.md`](../../MATTPOCOCK-PORT.md). The net shape: the graph layer is **ClawVault** over
+[`harnesses/SKILLS-PORT.md`](../../SKILLS-PORT.md). The net shape: the graph layer is **ClawVault** over
 `product-context` (`scripts/clawvault-index`), the aggregated requirements view is native to
 `product-context/requirements/`, and the human view is Obsidian/ClawVault.

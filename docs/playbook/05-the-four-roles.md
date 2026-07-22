@@ -136,7 +136,7 @@ Write-scope shifts left-to-right, from knowledge base toward code
   CI). The day-to-day implementation loop is
   the `/implement-spec` command — now test-first —
   plus the `code-reviewer` / `test-author` sub-agents; `code-reviewer` reviews along two axes
-  (Spec ∥ Standards + the Fowler smell baseline)
+  (Spec ∥ Standards + the classic code-smell baseline)
   ([`harnesses/develop/process/00-overview.md`](../../harnesses/develop/process/00-overview.md)).
 - **Signature rule — the asymmetry rule (enforced):** if a spec is wrong, switch to Design and amend
   it; do not diverge silently in code.
