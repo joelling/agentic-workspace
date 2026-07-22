@@ -40,6 +40,10 @@ Then run the installer. Pick the line that matches how you were given it:
 
 **A — you were given a link (most common):**
 
+If the link opens a **web page**, that's the install page: click its **copy** button and paste
+the command it gives you (that command always fetches the newest build). Otherwise paste this,
+swapping in the link you were given:
+
 ```sh
 npx -y https://agentic-workspace-one.vercel.app/latest.tgz my-project
 ```

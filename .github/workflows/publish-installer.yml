@@ -7,8 +7,10 @@
 #   2. The pass-around snapshot (dist/create-agentic-workspace-<v>.tgz, framework bundled
 #      via scripts/package-installer) → attached to the GitHub Release for hand-delivery;
 #      recipients need no GitHub or npm access at all.
-#   3. Hosted URL (Vercel) → the same snapshot served as latest.tgz at a stable public URL,
-#      so anyone can `npx -y https://…/latest.tgz my-project`. Runs only if VERCEL_TOKEN is set.
+#   3. Hosted URL (Vercel) → the snapshot served at a stable public URL. The install page's
+#      copy button hands out a version-pinned `create-agentic-workspace-<v>.tgz` (an immutable
+#      URL, so re-installs always fetch the newest; latest.tgz is also served as a mutable
+#      alias npx may cache). Runs only if VERCEL_TOKEN is set.
 #
 # Secrets: NPM_TOKEN (door 1). VERCEL_TOKEN + VERCEL_ORG_ID + VERCEL_PROJECT_ID (door 3, optional).
 name: publish-installer

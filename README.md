@@ -175,17 +175,23 @@ pick a door — all three keep the repo private:
 | Door | How they install | Setup |
 |---|---|---|
 | **Hand off the file** | `npx -y "file:./create-agentic-workspace-<v>.tgz" my-project` | none — send the `.tgz` any way you like |
-| **Hosted URL** | `npx -y https://agentic-workspace-one.vercel.app/latest.tgz my-project` | `scripts/deploy-hosting` (Vercel) — see below |
+| **Hosted URL** | send the install page `https://agentic-workspace-one.vercel.app/` — its **copy** button hands over a version-pinned command | `scripts/deploy-hosting` (Vercel) — see below |
 | **Collaborator (npm)** | `npm create @joelling/agentic-workspace my-project` | give them repo read access; they clone with their own git creds |
 
 **Hosted URL (nicest for handing out):** serve the snapshot at a stable public link so people
-just run one URL — and `latest.tgz` always points at your newest build:
+just visit one page and click **copy**:
 
 ```sh
 export VERCEL_TOKEN=…                 # https://vercel.com/account/tokens
 scripts/deploy-hosting                # build snapshot + deploy to Vercel prod
 scripts/deploy-hosting --assemble     # or: just build the static site, deploy it yourself
 ```
+
+The page's copy button pins the exact release (`…/create-agentic-workspace-<version>.tgz`), an
+**immutable** URL — so a re-install after a new release always fetches the newest build. This
+matters because `npx` caches a remote tarball by its URL and never revalidates it: a bare
+`latest.tgz` (still served, for muscle-memory and scripts) is a *mutable* URL that repeat
+installers can silently re-run from a stale cache. Hand out the page, not `latest.tgz`.
 
 One-time Vercel setup: create a project, then set `VERCEL_TOKEN` (+ `VERCEL_ORG_ID` and
 `VERCEL_PROJECT_ID`, from `npx vercel link`) as env vars locally or as repo secrets. With the
