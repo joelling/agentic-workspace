@@ -44,9 +44,13 @@ skill triggers. Examples of the trigger vocabulary per role:
   audit", "MVP scope", "information architecture", "RBAC", "integration register", "data flows".
 - **Design:** "interaction model", "colour rationale", "voice & tone", "WCAG", "screen spec",
   "compose the screen", "build the prototype", "design system", "tokens".
-- **Develop:** "build the code tokens", "sync the design system to code", "generate component code".
-- **Any role (cross-cutting):** "health check" / "what's out of sync" (`design-lint`), "what do we
-  know about…" (`design-query`), "update the process" (`workflow-update`).
+- **Develop:** "build the code tokens", "sync the design system to code", "generate component
+  code", "build the screen", "screenshot diff", "tdd", "diagnose" / "debug this", "deep module" /
+  "where should the seam go", "quality conformance" / "wire the code audit into ci".
+- **Any role (cross-cutting):** "health check" / "what's out of sync" (`design-lint`), "run a
+  token lint" (`design-conformance`), "what do we know about…" (`design-query`), "grill me" /
+  "stress-test my thinking" (`grilling`), "run the quality gate" (`quality-loop`), "update the
+  process" (`workflow-update`), "/handoff".
 
 Full trigger lists live in each role's `CLAUDE.md` and `process/00-overview.md`.
 
@@ -100,12 +104,20 @@ time, including on an empty or partial corpus ([`README.md`](../../README.md):11
 | `scripts/tests/run-parity` | Fixture tests for `parity-diff` (synthetic PNGs, exact-count assertions) |
 | `scripts/tests/run-gate` | Fixture tests for the stage-1 strictness ladder (arms, holds, fixes) |
 | `scripts/tests/run-slice` | Golden tests for `snapshot-slice` (legacy-equivalent output, policy-subset, readiness fallback) |
+| `scripts/quality-gate` | The **ISO 5055 gate** over the framework's own sh+python surface — armed by default, exit 1 on any error-severity weakness; `--status` names the stage; `AW_QUALITY_STRICT=0` holds it advisory during a triage ([`docs/ISO-5055.md`](../ISO-5055.md)) |
+| `scripts/iso5055-scan` | The scanner underneath the gate — shellcheck (info severity) + stdlib-AST python checks, findings tagged CWE × quality characteristic; `--json` for tooling; reasoned waivers via `# iso5055: allow CWE-<n> <reason>` |
+| `scripts/tests/run-quality` | Fixture tests for the scanner + gate (seeded weak/clean files, waiver semantics, the live-tree regression) |
 
 **The routing surface is tested.** The agent picks a skill from each skill's frontmatter
 name+description — `scripts/evals/run` keeps that surface honest against a fixture set of
 utterances ([`scripts/evals/README.md`](../../scripts/evals/README.md)). Editing a skill's
 `description` and losing a documented trigger phrase turns CI red; run `scripts/evals/run --model`
 occasionally to hear what a real model does with the same menu (58/58 at introduction).
+
+**The framework's own code has a quality loop.** After editing anything under `scripts/` or
+`harnesses/*/hooks/`, run `scripts/quality-gate` (the `quality-loop` skill walks the
+scan → fix/waive → re-scan cycle). CI runs the same gate blocking, so a weakness found locally
+is strictly cheaper than one found at the PR ([`docs/ISO-5055.md`](../ISO-5055.md)).
 
 **The graph rebuilds itself.** A `SessionStart` hook runs `graph-compile --quiet` when the agent
 boots, so every session starts on a fresh index and a refreshed generated block in `INDEX.md` — you

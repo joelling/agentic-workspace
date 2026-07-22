@@ -59,4 +59,4 @@ Skills, invoked by natural language:
   list; IA also owns the **integration register** (`INT-NN`; agnostic requirement + `Binds to`
   `ARCHITECTURE.md`) and **data-flows** (`DF-NN`; lifecycles + CRUD × role matrix — data in motion).
 
-Cross-cutting (from base, every role): `design-lint`, `design-query`, `workflow-update`.
+Cross-cutting (from base, every role): `design-lint`, `design-conformance`, `design-query`, `grilling`, `quality-loop`, `workflow-update` (plus the `handoff` queue).

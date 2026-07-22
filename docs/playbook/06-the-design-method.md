@@ -1,4 +1,4 @@
-<!-- artifact: playbook ch.06 | mode: enablement | updated: 2026-07-10 | evidence: harnesses/*/process/*.md, harnesses/base/process/00-cross-cutting.md, harnesses/design/CLAUDE.md, harnesses/develop/process/00-overview.md -->
+<!-- artifact: playbook ch.06 | mode: enablement | updated: 2026-07-21 | evidence: harnesses/*/process/*.md, harnesses/base/process/00-cross-cutting.md, harnesses/design/CLAUDE.md, harnesses/develop/process/00-overview.md -->
 
 # 6 · The Embedded Design Method
 
@@ -34,8 +34,10 @@ Orthogonal to *which role* owns a mode, every mode does one of three kinds of wo
 - **Query** — aggregate the corpus into a retrieval surface (`design-query`).
 - **Lint** — cross-check artefacts for drift, gaps, or principle violations (`design-lint`).
 
-The three cross-cutting modes implement Query and Lint (plus `workflow-update` for control-plane
-maintenance) and are available in every role. Both **Query and Lint now read the compiled graph**:
+The cross-cutting modes implement Query (`design-query`) and Lint (`design-lint`,
+`design-conformance`, `quality-loop`), with `workflow-update`, `handoff`, and `grilling` as
+coordination for control-plane maintenance, cross-role findings, and decision interrogation;
+all are available in every role. Both **Query and Lint now read the compiled graph**:
 `design-query` traverses `.graph/graph.json` (and uses `graph-compile --closure DS-NNN` to list
 exactly the files in a story's or slice's closure), and `design-lint` folds in the compiler's
 diagnostics (`dangling-target`, `fk-without-wikilink`, `retired-still-cited`, …) alongside its
@@ -137,6 +139,19 @@ The design system exists twice, mirrored:
 Figma is authoritative for token values; any code↔Figma drift resolves by *rebuilding from Figma*.
 This is Thesis 2 ("reference, don't mirror") applied to the design system: values live in exactly one
 place.
+
+## The implementation method (around the build)
+
+Inside the Develop role, three method modes wrap every implementation pass
+([`harnesses/develop/process/20-codebase-design.md`](../../harnesses/develop/process/20-codebase-design.md)
+· [`21-tdd.md`](../../harnesses/develop/process/21-tdd.md)
+· [`22-diagnosing-bugs.md`](../../harnesses/develop/process/22-diagnosing-bugs.md)): design the
+module's seam before code (`codebase-design` — deep modules, the deletion test, design-it-twice),
+test-drive each acceptance criterion red-first at the pre-agreed seam (`tdd` — vertical slices;
+refactoring waits for review), and run failures through a feedback-loop diagnosis instead of
+theory-first code reading (`diagnosing-bugs` — regression test before fix). The `code-reviewer`
+sub-agent then reviews two-axis (Spec ∥ Standards + the classic code-smell baseline), so a change that
+does the wrong thing well — or the right thing badly — can't hide one failure behind the other.
 
 ## The two-phase pattern (bootstrap / continuous)
 

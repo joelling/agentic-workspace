@@ -134,6 +134,7 @@ def tier2(rows, skills, model_cmd, quiet):
             f"## Skill menu (role: {role})\n{menu_lines}\n\n## Utterances\n{utt_lines}\n"
         )
         try:
+            # iso5055: allow CWE-1050 one model call per role menu is tier 2's isolation contract
             proc = subprocess.run(
                 shlex.split(model_cmd), input=prompt, capture_output=True, text=True, timeout=300
             )

@@ -1,0 +1,360 @@
+#!/usr/bin/env python3
+"""
+iso5055-scan — ISO/IEC 5055-aligned weakness scan over the framework's own executable surface.
+
+ISO/IEC 5055:2021 measures software quality by detecting and counting CWE-catalogued
+structural weaknesses in source code, bucketed into four characteristics: Security,
+Reliability, Performance Efficiency, Maintainability. This tool applies that method to the
+code this repo actually ships — the POSIX-sh scripts and stdlib-python tools under scripts/
+and harnesses/*/hooks/ — with the applicable subset of the 5055 weakness catalogue (the full
+standard spans 138 CWE patterns, most of which target languages and layers this codebase
+does not contain; docs/ISO-5055.md records the mapping and the scope honestly).
+
+Two engines, one report:
+  sh surface       shellcheck at info severity (the reinforced bar — CI's old step ran at
+                   warning) when shellcheck is installed; findings are mapped to CWE families.
+                   Plus two curated pattern checks shellcheck does not cover (predictable
+                   /tmp names, eval). Without shellcheck the sh lint is SKIPPED and the report
+                   says so — CI always has it, so the bar still holds where it matters.
+  python surface   stdlib ast checks: no analyzer install stands between a fresh fork and
+                   its first scan (same doctrine as parity-diff's stdlib PNG codec).
+
+Waivers: a finding on a line carrying (or directly under) a comment of the form
+    # iso5055: allow CWE-<n> <reason>
+is suppressed and reported as waived — the reason is mandatory, so accepted debt stays
+visible instead of silent. shellcheck findings use shellcheck's own `# shellcheck disable=`
+directives instead (one native waiver mechanism per engine).
+
+Usage:
+  iso5055-scan            scan the repo; exit 1 on any error-severity finding
+  iso5055-scan --json     machine-readable report (findings, waivers, coverage)
+  iso5055-scan --root DIR scan a different tree (used by scripts/tests/run-quality)
+"""
+import ast
+import json
+import os
+import re
+import shutil
+import subprocess
+import sys
+
+ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+
+# Directories never scanned: content planes, derived output, fixtures that seed
+# deliberate defects (the graph fixture vault; run-quality's weak files).
+EXCLUDE_DIRS = {
+    ".git", ".audit", "__pycache__", "node_modules", "dist", "worktrees",
+    "product-context", "product-codebase", "fixture-vault", "fixture-quality",
+    "generated",
+}
+
+# Cyclomatic-complexity ceiling (CWE-1121). 20 is the high-risk boundary the CISQ
+# maintainability measure parameterises around; the refactor target is well below it.
+COMPLEXITY_LIMIT = 20
+
+# ISO 5055 characteristics, in report order.
+CHARACTERISTICS = ("Security", "Reliability", "Performance Efficiency", "Maintainability")
+
+# The applicable weakness subset: id -> (CWE, characteristic, severity, summary).
+CHECKS = {
+    "py-eval": ("CWE-95", "Security", "error", "eval()/exec() of dynamic code"),
+    "py-shell": ("CWE-78", "Security", "error", "OS command via shell (shell=True / os.system / os.popen)"),
+    "py-mktemp": ("CWE-377", "Security", "error", "insecure temporary file (tempfile.mktemp)"),
+    "py-unsafe-load": ("CWE-502", "Security", "error", "deserialization of untrusted data (pickle/marshal)"),
+    "py-bare-except": ("CWE-396", "Reliability", "error", "bare except: catches everything, SystemExit included"),
+    "py-swallowed": ("CWE-390", "Reliability", "error", "exception caught and ignored (handler body is pass)"),
+    "py-unchecked-run": ("CWE-252", "Reliability", "error", "subprocess.run result unused and check= not set"),
+    "py-open-leak": ("CWE-772", "Reliability", "error", "open(...) chained without close (handle leaks)"),
+    "py-spawn-loop": ("CWE-1050", "Performance Efficiency", "error", "process spawned inside a loop"),
+    "py-complexity": ("CWE-1121", "Maintainability", "error", f"cyclomatic complexity over {COMPLEXITY_LIMIT}"),
+    "sh-tmp-predictable": ("CWE-377", "Security", "error", "predictable /tmp path (use mktemp)"),
+    "sh-eval": ("CWE-95", "Security", "error", "eval of constructed shell code"),
+    "shellcheck": (None, None, "error", "shellcheck finding at info severity or above"),
+}
+
+# shellcheck codes that are injection/expansion hazards belong to Security; every
+# other shellcheck finding is a structural-robustness weakness -> Reliability.
+SHELLCHECK_SECURITY = {"SC2059", "SC2064", "SC2086", "SC2115"}
+SHELLCHECK_CWE = {
+    "SC2015": "CWE-691", "SC2059": "CWE-134", "SC2064": "CWE-78", "SC2115": "CWE-78",
+    "SC2086": "CWE-78",
+}
+
+WAIVER = re.compile(r"#\s*iso5055:\s*allow\s+(CWE-\d+)\s+(\S.*)$")
+SH_TMP = re.compile(r"/tmp/[A-Za-z0-9._-]*\$\$")
+# eval in COMMAND position only (line start or after a control operator) — a prose
+# word like "trigger-eval harness" in an echo string must not fire.
+SH_EVAL = re.compile(r"(?:^\s*|(?:;|&&|\|\||[|&]|\$\(|`)\s*)eval\s")
+
+
+def finding(check, path, line, detail=""):
+    cwe, char, severity, summary = CHECKS[check]
+    return {
+        "check": check, "cwe": cwe, "characteristic": char, "severity": severity,
+        "file": path, "line": line, "message": detail or summary,
+    }
+
+
+def waiver_for(lines, lineno):
+    """The waiver governing 1-based line `lineno`: on the line itself or the one above."""
+    for candidate in (lineno, lineno - 1):
+        if 1 <= candidate <= len(lines):
+            m = WAIVER.search(lines[candidate - 1])
+            if m:
+                return m.group(1)
+    return None
+
+
+def discover(root):
+    """Classify the executable surface: (sh_files, py_files), repo-relative, sorted."""
+    sh_files, py_files = [], []
+    for dirpath, dirnames, filenames in os.walk(root):
+        dirnames[:] = sorted(d for d in dirnames if d not in EXCLUDE_DIRS
+                             and not (d.startswith(".") and d != ".github"))
+        for fn in sorted(filenames):
+            path = os.path.join(dirpath, fn)
+            rel = os.path.relpath(path, root)
+            try:
+                with open(path, encoding="utf-8", errors="replace") as fh:
+                    head = [fh.readline(), fh.readline()]
+            except OSError:
+                continue
+            head_text = "".join(head)
+            if fn.endswith(".py") or "#!/usr/bin/env python3" in head[0]:
+                py_files.append(rel)
+            elif (head[0].startswith(("#!/bin/sh", "#!/usr/bin/env sh"))
+                  or "# shellcheck shell=sh" in head_text):
+                sh_files.append(rel)
+    return sh_files, py_files
+
+
+# ---- python engine (stdlib ast) ---------------------------------------------------
+
+def call_name(node):
+    """Dotted name of a Call's callee ('subprocess.run', 'eval', ...) or ''."""
+    parts, cur = [], node.func
+    while isinstance(cur, ast.Attribute):
+        parts.append(cur.attr)
+        cur = cur.value
+    if isinstance(cur, ast.Name):
+        parts.append(cur.id)
+        return ".".join(reversed(parts))
+    return ""
+
+
+def complexity(fn):
+    """Cyclomatic complexity of one function, nested defs excluded (counted separately)."""
+    score = 1
+    stack = list(ast.iter_child_nodes(fn))
+    while stack:
+        node = stack.pop()
+        if isinstance(node, (ast.FunctionDef, ast.AsyncFunctionDef)):
+            continue
+        if isinstance(node, (ast.If, ast.IfExp, ast.For, ast.AsyncFor, ast.While,
+                             ast.ExceptHandler, ast.Assert, ast.match_case)):
+            score += 1
+        elif isinstance(node, ast.BoolOp):
+            score += len(node.values) - 1
+        elif isinstance(node, ast.comprehension):
+            score += 1 + len(node.ifs)
+        stack.extend(ast.iter_child_nodes(node))
+    return score
+
+
+def check_call(node, parents):
+    """Weakness checks that hang off a single Call node -> [(check, detail)]."""
+    name = call_name(node)
+    out = []
+    if name in ("eval", "exec"):
+        out.append(("py-eval", f"{name}() call"))
+    if name in ("os.system", "os.popen"):
+        out.append(("py-shell", f"{name}() runs through the shell"))
+    if name.startswith("subprocess."):
+        for kw in node.keywords:
+            if (kw.arg == "shell" and isinstance(kw.value, ast.Constant)
+                    and kw.value.value is True):
+                out.append(("py-shell", f"{name}(shell=True)"))
+    if name == "subprocess.run":
+        has_check = any(kw.arg == "check" for kw in node.keywords)
+        if not has_check and isinstance(parents.get(node), ast.Expr):
+            out.append(("py-unchecked-run", ""))
+    if name == "tempfile.mktemp":
+        out.append(("py-mktemp", ""))
+    if name in ("pickle.load", "pickle.loads", "marshal.load", "marshal.loads"):
+        out.append(("py-unsafe-load", f"{name}()"))
+    if name == "open" and isinstance(parents.get(node), ast.Attribute):
+        out.append(("py-open-leak", f"open(...).{parents[node].attr} never closed"))
+    return out
+
+
+def scan_python(root, rel):
+    """All findings for one python file (pre-waiver)."""
+    path = os.path.join(root, rel)
+    with open(path, encoding="utf-8") as fh:
+        source = fh.read()
+    try:
+        tree = ast.parse(source, filename=rel)
+    except SyntaxError as exc:
+        return [finding("py-bare-except", rel, exc.lineno or 1,
+                        f"file does not parse: {exc.msg}")]
+    parents = {}
+    for parent in ast.walk(tree):
+        for child in ast.iter_child_nodes(parent):
+            parents[child] = parent
+
+    found = []
+    loop_depth = 0
+
+    def visit(node):
+        nonlocal loop_depth
+        in_loop = isinstance(node, (ast.For, ast.AsyncFor, ast.While))
+        loop_depth += 1 if in_loop else 0
+        if isinstance(node, ast.Call):
+            for check, detail in check_call(node, parents):
+                found.append(finding(check, rel, node.lineno, detail))
+            if loop_depth and call_name(node).startswith("subprocess."):
+                found.append(finding("py-spawn-loop", rel, node.lineno,
+                                     f"{call_name(node)} inside a loop"))
+        elif isinstance(node, ast.ExceptHandler):
+            if node.type is None:
+                found.append(finding("py-bare-except", rel, node.lineno))
+            if all(isinstance(stmt, ast.Pass) for stmt in node.body):
+                found.append(finding("py-swallowed", rel, node.lineno))
+        elif isinstance(node, (ast.FunctionDef, ast.AsyncFunctionDef)):
+            score = complexity(node)
+            if score > COMPLEXITY_LIMIT:
+                found.append(finding("py-complexity", rel, node.lineno,
+                                     f"{node.name}() has cyclomatic complexity {score} "
+                                     f"(limit {COMPLEXITY_LIMIT})"))
+        for child in ast.iter_child_nodes(node):
+            visit(child)
+        loop_depth -= 1 if in_loop else 0
+
+    visit(tree)
+    return found
+
+
+# ---- sh engine (shellcheck + curated patterns) ------------------------------------
+
+def scan_sh_patterns(root, rel):
+    """The two curated sh checks shellcheck does not carry (pre-waiver)."""
+    with open(os.path.join(root, rel), encoding="utf-8", errors="replace") as fh:
+        lines = fh.read().splitlines()
+    found = []
+    for lineno, line in enumerate(lines, start=1):
+        code = line.split("#", 1)[0]
+        if SH_TMP.search(code):
+            found.append(finding("sh-tmp-predictable", rel, lineno))
+        if SH_EVAL.search(code):
+            found.append(finding("sh-eval", rel, lineno))
+    return found
+
+
+def run_shellcheck(root, sh_files):
+    """shellcheck at the reinforced bar -> (findings, available). Never raises."""
+    if not sh_files or shutil.which("shellcheck") is None:
+        return [], False
+    cmd = ["shellcheck", "-x", "-P", "SCRIPTDIR", "--severity=info",
+           "--format=json1"] + sh_files
+    proc = subprocess.run(cmd, cwd=root, capture_output=True, text=True, check=False)
+    try:
+        comments = json.loads(proc.stdout)["comments"]
+    except (ValueError, KeyError):
+        return [finding("shellcheck", sh_files[0], 1,
+                        f"shellcheck produced unparseable output (rc={proc.returncode})")], True
+    found = []
+    for c in comments:
+        code = f"SC{c['code']}"
+        char = "Security" if code in SHELLCHECK_SECURITY else "Reliability"
+        item = finding("shellcheck", os.path.relpath(c["file"], root)
+                       if os.path.isabs(c["file"]) else c["file"],
+                       c["line"], f"{code} ({c['level']}): {c['message']}")
+        item["cwe"] = SHELLCHECK_CWE.get(code, "CWE-710")
+        item["characteristic"] = char
+        found.append(item)
+    return found, True
+
+
+# ---- report -----------------------------------------------------------------------
+
+def apply_waivers(root, findings):
+    """Split raw findings into (kept, waived) via `# iso5055: allow CWE-n reason`."""
+    kept, waived, line_cache = [], [], {}
+    for f in findings:
+        if f["check"] == "shellcheck":       # sh waivers are shellcheck disables
+            kept.append(f)
+            continue
+        if f["file"] not in line_cache:
+            with open(os.path.join(root, f["file"]), encoding="utf-8",
+                      errors="replace") as fh:
+                line_cache[f["file"]] = fh.read().splitlines()
+        allowed = waiver_for(line_cache[f["file"]], f["line"])
+        if allowed and allowed == f["cwe"]:
+            waived.append(f)
+        else:
+            kept.append(f)
+    return kept, waived
+
+
+def scan(root):
+    """Full scan -> report dict."""
+    sh_files, py_files = discover(root)
+    raw = []
+    for rel in py_files:
+        raw.extend(scan_python(root, rel))
+    for rel in sh_files:
+        raw.extend(scan_sh_patterns(root, rel))
+    sc_findings, sc_available = run_shellcheck(root, sh_files)
+    raw.extend(sc_findings)
+    findings, waived = apply_waivers(root, raw)
+    findings.sort(key=lambda f: (f["file"], f["line"], f["check"]))
+    return {
+        "root": root,
+        "files": {"sh": len(sh_files), "python": len(py_files)},
+        "shellcheck": sc_available,
+        "findings": findings,
+        "waived": waived,
+        "errors": sum(1 for f in findings if f["severity"] == "error"),
+    }
+
+
+def render(report):
+    lines = [f"iso5055-scan: {report['files']['sh']} sh + {report['files']['python']} "
+             f"python files under {report['root']}"]
+    if not report["shellcheck"]:
+        lines.append("  note: shellcheck not installed — sh lint SKIPPED here "
+                     "(CI runs it; brew/apt install shellcheck)")
+    by_char = {c: [] for c in CHARACTERISTICS}
+    for f in report["findings"]:
+        by_char.setdefault(f["characteristic"], []).append(f)
+    for char in CHARACTERISTICS:
+        items = by_char.get(char, [])
+        waived_here = sum(1 for w in report["waived"] if w["characteristic"] == char)
+        status = "clean" if not items else f"{len(items)} finding(s)"
+        waived_note = f" · {waived_here} waived" if waived_here else ""
+        lines.append(f"  {char:<24} {status}{waived_note}")
+        for f in items:
+            lines.append(f"    {f['severity']:<7} {f['cwe']:<9} {f['file']}:{f['line']}"
+                         f"  {f['message']}")
+    for w in report["waived"]:
+        lines.append(f"  waived  {w['cwe']:<9} {w['file']}:{w['line']}  {w['message']}")
+    return "\n".join(lines)
+
+
+def main(argv):
+    args = argv[1:]
+    root = ROOT
+    if "--root" in args:
+        root = os.path.abspath(args[args.index("--root") + 1])
+    report = scan(root)
+    if "--json" in args:
+        print(json.dumps(report, indent=2))
+    else:
+        print(render(report))
+        verdict = "clean" if report["errors"] == 0 else f"{report['errors']} error(s)"
+        print(f"iso5055-scan: {verdict} — {len(report['waived'])} waived")
+    return 1 if report["errors"] else 0
+
+
+if __name__ == "__main__":
+    sys.exit(main(sys.argv))

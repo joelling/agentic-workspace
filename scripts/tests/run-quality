@@ -1,0 +1,110 @@
+#!/bin/sh
+# tests/run-quality — fixture harness for scripts/iso5055-scan + scripts/quality-gate.
+#
+# The seeded fixtures (scripts/tests/fixture-quality/) carry one specimen per scanner
+# check — weak.py / weak.sh deliberately wrong, clean.py / clean.sh as controls — and
+# are excluded from real scans by the scanner's own EXCLUDE_DIRS, so the seeds can
+# never fail the live gate. Checks:
+#   1. every seeded weakness is caught, with its CWE, and the controls stay clean
+#   2. a reasoned waiver suppresses its finding but stays visible; a reason-less
+#      waiver suppresses nothing
+#   3. the shellcheck engine folds in when shellcheck is installed (skipped, visibly,
+#      when it is not — the scanner's honest-degradation contract)
+#   4. quality-gate semantics: armed by default (exit 1 on the seeded fixture),
+#      AW_QUALITY_STRICT=0 holds advisory, --status names the stage without scanning
+#   5. the LIVE tree passes the armed gate — the reinforced surface stays weakness-free
+# Exits 0 when all pass.
+set -u
+
+script_dir="$(cd "$(dirname "$0")" && pwd)"
+root="$(cd "$script_dir/../.." && pwd)"
+scan="$root/scripts/iso5055-scan"
+gate="$root/scripts/quality-gate"
+fixture="$script_dir/fixture-quality"
+
+fail=0
+ok()  { printf '  ok    %s\n' "$1"; }
+bad() { printf '  FAIL  %s\n' "$1"; fail=1; }
+
+# 1+2. seeded weaknesses caught with their CWEs; controls clean; waiver semantics
+tmp="$(mktemp -d)"
+trap 'rm -rf "$tmp"' EXIT
+"$scan" --root "$fixture" --json > "$tmp/report.json"; rc=$?
+if [ "$rc" -eq 1 ]; then
+  ok "seeded fixture exits 1 (error-severity findings present)"
+else
+  bad "seeded fixture rc=$rc, want 1"
+fi
+if python3 - "$tmp/report.json" <<'EOF'
+import json, sys
+with open(sys.argv[1], encoding="utf-8") as fh:
+    r = json.load(fh)
+by_check = {}
+for f in r["findings"]:
+    by_check[f["check"]] = by_check.get(f["check"], 0) + 1
+want = {
+    "py-shell": 2, "py-eval": 2, "py-mktemp": 1, "py-unchecked-run": 1,
+    "py-open-leak": 1, "py-bare-except": 1, "py-unsafe-load": 1, "py-swallowed": 1,
+    "py-spawn-loop": 1, "py-complexity": 1, "sh-tmp-predictable": 1, "sh-eval": 1,
+}
+missing = {k: v for k, v in want.items() if by_check.get(k) != v}
+clean_hits = [f for f in r["findings"] if "clean." in f["file"]]
+waived = [(w["check"], w["cwe"]) for w in r["waived"]]
+sys.exit(0 if not missing and not clean_hits and waived == [("py-spawn-loop", "CWE-1050")]
+         else 1)
+EOF
+then
+  ok "every seeded weakness caught (12 checks), controls clean, reasoned waiver visible"
+else
+  bad "finding set wrong — run: $scan --root $fixture"
+fi
+
+# 3. shellcheck engine folds in when available (degradation is visible either way)
+if command -v shellcheck >/dev/null 2>&1; then
+  if grep -q '"check": "shellcheck"' "$tmp/report.json" \
+     && grep -q 'SC2086' "$tmp/report.json"; then
+    ok "shellcheck engine active: SC2086 seed caught in weak.sh"
+  else
+    bad "shellcheck installed but its findings are missing from the report"
+  fi
+else
+  if grep -q '"shellcheck": false' "$tmp/report.json"; then
+    ok "shellcheck absent and the report says so (honest degradation)"
+  else
+    bad "shellcheck absent but the report does not flag the skipped sh lint"
+  fi
+fi
+
+# 4. gate semantics on the seeded fixture
+out="$(env -u AW_QUALITY_STRICT "$gate" --root "$fixture" 2>&1)"; rc=$?
+if [ "$rc" -eq 1 ] && printf '%s' "$out" | grep -q "quality-gate: FAILED"; then
+  ok "gate armed by default: seeded fixture FAILS with remediation pointers"
+else
+  bad "armed gate wrong on seeded fixture (rc=$rc)"
+fi
+out="$(env AW_QUALITY_STRICT=0 "$gate" --root "$fixture" 2>&1)"; rc=$?
+if [ "$rc" -eq 0 ] && printf '%s' "$out" | grep -q "held advisory by AW_QUALITY_STRICT=0"; then
+  ok "AW_QUALITY_STRICT=0 holds the gate advisory, and says so"
+else
+  bad "advisory hold wrong (rc=$rc)"
+fi
+out="$(env -u AW_QUALITY_STRICT "$gate" --status)"; rc=$?
+if [ "$rc" -eq 0 ] && printf '%s' "$out" | grep -q "^armed"; then
+  ok "--status names the armed stage without running a scan"
+else
+  bad "--status wrong: $out"
+fi
+
+# 5. the live tree passes the armed gate (the reinforcement regression)
+if env -u AW_QUALITY_STRICT "$gate" >/dev/null 2>&1; then
+  ok "live surface passes the armed gate — reinforcement holds"
+else
+  bad "live surface FAILS the gate — run: scripts/quality-gate"
+fi
+
+if [ "$fail" -eq 0 ]; then
+  echo "tests/run-quality: OK — the ISO 5055 scanner and gate behave as documented"
+  exit 0
+fi
+echo "tests/run-quality: FAILED — see above" >&2
+exit 1

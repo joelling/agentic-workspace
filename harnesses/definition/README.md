@@ -18,7 +18,8 @@ sub-agent (`requirement-mapper`), and the command (`/draft-requirement`).
 Process chapters: [`00-overview`](process/00-overview.md) (method index) ·
 [`03-journeys`](process/03-journeys.md) · [`04-process-flows`](process/04-process-flows.md) ·
 [`05-stories`](process/05-stories.md) · [`06-ia`](process/06-ia.md). Cross-cutting
-`design-lint` / `design-query` / `workflow-update` are inherited from base.
+`design-lint` / `design-conformance` / `design-query` / `grilling` / `quality-loop` / `workflow-update`
+(plus the `handoff` queue) are inherited from base.
 
 MCP credentials are per-harness via `${GITHUB_TOKEN}` (workspace-root `.env.example`), never
 committed. Prefer local MCP for sensitive client data.

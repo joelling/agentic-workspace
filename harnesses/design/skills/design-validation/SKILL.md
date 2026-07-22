@@ -19,7 +19,7 @@ description: >
 > - **Common mistake:** running only post-build validation — pre-build catches structural issues before they're expensive.
 
 > **Write-scope.** Writes only to `product-context/design/research/` (validation outputs sit
-> alongside research instruments). **Skill split:** Nielsen-10 heuristics, cognitive walkthroughs,
+> alongside research instruments). **Skill split:** the 10-heuristic evaluation, cognitive walkthroughs,
 > usability test plans, and post-build review checklists live here. Figma-mechanical audits
 > (hardcoded values, detached components, auto-layout) live in `figma-audit`. Cross-role semantic
 > health (orphans, staleness, principle drift, broken traceability) lives in `design-lint` (base).
@@ -48,7 +48,7 @@ Flexible — uses whatever exists. More artefacts = more thorough. Reads (read-o
 
 ### Step 1 — heuristic evaluation (pre- or post-build)
 
-Evaluate against Nielsen's 10 heuristics (or equivalent). For each: rating (Good / Needs attention /
+Evaluate against the 10 classic usability heuristics (or an equivalent set). For each: rating (Good / Needs attention /
 Violation), evidence (specific examples), recommendation if needed. Summarise passed / needs-attention
 / violations and the top 3 issues. Create
 `product-context/design/research/heuristic-evaluation.md`.
@@ -120,6 +120,6 @@ evaluating principle candidates.
 - Heuristic evaluation is honest — flag real issues, not just confirm the design is good.
 - Test scenarios use persona context and mock data — not abstract instructions.
 - The review checklist extends `figma-audit` (tokens/auto-layout) with UX checks (hierarchy, content, a11y). Run both.
-- Nielsen-10 is owned here, not by `figma-audit`. Recurring violations get a `GOVERNANCE SIGNAL` line.
+- The 10-heuristic evaluation is owned here, not by `figma-audit`. Recurring violations get a `GOVERNANCE SIGNAL` line.
 - Post-build validation feeds upstream — use the hand-off table; don't fix downstream symptoms.
 - Never skip error/edge-case scenarios — that's where most usability issues hide.

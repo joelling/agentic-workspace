@@ -16,7 +16,7 @@ description: >
 > **Advisory.** Lint reports findings by severity and offers fixes; it never edits artefacts on
 > its own. Persisting a report is optional and only ever lands inside the **active role's**
 > write-scope — otherwise the findings are presented in chat. Scope split: cross-role *semantic*
-> health lives here; Figma-mechanical checks live in `figma-audit`; Nielsen heuristics live in
+> health lives here; Figma-mechanical checks live in `figma-audit`; usability heuristics live in
 > `design-validation`. Don't duplicate their work.
 
 ## Dependency check

@@ -33,6 +33,8 @@ done
 
 # 1. Build the snapshot (reuses the packager; committed content only).
 "$root/scripts/package-installer" "$ref" >/dev/null
+# shellcheck disable=SC2012  # newest-by-mtime: ls -t is the portable idiom (BSD find has no
+# -printf) and the packager's filenames are fixed-format — no whitespace/control chars possible
 tgz="$(ls -t "$root"/dist/create-agentic-workspace-*.tgz | head -1)"
 [ -f "$tgz" ] || { echo "deploy-hosting: no snapshot built" >&2; exit 1; }
 version="$(basename "$tgz" | sed 's/^create-agentic-workspace-//; s/\.tgz$//')"

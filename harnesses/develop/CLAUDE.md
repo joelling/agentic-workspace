@@ -34,6 +34,10 @@ SSOTs are read-only here.
 
 - Branch per spec: `spec/SPEC-<area>-<n>`. Reference the spec ID in commits.
 - Implement only what the spec sanctions; cover its acceptance criteria with tests.
+- **Design the seam, test-drive the slice, diagnose with a feedback loop** (chapters 20–22):
+  module shape is designed before code (`codebase-design`), each AC's failing test precedes its
+  implementation (`tdd`), and unexplained failures run the diagnosis loop (`diagnosing-bugs`)
+  instead of theory-first code reading.
 - **Build UI Figma-first and bottom-up** — mirror the design phase's own order: **atoms → molecules
   → organisms → screen**. `design-component-library` builds the code atoms/molecules (+ the exported
   asset library) from **live** Figma; `implement-screen` composes each screen **from that library**
@@ -70,7 +74,10 @@ SSOTs are read-only here.
 Method index: [`process/00-overview.md`](process/00-overview.md) (place in the diamond, the modes,
 the Figma-first build loop, Phase A/B ordering, where outputs land, gates). Per-mode SSOTs:
 [`18-component-library`](process/18-component-library.md),
-[`19-implement-screen`](process/19-implement-screen.md).
+[`19-implement-screen`](process/19-implement-screen.md),
+[`20-codebase-design`](process/20-codebase-design.md), [`21-tdd`](process/21-tdd.md),
+[`22-diagnosing-bugs`](process/22-diagnosing-bugs.md),
+[`23-quality-conformance`](process/23-quality-conformance.md).
 
 Skills, invoked by natural language:
 
@@ -88,5 +95,23 @@ Skills, invoked by natural language:
   first, compose **from the code library** (never fabricate/redraw), then diff the running screen
   against the frame. The code twin of the design harness's `design-screen-compose`. Writes screens
   under `product-codebase/src/screens/`.
+- **`codebase-design`** — "codebase design", "deep module", "design the interface", "where should
+  the seam go", "module boundaries", "design it twice", "make this more testable". Deep modules at
+  clean seams: the shared vocabulary (module/interface/seam/depth/adapter), the deletion test, and
+  parallel design-it-twice comparisons for contested interfaces. The design lands as the shape of
+  the code; decisions recorded in the PR/spec thread.
+- **`tdd`** — "tdd", "red-green-refactor", "test-drive", "write the failing test first",
+  "test-first". Red→green vertical slices at pre-agreed seams (confirmed against the spec's ACs);
+  each AC → ≥1 legibly-named test; refactoring waits for review (`code-reviewer`). Tests live only
+  in `product-codebase/`, co-located with the code.
+- **`diagnosing-bugs`** — "diagnose", "debug this", "hard bug", "reproduce the bug", "build a
+  feedback loop", "performance regression". Six-phase diagnosis loop: tight red-capable feedback
+  loop FIRST, reproduce + minimise, ranked falsifiable hypotheses, one-variable instrumentation,
+  regression test before the fix at a correct seam, cleanup + post-mortem in the commit/PR.
+- **`quality-conformance`** — "quality conformance", "audit:code", "iso 5055 for the product
+  code", "wire the code audit into ci", "mapping manifest", "analyzer drift". Provisions the
+  product-plane ISO 5055 gate: stack-native analyzers across the four characteristics, the
+  rule→CWE→characteristic manifest (`docs/quality/iso5055-map.md`), a blocking `audit:code` in
+  product CI beside `lint:design` (warn-before-block staging). Writes only `product-codebase/`.
 
-Cross-cutting (from base, every role): `design-lint`, `design-query`, `workflow-update`.
+Cross-cutting (from base, every role): `design-lint`, `design-conformance`, `design-query`, `grilling`, `quality-loop`, `workflow-update` (plus the `handoff` queue).

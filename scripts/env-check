@@ -16,13 +16,15 @@ fi
 
 # Source in a subshell-safe way; values stay in this process only.
 set -a
+# shellcheck disable=SC1091  # .env is machine-local (cp .env.example .env) — absent in a fresh clone
 . "$root/.env"
 set +a
 
+# The value is passed IN (never echoed) — presence only, no eval indirection.
 report() {
   name="$1"
-  note="$2"
-  eval "val=\${$name:-}"
+  val="$2"
+  note="$3"
   if [ -n "$val" ]; then
     echo "  SET    $name  ($note)"
   else
@@ -31,5 +33,5 @@ report() {
 }
 
 echo "env-check: $root/.env"
-report GITHUB_TOKEN "GitHub MCP — all roles"
-report FIGMA_TOKEN "Figma MCP — design/develop only; optional"
+report GITHUB_TOKEN "${GITHUB_TOKEN:-}" "GitHub MCP — all roles"
+report FIGMA_TOKEN "${FIGMA_TOKEN:-}" "Figma MCP — design/develop only; optional"

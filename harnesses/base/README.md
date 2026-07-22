@@ -9,7 +9,7 @@ Composition order at activation is **base → role** (role overrides base).
 
 | Path | Purpose |
 |---|---|
-| `skills/` | Cross-cutting skills (design-lint, design-query, workflow-update), composed into every role |
+| `skills/` | Cross-cutting skills (design-lint, design-conformance, design-query, quality-loop, workflow-update), composed into every role |
 | `hooks/audit-log.sh` | Append-only audit trail of agent actions (both agents) |
 | `hooks/scope-guard.sh` | Codex PreToolUse write-scope enforcement from each role's `scopes` manifest |
 | `hooks/play-alert.sh` | Chiptune cues on turn/agent events (Claude only); optional macOS output-device pin + cue volume |

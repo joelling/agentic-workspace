@@ -129,60 +129,83 @@ EOF
 jfield() { printf '%s' "$1" | python3 -c "import json,sys; print(json.load(sys.stdin)['$2'])"; }
 
 # 1. identical content across colour types / filters → 0 differing
-out="$("$pd" "$tmp/frame.png" "$tmp/same-rgba.png" --out "$tmp" --json)" \
-  && [ "$(jfield "$out" differing_px)" = "0" ] \
-  && ok "identical content diffs 0 px (RGB×filters 0-4 vs RGBA×Paeth/Up, alpha composited)" \
-  || bad "identical-content diff not 0 (got: $(jfield "$out" differing_px 2>/dev/null || echo err))"
+if out="$("$pd" "$tmp/frame.png" "$tmp/same-rgba.png" --out "$tmp" --json)" \
+   && [ "$(jfield "$out" differing_px)" = "0" ]; then
+  ok "identical content diffs 0 px (RGB×filters 0-4 vs RGBA×Paeth/Up, alpha composited)"
+else
+  bad "identical-content diff not 0 (got: $(jfield "$out" differing_px 2>/dev/null || echo err))"
+fi
 
-out="$("$pd" "$tmp/gray-a.png" "$tmp/gray-b.png" --out "$tmp" --json)" \
-  && [ "$(jfield "$out" differing_px)" = "0" ] \
-  && ok "grayscale (type 0) decodes and matches across filters" || bad "grayscale mismatch"
+if out="$("$pd" "$tmp/gray-a.png" "$tmp/gray-b.png" --out "$tmp" --json)" \
+   && [ "$(jfield "$out" differing_px)" = "0" ]; then
+  ok "grayscale (type 0) decodes and matches across filters"
+else
+  bad "grayscale mismatch"
+fi
 
-out="$("$pd" "$tmp/pal.png" "$tmp/pal-rgb.png" --out "$tmp" --json)" \
-  && [ "$(jfield "$out" differing_px)" = "0" ] \
-  && ok "palette (type 3) expands to the same RGB as its truecolour twin" || bad "palette mismatch"
+if out="$("$pd" "$tmp/pal.png" "$tmp/pal-rgb.png" --out "$tmp" --json)" \
+   && [ "$(jfield "$out" differing_px)" = "0" ]; then
+  ok "palette (type 3) expands to the same RGB as its truecolour twin"
+else
+  bad "palette mismatch"
+fi
 
 # 2. moved rect: exactly 2 × 10 × 20 = 400 px differ (the non-overlapping strips)
 out="$("$pd" "$tmp/frame.png" "$tmp/moved.png" --out "$tmp" --json)"
-[ "$(jfield "$out" differing_px)" = "400" ] \
-  && ok "moved rect counts exactly 400 differing px (5.00%)" \
-  || bad "moved rect: expected 400 differing px, got $(jfield "$out" differing_px)"
+if [ "$(jfield "$out" differing_px)" = "400" ]; then
+  ok "moved rect counts exactly 400 differing px (5.00%)"
+else
+  bad "moved rect: expected 400 differing px, got $(jfield "$out" differing_px)"
+fi
 
 # 3. threshold semantics: +10 tint is under 24, over 5. White saturates
 #    (min(255, 255+10) = 255), so only the two rects' 200 + 600 px shift.
 out="$("$pd" "$tmp/frame.png" "$tmp/tint.png" --out "$tmp" --json)"
-[ "$(jfield "$out" differing_px)" = "0" ] \
-  && ok "+10 channel tint absorbed by the default threshold (antialiasing tolerance)" \
-  || bad "tint leaked through default threshold"
+if [ "$(jfield "$out" differing_px)" = "0" ]; then
+  ok "+10 channel tint absorbed by the default threshold (antialiasing tolerance)"
+else
+  bad "tint leaked through default threshold"
+fi
 out="$("$pd" "$tmp/frame.png" "$tmp/tint.png" --out "$tmp" --threshold 5 --json)"
-[ "$(jfield "$out" differing_px)" = "800" ] \
-  && ok "--threshold 5 flags the 800 tinted rect px (white saturates, stays equal)" \
-  || bad "tight threshold wrong (got $(jfield "$out" differing_px), want 800)"
+if [ "$(jfield "$out" differing_px)" = "800" ]; then
+  ok "--threshold 5 flags the 800 tinted rect px (white saturates, stays equal)"
+else
+  bad "tight threshold wrong (got $(jfield "$out" differing_px), want 800)"
+fi
 
 # 4. ignore regions: masking the rect band kills the moved-rect diff, visibly counted
 out="$("$pd" "$tmp/frame.png" "$tmp/moved.png" --out "$tmp" --ignore 0,40,100,20 --json)"
-[ "$(jfield "$out" differing_px)" = "0" ] && [ "$(jfield "$out" ignored_px)" = "2000" ] \
-  && ok "--ignore region excludes the drift and reports 2000 ignored px" \
-  || bad "--ignore region wrong (diff $(jfield "$out" differing_px), ignored $(jfield "$out" ignored_px))"
+if [ "$(jfield "$out" differing_px)" = "0" ] && [ "$(jfield "$out" ignored_px)" = "2000" ]; then
+  ok "--ignore region excludes the drift and reports 2000 ignored px"
+else
+  bad "--ignore region wrong (diff $(jfield "$out" differing_px), ignored $(jfield "$out" ignored_px))"
+fi
 # top band (20px) swallows the red rect (y 10-20); blue rect (y 40-60) survives
 out="$("$pd" "$tmp/frame.png" "$tmp/tint.png" --out "$tmp" --threshold 5 --ignore-top 20 --ignore-bottom 20 --json)"
-[ "$(jfield "$out" differing_px)" = "600" ] && [ "$(jfield "$out" considered_px)" = "4000" ] \
-  && ok "--ignore-top/--ignore-bottom carve chrome bands out (red rect excluded, blue survives)" \
-  || bad "chrome bands wrong (diff $(jfield "$out" differing_px), considered $(jfield "$out" considered_px))"
+if [ "$(jfield "$out" differing_px)" = "600" ] && [ "$(jfield "$out" considered_px)" = "4000" ]; then
+  ok "--ignore-top/--ignore-bottom carve chrome bands out (red rect excluded, blue survives)"
+else
+  bad "chrome bands wrong (diff $(jfield "$out" differing_px), considered $(jfield "$out" considered_px))"
+fi
 
 # 5. dimension mismatch → exit 2 (a finding, not a diff)
 "$pd" "$tmp/frame.png" "$tmp/small.png" --out "$tmp" >/dev/null 2>&1
-[ $? -eq 2 ] && ok "dimension mismatch exits 2 with no diff produced" \
-             || bad "dimension mismatch did not exit 2"
+if [ $? -eq 2 ]; then
+  ok "dimension mismatch exits 2 with no diff produced"
+else
+  bad "dimension mismatch did not exit 2"
+fi
 
 # 6. the emitted diff image round-trips through the tool's own decoder
 "$pd" "$tmp/frame.png" "$tmp/moved.png" --out "$tmp" >/dev/null
 diffimg="$tmp/moved.parity-diff.png"
 [ -f "$diffimg" ] || bad "diff image not written"
-out="$("$pd" "$diffimg" "$diffimg" --out "$tmp" --json)" \
-  && [ "$(jfield "$out" differing_px)" = "0" ] \
-  && ok "diff image is a valid PNG (round-trips through the decoder)" \
-  || bad "diff image failed to round-trip"
+if out="$("$pd" "$diffimg" "$diffimg" --out "$tmp" --json)" \
+   && [ "$(jfield "$out" differing_px)" = "0" ]; then
+  ok "diff image is a valid PNG (round-trips through the decoder)"
+else
+  bad "diff image failed to round-trip"
+fi
 
 # 7. ledger: seeded from the skill template on first write, then appends
 ledger="$tmp/ledger/parity-ledger.md"
@@ -198,9 +221,11 @@ fi
 "$pd" "$tmp/frame.png" "$tmp/frame.png" --out "$tmp" --ledger "$ledger" \
   --screen "SCR-999 Test" --frame-name "Test · Frame · 1:1" --spec SPEC-t-1 \
   --verdict match >/dev/null
-[ "$(grep -c 'SCR-999' "$ledger")" = "2" ] \
-  && ok "second run appends a second row (append-only, one row per check)" \
-  || bad "ledger re-append wrong"
+if [ "$(grep -c 'SCR-999' "$ledger")" = "2" ]; then
+  ok "second run appends a second row (append-only, one row per check)"
+else
+  bad "ledger re-append wrong"
+fi
 
 if [ "$fail" -eq 0 ]; then
   echo "tests/run-parity: OK — parity-diff matches the fixture expectations"

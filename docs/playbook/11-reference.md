@@ -60,6 +60,9 @@ copying its text.
 | `tests/run-parity` | test | Fixture tests for `parity-diff` (synthetic PNGs, all decoder paths, exact counts) |
 | `tests/run-gate` | test | Fixture tests for `graph-gate` (stage 0/1, auto-arm threshold, overrides) |
 | `tests/run-slice` | test | Golden tests for `snapshot-slice` (legacy-equivalent goldens, seed agreement, readiness fallback) |
+| `iso5055-scan` | check | ISO 5055 weakness scan over the framework's sh+python surface — shellcheck (info) + stdlib-AST checks, CWE × characteristic tagging, reasoned waivers ([`docs/ISO-5055.md`](../ISO-5055.md)) |
+| `quality-gate` | gate | Armed wrapper over `iso5055-scan` — exit 1 on any error-severity weakness; `--status`; `AW_QUALITY_STRICT=0` holds advisory (CI runs it blocking) |
+| `tests/run-quality` | test | Fixture tests for `iso5055-scan` + `quality-gate` (seeded weak/clean specimens, waiver semantics, live-tree regression) |
 
 ## Graph layer
 
@@ -100,7 +103,8 @@ When/how per command: [Chapter 7](07-using-it-daily.md#slash-commands).
 
 ## Skills by role
 
-- **Base (cross-cutting, in every role):** `design-lint`, `design-query`, `workflow-update`.
+- **Base (cross-cutting, in every role):** `design-lint`, `design-conformance`, `design-query`,
+  `grilling`, `quality-loop`, `workflow-update` (plus the command-backed `handoff` queue).
 - **Discovery:** `design-discovery`, `design-user-models`.
 - **Definition:** `design-journeys`, `design-process-flows`, `design-stories`, `design-ia`.
 - **Design (craft):** `design-interaction`, `design-visual`, `design-content`,
@@ -111,7 +115,11 @@ When/how per command: [Chapter 7](07-using-it-daily.md#slash-commands).
   `figma-handoff`, `figma-file-setup`, `figma-page-setup`, `figma-screen-compose`, `figma-tokens`,
   `figma-component`, `figma-inventory`, `figma-parking-lot`, `figma-audit`, `figma-docs`,
   `figma-library-mode`.
-- **Develop:** `design-component-library`.
+- **Develop:** `design-component-library`, `implement-screen`, `codebase-design`, `tdd`,
+  `diagnosing-bugs` (the ported method trio — dispositions in
+  [`harnesses/SKILLS-PORT.md`](../../harnesses/SKILLS-PORT.md)), `quality-conformance`
+  (the product-plane ISO 5055 gate, chapter 23); the `code-reviewer`
+  sub-agent reviews two-axis (Spec ∥ Standards + the classic code-smell baseline).
 
 ## Key file map
 
@@ -124,7 +132,7 @@ When/how per command: [Chapter 7](07-using-it-daily.md#slash-commands).
 | `.env.example` | Credential template (`GITHUB_TOKEN`, `FIGMA_TOKEN`) |
 | `harnesses/base/CLAUDE.md` | Inherited house rules & non-negotiables |
 | `harnesses/base/ROLE.md` | Agent-neutral shared responsibilities + human gates |
-| `harnesses/base/process/00-cross-cutting.md` | The Ingest/Query/Lint lens + 3 cross-cutting modes |
+| `harnesses/base/process/00-cross-cutting.md` | The Ingest/Query/Lint lens + the cross-cutting modes |
 | `harnesses/<role>/CLAUDE.md` | The role brain (delta on base) |
 | `harnesses/<role>/process/00-overview.md` | The role's method index (SSOT) |
 | `harnesses/<role>/scopes` + `adapters/claude/settings.json` + `base/hooks/git-scope-guard.sh` | Write-scope (canonical manifest; claude globs; git pre-commit hook, every runtime) |
@@ -178,7 +186,12 @@ and amend the spec (traceable), then implement. See [Chapter 5](05-the-four-role
 output to an upstream source. That is the core discipline working. See [Chapter 2](02-why-it-exists.md).
 
 **Where's the CI?** Two answers. The **framework repo** has real CI: every PR runs `doctor`, the
-three fixture suites, and shellcheck (`.github/workflows/ci.yml`). Your **corpus** has no CI server;
+fixture suites, the trigger evals, and the ISO 5055 quality gate — `scripts/quality-gate`, which
+subsumes the old shellcheck step at a stricter bar (`.github/workflows/ci.yml`,
+[`docs/ISO-5055.md`](../ISO-5055.md)). Your **product code**'s quality gate is provisioned, not
+shipped: the Develop `quality-conformance` skill (chapter 23) wires stack-native analyzers +
+a blocking `audit:code` into the product's own CI, beside `lint:design` — `doctor` notes when
+it's missing. Your **corpus** has no CI server;
 `scripts/doctor` + the `sync-*` scripts + `graph-compile --check` + `design-lint` are its health
 surface. See [Chapter 9](09-operating-and-management.md).
 

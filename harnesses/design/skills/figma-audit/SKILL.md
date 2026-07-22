@@ -22,7 +22,7 @@ Run this before library migrations, periodically during active design, or whenev
 off. The goal is zero violations in a healthy Figma file.
 
 > **Scope note — audit-skill split.** This skill covers Figma-**mechanical** checks (tokens,
-> auto-layout, components, inventory). Nielsen-10 heuristic evaluation lives in `design-validation`.
+> auto-layout, components, inventory). The 10-heuristic UX evaluation lives in `design-validation`.
 > Cross-role semantic health (orphans, staleness, principle violations, traceability) lives in
 > `design-lint`. All three are complementary, not overlapping.
 
@@ -106,7 +106,7 @@ log entry with no corresponding current node (stale log).
 
 **Fix**: document each gap as a completeness finding. Spec → Figma gaps must be reconciled before
 specs are marked final. **Skip condition**: if no spec exists for the current page, skip Check 11 and
-note that the completeness audit cannot run. **Heuristic note**: Nielsen-10 / UX heuristic evaluation
+note that the completeness audit cannot run. **Heuristic note**: UX heuristic evaluation
 is **not** part of this skill — route to `design-validation`.
 
 ---
@@ -159,7 +159,7 @@ is **not** part of this skill — route to `design-validation`.
 - No detached components — relinked or recreated.
 - All completeness gaps reconciled with specs.
 - Document intentional exceptions with an annotation component.
-- Run `design-validation` separately for Nielsen heuristic evaluation before migration — resolve or
+- Run `design-validation` separately for the heuristic evaluation before migration — resolve or
   explicitly accept violations there too.
 
 ---

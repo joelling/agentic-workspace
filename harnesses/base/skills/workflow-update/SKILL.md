@@ -62,3 +62,22 @@ behaviour always matches the documented process.
   and (if the mode emits artefacts) wire its create-path into the role's write-scope.
 - **Stay in the control plane.** This skill never writes product content — it shapes the harness
   that produces it.
+
+## Authoring doctrine (what makes a skill good)
+
+Apply these when writing or propagating to any SKILL.md (fuller treatment:
+`docs/playbook/10-contributing-and-extending.md`, "Writing a skill well"):
+
+- **Predictability is the root virtue** — a skill exists to wrangle determinism out of a
+  stochastic system: the agent taking the same *process* every run, not producing the same
+  output. Every lever below serves it.
+- **The description is the routing surface.** Front-load the skill's leading trigger word; one
+  quoted phrase per genuinely distinct branch (synonym phrases are duplication — collapse them);
+  remember `scripts/evals/run` gates exactly this text, and a phrase claimed by two skills in
+  one role menu is a collision.
+- **Chapter deep, SKILL.md terse.** The process chapter carries the reasoning; the SKILL.md is
+  its faithful terse projection. Steps end on *checkable* completion criteria — a vague
+  criterion invites premature completion.
+- **Prune relentlessly.** Every description word is context load carried on every turn. Cut
+  no-ops (lines the model already obeys by default), collapse restatements into one strong
+  leading word, and delete stale layers rather than letting them settle.

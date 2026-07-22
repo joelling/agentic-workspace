@@ -17,9 +17,11 @@ is to run the health checks, hold the human gates, and keep the corpus from rott
 ## Health checks: your dashboard
 
 The health surface splits by plane. For the **framework itself** (the control plane), CI is real:
-every PR to the root repo runs `doctor`, the three fixture suites, and shellcheck
+every PR to the root repo runs `doctor`, the fixture suites, the trigger evals, and the **ISO 5055
+quality gate** (`scripts/quality-gate` — shellcheck at info severity + python AST weakness checks
+over the whole executable surface; [`docs/ISO-5055.md`](../ISO-5055.md))
 ([`.github/workflows/ci.yml`](../../.github/workflows/ci.yml)) — a red check means an invariant
-broke, reproducible locally with the same four commands. For **your corpus** (the context plane)
+broke, reproducible locally with the same commands. For **your corpus** (the context plane)
 there is no CI server; the health surface is a set of report-only scripts plus one advisory mode.
 Run them as a cadence:
 
@@ -33,6 +35,7 @@ Run them as a cadence:
 | `scripts/graph-compile --check` | after edits to registers/stories/specs | dangling references, FK↔wikilink drift, retired-still-cited, missing provenance |
 | `design-lint` (mode) | before specs / a Figma session; after research or governance synthesis | persona-confidence gaps, orphaned rules, uncovered states, a11y gaps, principle drift, broken chain links (folds in graph diagnostics) |
 | `scripts/evals/run` | after editing any SKILL.md description; `--model` occasionally | skill-routing drift — lost trigger vocabulary, trigger collisions, uncovered skills |
+| `scripts/quality-gate` | after editing anything under `scripts/` or `harnesses/*/hooks/` | CWE-catalogued weaknesses in the framework's own code, by ISO 5055 characteristic (Security, Reliability, Performance Efficiency, Maintainability) |
 
 `design-lint` is **advisory** — "it reports by severity and never auto-fixes"
 ([`harnesses/base/CLAUDE.md`](../../harnesses/base/CLAUDE.md)). Treat its findings as a work queue,

@@ -26,7 +26,8 @@ or an agent proposal**, never a direct write. If you need to write there, switch
 | `design-discovery` | Study-driven processing of raw inputs (interviews, surveys, documents) into structured research — per-study objective, cleaned inputs, per-type synthesis, outcome; project-wide rollups + stakeholder map, glossary, value framework, competitive analysis, design brief. |
 | `design-user-models` | Personas, empathy maps, jobs-to-be-done, behavioral dimensions, and behavioral archetypes — grounded in discovery evidence, each carrying a confidence tier. |
 
-Cross-cutting modes (`design-lint`, `design-query`, `workflow-update`) ride above the role split —
+Cross-cutting modes (`design-lint`, `design-conformance`, `design-query`, `grilling`, `quality-loop`,
+`workflow-update`, plus the `handoff` queue) ride above the role split —
 see [base/process/00-cross-cutting.md](../../base/process/00-cross-cutting.md).
 
 ## Operational lens — Ingest / Query / Lint

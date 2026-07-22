@@ -41,9 +41,11 @@ done
 # 2. seeds agree with the compiler's closure (one slice reader, by construction)
 ss_seeds="$(python3 -c "import json,sys;print(json.load(open('$tmp/slice-1.json'))['seeds'])")"
 gc_seeds="$("$gc" --vault "$fixture" --closure "Slice 1" | python3 -c "import json,sys;print(json.load(sys.stdin)['seeds'])")"
-[ "$ss_seeds" = "$gc_seeds" ] \
-  && ok "seeds identical to graph-compile --closure (shared slice_seeds)" \
-  || bad "seed drift: snapshot $ss_seeds vs closure $gc_seeds"
+if [ "$ss_seeds" = "$gc_seeds" ]; then
+  ok "seeds identical to graph-compile --closure (shared slice_seeds)"
+else
+  bad "seed drift: snapshot $ss_seeds vs closure $gc_seeds"
+fi
 
 # 3. sprint policy ⊂ full closure: every sprint entity is in the full walk, and
 #    the full walk reaches the research neighbourhood the sprint one excludes
@@ -59,9 +61,11 @@ missing = sprint_ids - nodes
 extra_kinds = {n.split("-")[0] for n in nodes} - set("DS BR EXC INT DF SCR FLD NOTIF".split())
 sys.exit(0 if not missing and extra_kinds else 1)
 EOF
-[ $? -eq 0 ] \
-  && ok "sprint policy is a strict subset of the full closure (research excluded by design)" \
-  || bad "subset relation broken between sprint policy and the full closure"
+if [ $? -eq 0 ]; then
+  ok "sprint policy is a strict subset of the full closure (research excluded by design)"
+else
+  bad "subset relation broken between sprint policy and the full closure"
+fi
 
 # 4. readiness-index TABLE fallback: swap the inline field for a table row
 cp -R "$fixture" "$tmp/vault"
@@ -76,18 +80,24 @@ cat >> "$inv" <<'EOF'
 | SCR-001 | Sign-in | ready — verified 2026-06-10 |
 EOF
 out="$("$ss" 0 --json --vault "$tmp/vault")"
-printf '%s' "$out" | python3 -c "import json,sys; d=json.load(sys.stdin); sys.exit(0 if d['build_ready'] and not d['screens_not_ready'] else 1)" \
-  && ok "table-row readiness fallback: slice 0 still build-ready via the index row" \
-  || bad "table-row readiness fallback broken (inline removed, row says ready)"
+if printf '%s' "$out" | python3 -c "import json,sys; d=json.load(sys.stdin); sys.exit(0 if d['build_ready'] and not d['screens_not_ready'] else 1)"; then
+  ok "table-row readiness fallback: slice 0 still build-ready via the index row"
+else
+  bad "table-row readiness fallback broken (inline removed, row says ready)"
+fi
 sed -i.bak 's/| ready — verified 2026-06-10 |/| pending — awaiting frame |/' "$inv" && rm -f "$inv.bak"
 out="$("$ss" 0 --json --vault "$tmp/vault")"
-printf '%s' "$out" | python3 -c "import json,sys; d=json.load(sys.stdin); sys.exit(0 if not d['build_ready'] and d['screens_not_ready']==['SCR-001'] else 1)" \
-  && ok "table row flipped to pending → SCR-001 reported not ready" \
-  || bad "pending table row not detected"
+if printf '%s' "$out" | python3 -c "import json,sys; d=json.load(sys.stdin); sys.exit(0 if not d['build_ready'] and d['screens_not_ready']==['SCR-001'] else 1)"; then
+  ok "table row flipped to pending → SCR-001 reported not ready"
+else
+  bad "pending table row not detected"
+fi
 "$gc" --vault "$tmp/vault" >/dev/null 2>&1
-grep -q '_row_figma_readiness' "$tmp/vault/.graph/graph.json" \
-  && bad "temp _row_figma_readiness key leaked into graph.json" \
-  || ok "readiness temp key folded and never reaches graph.json"
+if grep -q '_row_figma_readiness' "$tmp/vault/.graph/graph.json"; then
+  bad "temp _row_figma_readiness key leaked into graph.json"
+else
+  ok "readiness temp key folded and never reaches graph.json"
+fi
 
 if [ "$fail" -eq 0 ]; then
   echo "tests/run-slice: OK — snapshot-slice matches the compiled graph and its goldens"

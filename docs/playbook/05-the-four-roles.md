@@ -1,4 +1,4 @@
-<!-- artifact: playbook ch.05 | mode: enablement | updated: 2026-07-10 | evidence: harnesses/*/CLAUDE.md, harnesses/*/process/00-overview.md, harnesses/base/CLAUDE.md, harnesses/base/ROLE.md -->
+<!-- artifact: playbook ch.05 | mode: enablement | updated: 2026-07-21 | evidence: harnesses/*/CLAUDE.md, harnesses/*/process/00-overview.md, harnesses/base/CLAUDE.md, harnesses/base/ROLE.md -->
 
 # 5 · The Four Harnesses in Depth
 
@@ -23,7 +23,8 @@ Base contributes:
   ([`harnesses/base/ROLE.md`](../../harnesses/base/ROLE.md)).
 - **The audit hook** — logs every tool-use (Chapter 3).
 - **The `/commit` command** — single-repo Conventional Commits.
-- **Three cross-cutting modes** — `design-lint`, `design-query`, `workflow-update` — that ride above
+- **The cross-cutting modes** — `design-lint`, `design-conformance`, `design-query`, `grilling`,
+  `quality-loop`, `workflow-update`, plus the `handoff` queue — that ride above
   the role split and are composed into every role's surface at activation
   ([`harnesses/base/process/00-cross-cutting.md`](../../harnesses/base/process/00-cross-cutting.md)).
 
@@ -123,10 +124,19 @@ Write-scope shifts left-to-right, from knowledge base toward code
 - **Write-scope:** `product-codebase/` only; the design-system mode scopes itself further to
   `product-codebase/src/design-system/`. **No** product-context write access — it consumes specs, it
   does not rewrite them.
-- **Mode:** `design-component-library` — the code-side mirror of the Figma design system (Style
+- **Modes:** `design-component-library` — the code-side mirror of the Figma design system (Style
   Dictionary tokens generated from Figma variables, framework components, the `figma-mapping.json`
-  bridge, optional Code Connect). The day-to-day implementation loop is the `/implement-spec` command
-  plus the `code-reviewer` / `test-author` sub-agents
+  bridge, optional Code Connect) — and `implement-screen` — each screen built 1:1 from its Figma
+  frame with construction parity, proven by a `scripts/parity-diff` frame-vs-screen diff. Around
+  the build sit four **method & gate modes** (chapters 20–23): `codebase-design` (deep modules at
+  clean seams — the shared module/interface/seam vocabulary), `tdd` (red→green vertical slices at
+  pre-agreed seams; each AC → ≥1 legibly-named test), `diagnosing-bugs` (the six-phase
+  feedback-loop discipline; regression test before fix), and `quality-conformance` (the
+  product-plane ISO 5055 gate: `audit:code` + the rule→CWE→characteristic manifest in product
+  CI). The day-to-day implementation loop is
+  the `/implement-spec` command — now test-first —
+  plus the `code-reviewer` / `test-author` sub-agents; `code-reviewer` reviews along two axes
+  (Spec ∥ Standards + the classic code-smell baseline)
   ([`harnesses/develop/process/00-overview.md`](../../harnesses/develop/process/00-overview.md)).
 - **Signature rule — the asymmetry rule (enforced):** if a spec is wrong, switch to Design and amend
   it; do not diverge silently in code.

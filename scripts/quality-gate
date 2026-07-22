@@ -1,0 +1,83 @@
+#!/bin/sh
+# quality-gate — the ISO/IEC 5055 gate over the framework's own executable surface.
+#
+# scripts/iso5055-scan measures the sh + python surface against the applicable
+# subset of the ISO 5055 weakness catalogue (Security, Reliability, Performance
+# Efficiency, Maintainability — see docs/ISO-5055.md for the mapping). This gate
+# wraps it with the same UX as graph-gate:
+#
+#   armed (default)     error-severity weaknesses FAIL: exit 1. The surface was
+#                       reinforced weakness-free, so the gate's job is to hold
+#                       it there — CI runs this blocking on every change.
+#   advisory            findings print, exit 0 — the triage escape hatch.
+#
+# Overrides (both visible in --status, so nothing is silently forced):
+#   AW_QUALITY_STRICT=0   hold advisory during a triage
+#   AW_QUALITY_STRICT=1   arm explicitly (already the default; kept for symmetry)
+#
+# Coverage degrades visibly, never silently: without shellcheck the sh lint is
+# skipped and both the report and --status say so (CI always has shellcheck, so
+# the full bar holds where merges happen).
+#
+# Usage:
+#   quality-gate              run the gate (exit 0 pass/advisory; 1 armed + findings)
+#   quality-gate --status     print the stage line only, never fails
+#   quality-gate --root DIR   gate a different tree (used by scripts/tests/run-quality)
+set -u
+
+script_dir="$(cd "$(dirname "$0")" && pwd)"
+root="$(cd "$script_dir/.." && pwd)"
+
+scan_root="$root"
+status_only=0
+while [ "$#" -gt 0 ]; do
+  case "$1" in
+    --status) status_only=1; shift ;;
+    --root) scan_root="${2:?quality-gate: --root needs a directory}"; shift 2 ;;
+    *) echo "usage: quality-gate [--status] [--root DIR]" >&2; exit 2 ;;
+  esac
+done
+
+armed=1
+case "${AW_QUALITY_STRICT:-}" in
+  0) armed=0; why="held advisory by AW_QUALITY_STRICT=0" ;;
+  1) why="forced by AW_QUALITY_STRICT=1" ;;
+  *) why="armed by default — the surface is held weakness-free" ;;
+esac
+
+if command -v shellcheck >/dev/null 2>&1; then
+  coverage="sh+python"
+else
+  coverage="python only — shellcheck not installed, CI covers the sh lint"
+fi
+
+if [ "$armed" -eq 1 ]; then
+  stage_line="armed — error-severity weaknesses FAIL ($why; coverage: $coverage)"
+else
+  stage_line="advisory ($why; coverage: $coverage)"
+fi
+
+if [ "$status_only" -eq 1 ]; then
+  echo "$stage_line"
+  exit 0
+fi
+
+scan_out="$("$root/scripts/iso5055-scan" --root "$scan_root" 2>&1)"
+scan_rc=$?
+
+echo "quality-gate: $stage_line"
+if [ "$scan_rc" -eq 0 ]; then
+  printf '%s\n' "$scan_out" | tail -1
+  exit 0
+fi
+printf '%s\n' "$scan_out"
+if [ "$armed" -eq 1 ]; then
+  echo "quality-gate: FAILED — error-severity weaknesses on the executable surface." >&2
+  echo "  Fix the findings above (each names its CWE and file:line — the quality-loop" >&2
+  echo "  skill walks the scan → fix → re-scan cycle), waive with a reasoned" >&2
+  echo "  '# iso5055: allow CWE-<n> <reason>' where the pattern is the design," >&2
+  echo "  or hold the gate advisory during a triage with AW_QUALITY_STRICT=0." >&2
+  exit 1
+fi
+echo "quality-gate: advisory — the findings above FAIL the armed gate (the CI default)."
+exit 0

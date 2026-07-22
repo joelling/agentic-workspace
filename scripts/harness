@@ -164,6 +164,7 @@ gen_cmd_skills() {
       {
         printf -- '---\nname: cmd-%s\ndescription: Workflow command: %s Trigger on "/%s" or "%s".\n---\n\n' \
           "$name" "$desc" "$name" "$name"
+        # shellcheck disable=SC2016  # the backticks are markdown code spans, not substitution
         printf '> Generated from harnesses/%s (or base) commands/%s.md by `scripts/harness`.\n' "$role" "$name"
         printf '> Arguments, if any, follow the invocation in the user message.\n\n'
         strip_frontmatter "$cmd_file"
@@ -180,6 +181,7 @@ gen_agents_md() {
   out="$root/AGENTS.md"
   {
     printf '# Active role: %s\n\n' "$role"
+    # shellcheck disable=SC2016  # the backticks are markdown code spans, not substitution
     printf '<!--\n  Composed by `scripts/harness use %s --agent codex`. DO NOT hand-edit — this file\n  is regenerated on every role switch and session start (`scripts/harness refresh`).\n-->\n\n' "$role"
     cat "$root/harnesses/base/CLAUDE.md"
     printf '\n\n'

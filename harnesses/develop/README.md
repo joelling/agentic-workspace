@@ -26,13 +26,25 @@ Build UI **Figma-first and bottom-up** — atoms → molecules → organisms →
   library (never fabricate/redraw), diff the running screen against the frame →
   `product-codebase/src/screens/…`. The code twin of the Design harness's `design-screen-compose`.
 
-The `/implement-spec` command orchestrates both, **Figma-first**: it opens each screen's frame,
-grows the library if needed, composes the screen, and produces a frame-vs-running-screen parity diff.
+The `/implement-spec` command orchestrates both, **Figma-first and test-first**: it opens each
+screen's frame, grows the library if needed, composes the screen, and produces a
+frame-vs-running-screen parity diff. Around the build sit four method & gate modes:
+
+- **`codebase-design`** — deep modules at clean seams (the shared module/interface/seam
+  vocabulary, the deletion test, design-it-twice) → decisions in the PR/spec thread.
+- **`tdd`** — red→green vertical slices at pre-agreed seams; each AC → ≥1 legibly-named test.
+- **`diagnosing-bugs`** — the six-phase feedback-loop discipline; regression test before fix.
+- **`quality-conformance`** — provisions the product-plane ISO 5055 gate (`audit:code` + the
+  rule→CWE→characteristic manifest) in product CI.
 
 Process chapters: [`00-overview`](process/00-overview.md) (method index) ·
 [`18-component-library`](process/18-component-library.md) ·
-[`19-implement-screen`](process/19-implement-screen.md). Cross-cutting
-`design-lint` / `design-query` / `workflow-update` are inherited from base.
+[`19-implement-screen`](process/19-implement-screen.md) ·
+[`20-codebase-design`](process/20-codebase-design.md) · [`21-tdd`](process/21-tdd.md) ·
+[`22-diagnosing-bugs`](process/22-diagnosing-bugs.md) ·
+[`23-quality-conformance`](process/23-quality-conformance.md). Cross-cutting
+`design-lint` / `design-conformance` / `design-query` / `grilling` / `quality-loop` / `workflow-update`
+(plus the `handoff` queue) are inherited from base.
 
 MCP credentials are per-harness via `${GITHUB_TOKEN}` (workspace-root `.env.example`), never
 committed.

@@ -2,8 +2,10 @@
 
 > **Develop role** · the converge half of the **solution** diamond. Method index for this role.
 > Read-only reference; the per-mode chapters ([18-component-library](18-component-library.md),
-> [19-implement-screen](19-implement-screen.md)) are the deep SSOTs. Change them through the
-> `workflow-update` skill, which propagates to the SKILL.md.
+> [19-implement-screen](19-implement-screen.md), [20-codebase-design](20-codebase-design.md),
+> [21-tdd](21-tdd.md), [22-diagnosing-bugs](22-diagnosing-bugs.md),
+> [23-quality-conformance](23-quality-conformance.md)) are the deep SSOTs. Change
+> them through the `workflow-update` skill, which propagates to the SKILL.md.
 
 ## Place in the double-diamond
 
@@ -23,21 +25,35 @@ research/ (Discovery)  →  requirements/ (Definition)  →  specs/ (Design)  �
 
 ## Modes
 
+**Build modes (Figma-first, bottom-up):**
+
 | Mode | Produces |
 |---|---|
 | `design-component-library` | The **code-side mirror** of the Figma design system across **three legs** (one per Figma DLS file): **tokens** (Style Dictionary, generated from **live** Figma variables, never authored), **components** re-implementing published Figma components (atoms & molecules), and the **asset library** — illustrations & custom graphics exported from Figma as SVG. Plus the `figma-mapping.json` bridge (components + assets, real node IDs; + optional Code Connect). Emits a build-time token-parity report; re-exports assets on drift. |
 | `implement-screen` | The **screen (organism)** built **1:1 from its Figma frame** with **construction parity** — same tokens, same components, the same `parent → child → grandchild` layout model, same exported assets: the frame is the visual SSOT, resolved + screenshotted first; the screen is composed **from the code library** (never fabricated markup / redrawn graphics); a screenshot-diff of the running screen vs the frame + a `parity-ledger.md` entry prove the match. The code-side twin of the Design harness's `design-screen-compose`. |
 
+**Method & gate modes (the implementation pass around the build):**
+
+| Mode | Produces |
+|---|---|
+| `codebase-design` | A **module/seam design** — the interface sketch + seam-placement decision (a design-it-twice comparison when contested), recorded in the PR/spec thread; the shared vocabulary (module, interface, seam, depth, adapter) every other Develop mode uses. No artefact directory — the design lands as the shape of the code it precedes. |
+| `tdd` | **AC-mapped tests, red-first, at pre-agreed seams** — each acceptance criterion → ≥1 legibly-named test (the `test-author` constraint), co-located with the code; the red→green loop `/implement-spec` runs per slice. |
+| `diagnosing-bugs` | A **pinned reproduction** (the feedback loop), the fix, a **regression test at a correct seam** (or the documented absence of one — itself a finding, routed to `codebase-design`), instrumentation grep-clean, and the confirmed-hypothesis post-mortem line in the commit/PR with the driving spec id. |
+| `quality-conformance` | The **product-plane ISO 5055 gate**: stack-native analyzer config covering the four characteristics, the rule→CWE→characteristic **mapping manifest** (`docs/quality/iso5055-map.md`), and a blocking **`audit:code`** script wired into product CI beside `lint:design` (warn-before-block staging for existing codebases). |
+
 **The build order is bottom-up** — `design-component-library` (atoms/molecules) **then**
 `implement-screen` (organism/screen), mirroring the design phase's own atoms→molecules→organisms→screen
-order. A screen is only built once every part its frame uses exists in the library.
+order. A screen is only built once every part its frame uses exists in the library. Within the
+pass, module shape is designed before code (ch. 20), tests lead implementation (ch. 21), and
+unexplained failures run the diagnosis loop (ch. 22).
 
 The day-to-day workflow (branch per spec, cover acceptance criteria with tests, open a PR linking the
 spec) is orchestrated by the **`/implement-spec`** command, which is now **Figma-first**: for every
 screen a spec builds it resolves + screenshots the frame, confirms the library covers it (growing it
 first if not), runs `implement-screen` to compose, and produces a frame-vs-running-screen parity diff.
 The `code-reviewer` / `test-author` sub-agents assist. Cross-cutting modes (`design-lint`,
-`design-query`, `workflow-update`) ride above the role split — see
+`design-conformance`, `design-query`, `grilling`, `quality-loop`, `workflow-update`, plus the `handoff`
+queue) ride above the role split — see
 [base/process/00-cross-cutting.md](../../base/process/00-cross-cutting.md).
 
 > **Why Figma-first (the mistake this prevents).** The spec is thin on visuals *by design* — it
@@ -52,6 +68,8 @@ The `code-reviewer` / `test-author` sub-agents assist. Cross-cutting modes (`des
 `design-component-library` is **Ingest**: it generates code artefacts from an upstream source (the
 Figma library) under a spec. `design-lint` (base) checks parity between the Figma library and this
 code library; `design-query` (base) picks up the code library's entries into the queryable corpus.
+The three method modes (`codebase-design`, `tdd`, `diagnosing-bugs`) are **method**, not
+Ingest/Query/Lint — their `Kind` is `—`, mirroring the base coordination modes.
 
 ## Pipeline & ordering
 
@@ -98,6 +116,12 @@ writes the screens themselves under `product-codebase/src/screens/` (both inside
 | `design-component-library` | Code Connect (enrichment, optional) | `product-codebase/src/design-system/code-connect/*.figma.tsx` |
 | `design-component-library` | Library manifest | `product-codebase/src/design-system/manifest.md` |
 | `design-component-library` | Consumed upstream versions | `product-codebase/src/design-system/_upstream.md` |
+| `tdd` | AC-mapped tests (red-first, seam-level) | `product-codebase/` — co-located with the code they test |
+| `diagnosing-bugs` | Regression test + cleaned fix | `product-codebase/` — co-located at the correct seam |
+| `diagnosing-bugs` | Throwaway repro/HITL harnesses (deleted at Phase 6 cleanup) | `product-codebase/scripts/debug/` |
+| `codebase-design` | Interface sketch + seam decision (design-it-twice comparison when contested) | the PR / spec thread — no directory |
+| `quality-conformance` | Rule→CWE→characteristic mapping manifest | `product-codebase/docs/quality/iso5055-map.md` |
+| `quality-conformance` | Analyzer config + the blocking `audit:code` script + CI wiring | `product-codebase/` toolchain + CI files |
 
 > **Inputs (read-only):** the driving `product-context/specs/SPEC-<area>-<n>` (behaviour SSOT +
 > Figma frame pointer); the **Figma frame** each screen builds (visual SSOT, via figma-console); the
@@ -120,6 +144,10 @@ writes the screens themselves under `product-codebase/src/screens/` (both inside
 | Screen parity diff | produce=hard / verdict=advisory | `implement-screen`: every screen carries a frame-vs-running-screen screenshot-diff + a `parity-ledger.md` entry; drift is consciously resolved, never silently shipped. |
 | Branch + merge gate | hard | Branch per spec (`spec/SPEC-<area>-<n>`); reference the spec ID in commits; a human gates the PR merge — never self-merge to a protected branch. |
 | `figma-mapping.json` universal | hard | Always written **with real node IDs**; Code Connect is optional enrichment, written only when the Figma plan supports it. |
+| Tests lead | hard | Within `/implement-spec`, each AC's failing test precedes its implementation at a pre-agreed seam (ch. 21); test-after is the exception and is named in the PR. |
+| Regression test or documented absence | hard | Every diagnosed bug ends with a regression test at a **correct seam**, or the absence-of-seam finding recorded and routed to `codebase-design` (ch. 22). |
+| Instrumentation cleanup | hard | No `[DEBUG-…]` tag and no `scripts/debug/` harness survives the PR (ch. 22 Phase 6). |
+| Product quality gate | staged | `quality-conformance` (ch. 23): `audit:code` + the mapping manifest in product CI — advisory for existing codebases until the manifest's Staging condition arms it; coverage gaps flagged, never faked. |
 | Retire, don't delete | hard | A deprecated code component is marked, not removed, while consumers remain. |
 
 After a build, keep the chain walkable:

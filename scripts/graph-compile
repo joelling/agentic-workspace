@@ -191,12 +191,39 @@ class Compiler:
     def scan_file(self, rel):
         text = read(os.path.join(self.vault, rel))
         lines = text.splitlines()
-        doc_id = rel[:-3]
-        base = os.path.basename(doc_id)
+        node, owner, file_entity = self._file_node(rel)
+        self._file_metadata(rel, node, text, lines, file_entity)
 
-        # A file (or its parent folder, e.g. research/studies/STU-001_onboarding/) named after
-        # an entity ID is that entity's definition; every other file is a `document` node.
-        file_entity = self.entity_from_name(base)
+        # Block scoping: in an entity's home register, a heading or table row that opens with
+        # its ID (e.g. "### SCR-012 — Sign-in", "| BR-03 | ...") defines it and makes it the
+        # source node for the lines that follow (until the next heading).
+        current, current_is_block = owner, False
+        in_comment = in_fence = False
+        for i, raw in enumerate(lines, start=1):
+            if raw.lstrip().startswith(("```", "~~~")):
+                in_fence = not in_fence   # fenced code/diagram: contents are not references
+                continue
+            if in_fence:
+                continue
+            line, in_comment = strip_comments(raw, in_comment)
+            block_id, is_heading = self._defining_block(rel, line)
+            if block_id:
+                self._define_block(block_id, rel, i, line, is_heading)
+                current, current_is_block = block_id, True
+            elif line.startswith("#") and current_is_block:
+                current, current_is_block = owner, False
+            fr = FIGMA_READY.search(line)
+            if fr and self.nodes.get(current, {}).get("kind") == "screen":
+                self.nodes[current]["attrs"]["figma_readiness"] = fr.group(1)
+            self.scan_line(rel, i, line, current)
+
+    def _file_node(self, rel):
+        """File/folder entity definitions + the file's own node -> (node, owner, file_entity).
+
+        A file (or its parent folder, e.g. research/studies/STU-001_onboarding/) named after
+        an entity ID is that entity's definition; every other file is a `document` node."""
+        doc_id = rel[:-3]
+        file_entity = self.entity_from_name(os.path.basename(doc_id))
         for comp in rel.split("/")[:-1]:
             folder_entity = self.entity_from_name(comp)
             if folder_entity:
@@ -209,14 +236,16 @@ class Compiler:
                 "anchor": None, "status": "active", "updated": None,
                 "provenance": None, "attrs": {},
             }
-        owner = file_entity or doc_id
+        return node, file_entity or doc_id, file_entity
 
+    def _file_metadata(self, rel, node, text, lines, file_entity):
+        """Provenance header, updated: date, retired status, first-heading title."""
+        base = os.path.basename(rel[:-3])
         chrome = (base + ".md") in self.schema["chrome_files"] or base.startswith("_")
         m = PROVENANCE.search(text)
         if m:
             node["provenance"] = {"artifact": m.group(1).strip(), "mode": m.group(2).strip()}
-            mu = UPDATED.search(m.group(0))
-            if mu is None:
+            if UPDATED.search(m.group(0)) is None:
                 self.diag("missing-updated", rel, 1,
                           "provenance header lacks updated: YYYY-MM-DD")
         elif not chrome:
@@ -233,50 +262,49 @@ class Compiler:
                 node["title"] = h.lstrip("# ").strip()
                 break
 
-        # Block scoping: in an entity's home register, a heading or table row that opens with
-        # its ID (e.g. "### SCR-012 — Sign-in", "| BR-03 | ...") defines it and makes it the
-        # source node for the lines that follow (until the next heading).
-        current, current_is_block = owner, False
-        in_comment = in_fence = False
-        for i, raw in enumerate(lines, start=1):
-            if raw.lstrip().startswith(("```", "~~~")):
-                in_fence = not in_fence   # fenced code/diagram: contents are not references
-                continue
-            if in_fence:
-                continue
-            line, in_comment = strip_comments(raw, in_comment)
-            hm = HEADING_ID.match(line)
-            rm = ROW_ID.match(line)
-            block_id = None
-            if hm and self.kind_of(hm.group(1)) and self.is_home(hm.group(1), rel):
-                block_id = hm.group(1)
-            elif rm and self.kind_of(rm.group(1)) and self.is_home(rm.group(1), rel):
-                block_id = rm.group(1)
-            if block_id:
-                entity = self.define(block_id, rel, i,
-                                     line.lstrip("#").strip() if hm else None)
-                if RETIRED_MARK.search(line):
-                    entity["status"] = "retired"
-                current, current_is_block = block_id, True
-                # readiness-index TABLE form: a `| SCR-NNN | <frame> | ready — … |` row in
-                # the screen home. Cell 3's first word is a readiness fallback, folded into
-                # attrs in finish() only when no inline `figma-readiness:` field set it.
-                if rm and self.kind_of(block_id) == "screen":
-                    cells = [c.strip() for c in line.split("|")]
-                    if len(cells) >= 5 and cells[3]:
-                        word = re.sub(r"[*`~]", "", cells[3]).split()
-                        if word:
-                            entity["_row_figma_readiness"] = word[0].lower()
-            elif line.startswith("#") and current_is_block:
-                current, current_is_block = owner, False
-            fr = FIGMA_READY.search(line)
-            if fr and self.nodes.get(current, {}).get("kind") == "screen":
-                self.nodes[current]["attrs"]["figma_readiness"] = fr.group(1)
-            self.scan_line(rel, i, line, current)
+    def _defining_block(self, rel, line):
+        """The entity a heading/table-row line defines in its home register, or None.
+        -> (block_id | None, is_heading)."""
+        hm = HEADING_ID.match(line)
+        if hm and self.kind_of(hm.group(1)) and self.is_home(hm.group(1), rel):
+            return hm.group(1), True
+        rm = ROW_ID.match(line)
+        if rm and self.kind_of(rm.group(1)) and self.is_home(rm.group(1), rel):
+            return rm.group(1), False
+        return None, False
+
+    def _define_block(self, block_id, rel, lineno, line, is_heading):
+        entity = self.define(block_id, rel, lineno,
+                             line.lstrip("#").strip() if is_heading else None)
+        if RETIRED_MARK.search(line):
+            entity["status"] = "retired"
+        # readiness-index TABLE form: a `| SCR-NNN | <frame> | ready — … |` row in
+        # the screen home. Cell 3's first word is a readiness fallback, folded into
+        # attrs in finish() only when no inline `figma-readiness:` field set it.
+        if not is_heading and self.kind_of(block_id) == "screen":
+            cells = [c.strip() for c in line.split("|")]
+            if len(cells) >= 5 and cells[3]:
+                word = re.sub(r"[*`~]", "", cells[3]).split()
+                if word:
+                    entity["_row_figma_readiness"] = word[0].lower()
 
     def scan_line(self, rel, lineno, line, source):
         wl_targets = WIKILINK.findall(line)
-        wl_ids = {os.path.basename(t) for t in wl_targets}
+        plain_ids, seen_spans = self._plain_ids(line)
+        self._unknown_token_diags(rel, lineno, line, seen_spans)
+
+        targets = {}
+        for t in plain_ids:
+            if t != source:
+                targets.setdefault(t, set()).add("fk")
+        for t in {os.path.basename(t) for t in wl_targets}:
+            if self.kind_of(t) and t != source:
+                targets.setdefault(t, set()).add("wikilink")
+        self._entity_edges(rel, lineno, line, source, targets)
+        self._document_edges(rel, lineno, line, source, wl_targets)
+
+    def _plain_ids(self, line):
+        """Schema-pattern IDs used as plain FKs -> (ids, their spans)."""
         plain_ids, seen_spans = [], []
         for rx in self.token_res.values():
             for m in rx.finditer(line):
@@ -287,6 +315,9 @@ class Compiler:
                     continue          # part of a file path, not a foreign key
                 plain_ids.append(m.group(1))
                 seen_spans.append((m.start(), m.end()))
+        return plain_ids, seen_spans
+
+    def _unknown_token_diags(self, rel, lineno, line, seen_spans):
         for m in GENERIC_TOKEN.finditer(line):
             tok, prefix = m.group(1), m.group(1).split("-")[0]
             if prefix in self.known_prefixes or prefix in self.ignore_prefixes:
@@ -296,22 +327,15 @@ class Compiler:
             self.diag("unknown-token", rel, lineno,
                       f"ID-shaped token '{tok}' not in the schema (see GRAPH-SCHEMA.md)")
 
-        targets = {}
-        for t in plain_ids:
-            if t != source:
-                targets.setdefault(t, set()).add("fk")
-        for t in wl_ids:
-            if self.kind_of(t) and t != source:
-                targets.setdefault(t, set()).add("wikilink")
-
-        label_kind = self.label_kind(line)
-        retire_flip = any(f in line for f in ("superseded_by", "merged_into"))
+    def _entity_edges(self, rel, lineno, line, source, targets):
         # Dual-representation binds once per file, and only in prose. Dense register/table cells
         # are exempt — there the house style is bare FK columns + a wikilinked spine. And a ref
         # whose entity is already dual-repped elsewhere in the same file needs no repeat: the
         # declaring edge line satisfies both graphs, so incidental prose re-mentions don't re-nag.
         # The edge is always recorded; the paired-form check is deferred to finish() (below), once
         # every line's representations for the file are known.
+        label_kind = self.label_kind(line)
+        retire_flip = any(f in line for f in ("superseded_by", "merged_into"))
         in_table_row = line.lstrip().startswith("|")
         for t, reps in sorted(targets.items()):
             rep = "both" if len(reps) == 2 else next(iter(reps))
@@ -328,7 +352,8 @@ class Compiler:
             if not in_table_row and rep != "both":
                 self.pending_dualrep.append((rel, lineno, t, rep))
 
-        # non-entity wikilinks and [text](path.md) links → document-level edges
+    def _document_edges(self, rel, lineno, line, source, wl_targets):
+        """Non-entity wikilinks and [text](path.md) links → document-level edges."""
         doc_targets = {t for t in wl_targets if not self.kind_of(os.path.basename(t))}
         doc_targets |= set(MDLINK.findall(line))
         for t in sorted(doc_targets):
@@ -366,21 +391,36 @@ class Compiler:
         return None
 
     def finish(self):
-        # register-defined entities inherit their defining file's updated: date
+        self._inherit_updated()
+        self._fold_row_readiness()
+        self._dualrep_diags()
+        self._orient_collects()
+        self._dangling_diags()
+        self._retired_cited_diags()
+        self.edges.sort(key=lambda e: (e["source"], e["target"], e["kind"],
+                                       e["origin"]["file"], e["origin"]["line"]))
+        self.diagnostics.sort(key=lambda d: (d["file"], d["line"], d["code"], d["message"]))
+
+    def _inherit_updated(self):
+        """Register-defined entities inherit their defining file's updated: date."""
         for n in self.nodes.values():
             if n["updated"] is None and n["path"]:
                 n["updated"] = self.file_updated.get(n["path"])
-        # figma-readiness dual-form fold: the inline `figma-readiness:` field wins;
-        # the readiness-index table row is the fallback. The temp key never reaches
-        # graph.json either way.
+
+    def _fold_row_readiness(self):
+        """Figma-readiness dual-form fold: the inline `figma-readiness:` field wins;
+        the readiness-index table row is the fallback. The temp key never reaches
+        graph.json either way."""
         for n in self.nodes.values():
             row_fr = n.pop("_row_figma_readiness", None)
             if row_fr and "figma_readiness" not in n["attrs"]:
                 n["attrs"]["figma_readiness"] = row_fr
-        # dual-representation, resolved per file: a bare-FK line only nags if its entity is never
-        # wikilinked anywhere in the file (Obsidian-invisible edge), and a wikilink-only line only
-        # nags if its entity never appears as a plain FK in the file. Incidental prose re-mentions
-        # of an already-dual-repped entity are silent — the declaring edge line covers them.
+
+    def _dualrep_diags(self):
+        """Dual-representation, resolved per file: a bare-FK line only nags if its entity is never
+        wikilinked anywhere in the file (Obsidian-invisible edge), and a wikilink-only line only
+        nags if its entity never appears as a plain FK in the file. Incidental prose re-mentions
+        of an already-dual-repped entity are silent — the declaring edge line covers them."""
         for rel, lineno, t, rep in self.pending_dualrep:
             if self.nodes.get(t, {}).get("path") == rel:
                 continue  # ref to an entity this file itself defines — its block is in-file, so
@@ -392,25 +432,28 @@ class Compiler:
             elif rep == "wikilink" and "fk" not in seen:
                 self.diag("wikilink-without-fk", rel, lineno,
                           f"[[{t}]] but {t} never appears as a plain FK in this file")
-        # data-dictionary rows are written field-first; the edge means screen collects field
+
+    def _orient_collects(self):
+        """Data-dictionary rows are written field-first; the edge means screen collects field."""
         for e in self.edges:
             if (e["kind"] == "collects" and e["source"].startswith("FLD-")
                     and e["target"].startswith("SCR-")):
                 e["source"], e["target"] = e["target"], e["source"]
+
+    def _dangling_diags(self):
         for t, sites in sorted(self.referenced.items()):
             if t not in self.defined:
                 f, ln = sites[0]
                 self.diag("dangling-target", f, ln,
                           f"{t} is referenced but defined nowhere "
                           f"({len(sites)} reference site(s))")
+
+    def _retired_cited_diags(self):
         retired = {n["id"] for n in self.nodes.values() if n["status"] == "retired"}
         for e in self.edges:
             if e["target"] in retired and e["kind"] != "supersedes":
                 self.diag("retired-still-cited", e["origin"]["file"], e["origin"]["line"],
                           f"{e['target']} is retired but still cited (kind: {e['kind']})")
-        self.edges.sort(key=lambda e: (e["source"], e["target"], e["kind"],
-                                       e["origin"]["file"], e["origin"]["line"]))
-        self.diagnostics.sort(key=lambda d: (d["file"], d["line"], d["code"], d["message"]))
 
     # -- outputs ------------------------------------------------------------------
     def graph_json(self):

@@ -15,7 +15,7 @@ visible and forces the team to define "done" at each increment.
 
 ## The mental model
 
-Jeff Patton's story-mapping method. Picture a wall of sticky notes:
+The classic story-mapping method. Picture a wall of sticky notes:
 
 - **Horizontal backbone** (top row) = major user activities, left to right in workflow order
 - **Under each activity** = user tasks, then individual stories arranged vertically by priority

@@ -72,6 +72,14 @@ def read_png(path):
     effectively opaque and the comparison is visual."""
     with open(path, "rb") as fh:
         data = fh.read()
+    w, h, colour, channels, plte, idat = _parse_chunks(path, data)
+    rows = _unfilter_rows(path, zlib.decompress(b"".join(idat)), h, w * channels, channels)
+    rgb, alpha_seen = _expand_rgb(rows, w, colour, plte)
+    return w, h, rgb, alpha_seen
+
+
+def _parse_chunks(path, data):
+    """Walk the chunk stream -> (w, h, colour, channels, plte, idat parts)."""
     if data[:8] != _SIG:
         raise PngError(f"{path}: not a PNG")
     pos, ihdr, idat, plte = 8, None, [], b""
@@ -98,13 +106,13 @@ def read_png(path):
     channels = {0: 1, 2: 3, 3: 1, 4: 2, 6: 4}.get(colour)
     if channels is None:
         raise PngError(f"{path}: colour type {colour} unsupported")
+    return w, h, colour, channels, plte, idat
 
-    raw = zlib.decompress(b"".join(idat))
-    stride = w * channels
+
+def _unfilter_rows(path, raw, h, stride, channels):
+    """Reverse the per-row filters (0 None, 1 Sub, 2 Up, 3 Average, 4 Paeth)."""
     if len(raw) < h * (stride + 1):
         raise PngError(f"{path}: truncated image data")
-
-    # Reverse the per-row filters (0 None, 1 Sub, 2 Up, 3 Average, 4 Paeth).
     prev = bytearray(stride)
     rows = []
     pos = 0
@@ -131,9 +139,28 @@ def read_png(path):
             raise PngError(f"{path}: unknown filter type {f}")
         rows.append(line)
         prev = line
+    return rows
 
-    # Expand every row to flat RGB, compositing alpha over white.
-    rgb = bytearray(w * h * 3)
+
+def _pixel_rgb(line, x, colour, plte):
+    """One pixel of an unfiltered row -> (r, g, b, alpha) for non-RGB colour types."""
+    if colour == 0:
+        g = line[x]
+        return g, g, g, 255
+    if colour == 3:
+        p = line[x] * 3
+        return plte[p], plte[p + 1], plte[p + 2], 255
+    if colour == 4:
+        g, a = line[x * 2], line[x * 2 + 1]
+        return g, g, g, a
+    i = x * 4  # colour type 6
+    return line[i], line[i + 1], line[i + 2], line[i + 3]
+
+
+def _expand_rgb(rows, w, colour, plte):
+    """Expand unfiltered rows to flat RGB, compositing alpha over white."""
+    stride = w * 3
+    rgb = bytearray(len(rows) * stride)
     alpha_seen = False
     out = 0
     for line in rows:
@@ -142,29 +169,17 @@ def read_png(path):
             out += stride
             continue
         for x in range(w):
-            if colour == 0:
-                g = line[x]
-                r_, g_, b_ = g, g, g
-            elif colour == 3:
-                p = line[x] * 3
-                r_, g_, b_ = plte[p], plte[p + 1], plte[p + 2]
-            elif colour == 4:
-                g, a = line[x * 2], line[x * 2 + 1]
-                alpha_seen = alpha_seen or a != 255
-                r_ = g_ = b_ = (g * a + 255 * (255 - a)) // 255
-            else:  # 6
-                i = x * 4
-                r_, g_, b_, a = line[i], line[i + 1], line[i + 2], line[i + 3]
-                alpha_seen = alpha_seen or a != 255
-                if a != 255:
-                    r_ = (r_ * a + 255 * (255 - a)) // 255
-                    g_ = (g_ * a + 255 * (255 - a)) // 255
-                    b_ = (b_ * a + 255 * (255 - a)) // 255
+            r_, g_, b_, a = _pixel_rgb(line, x, colour, plte)
+            if a != 255:
+                alpha_seen = True
+                r_ = (r_ * a + 255 * (255 - a)) // 255
+                g_ = (g_ * a + 255 * (255 - a)) // 255
+                b_ = (b_ * a + 255 * (255 - a)) // 255
             rgb[out] = r_
             rgb[out + 1] = g_
             rgb[out + 2] = b_
             out += 3
-    return w, h, rgb, alpha_seen
+    return rgb, alpha_seen
 
 
 def write_png(path, w, h, rgb):
