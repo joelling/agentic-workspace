@@ -90,7 +90,7 @@
             <p class="sub">It builds your project right here, in a new folder called <span class="k">my-project</span> — change that name if you like.</p>
             <div class="box">
               <div class="cmd-row">
-                <pre class="cmd" id="cmd"><span class="p">$ </span>npx -y https://…/latest.tgz my-project</pre>
+                <pre class="cmd" id="cmd"><span class="p">$ </span>npx -y https://…/create-agentic-workspace-….tgz my-project</pre>
                 <button class="copy" id="copy" type="button" aria-label="Copy the install command">copy</button>
               </div>
             </div>
@@ -130,7 +130,17 @@
       (function () {
         var origin = location.origin && location.origin.indexOf("http") === 0
           ? location.origin : "https://agentic-workspace-one.vercel.app";
-        var command = "npx -y " + origin + "/latest.tgz my-project";
+        // deploy-hosting stamps the release version over __VERSION__ (same token as the
+        // footer). We hand out the version-pinned, immutable artifact — NOT latest.tgz:
+        // npx caches a remote tarball by its URL and never revalidates it, so a plain
+        // latest.tgz silently re-runs a stale download once a newer build ships. A
+        // content-addressed filename gives every release its own URL — always fresh, and
+        // cache-fast on re-runs. Un-stamped (raw source), fall back to the latest alias.
+        var release = "__VERSION__";
+        var tgz = release.indexOf("__") === 0
+          ? "latest.tgz"
+          : "create-agentic-workspace-" + release + ".tgz";
+        var command = "npx -y " + origin + "/" + tgz + " my-project";
         document.getElementById("cmd").innerHTML = '<span class="p">$ </span>' +
           command.replace(/[&<>]/g, function (c) { return { "&": "&amp;", "<": "&lt;", ">": "&gt;" }[c]; });
         var btn = document.getElementById("copy");

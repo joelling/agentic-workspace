@@ -1,12 +1,15 @@
 #!/bin/sh
 # deploy-hosting — publish the pass-around snapshot installer to a static host
-# (Vercel) so people install from a stable public URL instead of a handed-over file:
+# (Vercel) so people install from a stable public link instead of a handed-over file:
 #
-#   npx -y https://<your-project>.vercel.app/latest.tgz my-project
+#   npx -y https://<your-project>.vercel.app/create-agentic-workspace-<version>.tgz my-project
+#   (the landing page's copy button fills in the exact version; see the version note below)
 #
 # The framework repo stays PRIVATE — only this self-contained snapshot (built by
-# scripts/package-installer, committed content only) is served. Assembles a tiny
-# static site: latest.tgz (always newest) + a versioned copy + a landing page.
+# scripts/package-installer, committed content only) is served. Assembles a tiny static
+# site: a version-pinned copy (the immutable URL the landing page hands out) + latest.tgz
+# (a mutable alias — npx caches a remote tarball by URL and won't refetch it, so re-installs
+# of a bare latest.tgz can go stale across releases) + the landing page itself.
 #
 #   scripts/deploy-hosting              build + assemble + deploy to Vercel prod
 #   scripts/deploy-hosting --assemble   build + assemble only (prints the dir, no deploy)
@@ -77,4 +80,12 @@ echo "deploy-hosting: deploying to Vercel (production) …"
 # shellcheck disable=SC2086
 deploy_url="$(npx --yes vercel deploy "$site" --prod --yes $auth 2>&1 | grep -Eo 'https://[^ ]+' | tail -1)"
 echo "deploy-hosting: deployed → $deploy_url"
-[ -n "$deploy_url" ] && echo "  install:  npx -y ${deploy_url%/}/latest.tgz my-project"
+if [ -n "$deploy_url" ]; then
+  base="${deploy_url%/}"
+  # Share the landing page: its copy button pins the version ($version), so npx fetches a
+  # unique, immutable URL every release. A bare latest.tgz is a mutable URL that npx caches
+  # by name and won't refetch — repeat installers would silently re-run a stale download.
+  echo "  front door (share this):  $base/"
+  echo "  version-pinned install:   npx -y $base/create-agentic-workspace-$version.tgz my-project"
+  echo "  latest.tgz alias:         npx -y $base/latest.tgz my-project   (mutable — npx may cache it across releases)"
+fi
