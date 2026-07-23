@@ -195,9 +195,13 @@ installers can silently re-run from a stale cache. Hand out the page, not `lates
 
 One-time Vercel setup: create a project, then set `VERCEL_TOKEN` (+ `VERCEL_ORG_ID` and
 `VERCEL_PROJECT_ID`, from `npx vercel link`) as env vars locally or as repo secrets. With the
-secrets set, every `v*.*.*` tag auto-deploys the snapshot *and* publishes the collaborator
-package *and* attaches the `.tgz` to the GitHub Release
-(`.github/workflows/publish-installer.yml`). Only a *public* URL is anonymous — the framework
+secrets set, the hosted installer keeps itself current — **no tag required**: every push to
+`main` (and an on-demand **Run workflow** button) auto-redeploys the snapshot via
+[`.github/workflows/deploy-hosting.yml`](.github/workflows/deploy-hosting.yml), so the live
+page never drifts behind the framework. Cutting a `v*.*.*` tag additionally publishes the
+collaborator package *and* attaches the `.tgz` to the GitHub Release
+(`.github/workflows/publish-installer.yml`). Without the secrets both are safe no-ops — deploy
+locally with `scripts/deploy-hosting` instead. Only a *public* URL is anonymous — the framework
 files are downloadable by anyone with the link (the repo stays private; the artifact does
 not gate its contents). Any static host works; Vercel is just the wired default.
 

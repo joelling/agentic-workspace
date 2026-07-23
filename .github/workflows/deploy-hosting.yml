@@ -1,0 +1,64 @@
+# Keep the Vercel-hosted installer in sync with main.
+#
+# The pass-around snapshot the install page serves is a `git archive` of the CURRENT main
+# HEAD (built by scripts/package-installer), so the hosted installer only stays current if
+# it's redeployed when main advances. The release workflow (publish-installer.yml) redeploys
+# it too, but ONLY on a v*.*.* tag — between releases (and this repo may go a long time
+# without cutting a tag) the live site silently drifts behind main: an old bundled framework
+# AND, worse, an old landing page (e.g. one from before the version-pinning fix, still
+# handing out the cache-prone latest.tgz). This workflow closes that gap:
+#
+#   • push to main  → redeploy so the hosted installer always reflects the latest framework
+#   • Run workflow  → redeploy on demand (Actions tab → this workflow → "Run workflow")
+#
+# It shares one code path with the release door — scripts/deploy-hosting — so both produce
+# the identical site (version-pinned .tgz + latest.tgz alias + landing page).
+#
+# Needs VERCEL_TOKEN + VERCEL_ORG_ID + VERCEL_PROJECT_ID as repo secrets (same trio as
+# publish-installer, from `npx vercel link`). Without VERCEL_TOKEN the deploy is SKIPPED —
+# the run stays green, never a red X — so this is safe to land before the secrets exist.
+name: deploy-hosting
+
+on:
+  push:
+    branches: [main]
+    # CI config is stripped from every scaffold and is never part of the served site, so a
+    # push that touches only .github/** can't change what the installer delivers — skip it.
+    # (Everything else in the tree can: the snapshot bundles all other committed content.)
+    paths-ignore:
+      - ".github/**"
+  workflow_dispatch: {}
+
+permissions:
+  contents: read
+
+# One production deploy at a time; a newer push supersedes an in-flight older one.
+concurrency:
+  group: deploy-hosting
+  cancel-in-progress: true
+
+env:
+  VERCEL_TOKEN: ${{ secrets.VERCEL_TOKEN }}
+  VERCEL_ORG_ID: ${{ secrets.VERCEL_ORG_ID }}
+  VERCEL_PROJECT_ID: ${{ secrets.VERCEL_PROJECT_ID }}
+
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+
+      - name: Deploy the snapshot to Vercel (production)
+        if: env.VERCEL_TOKEN != ''
+        run: scripts/deploy-hosting
+
+      - name: No VERCEL_TOKEN — skipped
+        if: env.VERCEL_TOKEN == ''
+        run: |
+          echo "VERCEL_TOKEN not set — skipping the hosting deploy (safe no-op)."
+          echo "Set VERCEL_TOKEN + VERCEL_ORG_ID + VERCEL_PROJECT_ID as repo secrets to enable it,"
+          echo "or run 'scripts/deploy-hosting' locally to refresh the hosted installer."
