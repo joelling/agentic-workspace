@@ -1,11 +1,20 @@
 <!-- artifact: specs/ARCHITECTURE.md | mode: design-architecture | updated: <DATE> | evidence: requirements/ia/integration-register.md, requirements/ia/data-flows.md -->
 
-# ARCHITECTURE — the product's concrete technical layer
+# Architecture — the product's concrete technical layer (v0.1)
 
 > **Keep this file THIN.** It is the *concrete* counterpart to the agnostic `INT-NN`/`DF-NN`
 > registers: they stay tech-agnostic and point *into here* via `Binds to: ARCHITECTURE.md §`.
 > Owned by the Design harness's **`design-architecture`** mode. Before adding anything, ask
 > **"does a tool or register already own this truth?"** — if yes, it is a mirror that will drift.
+>
+> **H1 version convention:** the H1 above ends `(vN.N)` — `scripts/snapshot-slice` parses it to pin
+> this file (and, once sharded, each `specs/architecture/<area>.md`) into every sprint freeze. Bump
+> it on any binding change.
+>
+> **When the residue outgrows a screen or two, shard by area — never by kind:** this file becomes
+> the index (topology + global contracts + area map) over per-area binding files
+> `specs/architecture/<area>.md` (H1: `# <Area> — Architecture bindings (vN.N)`), and `Binds to:`
+> pointers become `architecture/<area>.md §N`. Run the `design-architecture` mode to shard.
 >
 > **Does NOT belong here → its real home:**
 > - Field/entity catalog, data-at-rest → `requirements/ia/data-dictionary.md` (`FLD-`, Definition)

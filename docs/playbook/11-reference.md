@@ -109,8 +109,9 @@ When/how per command: [Chapter 7](07-using-it-daily.md#slash-commands).
 - **Definition:** `design-journeys`, `design-process-flows`, `design-stories`, `design-ia`.
 - **Design (craft):** `design-interaction`, `design-visual`, `design-content`,
   `design-accessibility`, `design-research`, `design-validation`, `design-governance`.
-- **Design (system architecture):** `design-architecture` — owns `specs/ARCHITECTURE.md` as the thin
-  concrete layer + decomposes a monolith (skill-carried; routes evictions via `/handoff`).
+- **Design (system architecture):** `design-architecture` — owns the architecture family
+  (`specs/ARCHITECTURE.md` + `specs/architecture/<area>.md` once sharded) as the thin concrete layer;
+  decomposes a monolith and shards by area (skill-carried; routes evictions via `/handoff`).
 - **Design (synthesis / Develop loop):** `design-canvas`, `design-wireframe`,
   `design-screen-compose`, `design-prototype`.
 - **Design (Figma library):** `design-foundation-library` umbrella over `figma-connect`,
@@ -163,8 +164,10 @@ When/how per command: [Chapter 7](07-using-it-daily.md#slash-commands).
   endpoints → OpenAPI; tokens → code), **shatter** repeating rows into the registers
   (`INT-`/`DF-`/`FLD-`/`NOTIF-`) so closure-scoped loading pulls only what a story touches,
   **extract** decisions into `ADR-n`, and keep a one-screen map that references them all — routing
-  each eviction to its owning role via `/handoff`. `design-lint` flags the sprawl; the thin template
-  (`scaffold-context`) keeps new projects decomposed from day 0.
+  each eviction to its owning role via `/handoff`. If the thin residue still outgrows a screen or
+  two, **shard by area** (`specs/architecture/<area>.md`, the index staying in `ARCHITECTURE.md`) —
+  never by kind, which would just rebuild the monolith in pieces. `design-lint` flags the sprawl; the
+  thin template (`scaffold-context`) keeps new projects decomposed from day 0.
 - **Writing a join or key mapping from recall** — the schema is an SSOT like Figma or the token
   build: resolve against it (schema MCP / migrations) or flag the gap. Plausible-but-unresolved
   SQL is how a silently wrong join ships (the Develop "schema-grounded queries" gate).

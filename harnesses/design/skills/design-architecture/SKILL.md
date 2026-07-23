@@ -7,15 +7,19 @@ description: >
   policy, RPC idempotency), a one-screen topology map, and decisions by ADR reference — nothing a
   richer SSOT already owns. Decompose: refactor a monolithic ARCHITECTURE.md by inventorying each
   block and routing evicted content to its real home via the handoff queue (schema → data-dictionary
-  + code migrations; integration/data-flow detail → INT/DF registers; decisions → ADRs). Triggers
+  + code migrations; integration/data-flow detail → INT/DF registers; decisions → ADRs); when the
+  thin residue still outgrows a screen or two, shard it by area — ARCHITECTURE.md becomes the index
+  over per-area binding files under specs/architecture/. Triggers
   on: "system architecture", "architecture doc", "ARCHITECTURE.md", "provider bindings", "concrete
   provider", "offline-write policy", "decompose the architecture", "refactor the architecture doc",
-  "thin the architecture doc", "the architecture doc is a monolith", "split up the architecture doc".
+  "thin the architecture doc", "the architecture doc is a monolith", "split up the architecture doc",
+  "shard the architecture by area", "area binding file".
 ---
 
 # Design Architecture — the thin concrete layer + its decomposition
 
-> **Role: Design** | Write-scope: `product-context/specs/ARCHITECTURE.md` only. Everything this
+> **Role: Design** | Write-scope: the **architecture family** — `product-context/specs/ARCHITECTURE.md`
+> plus `product-context/specs/architecture/<area>.md` once sharded — and nothing else. Everything this
 > mode evicts belongs to **another role's** scope — it routes those via the **handoff queue**
 > (`/handoff`), never by widening scope. This mode is **skill-carried**: this SKILL.md is its SSOT
 > (no separate `process/` chapter), like the base coordination modes.
@@ -57,13 +61,38 @@ The test for every block: **does a tool or register already own this truth?** If
 mirror that will drift — evict it and keep at most the pointer. Only intent, the concrete binding,
 and the cross-cutting contracts stay.
 
+## The family shape — one file until it isn't
+
+**One thin file is the default.** While the post-eviction residue fits **a screen or two**, keep
+everything in `specs/ARCHITECTURE.md`. When the bindings outgrow that (many areas, many `INT-NN`),
+**shard by area** — mirroring the `SPEC-<area>-<n>` grammar:
+
+```
+specs/ARCHITECTURE.md            ← the INDEX: topology map + the global contracts
+                                   (offline-write, idempotency) + a section map of areas
+specs/architecture/<area>.md     ← per-area binding files: that area's §-bindings only
+```
+
+- **`Binds to:` forms** — unsharded: `ARCHITECTURE.md §N`; sharded: `architecture/<area>.md §N`.
+  Shard = update every affected `Binds to:` pointer in the same pass (file a Definition handoff for
+  the register edits); a pointer must never dangle.
+- **H1 version convention (freeze-parsed):** every family file's H1 contains the word
+  `Architecture` and ends `(vN.N)` — e.g. `# Architecture — <product> (v1.2)`,
+  `# <Area> — Architecture bindings (v0.3)`. `scripts/snapshot-slice` parses exactly this to pin
+  the family into each sprint freeze.
+- **The closure payoff:** a story's sprint slice touches only the area files its `INT-NN`s bind
+  into — the context load scales with the slice, not the product.
+- Never shard by *kind* into sibling architecture docs (a schema doc, an endpoints doc) — those
+  kinds were evicted to richer SSOTs above; kind-sharding just rebuilds the monolith in pieces.
+
 ## Mode A — author / maintain (keep it thin from day 0)
 
 1. **Start from the scaffold** `templates/starter-context/specs/ARCHITECTURE.md` (the same thin
    template `scripts/scaffold-context` seeds for new projects — one source, no drift). If the file
    exists, edit in place.
 2. **Add only binding-shaped content.** A new concrete dependency → a `§` section keyed to its
-   `INT-NN`; a new mutating operation → its offline-write class + idempotency guard. Anything
+   `INT-NN` — in `ARCHITECTURE.md`, or **in its area's binding file once sharded**; a new mutating
+   operation → its offline-write class + idempotency guard (always the index file — global). Anything
    requirement-shaped or schema-shaped → **stop**: it belongs upstream (file a handoff) — do not
    record it here.
 3. **Decisions → propose an ADR**, don't inline the rationale (mirror
@@ -88,9 +117,13 @@ Capture-then-thin, so nothing is lost across the role boundary (Design cannot wr
 3. **Thin the file** to: the topology map, the `§` provider bindings (keyed to `INT-NN`), the
    offline-write + idempotency contracts, and `ADR-<n>` references. Replace each evicted block with
    at most a one-line pointer to its new home.
-4. **Never delete before capture.** A block leaves ARCHITECTURE.md only once it is either already in
+4. **Shard by area if the residue still outgrows a screen or two** (the family shape above):
+   move each area's `§`-bindings to `specs/architecture/<area>.md` (freeze-parsed H1), leave
+   `ARCHITECTURE.md` as the index (topology + global contracts + area map), and file the Definition
+   handoff that repoints every affected `Binds to:` line to `architecture/<area>.md §N`.
+5. **Never delete before capture.** A block leaves ARCHITECTURE.md only once it is either already in
    its destination register or written into a filed handoff payload.
-5. **Close out.** Provenance bump; `scripts/sync-traceability` + `scripts/graph-compile --check` to
+6. **Close out.** Provenance bump; `scripts/sync-traceability` + `scripts/graph-compile --check` to
    confirm `Binds to` pointers and register FKs still resolve; report what was routed where.
 
 ## Rules
@@ -104,5 +137,8 @@ Capture-then-thin, so nothing is lost across the role boundary (Design cannot wr
 - **A thin diff is the goal.** If a decompose pass grows ARCHITECTURE.md, it went the wrong way.
 - **Capture-then-thin.** No content is removed until its handoff payload (or destination register
   row) exists — the durable record, not a line in chat.
-- Versioned into the sprint freeze (`snapshot-slice` records `specs/ARCHITECTURE.md`): keep `§`
-  anchors stable so slice `Binds to` references don't dangle.
+- Versioned into the sprint freeze: `snapshot-slice` pins the whole family — `specs/ARCHITECTURE.md`
+  plus every `specs/architecture/<area>.md` — via the H1 `(vN.N)` convention. Keep `§` anchors stable
+  so slice `Binds to` references don't dangle; bump the file's `(vN.N)` on any binding change.
+- **Shard by area, never by kind.** One thin file until the residue outgrows a screen or two; then
+  the index + per-area binding files. No sibling schema/endpoint/decision docs — those kinds evict.
