@@ -38,6 +38,12 @@ Grouped by the work they do; all write inside the Design write-scope unless note
 | `design-validation` | Heuristic evaluation (the classic 10 usability heuristics), cognitive walkthroughs, usability test plans, post-build review checklists. |
 | `design-governance` | Design principles (`GP-NNN`) and patterns (`PA-NNN`), versioning, contribution + deprecation policy. |
 
+**System architecture (spec-plane, skill-carried):**
+
+| Mode | Produces |
+|---|---|
+| `design-architecture` | Governs `specs/ARCHITECTURE.md` as the **thin concrete layer** — the concrete provider bindings the `INT-NN` register points at (`Binds to §`), the offline-write + idempotency contracts, a one-screen topology map, `ADR-` references — and **decomposes a monolith**, routing evicted content (schema → data-dictionary + migrations/schema MCP; INT/DF detail → registers; decisions → ADRs) out via `/handoff`. **Skill-carried:** its [SKILL.md](../skills/design-architecture/SKILL.md) is the SSOT — no `process/` chapter, like the base coordination modes. |
+
 **Synthesis & the Develop loop:**
 
 | Mode | Produces |
@@ -113,6 +119,9 @@ published library files).
 
 ### Key trigger rules (distilled)
 
+- **Recording a concrete provider binding / offline-write policy, or an `ARCHITECTURE.md` that has
+  grown into a catch-all** → `design-architecture` (author thin, or decompose — routes schema/INT/DF/
+  decisions to their real homes via `/handoff`).
 - **Defining how screens behave** → `design-interaction`; **visual direction** → `design-visual`;
   **labels/microcopy** → `design-content`; **accessibility** → `design-accessibility`.
 - **Test plan + scenarios before build** → `design-research` Phase A. **Usability results need
@@ -167,6 +176,7 @@ references resolved by reading the owning file — never copies of its text.
 | `design-research` | Scenario scripts, test plan (A); findings, increment flags, governance input (B) | `product-context/design/research/` |
 | `design-validation` | Heuristic evaluation, test plan, scenarios, review checklist | `product-context/design/research/` |
 | `design-governance` | Principles, patterns, versioning, contribution/deprecation policy | `product-context/design/governance/` |
+| `design-architecture` | The thin `ARCHITECTURE.md` (provider bindings, offline/idempotency contracts, topology map, ADR refs); decompose routes evictions via `/handoff` | `product-context/specs/ARCHITECTURE.md` |
 | `design-canvas` | Per-screen spec; sprint manifest; the `figma-readiness` index (shared-write on `screen-inventory.md` rows) | `product-context/specs/SPEC-<area>-<n>.md`, `SPRINT-<slice>.md` |
 | `design-wireframe` | Wireframes + feedback rounds | `product-context/design/wireframes/` |
 | `design-screen-compose` | Composition logs (+ inventory `draft` rows; commented spec proposals) | `product-context/design/figma/composition-logs/<SCR-NNN>_composition-log.md` |
@@ -202,6 +212,7 @@ vs `test-plan.md`); both skills exist under `skills/`.
 | Human approval of specs | hard | A human approves a new/changed spec; drafts stay `status: draft`; the agent never self-ratifies a contract. |
 | Sprint-snapshot coverage | hard | A frozen sprint closure flags a pulled story **not build-ready** when either its EXC/INT/DF analysis cannot be **resolved** — register row, inline process-flow exception table, data-dictionary coverage, or a declared `INT: none` — **or** a screen it renders on is not `figma-readiness: ready`; absence must be declared, not merely missing. Later-slice fixes are excluded, not silently pulled. |
 | Offline-write classification | hard | Every mutating operation a spec sanctions is classed unconditional (queue) / refusable (block); idempotency of side-effecting writes is required regardless (status-gate else client key). |
+| ARCHITECTURE.md stays thin | soft | `design-architecture`: the file owns only concrete bindings + the offline/idempotency contracts + topology map + ADR refs; schema/endpoint/decision content is evicted to its richer SSOT via `/handoff`. A decompose pass that grows the file went the wrong way; `design-lint` flags sprawl. |
 | `figma-connect` healthy | hard | No composition until the plugin connection is confirmed healthy. |
 | Foundation library before composition | hard | `design-foundation-library` Phase A must complete before per-sprint `design-screen-compose`. |
 | Governance evidence | hard | Never codify a `GP-NNN` principle on fewer than 3 independent sources. |

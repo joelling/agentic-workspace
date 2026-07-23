@@ -109,6 +109,8 @@ When/how per command: [Chapter 7](07-using-it-daily.md#slash-commands).
 - **Definition:** `design-journeys`, `design-process-flows`, `design-stories`, `design-ia`.
 - **Design (craft):** `design-interaction`, `design-visual`, `design-content`,
   `design-accessibility`, `design-research`, `design-validation`, `design-governance`.
+- **Design (system architecture):** `design-architecture` — owns `specs/ARCHITECTURE.md` as the thin
+  concrete layer + decomposes a monolith (skill-carried; routes evictions via `/handoff`).
 - **Design (synthesis / Develop loop):** `design-canvas`, `design-wireframe`,
   `design-screen-compose`, `design-prototype`.
 - **Design (Figma library):** `design-foundation-library` umbrella over `figma-connect`,
@@ -156,10 +158,13 @@ When/how per command: [Chapter 7](07-using-it-daily.md#slash-commands).
   copies. A copied value is a value that will drift.
 - **Growing a monolithic `ARCHITECTURE.md` (or any catch-all) in product-context** — mirrored
   inventories + register-shaped rows + decisions in one file bloat every context load and rot on
-  every migration. Decompose: **evict** what a richer SSOT owns (schema → migrations / schema MCP;
+  every migration. The Design **`design-architecture`** mode owns this file and decomposes it:
+  **evict** what a richer SSOT owns (schema → migrations / schema MCP + `FLD-` data-dictionary;
   endpoints → OpenAPI; tokens → code), **shatter** repeating rows into the registers
   (`INT-`/`DF-`/`FLD-`/`NOTIF-`) so closure-scoped loading pulls only what a story touches,
-  **extract** decisions into `ADR-n`, and keep a one-screen map that references them all.
+  **extract** decisions into `ADR-n`, and keep a one-screen map that references them all — routing
+  each eviction to its owning role via `/handoff`. `design-lint` flags the sprawl; the thin template
+  (`scaffold-context`) keeps new projects decomposed from day 0.
 - **Writing a join or key mapping from recall** — the schema is an SSOT like Figma or the token
   build: resolve against it (schema MCP / migrations) or flag the gap. Plausible-but-unresolved
   SQL is how a silently wrong join ships (the Develop "schema-grounded queries" gate).

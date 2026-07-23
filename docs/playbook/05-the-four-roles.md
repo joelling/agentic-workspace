@@ -101,9 +101,13 @@ Write-scope shifts left-to-right, from knowledge base toward code
 - **Write-scope:** `product-context/specs/` and `product-context/design/`. `research/` and
   `requirements/` are read-only. **Shared-write exception:** the `figma-readiness` field on
   `screen-inventory.md` rows, set by the `design-canvas` readiness handshake.
-- **Modes — three groups** ([`harnesses/design/process/00-overview.md`](../../harnesses/design/process/00-overview.md)):
+- **Modes — four groups** ([`harnesses/design/process/00-overview.md`](../../harnesses/design/process/00-overview.md)):
   - *Craft* (→ `design/`): `design-interaction`, `design-visual`, `design-content`,
     `design-accessibility`, `design-research`, `design-validation`, `design-governance`.
+  - *System architecture* (skill-carried): `design-architecture` — owns `specs/ARCHITECTURE.md` as the
+    **thin concrete layer** (provider bindings + offline/idempotency contracts + topology map + ADR
+    refs) and **decomposes a monolith**, routing evicted schema / INT-DF detail / decisions to their
+    richer SSOTs via `/handoff`.
   - *Synthesis & the Develop loop*: `design-canvas` (the per-screen spec + sprint manifest) →
     `design-wireframe` → `design-screen-compose` → `design-prototype`.
   - *Figma library (continuous)*: `design-foundation-library` umbrella over the `figma-*` sub-skills.

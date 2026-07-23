@@ -82,6 +82,12 @@ Read the relevant files and evaluate:
 - **Principle drift** — spot-check 3–5 recent specs against established principles; flag apparent violations.
 - **Chain integrity** — every spec cites ≥1 requirement; every requirement cites ≥1 research note;
   flag ungrounded links (the workspace's core traceability rule).
+- **`ARCHITECTURE.md` sprawl** — scan `specs/ARCHITECTURE.md` for content that belongs to a richer
+  SSOT: schema/DDL dumps or field catalogs (→ the schema MCP/migrations + `FLD-` data-dictionary),
+  `INT`/`DF`-shaped requirement rows defined inline rather than referenced (→ the registers),
+  endpoint/API inventories (→ the code's API source), or decision rationale that should be an `ADR-`.
+  Flag each as 🟡 with the target home; recommend the `design-architecture` **decompose** mode. A
+  semantic read, not a new parser — this rides the existing lint pass (the one-parser rule holds).
 
 ### Step 2 — classify
 

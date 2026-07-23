@@ -13,6 +13,10 @@ README. The deltas here are the write-scope (`specs/` + `design/`), the sub-agen
 - **Craft** → `product-context/design/{interaction,visual,content,accessibility,research,governance}/`:
   `design-interaction`, `design-visual`, `design-content`, `design-accessibility`, `design-research`,
   `design-validation`, `design-governance`.
+- **System architecture** (skill-carried, no `process/` chapter): `design-architecture` — owns
+  `specs/ARCHITECTURE.md` as the thin concrete layer (provider bindings + offline/idempotency
+  contracts + topology map + ADR refs) and **decomposes a monolith**, routing evicted schema / INT-DF
+  detail / decisions to their richer SSOTs via `/handoff`.
 - **Synthesis / Develop loop**: `design-canvas` (→ `specs/`), `design-wireframe`,
   `design-screen-compose` (umbrella), `design-prototype` → `product-context/design/{wireframes,figma,prototype}/`.
 - **Figma library**: `design-foundation-library` (umbrella) + `figma-tokens/-component/-inventory/-parking-lot/-audit/-docs/-library-mode`,

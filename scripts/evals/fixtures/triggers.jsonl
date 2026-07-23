@@ -43,6 +43,10 @@
 {"role": "design", "utterance": "write scenario scripts for the usability testing round", "expect": "design-research", "mode": "verbatim"}
 {"role": "design", "utterance": "run a heuristic evaluation of the current flows", "expect": "design-validation", "mode": "verbatim"}
 {"role": "design", "utterance": "set up design system versioning and the contribution guide", "expect": "design-governance", "mode": "verbatim"}
+// ---- design: system architecture ----
+{"role": "design", "utterance": "record the concrete provider bindings and offline-write policy", "expect": "design-architecture", "mode": "verbatim"}
+{"role": "design", "utterance": "decompose the architecture doc into the registers and ADRs", "expect": "design-architecture", "mode": "verbatim"}
+{"role": "design", "utterance": "our ARCHITECTURE.md has grown into a monolith, split it up", "expect": "design-architecture", "mode": "paraphrase"}
 // ---- design: synthesis / develop loop ----
 {"role": "design", "utterance": "draft the canvas brief for SCR-012", "expect": "design-canvas", "mode": "verbatim"}
 {"role": "design", "utterance": "snapshot the slice for the next sprint", "expect": "design-canvas", "mode": "verbatim"}
