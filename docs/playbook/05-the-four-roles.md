@@ -1,4 +1,4 @@
-<!-- artifact: playbook ch.05 | mode: enablement | updated: 2026-07-21 | evidence: harnesses/*/CLAUDE.md, harnesses/*/process/00-overview.md, harnesses/base/CLAUDE.md, harnesses/base/ROLE.md -->
+<!-- artifact: playbook ch.05 | mode: enablement | updated: 2026-07-23 | evidence: harnesses/*/CLAUDE.md, harnesses/*/process/00-overview.md, harnesses/base/CLAUDE.md, harnesses/base/ROLE.md -->
 
 # 5 · The Four Harnesses in Depth
 
@@ -145,6 +145,15 @@ Write-scope shifts left-to-right, from knowledge base toward code
   to a protected branch; tokens are generated from Figma, never authored.
 - **Two spec-originated principles it consumes (never reinvents):** the offline-write policy
   (unconditional → queue / refusable → block) and RPC idempotency (status-gate else client key).
+- **Code-plane grounding (the Develop delta on "reference the richer SSOT"):** joins and key
+  mappings resolve against the **schema SSOT** (a per-product schema-MCP slot, else the migration
+  files) — an unresolvable relationship is a flagged gap, not a guess; callers of a modified
+  shared symbol are **enumerated** (language-server MCP slot, else search) and re-checked by
+  `code-reviewer` (the blast-radius check); test fixtures use **disjoint per-entity ID ranges**
+  so a mis-joined key fails red instead of passing on coincidence; and a post-edit hook runs the
+  product's declared `verify:fast` check after every codebase edit, feeding failures back
+  ([`harnesses/develop/CLAUDE.md`](../../harnesses/develop/CLAUDE.md),
+  [`harnesses/develop/hooks/verify-edit.sh`](../../harnesses/develop/hooks/verify-edit.sh)).
 
 ---
 

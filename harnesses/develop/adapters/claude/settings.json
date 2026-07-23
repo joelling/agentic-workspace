@@ -48,6 +48,15 @@
             "command": "$CLAUDE_PROJECT_DIR/.claude/hooks/audit-log.sh"
           }
         ]
+      },
+      {
+        "matcher": "Write|Edit",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "$CLAUDE_PROJECT_DIR/harnesses/develop/hooks/verify-edit.sh"
+          }
+        ]
       }
     ],
     "SessionStart": [

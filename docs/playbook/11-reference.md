@@ -1,4 +1,4 @@
-<!-- artifact: playbook ch.11 | mode: reference | updated: 2026-07-21 | evidence: harnesses/**, scripts/**, README.md, .github/workflows/ci.yml -->
+<!-- artifact: playbook ch.11 | mode: reference | updated: 2026-07-23 | evidence: harnesses/**, scripts/**, README.md, .github/workflows/ci.yml -->
 
 # 11 · Reference & Glossary
 
@@ -129,7 +129,7 @@ When/how per command: [Chapter 7](07-using-it-daily.md#slash-commands).
 | `ARCHITECTURE.md` | Framework design-decisions explainer (two planes, the knowledge graph, growth stages) |
 | `CLAUDE.root.template.md` | Root-context composition template (`@`-imports) |
 | `workspace.manifest.yaml` | Content-repo manifest template (copy → `.local`) |
-| `.env.example` | Credential template (`GITHUB_TOKEN`, `FIGMA_TOKEN`) |
+| `.env.example` | Credential template (`GITHUB_TOKEN`, `FIGMA_TOKEN`, optional code-plane SSOT slots) |
 | `harnesses/base/CLAUDE.md` | Inherited house rules & non-negotiables |
 | `harnesses/base/ROLE.md` | Agent-neutral shared responsibilities + human gates |
 | `harnesses/base/process/00-cross-cutting.md` | The Ingest/Query/Lint lens + the cross-cutting modes |
@@ -154,6 +154,15 @@ When/how per command: [Chapter 7](07-using-it-daily.md#slash-commands).
   code divergence breaks traceability (the asymmetry rule).
 - **Mirroring a value into Markdown** — token values live in code, UI in Figma; prose points, never
   copies. A copied value is a value that will drift.
+- **Growing a monolithic `ARCHITECTURE.md` (or any catch-all) in product-context** — mirrored
+  inventories + register-shaped rows + decisions in one file bloat every context load and rot on
+  every migration. Decompose: **evict** what a richer SSOT owns (schema → migrations / schema MCP;
+  endpoints → OpenAPI; tokens → code), **shatter** repeating rows into the registers
+  (`INT-`/`DF-`/`FLD-`/`NOTIF-`) so closure-scoped loading pulls only what a story touches,
+  **extract** decisions into `ADR-n`, and keep a one-screen map that references them all.
+- **Writing a join or key mapping from recall** — the schema is an SSOT like Figma or the token
+  build: resolve against it (schema MCP / migrations) or flag the gap. Plausible-but-unresolved
+  SQL is how a silently wrong join ships (the Develop "schema-grounded queries" gate).
 - **Deleting an artefact with references** — retire it (keep the pointer), never delete or reuse its
   ID.
 - **Inventing grounding to fill a gap** — flag the gap instead. This is the framework's first rule.

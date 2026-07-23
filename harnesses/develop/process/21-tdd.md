@@ -52,6 +52,12 @@ critical paths instead of every edge case. (Confirming seams is a decision, not 
   *imagined* behaviour and go insensitive to real changes. Work in **vertical slices** — one
   test → one implementation → repeat, each test a **tracer bullet** that responds to what the
   last cycle taught you.
+- **Coincidental fixtures** — every entity seeded with the same handful of IDs (`id = 1`
+  everywhere), so a mis-joined key still matches and a wrong query returns a plausible
+  green. Assign **disjoint ID ranges per entity type** (units 100+, platforms 200+, … —
+  sequenced factory offsets): a wrong key relationship then fails red on its first run
+  instead of shipping as a silent bug. The tell: a join/query test that stays green when
+  you shuffle which fixture rows relate to which.
 
 ## Rules of the loop
 

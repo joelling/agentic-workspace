@@ -22,7 +22,11 @@ rerank findings across them. The spec source is the driving `SPEC-<area>-<n>`.
 
 3. **Conventions** — does it follow `product-codebase/CLAUDE.md` (build/test, architecture,
    house style)?
-4. **Structural quality (the four ISO 5055 characteristics** — the same lens
+4. **Blast radius** — for every modified **exported/shared symbol**, enumerate its callers
+   (the language-server MCP when wired, else Grep) and check each call-site still holds.
+   Reused code changed for one caller is how a fix in one feature silently breaks another;
+   a caller set you cannot enumerate is itself a finding.
+5. **Structural quality (the four ISO 5055 characteristics** — the same lens
    `scripts/quality-gate` holds the framework's own code to; see `docs/ISO-5055.md`**)**:
    - **Security** — unneutralized input reaching a command/query/path (CWE-78/89/22),
      secrets in code, insecure temp files, unsafe deserialization.
@@ -33,7 +37,7 @@ rerank findings across them. The spec source is the driving `SPEC-<area>-<n>`.
      missing batching where the spec implies scale.
    - **Maintainability** — functions past ~20 cyclomatic complexity, copy-paste blocks,
      dead code, hardcoded literals that belong to a token or constant.
-5. **The smell baseline** (the twelve classic code smells) — applies even where nothing is
+6. **The smell baseline** (the twelve classic code smells) — applies even where nothing is
    documented. Each smell is a **labelled judgement call** ("possible Feature Envy"), never a
    hard violation; a documented repo standard overrides the baseline; skip anything tooling
    already enforces (`lint:design`, `audit:code` once provisioned). Fix vocabulary for the

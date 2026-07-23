@@ -1,4 +1,4 @@
-<!-- artifact: playbook ch.03 | mode: enablement | updated: 2026-07-21 | evidence: scripts/harness, scripts/doctor, scripts/snapshot-slice, scripts/graph-compile, harnesses/base/GRAPH-SCHEMA.md, ARCHITECTURE.md, CLAUDE.root.template.md, harnesses/*/adapters/*, harnesses/*/scopes -->
+<!-- artifact: playbook ch.03 | mode: enablement | updated: 2026-07-23 | evidence: scripts/harness, scripts/doctor, scripts/snapshot-slice, scripts/graph-compile, harnesses/base/GRAPH-SCHEMA.md, ARCHITECTURE.md, CLAUDE.root.template.md, harnesses/*/adapters/*, harnesses/*/scopes -->
 
 # 3 · Architecture Deep-Dive
 
@@ -307,12 +307,15 @@ It checks that:
 4. **no stray `.git`** exists anywhere except root + the two content repos;
 5. when a role is active, both agent surfaces resolve to that role's adapters, `CLAUDE.md`/`AGENTS.md` name it, and the two adapters agree (MCP ids, hooks, scopes parity);
 6. `product-context/INDEX.md` is present (if the corpus is cloned);
-7. no stray empty scaffold dirs clutter the corpus (advisory only);
-8. the compiled graph index exists and is **no older than the newest artefact** (a stale index is a
+7. `product-codebase/CLAUDE.md` is present when the code repo is (advisory —
+   `scaffold-context` seeds it from `templates/starter-codebase/`), so Develop sessions never
+   boot blind to stack, commands, and identifier conventions;
+8. no stray empty scaffold dirs clutter the corpus (advisory only);
+9. the compiled graph index exists and is **no older than the newest artefact** (a stale index is a
    `note` prompting `graph-compile`), and `INDEX.md` carries the `graph:begin` markers;
-9. the `graph-compile` fixture tests pass, if present.
+10. the `graph-compile` fixture tests pass, if present.
 
-The graph checks (8–9) are **advisory at this stage** — the ARCHITECTURE explainer's growth ladder has
+The graph checks (9–10) are **advisory at this stage** — the ARCHITECTURE explainer's growth ladder has
 `doctor` *fail* on broken references only once the corpus crosses ~100 notes
 ([`ARCHITECTURE.md`](../../ARCHITECTURE.md)). Run `doctor` any time; it is safe and read-only. It is
 the workspace's self-test in the absence of a conventional CI suite.

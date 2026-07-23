@@ -25,8 +25,10 @@ Two ported modes carry specialised workflows (canonical in `skills/`, composed f
 ## Reads
 
 `product-context/specs/` (read-only, the behavioural contract), each screen's **Figma frame**
-(read-only, the visual source of truth, via the figma-console MCP), and `product-codebase/`
-(conventions + existing code).
+(read-only, the visual source of truth, via the figma-console MCP), `product-codebase/`
+(conventions + existing code), and the code plane's own SSOTs — the **database schema**
+(schema MCP / migrations) and the **symbol graph** (language server) — resolved live, never
+recalled.
 
 ## Writes
 
@@ -46,6 +48,12 @@ Figma library (tokens generated, never authored; Figma authoritative for any dri
 is composed from that library to match its **Figma frame**, with a mandatory frame-vs-running-screen
 parity diff (advisory verdict). Opening the frame and producing the diff are non-negotiable; how
 close the match must be is a human call.
+
+Code-plane grounding: joins and key mappings are resolved against the schema SSOT, never
+recalled — an unresolvable relationship is a flagged gap; callers of a shared symbol are
+enumerated before it changes; test fixtures use disjoint per-entity ID ranges so a
+mis-joined key cannot pass by coincidence; after every codebase edit the product's declared
+fast check runs and failures feed back before work continues.
 
 ## Human-in-the-loop
 

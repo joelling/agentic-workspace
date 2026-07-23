@@ -36,6 +36,9 @@ description: >
 
 - Tests only under `product-codebase/`; never edit the spec from here.
 - Never assert behaviour the spec doesn't sanction.
+- **Fixture IDs are disjoint per entity type** (offset ranges / sequenced factories): a
+  wrong join or key mapping must fail red, never pass on coincidentally equal IDs
+  (ch. 21 anti-pattern: *coincidental fixtures*).
 - Mock at system boundaries only ([`mocking.md`](mocking.md)); good/bad test examples in
   [`tests.md`](tests.md).
 - **A red test that reveals the spec is wrong → the asymmetry rule:** switch to Design and

@@ -189,4 +189,8 @@ The ported design method carries cross-industry rules every role honours:
   `product-context/.graph/graph.json` (typed) and `.clawvault/graph-index.json` (projection) from the
   markdown; both are git-ignored and rebuilt at session start. Never hand-edit or cite them as
   authority — when the graph and the markdown disagree, the markdown wins. Vocabulary:
-  `harnesses/base/GRAPH-SCHEMA.md`.
+  `harnesses/base/GRAPH-SCHEMA.md`. The general form of the rule: **live-query** what a richer
+  tool owns (Figma, the language server, the database schema); **derive-and-cache** what no tool
+  owns (this graph — staleness-checked, rebuilt at session start); **commit only what cannot be
+  re-derived** — decisions and measurements (ADRs, handoff records, parity ledgers, sprint
+  freezes). Never store what you can derive; never derive what records a decision.
