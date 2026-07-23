@@ -40,6 +40,7 @@ if [ -d "$pc" ]; then
   for d in journeys service-blueprints process-flows stories ia; do keep "$pc/requirements/$d"; done
   # specs + design (Design)
   keep "$pc/specs"
+  seed starter-context/specs/ARCHITECTURE.md "$pc/specs/ARCHITECTURE.md"
   for d in interaction visual content accessibility research governance wireframes prototype foundation-library; do
     keep "$pc/design/$d"
   done

@@ -30,10 +30,36 @@ SSOTs are read-only here.
 > breaks traceability. Amending the spec creates a traceable change; diverging in code hides
 > one.
 
+## Ground in the code plane's own SSOTs
+
+The corpus is not the only truth to resolve against — the code plane owns two more. Both are
+read-only references; neither is ever re-derived from memory:
+
+- **The database schema** (migrations, or the live database). Never write a join, column
+  reference, or key mapping from recall: resolve it against the schema SSOT — the product's
+  schema MCP server when wired, else the migration files. A key relationship you cannot
+  resolve is a **flagged gap, not a guess**; plausible-but-unresolved SQL is exactly how a
+  silently wrong join ships. Which of the near-alike `…Id` fields means what is the data
+  dictionary's to say (`FLD-` register, read-only) — never a parallel glossary.
+- **The symbol graph** (the language server / compiler owns it). Before changing an exported
+  or shared symbol, enumerate its callers — a language-server MCP when wired, else search —
+  and confirm each call-site still holds; `code-reviewer` re-checks this blast radius.
+
+Both are **per-product MCP slots**, not bundled servers (the framework cannot know your
+stack): wire a read-only schema server and a language-server bridge in **both** adapters
+(`adapters/claude/mcp.json` + `adapters/codex/config.toml` — `doctor` asserts MCP parity),
+credentials via `.env` (`.env.example` names the slots). Do not compile a parallel code
+graph and do not mirror the schema into markdown — reference the richer SSOT; live-query
+what a tool already owns.
+
 ## How you work
 
 - Branch per spec: `spec/SPEC-<area>-<n>`. Reference the spec ID in commits.
 - Implement only what the spec sanctions; cover its acceptance criteria with tests.
+- Test fixtures assign **disjoint ID ranges per entity type** (ch. 21) — a mis-joined key
+  must fail red, never match by coincidence. After every codebase edit the harness's
+  post-edit hook runs the product's declared fast check (`verify:fast`) and feeds failures
+  back — the tdd close ("tests close, they don't start") made mechanical.
 - **Design the seam, test-drive the slice, diagnose with a feedback loop** (chapters 20–22):
   module shape is designed before code (`codebase-design`), each AC's failing test precedes its
   implementation (`tdd`), and unexplained failures run the diagnosis loop (`diagnosing-bugs`)

@@ -1,4 +1,4 @@
-<!-- artifact: playbook ch.07 | mode: operating | updated: 2026-07-21 | evidence: README.md, scripts/*, harnesses/*/commands/*, harnesses/base/commands/*, harnesses/base/CLAUDE.md, harnesses/base/ROLE.md, harnesses/base/hooks/git-scope-guard.sh -->
+<!-- artifact: playbook ch.07 | mode: operating | updated: 2026-07-23 | evidence: README.md, scripts/*, harnesses/*/commands/*, harnesses/base/commands/*, harnesses/base/CLAUDE.md, harnesses/base/ROLE.md, harnesses/base/hooks/git-scope-guard.sh, harnesses/develop/hooks/verify-edit.sh -->
 
 # 7 · Operating It Day-to-Day
 
@@ -124,6 +124,14 @@ boots, so every session starts on a fresh index and a refreshed generated block 
 rarely run it by hand ([`harnesses/base/GRAPH-SCHEMA.md`](../../harnesses/base/GRAPH-SCHEMA.md),
 [`ARCHITECTURE.md`](../../ARCHITECTURE.md)). Run `graph-compile --check` when you want to *see* the
 diagnostics (dangling references, FK↔wikilink drift, retired-still-cited).
+
+**Codebase edits verify themselves (Develop, opt-in by convention).** In the Develop harness a
+`PostToolUse` hook ([`harnesses/develop/hooks/verify-edit.sh`](../../harnesses/develop/hooks/verify-edit.sh))
+runs the product's *declared* fast check after every Write/Edit under `product-codebase/` — a
+`verify:fast` script in `package.json`, or an executable `scripts/verify-fast` — and feeds failures
+straight back to the agent. Nothing declared, nothing enforced; keep it seconds-scale (typecheck /
+lint / affected tests). The full suite still closes `/implement-spec` — the hook narrows the
+feedback loop, it doesn't replace the close. Claude surface only, like the sound cues.
 
 **When to run the sweep:** after any synthesis pass or build, the process chapters prescribe running
 `sync-status`, `sync-traceability`, `sync-retirement`, and a graph rebuild "to keep the chain

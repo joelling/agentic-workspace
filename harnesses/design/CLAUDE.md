@@ -44,6 +44,14 @@ that accompany them. Figma is available in this harness.
 - Write objective, checkable acceptance criteria.
 - Classify every mutating operation for offline: unconditional → queue, refusable → block;
   idempotency of side-effecting writes required regardless (status-gate else client key).
+- **`specs/ARCHITECTURE.md` is the thin concrete layer, not a catch-all.** It owns only the concrete
+  provider bindings the `INT-NN` register points at (`Binds to: ARCHITECTURE.md §`), the offline-write
+  + idempotency contracts, a one-screen topology map, and `ADR-` references. Schema, endpoint
+  inventories, and decision rationale belong to richer SSOTs (the schema MCP/migrations + data-dictionary,
+  the code's API source, `decisions/`) — the **`design-architecture`** mode governs this and decomposes
+  a monolith by routing strays out via `/handoff`. One thin file until the residue outgrows a screen
+  or two; then **shard by area** (`specs/architecture/<area>.md`, ARCHITECTURE.md as the index) —
+  never by kind. Never let it sprawl.
 - A sprint spec is a **frozen FK-closure** over a release slice — it selects+freezes the per-screen
   specs, pulls architecture patches by slice, and flags stories whose EXC/INT/DF analysis cannot be
   resolved (a register, an inline process-flow exception table, the data-dictionary, or a declared
@@ -68,6 +76,10 @@ Skills, invoked by natural language:
   `design-accessibility` ("WCAG", "ARIA", "keyboard nav"), `design-research` ("scenario scripts",
   "synthesise usability results"), `design-validation` ("heuristic evaluation", "design review"),
   `design-governance` ("design principles", "pattern library").
+- **System architecture:** `design-architecture` ("system architecture", "architecture doc",
+  "provider bindings", "decompose the architecture") — owns `specs/ARCHITECTURE.md` as the thin
+  concrete layer and decomposes a monolith, routing evicted content out via `/handoff`. Skill-carried
+  (its SKILL.md is the SSOT — no `process/` chapter).
 - **Synthesis / Develop loop:** `design-canvas` ("canvas brief", "screen spec", "screen readiness" →
   `specs/` + the `figma-readiness` index; also the per-slice "sprint manifest") → `design-wireframe`
   ("wireframe") → `design-screen-compose` ("compose screen" — Figma umbrella) → `design-prototype`

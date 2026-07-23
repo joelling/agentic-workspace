@@ -6,7 +6,9 @@ with write access to `product-codebase/`; it has **no** product-context write ac
 
 Layout and inheritance model follow the harness template documented in **harness-discovery**'s
 README. The deltas here are the write-scope (`product-codebase/`, no product context write), the
-sub-agents (`code-reviewer`, `test-author`), and the command (`/implement-spec`).
+sub-agents (`code-reviewer`, `test-author`), the command (`/implement-spec`), and the post-edit
+verify hook (`hooks/verify-edit.sh` — runs the product's declared `verify:fast` check after every
+codebase edit and feeds failures back; opt-in by convention, Claude surface).
 
 This enforced asymmetry — codebase write, no product context write — is what keeps the spec authoritative:
 Develop consumes specs, it does not rewrite them mid-implementation.
@@ -47,4 +49,7 @@ Process chapters: [`00-overview`](process/00-overview.md) (method index) ·
 (plus the `handoff` queue) are inherited from base.
 
 MCP credentials are per-harness via `${GITHUB_TOKEN}` (workspace-root `.env.example`), never
-committed.
+committed. Two optional **code-plane SSOT slots** — a read-only schema/database MCP and a
+language-server MCP — are wired per product in both adapters (`doctor` asserts MCP parity); they
+back the "schema-grounded queries" and "blast radius" gates in
+[`process/00-overview.md`](process/00-overview.md).

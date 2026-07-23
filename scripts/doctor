@@ -222,6 +222,17 @@ if [ -d "$root/product-context" ]; then
   fi
 fi
 
+# 6b. The code plane has its conventions brain (advisory): the root CLAUDE.md composes
+#     product-codebase/CLAUDE.md at boot — absent, every Develop session starts blind to
+#     the stack, commands, layer map, and identifier conventions, and re-learns them in chat.
+if [ -d "$root/product-codebase" ]; then
+  if [ -f "$root/product-codebase/CLAUDE.md" ]; then
+    ok "product-codebase/CLAUDE.md present (composed into the root context at boot)"
+  else
+    note "product-codebase/CLAUDE.md missing — seed it: scripts/scaffold-context (template: templates/starter-codebase/CLAUDE.md)"
+  fi
+fi
+
 # 7. No stray scaffold in the product context. A real method folder always carries
 #    content or a .gitkeep; a bare-empty top-level dir is clutter left by an external
 #    tool (e.g. `clawvault setup`'s PARA categories: tasks/, backlog/, agents/, …).

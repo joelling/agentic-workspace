@@ -175,15 +175,16 @@ technology dependencies legitimately first appear. One entry per dependency (`IN
 - **Data across the boundary:** <in / out>
 - **Contract & failure modes:** <invariants>; raises → [EXC-NN] [[EXC-NN]]
 - **Fallback:** <degraded path>
-- **Binds to:** `ARCHITECTURE.md` §N (<concrete provider — Design owns this line>)
+- **Binds to:** `ARCHITECTURE.md` §N — or `architecture/<area>.md` §N once Design shards the
+  family (<concrete provider — Design owns this line>)
 - **Depended on by:** DS-NNN [[DS-NNN]]
 ```
 
 - **kind:** `platform` (managed service — auth, realtime, storage) · `rpc` (atomic server-side
   function the client calls) · `external` (true third party — email, push).
 - **The requirement is agnostic; the binding is not.** The wording stays tech-agnostic; the
-  `Binds to` line points into `ARCHITECTURE.md`, which owns the concrete provider — so the
-  requirement survives a provider swap.
+  `Binds to` line points into `ARCHITECTURE.md` (or its sharded family, `architecture/<area>.md`),
+  which owns the concrete provider — so the requirement survives a provider swap.
 - **A story references an integration as a `depends-on` dependency edge, never an AC** — describing
   an integration in AC would break the tech-agnostic story rule.
 
@@ -284,6 +285,11 @@ spreadsheet:
   *does* become AC.)
 - **Per-flow verticals extend the one shared register** — new `INT-NN`/`DF-NN` rows are appended,
   never forked into a parallel register.
+- **Absorb decomposition handoffs.** A `/handoff --to definition` from Design's `design-architecture`
+  decompose pass carries integration/data-flow/field content evicted from a monolithic
+  `ARCHITECTURE.md`. Register it here retroactively — `INT-NN`/`DF-NN` rows (step 7/8), `FLD-` rows in
+  the data-dictionary (step 5b) — keeping the agnostic wording and leaving the concrete provider as the
+  `Binds to: ARCHITECTURE.md §` line. Close the handoff when the row lands.
 - **Retire, don't delete** — a removed screen/integration/data-flow keeps its ID with a
   `[retired — see …]` note on its heading; the ID is never reused.
 - **ClawVault overlay** — every `SCR-NNN`/`DS-NNN`/`BR-NN`/`EXC-NN`/`INT-NN`/`DF-NN`/`NOTIF-NNN`/

@@ -145,6 +145,9 @@ writes the screens themselves under `product-codebase/src/screens/` (both inside
 | Branch + merge gate | hard | Branch per spec (`spec/SPEC-<area>-<n>`); reference the spec ID in commits; a human gates the PR merge — never self-merge to a protected branch. |
 | `figma-mapping.json` universal | hard | Always written **with real node IDs**; Code Connect is optional enrichment, written only when the Figma plan supports it. |
 | Tests lead | hard | Within `/implement-spec`, each AC's failing test precedes its implementation at a pre-agreed seam (ch. 21); test-after is the exception and is named in the PR. |
+| Schema-grounded queries | hard | No join, column reference, or key mapping written from recall — resolved against the schema SSOT (schema MCP when wired, else migrations); an unresolvable relationship is a flagged gap, not a guess. |
+| Fixture anti-collision | hard | Test fixtures assign disjoint ID ranges per entity type (ch. 21) — a mis-joined key fails red, never matches by coincidence. |
+| Blast radius enumerated | hard | Callers of any modified exported/shared symbol are enumerated (language-server MCP when wired, else search); `code-reviewer` re-checks at review. |
 | Regression test or documented absence | hard | Every diagnosed bug ends with a regression test at a **correct seam**, or the absence-of-seam finding recorded and routed to `codebase-design` (ch. 22). |
 | Instrumentation cleanup | hard | No `[DEBUG-…]` tag and no `scripts/debug/` harness survives the PR (ch. 22 Phase 6). |
 | Product quality gate | staged | `quality-conformance` (ch. 23): `audit:code` + the mapping manifest in product CI — advisory for existing codebases until the manifest's Staging condition arms it; coverage gaps flagged, never faked. |
@@ -168,3 +171,17 @@ per harness via this harness's `.mcp.json`, credentials from environment variabl
   (plugin-based, no rate limits).
 - **Official Figma MCP** — Code Connect generation when available (REST-based, integrates with the
   Code Connect CLI).
+
+### Code-plane SSOT slots (per product)
+
+Two further MCP slots ground Develop in the code plane's own SSOTs — **wired per product in
+both adapters** (`adapters/claude/mcp.json` + `adapters/codex/config.toml`; `doctor` asserts
+MCP parity), credentials from `.env`:
+
+- **Schema MCP** — a read-only database/schema server; the "schema-grounded queries" gate
+  resolves joins and key mappings against it (else the migration files), never from recall.
+- **Language-server MCP** — caller enumeration for the "blast radius" gate; else search.
+
+Neither is bundled — the framework cannot know the product's stack; the slot and the gates
+above are the contract. Do not compile a parallel code graph and do not mirror the schema
+into markdown: reference the richer SSOT, live-query what a tool already owns.

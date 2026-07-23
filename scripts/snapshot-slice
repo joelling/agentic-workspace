@@ -66,10 +66,11 @@ def load_compiler(vault):
     return compiler
 
 
-def arch_version(vault):
+def arch_version(vault, rel="specs/ARCHITECTURE.md"):
     # Product-agnostic: matches "# <Product> — Architecture … (vN.N)" or "# Architecture … (vN.N)".
+    # Same H1 convention for the sharded family (specs/architecture/<area>.md).
     try:
-        with open(os.path.join(vault, "specs", "ARCHITECTURE.md"), encoding="utf-8") as fh:
+        with open(os.path.join(vault, *rel.split("/")), encoding="utf-8") as fh:
             text = fh.read()
     except OSError:
         return "v?"
@@ -145,6 +146,15 @@ def audit(c, vault, seeds, closure, per_story):
     not_ready = sorted(s for s in closure["SCR"] if readiness(s) != "ready")
     freeze = {rel: c.file_updated.get(rel, "?") for rel in FREEZE_RELS if rel in c.files}
     freeze["specs/ARCHITECTURE.md"] = arch_version(vault)
+    # Sharded architecture family (design-architecture area-sharding): pin each
+    # specs/architecture/<area>.md alongside the index. Absent dir → no entries,
+    # so unsharded corpora (and the golden fixtures) freeze byte-identically.
+    arch_dir = os.path.join(vault, "specs", "architecture")
+    if os.path.isdir(arch_dir):
+        for name in sorted(os.listdir(arch_dir)):
+            if name.endswith(".md"):
+                rel = "specs/architecture/" + name
+                freeze[rel] = arch_version(vault, rel)
     return analysed, happy_only, not_ready, freeze
 
 
