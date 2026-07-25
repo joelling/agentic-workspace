@@ -12,6 +12,11 @@
 # in .harness. Content (skills, commands, agents, process) lives once per role;
 # base machinery (harnesses/base/{skills,commands,hooks}) is unioned in at
 # composition time — this replaces the old sync-base copy propagation.
+#
+# Composition is conditional on WORKSPACE STATE as well as role: one-shot
+# onboarding commands are omitted once the workspace is wired up, because an
+# agent pays for every composed command's frontmatter in context on every
+# session. Set HARNESS_WITH_SETUP=1 to compose them regardless.
 set -eu
 
 script_dir="$(cd "$(dirname "$0")" && pwd)"
@@ -33,6 +38,11 @@ commands:
 
 roles:  $roles
 agents: $agents
+
+env:
+  HARNESS_WITH_SETUP=1  compose the one-shot /setup command even after the
+                        workspace is onboarded (it is otherwise omitted, since
+                        every composed command costs agent context per session)
 EOF
 }
 
@@ -96,6 +106,7 @@ rel_link() {
 
 # assemble_dir <dest> <src>... — rebuild <dest> as a union of per-entry symlinks
 # to each <src>'s children; later sources win on a name clash (role over base).
+# Entries whose basename appears in $skip_entries (space-delimited) are omitted.
 assemble_dir() {
   dest="$1"
   shift
@@ -105,9 +116,39 @@ assemble_dir() {
     [ -d "$src" ] || continue
     for entry in "$src"/*; do
       [ -e "$entry" ] || continue
-      rel_link "$entry" "$dest/$(basename "$entry")"
+      ad_name="$(basename "$entry")"
+      case " ${skip_entries:-} " in
+        *" $ad_name "*) continue ;;
+      esac
+      rel_link "$entry" "$dest/$ad_name"
     done
   done
+}
+
+# workspace_onboarded — true when /setup has nothing left to do: credentials
+# exist, the manifest names real repos, and both content repos are cloned in.
+# These are exactly the artefacts /setup's Phase 2 creates, and what its Phase 0
+# probes to decide it has nothing left to do. Note the "look" path (compose a
+# role and explore, no content repos) deliberately reads as NOT onboarded —
+# those users still have repos to connect, so they keep /setup.
+#
+# Role activation is deliberately NOT part of this: the gate is evaluated from
+# inside compose, i.e. during activation, so .harness is mid-write there.
+workspace_onboarded() {
+  [ -f "$root/.env" ] &&
+  [ -f "$root/workspace.manifest.local.yaml" ] &&
+  [ -d "$root/product-context" ] &&
+  [ -d "$root/product-codebase" ]
+}
+
+# gated_commands — basenames of base commands to leave OUT of the composed
+# surfaces given the current workspace state. /setup is a one-shot bootstrap:
+# once the workspace is wired up it can only cost context, and it returns by
+# itself if the workspace ever regresses (repo removed, .env lost).
+gated_commands() {
+  if [ "${HARNESS_WITH_SETUP:-0}" != "1" ] && workspace_onboarded; then
+    echo "setup.md"
+  fi
 }
 
 # frontmatter_field <file> <key> — print the value of a "key: value" line from
@@ -141,7 +182,9 @@ compose_claude() {
     rel_link "$harness_dir/agents" "$root/.claude/agents"
   fi
   assemble_dir "$root/.claude/skills" "$root/harnesses/base/skills" "$harness_dir/skills"
+  skip_entries="$(gated_commands)"
   assemble_dir "$root/.claude/commands" "$root/harnesses/base/commands" "$harness_dir/commands"
+  skip_entries=""
 
   rel_link "$harness_dir/adapters/claude/mcp.json" "$root/.mcp.json"
   sed "s/__ROLE__/$role/g" "$template" > "$root/CLAUDE.md"
@@ -151,14 +194,20 @@ compose_claude() {
 # skill (cmd-<name>) in the root .agents/skills; role commands shadow base ones.
 gen_cmd_skills() {
   role="$1"
+  gcs_gated="$(gated_commands)"
   for src_dir in "$root/harnesses/base/commands" "$root/harnesses/$role/commands"; do
     [ -d "$src_dir" ] || continue
     for cmd_file in "$src_dir"/*.md; do
       [ -f "$cmd_file" ] || continue
       name="$(basename "$cmd_file" .md)"
+      skill_dir="$root/.agents/skills/cmd-$name"
+      # State-gated commands are dropped from the codex surface too — and any
+      # stale copy removed, since `refresh` does not rebuild .agents wholesale.
+      case " $gcs_gated " in
+        *" $name.md "*) rm -rf "$skill_dir"; continue ;;
+      esac
       desc="$(frontmatter_field "$cmd_file" description)"
       [ -n "$desc" ] || desc="Run the $name workflow command."
-      skill_dir="$root/.agents/skills/cmd-$name"
       rm -rf "$skill_dir"
       mkdir -p "$skill_dir"
       {
@@ -263,10 +312,14 @@ cmd_use() {
   fi
   check_role_dirs "$role"
 
+  gate_note="$(gated_commands)"
   compose_claude "$role"
   compose_codex "$role"
   printf '%s %s\n' "$role" "$agent" > "$root/.harness"
   echo "harness: activated '$role' (agent: $agent)"
+  if [ -n "$gate_note" ]; then
+    echo "harness: workspace onboarded — /setup left out of the composed surfaces (keep it with: HARNESS_WITH_SETUP=1 scripts/harness use $role --agent $agent)"
+  fi
   handoff_nudge "$role"
 }
 
@@ -291,6 +344,20 @@ cmd_refresh() {
   fi
   sed "s/__ROLE__/$active_role/g" "$template" > "$root/CLAUDE.md"
   gen_agents_md "$active_role"
+  # Re-evaluate the state gate against the workspace as it is NOW: onboarding
+  # commands drop out once /setup has done its job, and reappear if the
+  # workspace regresses. Cheap (symlinks + a handful of small files), so this is
+  # safe to wire into a SessionStart hook if you want the gate live per session
+  # rather than at the next role switch.
+  if [ -d "$root/.claude/commands" ]; then
+    skip_entries="$(gated_commands)"
+    assemble_dir "$root/.claude/commands" \
+      "$root/harnesses/base/commands" "$root/harnesses/$active_role/commands"
+    skip_entries=""
+  fi
+  if [ -d "$root/.agents/skills" ]; then
+    gen_cmd_skills "$active_role"
+  fi
 }
 
 cmd_status() {
@@ -318,6 +385,15 @@ cmd_status() {
       echo "$f: (absent)"
     fi
   done
+  if workspace_onboarded; then
+    if [ "${HARNESS_WITH_SETUP:-0}" = "1" ]; then
+      echo "onboarding: complete — /setup composed in anyway (HARNESS_WITH_SETUP=1)"
+    else
+      echo "onboarding: complete — /setup omitted from the composed surfaces (re-run: HARNESS_WITH_SETUP=1 scripts/harness use <role>)"
+    fi
+  else
+    echo "onboarding: incomplete — /setup composed in (run it in your agent)"
+  fi
 }
 
 main() {

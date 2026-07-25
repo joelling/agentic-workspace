@@ -27,6 +27,11 @@ fi
 if [ ! -f "$root/.env" ]; then
   note "no .env — run /setup in your agent, or: cp .env.example .env"
 fi
+# /setup is composed out once onboarding is complete, so it stops costing agent
+# context every session. Say so where a user would otherwise go looking for it.
+if [ -d "$root/.claude/commands" ] && [ ! -e "$root/.claude/commands/setup.md" ]; then
+  note "/setup not composed (onboarding complete) — to re-run it: HARNESS_WITH_SETUP=1 scripts/harness use <role>"
+fi
 if [ ! -f "$root/.framework-version" ]; then
   note "no .framework-version (fine for hand-clones; installer scaffolds record the framework tag here)"
 fi

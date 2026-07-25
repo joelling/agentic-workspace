@@ -84,7 +84,8 @@ never a source — when it disagrees with the markdown, the markdown wins.**
 
 | Command | Role(s) |
 |---|---|
-| `/setup`, `/commit`, `/handoff`, `/audio` | all (base) |
+| `/commit`, `/handoff`, `/audio` | all (base) |
+| `/setup` | all (base), only while onboarding is unfinished (`HARNESS_WITH_SETUP=1` forces it) |
 | `/synthesise-research`, `/triage-inbox` | Discovery |
 | `/draft-requirement` | Definition |
 | `/draft-spec`, `/spec-now` | Design |

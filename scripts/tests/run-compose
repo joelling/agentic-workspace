@@ -44,8 +44,62 @@ for role in discovery definition design develop; do
   done
 done
 
+# --- state gate: /setup is composed in only while onboarding is unfinished ----
+# The clone has no .env / manifest / content repos, so it reads as NOT onboarded
+# above. Fake the onboarded state and assert /setup drops off BOTH surfaces,
+# that the override brings it back, and that `refresh` re-evaluates the gate in
+# both directions (a regressed workspace must get /setup back).
+ws="$tmp/ws"
+setup_present() {
+  [ -e "$ws/.claude/commands/setup.md" ] && [ -d "$ws/.agents/skills/cmd-setup" ]
+}
+setup_absent() {
+  [ ! -e "$ws/.claude/commands/setup.md" ] && [ ! -d "$ws/.agents/skills/cmd-setup" ]
+}
+
+"$ws/scripts/harness" use discovery >/dev/null 2>&1
+if setup_present; then
+  ok "/setup composed in while onboarding is unfinished"
+else
+  bad "/setup missing from a not-yet-onboarded workspace (repro: scripts/harness use discovery)"
+fi
+
+touch "$ws/.env" "$ws/workspace.manifest.local.yaml"
+mkdir -p "$ws/product-context" "$ws/product-codebase"
+
+"$ws/scripts/harness" use discovery >/dev/null 2>&1
+if setup_absent; then
+  ok "/setup gated off both surfaces once the workspace is onboarded"
+else
+  bad "/setup still composed after onboarding (costs agent context every session)"
+fi
+
+HARNESS_WITH_SETUP=1 "$ws/scripts/harness" use discovery >/dev/null 2>&1
+if setup_present; then
+  ok "HARNESS_WITH_SETUP=1 overrides the gate"
+else
+  bad "HARNESS_WITH_SETUP=1 did not restore /setup"
+fi
+
+# refresh must clear the now-stale /setup left by the override above
+"$ws/scripts/harness" refresh >/dev/null 2>&1
+if setup_absent; then
+  ok "refresh drops a stale /setup when the gate closes"
+else
+  bad "refresh left a stale /setup composed in"
+fi
+
+# ...and restore it when the workspace regresses
+rm -rf "$ws/product-codebase"
+"$ws/scripts/harness" refresh >/dev/null 2>&1
+if setup_present; then
+  ok "refresh restores /setup when the workspace regresses"
+else
+  bad "refresh did not restore /setup after a content repo went missing"
+fi
+
 if [ "$fail" -eq 0 ]; then
-  echo "tests/run-compose: OK — all 8 role × agent surfaces compose green"
+  echo "tests/run-compose: OK — 8 role × agent surfaces compose green, /setup state gate holds"
   exit 0
 fi
 echo "tests/run-compose: FAILED — see above" >&2
