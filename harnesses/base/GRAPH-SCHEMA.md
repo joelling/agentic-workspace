@@ -27,6 +27,7 @@
 | `PER` | persona | `PER-NN` | `research/user-models/personas/` | its own file |
 | `STU` | study | `STU-NNN` | `research/studies/` | its own folder/file |
 | `RF` | research-finding | `RF-NN` | `design/research/research-findings.md` | register heading/row |
+| `SCN` | scenario | `SCN-NNN` | `design/research/scenario-scripts.md` | `## SCN-NNN` heading |
 | `GP` | guiding-principle | `GP-NN` | `design/governance/design-principles.md` | register heading/row |
 | `PA` | pattern | `PA-NN` | `design/governance/` | register heading/row |
 | `SPEC` | spec | `SPEC-<area>-<n>` | `specs/` | its own file |

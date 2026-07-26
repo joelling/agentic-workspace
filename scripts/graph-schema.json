@@ -1,5 +1,5 @@
 {
-  "schema_version": 6,
+  "schema_version": 7,
   "comment": "Machine twin of harnesses/base/GRAPH-SCHEMA.md. Loaded by scripts/graph-compile — the ONLY consumer of these regexes. Evolve by aliasing, never by removing; bump schema_version on any shape change.",
   "node_kinds": {
     "DS": { "kind": "story", "pattern": "DS-\\d+", "home": "requirements/stories/" },
@@ -13,6 +13,7 @@
     "PER": { "kind": "persona", "pattern": "PER-\\d+", "home": "research/user-models/personas/" },
     "STU": { "kind": "study", "pattern": "STU-\\d+", "home": "research/studies/" },
     "RF": { "kind": "research-finding", "pattern": "RF-\\d+", "home": "design/research/research-findings.md" },
+    "SCN": { "kind": "scenario", "pattern": "SCN-\\d+", "home": "design/research/scenario-scripts.md" },
     "GP": { "kind": "guiding-principle", "pattern": "GP-\\d+", "home": "design/governance/design-principles.md" },
     "PA": { "kind": "pattern", "pattern": "PA-\\d+", "home": "design/governance/" },
     "SPEC": { "kind": "spec", "pattern": "SPEC-[A-Za-z][A-Za-z0-9]*-\\d+", "home": "specs/" },
