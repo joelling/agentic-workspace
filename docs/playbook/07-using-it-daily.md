@@ -61,7 +61,7 @@ composed into **every** role, the rest are role-specific:
 
 | Command | Role(s) | When to reach for it |
 |---|---|---|
-| `/setup` | all (base) | First run in a fresh scaffold — the guided onboarding conversation (env check, content repos, credentials walk-through, role choice, green doctor). Safely re-runnable; it resumes where it stopped. |
+| `/setup` | all (base), **until onboarded** | First run in a fresh scaffold — the guided onboarding conversation (env check, content repos, credentials walk-through, role choice, green doctor). Safely re-runnable; it resumes where it stopped. Composed out once onboarding is complete (see below); returns by itself if the workspace regresses. |
 | `/commit` | all (base) | A unit of work is done — Conventional Commits, single-repo, never commits `.env`/`.audit/` |
 | `/handoff` | all (base) | You found work another role owns — file a durable ticket instead of switching roles mid-task (`file` / `list` / `claim` / `close`; auto-routes from the `--ref` id) |
 | `/audio` | all (base) | Toggle/route the chiptune alert cues — `/audio off`, `/audio on`, `/audio status`, `/audio device <name>`, `/audio volume <0-100>` (Claude surface, macOS device pinning) |
@@ -75,6 +75,26 @@ composed into **every** role, the rest are role-specific:
 > **Tip — the handoff habit:** the moment a session says "this really belongs to Definition/Design/…",
 > that's a `/handoff file --what "…" --ref <id>` — not a role switch. The owning role sees the queue
 > nudge on its next `scripts/harness use`, and `scripts/handoff list` shows what's addressed to you.
+
+### Composition is conditional on state, not just role
+
+Every composed command costs agent context on **every session**: the agent loads each command's
+`description` (and `argument-hint`) up front so it knows what exists, and only reads the body when
+the command is invoked. So a command that can no longer do anything useful is pure overhead.
+
+`/setup` is the one genuinely one-shot command, so `scripts/harness` gates it on workspace state:
+once `.env`, `workspace.manifest.local.yaml`, `product-context/` and `product-codebase/` are all
+present — the artefacts `/setup` itself creates — it is left out of both the Claude and codex
+surfaces. The gate is re-evaluated on every `scripts/harness use` / `refresh`, so `/setup` comes
+back on its own if the workspace regresses (a content repo goes missing, `.env` is lost). The
+`look` path counts as *not* onboarded, since those users still have repos to connect.
+
+`scripts/harness status` reports which side of the gate you're on. To force it back on a finished
+workspace — say, to add `FIGMA_TOKEN` later or relink a repo:
+
+```sh
+HARNESS_WITH_SETUP=1 scripts/harness use <role>
+```
 
 ## The maintenance scripts
 
