@@ -6,8 +6,10 @@
 # Checks, on a temp copy (the tracked fixture is never written to):
 #   1. graph.json matches expected-graph.json (generated_at/source_commit normalized)
 #   2. the ClawVault projection matches the legacy clawvault-index output byte-for-byte
-#   3. --check exits non-zero on the seeded defects, zero once they are fixed
-#   4. --index rewrites only between the markers and is idempotent
+#   3. the home-guard holds: a file merely NAMED after an entity (a composition log) does not
+#      claim that entity's definition site, so the own-entity exemption survives in its register
+#   4. --check exits non-zero on the seeded defects, zero once they are fixed
+#   5. --index rewrites only between the markers and is idempotent
 # Exits 0 when all pass.
 set -u
 
@@ -44,7 +46,29 @@ else
   bad "ClawVault projection diverges from expected-clawvault-index.json"
 fi
 
-# 3. --check fails on the seeded defects, passes once fixed
+# 3. home-guard: being NAMED after an entity is not DEFINING it. A composition log
+#    (design/figma/composition-logs/SCR-NNN_*.md) must compile to a `document` node and must
+#    not claim SCR-NNN's path — else it shadows the register and the own-entity exemption
+#    breaks *inside* screen-inventory.md, at error severity (requirements/ is strict).
+if python3 - "$tmp/vault/.graph/graph.json" <<'EOF'
+import json, sys
+g = json.load(open(sys.argv[1]))
+nodes = {n["id"]: n for n in g["nodes"]}
+scr = nodes.get("SCR-001", {})
+log = nodes.get("design/figma/composition-logs/SCR-001_composition-log", {})
+sys.exit(0 if scr.get("path") == "requirements/ia/screen-inventory.md"
+         and log.get("kind") == "document" else 1)
+EOF
+then ok "an entity-named file outside its home stays a document, register keeps the path"
+else bad "home-guard: a composition log claimed SCR-001's definition site"; fi
+if "$compile" --vault "$tmp/vault" --check 2>&1 |
+     grep -q 'screen-inventory.md.*SCR-001 cited as a plain FK'; then
+  bad "home-guard: own-entity exemption defeated in SCR-001's own home register"
+else
+  ok "own-entity exemption holds in the home register despite the same-named log"
+fi
+
+# 4. --check fails on the seeded defects, passes once fixed
 if "$compile" --vault "$tmp/vault" --check >/dev/null 2>&1; then
   bad "--check exited 0 despite seeded error-severity defects"
 else
@@ -59,7 +83,7 @@ else
   bad "--check still failing after defects fixed"
 fi
 
-# 4. --index touches only the marked block and is idempotent
+# 5. --index touches only the marked block and is idempotent
 before_pre="$(sed -n '1,/graph:begin/p' "$tmp/vault/INDEX.md")"
 "$compile" --vault "$tmp/vault" --index >/dev/null
 out2="$("$compile" --vault "$tmp/vault" --index)"

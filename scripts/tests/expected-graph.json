@@ -1,5 +1,5 @@
 {
-  "schema_version": 6,
+  "schema_version": 7,
   "generated_at": "fixture",
   "source_commit": {
     "context": null,
@@ -186,6 +186,20 @@
       "status": "active",
       "updated": "2026-05-01",
       "provenance": null,
+      "attrs": {}
+    },
+    {
+      "id": "design/figma/composition-logs/SCR-001_composition-log",
+      "kind": "document",
+      "title": "SCR-001 — composition log",
+      "path": "design/figma/composition-logs/SCR-001_composition-log.md",
+      "anchor": null,
+      "status": "active",
+      "updated": "2026-06-02",
+      "provenance": {
+        "artifact": "SCR-001_composition-log",
+        "mode": "design-screen-compose"
+      },
       "attrs": {}
     },
     {
@@ -551,6 +565,46 @@
       "origin": {
         "file": "research/studies/STU-001_onboarding/study-outcome.md",
         "line": 7
+      }
+    },
+    {
+      "source": "design/figma/composition-logs/SCR-001_composition-log",
+      "target": "SCR-001",
+      "kind": "mentions",
+      "rep": "fk",
+      "origin": {
+        "file": "design/figma/composition-logs/SCR-001_composition-log.md",
+        "line": 3
+      }
+    },
+    {
+      "source": "design/figma/composition-logs/SCR-001_composition-log",
+      "target": "SCR-001",
+      "kind": "mentions",
+      "rep": "both",
+      "origin": {
+        "file": "design/figma/composition-logs/SCR-001_composition-log.md",
+        "line": 5
+      }
+    },
+    {
+      "source": "design/figma/composition-logs/SCR-001_composition-log",
+      "target": "SCR-001",
+      "kind": "mentions",
+      "rep": "fk",
+      "origin": {
+        "file": "design/figma/composition-logs/SCR-001_composition-log.md",
+        "line": 8
+      }
+    },
+    {
+      "source": "requirements/ia/screen-inventory",
+      "target": "SCR-001",
+      "kind": "mentions",
+      "rep": "fk",
+      "origin": {
+        "file": "requirements/ia/screen-inventory.md",
+        "line": 13
       }
     },
     {

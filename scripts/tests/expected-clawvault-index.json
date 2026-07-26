@@ -1,6 +1,7 @@
 {
   "nodes": [
     { "id": "INDEX", "path": "INDEX.md" },
+    { "id": "design/figma/composition-logs/SCR-001_composition-log", "path": "design/figma/composition-logs/SCR-001_composition-log.md" },
     { "id": "inbox/scratch", "path": "inbox/scratch.md" },
     { "id": "requirements/ia/data-dictionary", "path": "requirements/ia/data-dictionary.md" },
     { "id": "requirements/ia/data-flows", "path": "requirements/ia/data-flows.md" },
@@ -17,6 +18,7 @@
     { "id": "specs/SPEC-auth-1", "path": "specs/SPEC-auth-1.md" }
   ],
   "edges": [
+    { "source": "design/figma/composition-logs/SCR-001_composition-log", "target": "SCR-001" },
     { "source": "requirements/ia/data-dictionary", "target": "SCR-001" },
     { "source": "requirements/ia/data-dictionary", "target": "SCR-001" },
     { "source": "requirements/ia/integration-register", "target": "DS-001" },

@@ -224,9 +224,16 @@ class Compiler:
         an entity ID is that entity's definition; every other file is a `document` node."""
         doc_id = rel[:-3]
         file_entity = self.entity_from_name(os.path.basename(doc_id))
+        # Being NAMED after an entity is not the same as DEFINING it — only a file inside
+        # that entity's declared `home` is its definition site. Without this guard,
+        # design/figma/composition-logs/SCR-NNN_composition-log.md claims SCR-NNN's path
+        # (define() is first-writer-wins and design/ sorts before requirements/), shadowing
+        # the real register and defeating the own-entity exemption *in* screen-inventory.md.
+        if file_entity and not self.is_home(file_entity, rel):
+            file_entity = None
         for comp in rel.split("/")[:-1]:
             folder_entity = self.entity_from_name(comp)
-            if folder_entity:
+            if folder_entity and self.is_home(folder_entity, rel):
                 self.define(folder_entity, rel)
         if file_entity:
             node = self.define(file_entity, rel)
