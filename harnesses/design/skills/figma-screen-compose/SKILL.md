@@ -67,7 +67,9 @@ prior-art pitfall lists ([Figma's own skill](https://github.com/figma/mcp-server
 - **Parent/child layout model.** No absolute x/y. Sections become `child` blocks inside the `parent`
   content frame; **gap and all four paddings bind to a variable on every frame, including zero**;
   content `child` → `child gap` + L/R `child padding` + T/B `parent padding`; tight runs of ≥2 loose
-  texts wrap in a `grandchild` (gap `grandchild gap`, padding 0); distribution is grow + align, never
+  atoms — text *or* instances, on **either axis** — wrap in a `grandchild` (gap `grandchild gap`,
+  padding 0); a frame with its own padding is a **component** and one with ≤1 child is a **crop
+  frame** — neither is a tier; distribution is grow + align, never
   spacer frames. Canonical definition: `process/15-screen-compose.md`; binding mechanics:
   `_figma-api-rules.md` › *Parent/child layout binding*.
 - **Linked-library token discovery.** Query linked-library variable collections, not just local.
@@ -216,9 +218,11 @@ exist first.
 Bind gap + all four paddings on each `child` — set `layoutAlign='STRETCH'` / `layoutGrow` / bindings
 **after** appending into `parent` (see `_figma-api-rules.md` › *Parent/child layout binding*).
 Distribution (centre / pin-to-bottom) is grow + align on a content `child`, **never** a spacer frame.
-Within a `child`, wrap runs of ≥2 loose text nodes (title+subtitle, hero copy) in a **`grandchild`**
-frame (gap `grandchild gap`, padding 0) — the L3 tight-cluster tier. **Do not skip creating the block
-frame first.**
+Within a `child`, wrap runs of ≥2 loose atoms — text *or* placed instances — in a **`grandchild`**
+frame (gap `grandchild gap`, padding 0): the L3 tight-cluster tier, **axis-agnostic**, so a
+title+subtitle stack and a two-button action row are the same tier on different axes. **Do not skip
+creating the block frame first.** Do not wrap a padded frame (that is a component) or a single-child
+frame (that is a crop frame) — see `process/15-screen-compose.md` › *Not a tier*.
 
 ### B.2 — Optional: place [ANNOTATION] Stories sidebar
 

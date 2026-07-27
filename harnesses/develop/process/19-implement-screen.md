@@ -87,7 +87,10 @@ whole app re-breathes when a base value changes, exactly as in Figma:
 
 - **`parent` / `child` / `grandchild` → container elements** (flex/grid), one per tier — the content
   region (`parent`), its semantic blocks (`child`: header · form · actions · footnote …), and tight
-  text clusters of ≥2 loose texts (`grandchild`).
+  tight clusters of ≥2 loose atoms — text *or* placed components — on either axis (`grandchild`):
+  a title+subtitle stack and a two-button action row are the same tier, so both bind
+  `--spacing-grandchild-gap`. A padded box is a **component**, not a tier; a single-child wrapper is
+  a **crop frame**, not a tier.
 - **Gap and padding bind to the same six spacing tokens** (`--spacing-parent-gap`,
   `--spacing-parent-padding`, `--spacing-child-gap`, `--spacing-child-padding`,
   `--spacing-grandchild-gap`, …) — never a raw px. A declared zero binds to `--spacing-0`, never an

@@ -146,7 +146,7 @@ raw number:
 | `spacing/parent padding` | a primitive step | `parent` padding (all sides) **and** each content `child`'s vertical (T/B) padding |
 | `spacing/child gap` | a primitive step | gap between items inside a `child` |
 | `spacing/child padding` | a primitive step | a content `child`'s horizontal (L/R) padding |
-| `spacing/grandchild gap` | a small primitive | gap inside a `grandchild` tight text cluster (tightest tier) |
+| `spacing/grandchild gap` | a small primitive | gap inside a `grandchild` tight cluster — tightest tier, **either axis** (a text stack or an action row) |
 | `spacing/grandchild padding` | `spacing_size_0` | a `grandchild`'s padding — clusters add no inset |
 
 Tune the two base primitives so `parent padding + child padding` = the intended horizontal content

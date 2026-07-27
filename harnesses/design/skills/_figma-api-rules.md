@@ -118,8 +118,8 @@ The mechanics an agent must honour when creating or retrofitting a screen frame 
    `{ type: 'VARIABLE_ALIAS', id }` — fall back to that on a type error.
 3. **Role → token:** screen root → `spacing/0` on gap + 4 paddings; `parent` → `spacing/parent gap` +
    `spacing/parent padding` ×4; content `child` → `spacing/child gap`, L/R `spacing/child padding`,
-   **T/B `spacing/parent padding`**; `grandchild` (tight text cluster) → `spacing/grandchild gap`,
-   padding `spacing/grandchild padding` (0).
+   **T/B `spacing/parent padding`**; `grandchild` (tight cluster, **either axis**) →
+   `spacing/grandchild gap`, padding `spacing/grandchild padding` (0).
 4. **`layoutAlign = 'STRETCH'` and `layoutGrow` are set AFTER `appendChild` into the parent** (the
    FILL-after-append rule, #8). Build the `child` frame → move content into it → append it to
    `parent` → *then* stretch / grow / align / bind. Re-assert `layoutAlign = 'STRETCH'` on inner
@@ -130,12 +130,18 @@ The mechanics an agent must honour when creating or retrofitting a screen frame 
    `primaryAxisAlignItems` rather than overriding it.
 6. **Don't `resize()` a frame you want to hug** — it locks the axis to FIXED. Set
    `primaryAxisSizingMode` / `counterAxisSizingMode` instead.
-7. **Grandchild clustering (L3).** Within a `child`, wrap every run of **≥2 consecutive `TEXT`
-   nodes** into a `grandchild` frame (VERTICAL, hug height, STRETCH width, gap =
-   `spacing/grandchild gap`, padding = `spacing/grandchild padding`). Inherit the `child`'s
-   `counterAxisAlignItems` so text alignment is preserved; re-assert `layoutAlign = 'STRETCH'` on
-   wrapped texts that filled width. Component instances are **never** clustered — L3 is text-only,
-   and applied only where a cluster exists.
+7. **Grandchild clustering (L3).** Within a `child`, wrap every run of **≥2 consecutive loose
+   atoms** — `TEXT` nodes *or* placed instances — into a `grandchild` frame (hug on the layout axis,
+   STRETCH across it, gap = `spacing/grandchild gap`, padding = `spacing/grandchild padding`). L3 is
+   **axis-agnostic**: VERTICAL for a text stack, HORIZONTAL for a row (a two-button action row, a
+   chip row) — same tier, same tokens. Inherit the `child`'s `counterAxisAlignItems` so alignment is
+   preserved; re-assert `layoutAlign = 'STRETCH'` on wrapped atoms that filled width. Applied only
+   where a cluster exists.
+
+   **Do not wrap** either of the two non-tier shapes: a frame with **its own padding** is a
+   component (componentise it — its internals are outside L3), and a frame with **≤1 child and no
+   gap/padding** is a crop frame (leave it unnamed and unbound). See `process/15-screen-compose.md`
+   › *Not a tier*.
 
 ```js
 // Reusable bind — variable objects fetched once by id.

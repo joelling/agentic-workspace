@@ -45,10 +45,25 @@ standardised nesting levels, tightest gap innermost.
   `body` / `Content`). Named literally `parent`.
 - **`child`** (L2) — semantic content blocks inside `parent` (header · form · actions · footnote …).
   `parent` contains **only** `child` frames; every leaf element lives inside some `child`.
-- **`grandchild`** (L3) — a tight cluster of **≥2 loose text atoms** inside a `child` (a
-  title+subtitle header, a hero copy group). The tightest tier. Component internals are out of scope
-  (a Card / Input owns its own spacing) — L3 governs only the loose text the *screen* composes.
-  Applied where a cluster exists, **not** forced on every `child`.
+- **`grandchild`** (L3) — a tight cluster of **≥2 loose atoms** inside a `child` — text *or* placed
+  instances (a title+subtitle header, a hero copy group, a two-button action row, a chip row). The
+  tightest tier, and the only **axis-agnostic** one: a title+subtitle stack and a two-button row are
+  the *same* tier on different axes, both at `spacing/grandchild gap` with no inset. Component
+  internals are out of scope (a Card / Input owns its own spacing) — L3 governs only what the
+  *screen* composes loosely. Applied where a cluster exists, **not** forced on every `child`.
+
+**Not a tier.** Two shapes are routinely mistaken for containers and must not be named or bound —
+in the Lumo census they were 113 of 380 frames, i.e. most of the apparent "drift":
+
+- a frame carrying **its own padding** is a **component** (chip · sheet · card · list row), not a
+  tier — componentise it, and its internals leave L3's scope by the rule above;
+- a frame with **≤1 child and no gap/padding** is a **crop frame** (clipping a glow or bleed that
+  overflows its box), not a container — leave it unnamed and unbound.
+
+Both rules are corollaries of "L3 governs only what the screen composes loosely". They are written
+out because the omission is what let a third of the frame tree drift onto raw primitives: with no
+tier that fits, a composer reaches for a raw number rather than asking whether the thing is a tier
+at all.
 
 **Frame naming.** Every screen artboard frame — whether on its own per-screen working page or grouped
 on a themed page (e.g. `🚧 States & Errors`) — carries **one** name, so the frame reads back to its
@@ -92,7 +107,7 @@ how the figma-console bridge resolves the frame by name.
 - **`parent`** → gap = `parent gap`; padding ×4 = `parent padding`.
 - **content `child`** → gap = `child gap`; L/R = `child padding`; **T/B = `parent padding`** — vertical
   rhythm stays governed by one token; horizontal inset is the child's own.
-- **`grandchild`** (tight text cluster) → gap = `grandchild gap`; padding = `grandchild padding` (0).
+- **`grandchild`** (tight cluster, either axis) → gap = `grandchild gap`; padding = `grandchild padding` (0).
 
 This makes the geometry a function of a few base values: horizontal content inset =
 `parent padding + child padding`; vertical margins/between-block = `2 × parent padding`; and a
@@ -108,9 +123,10 @@ around. To centre or pin, give the content `child` `layoutGrow = 1` and set its
 
 > **Retrofitting an old `body` screen:** rename `body` → `parent`; segment its children into `child`
 > blocks at the designer's own region boundaries (where grow-spacers sat); delete every spacer;
-> reproduce their distribution with grow + align; wrap every run of ≥2 loose text nodes in a `child`
-> into a `grandchild`. Content, components and composition are preserved — only the spacing conforms
-> to the tokens.
+> reproduce their distribution with grow + align; wrap every run of ≥2 loose atoms in a `child` —
+> text or instances, on either axis — into a `grandchild`, leaving padded frames (components) and
+> single-child wrappers (crop frames) alone. Content, components and composition are preserved —
+> only the spacing conforms to the tokens.
 
 ## Position in the pipeline
 
@@ -233,8 +249,10 @@ upstream updated, report what's stale and ask whether to re-compose affected scr
 - **Library instances only** — published `Components – <Project> DLS`. No local or parking-lot draft components.
 - **Zero hardcoded values** — inherited from variables on published components.
 - **Parent/child layout model** — every screen is a `parent → child → grandchild` auto-layout tree;
-  **gap and all four paddings bind to a variable on every frame, including zero**; tight text clusters
-  (≥2 loose texts) wrap in a `grandchild`; distribution is grow + align, never spacer frames. See
+  **gap and all four paddings bind to a variable on every frame, including zero**; tight clusters
+  (≥2 loose atoms, text or instances, either axis) wrap in a `grandchild`; a padded frame is a
+  component and a single-child frame is a crop frame — neither is a tier; distribution is grow +
+  align, never spacer frames. See
   [The parent/child layout model](#the-parentchild-layout-model).
 - **Every reusable element is a component, not a frame.**
 - **One file per sprint.** Pages map to requirement areas.
