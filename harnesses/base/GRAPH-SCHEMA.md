@@ -40,8 +40,11 @@ An ID defined by its own file collapses to one node (the entity ID, carrying the
 `CVE`, `EN`, `SPRINT`, `SLICE`, the artefact-local counters `AP` open-parameter, `OH`
 open-obligation, and `AC` acceptance-criterion, plus `US` — the PRD's legacy user-story scheme,
 superseded by `DS` stories and kept only as narrative `origin:` provenance, so it is out of the
-graph) look like IDs but are not graph nodes; anything else ID-shaped and unknown raises an
-`unknown-token` diagnostic instead of silently minting a node kind.
+graph — and `HANDOFF`: a handoff is a queue entry, never a home, so build-obligation references
+from specs to `handoffs/HANDOFF-*.md` are plain links, not graph nodes; the generic tokenizer
+could anyway only capture the date fragment of the full id) look like IDs but are not graph nodes;
+anything else ID-shaped and unknown raises an `unknown-token` diagnostic instead of silently
+minting a node kind.
 
 **Node attributes.** Screen nodes carry `attrs.figma_readiness`, captured by the compiler from
 either canonical form: the inline `figma-readiness: <state>` field inside the screen's block, or
