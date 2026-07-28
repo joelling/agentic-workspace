@@ -105,7 +105,7 @@ Write-scope shifts left-to-right, from knowledge base toward code
   - *Craft* (→ `design/`): `design-interaction`, `design-visual`, `design-content`,
     `design-accessibility`, `design-research`, `design-validation`, `design-governance`.
   - *System architecture* (skill-carried): `design-architecture` — owns the architecture family
-    (`specs/ARCHITECTURE.md` index + `specs/architecture/<concern>.md`) as the **thin concrete
+    (`specs/architecture/INDEX.md` + its `<concern>.md` siblings) as the **thin concrete
     layer** (provider bindings + offline/idempotency contracts + topology map + ADR refs) and
     **decomposes a monolith by concern** (stack · data · runtime · security · operations ·
     quality — never as mirror docs of evicted kinds): mirrors evict to richer SSOTs via

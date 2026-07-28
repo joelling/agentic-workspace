@@ -10,8 +10,9 @@ description: >
   data-dictionary + code migrations; integration/data-flow detail → INT/DF registers; decisions →
   ADRs), keep designed-but-unshipped subsystem design in the concern files (status-tagged §s are
   the SSOT until the code lands — a handoff is a build obligation, never the design's only home),
-  and distribute the residue by concern — ARCHITECTURE.md becomes the index over per-concern files
-  (stack, data, runtime, security, operations, quality) under specs/architecture/. Triggers
+  and distribute the residue by concern — the index moves into specs/architecture/INDEX.md over its
+  per-concern files (stack, data, runtime, security, operations, quality), leaving a retirement stub
+  at the old path. Triggers
   on: "system architecture", "architecture doc", "ARCHITECTURE.md", "provider bindings", "concrete
   provider", "offline-write policy", "decompose the architecture", "refactor the architecture doc",
   "thin the architecture doc", "the architecture doc is a monolith", "split up the architecture doc",
@@ -21,7 +22,8 @@ description: >
 # Design Architecture — the thin concrete layer + its decomposition
 
 > **Role: Design** | Write-scope: the **architecture family** — `product-context/specs/ARCHITECTURE.md`
-> plus `product-context/specs/architecture/<concern>.md` once sharded — and nothing else. Everything this
+> (day-0 file, later its retirement stub) plus everything under
+> `product-context/specs/architecture/` once sharded — and nothing else. Everything this
 > mode evicts belongs to **another role's** scope — it routes those via the **handoff queue**
 > (`/handoff`), never by widening scope. This mode is **skill-carried**: this SKILL.md is its SSOT
 > (no separate `process/` chapter), like the base coordination modes.
@@ -84,10 +86,19 @@ still fits a screen or two — and stated, never defaulted to. The partition axi
 **architectural concern** (arc42-style viewpoints), never the product feature:
 
 ```
-specs/ARCHITECTURE.md              ← the INDEX: context + topology map + the concern map
+specs/architecture/INDEX.md        ← the INDEX: context + topology map + the concern map
 specs/architecture/<concern>.md    ← per-concern files. Canonical starter set:
                                      stack · data · runtime · security · operations · quality
+specs/ARCHITECTURE.md              ← day-0 single file (Mode A); after a decompose, a RETIREMENT
+                                     STUB redirecting to INDEX.md — kept, never deleted
 ```
+
+- **The index moves into the folder at decompose time.** Day 0 the family is one file at
+  `specs/ARCHITECTURE.md` (no folder is worth making for a single file). The decompose pass creates
+  `specs/architecture/`, moves the index in as `INDEX.md`, and **leaves a retirement stub** at the
+  old path — never a deletion. The stub is load-bearing: existing `Binds to: ARCHITECTURE.md §N`
+  lines, spec citations and **frozen `SPRINT-N` manifests** all name that path, and a frozen
+  manifest is a historical record that must never be rewritten. Retire, don't delete.
 
 - **The starter set:** `stack` (chosen stack + concrete provider bindings), `data` (data-model
   doctrine + unshipped DDL), `runtime` (concurrency/correctness contracts, RPC mechanisms,
@@ -98,7 +109,7 @@ specs/architecture/<concern>.md    ← per-concern files. Canonical starter set:
   per-subsystem `§` in every concern file it touches (`data.md §Star evolution`,
   `runtime.md §Star evolution`), tagged `designed — not built (Slice N)`; when the code ships,
   each tagged block retires to a pointer and the file structure does not change.
-- **`Binds to:` forms** — unsharded: `ARCHITECTURE.md §N`; sharded: `architecture/<concern>.md §N`.
+- **`Binds to:` forms** — day-0: `ARCHITECTURE.md §N`; sharded: `architecture/<concern>.md §N`.
   Shard = update every affected `Binds to:` pointer in the same pass (file a Definition handoff for
   the register edits); a pointer must never dangle.
 - **H1 version convention (freeze-parsed):** every family file's H1 contains the word
@@ -145,12 +156,14 @@ Capture-then-thin, so nothing is lost across the role boundary (Design cannot wr
    design as its only home.
 3. **Distribute by concern** (the family shape above): create the starter-set
    `specs/architecture/<concern>.md` files (freeze-parsed H1) — each carrying its concern's
-   doctrine, `§`-bindings, and the status-tagged unshipped-design `§`s; leave `ARCHITECTURE.md`
-   as the **index** — context, topology map, `ADR-<n>` references, and the concern map, with a
-   one-line pointer where each evicted block stood. File the Definition handoff that repoints
-   every affected `Binds to:` line to `architecture/<concern>.md §N`. *Single-file exception:*
-   only if the residue (including retained unshipped design) genuinely fits a screen or two —
-   state it, never default to it.
+   doctrine, `§`-bindings, and the status-tagged unshipped-design `§`s. Then **move the index into
+   the folder** as `specs/architecture/INDEX.md` (`git mv`, so history follows) — context,
+   topology map, `ADR-<n>` references, the concern map, and a one-line pointer where each evicted
+   block stood — **re-basing every relative link for the extra directory depth**, and leave a
+   **retirement stub** at `specs/ARCHITECTURE.md` pointing to it. File the Definition handoff that
+   repoints every affected `Binds to:` line to `architecture/<concern>.md §N`. *Single-file
+   exception:* only if the residue (including retained unshipped design) genuinely fits a screen
+   or two — state it, never default to it.
 4. **Never delete before capture.** A block leaves the family only once it is in its destination
    register, a filed handoff payload, **or its concern file**.
 5. **Close out.** Provenance bump; `scripts/sync-traceability` + `scripts/graph-compile --check` to
@@ -170,14 +183,15 @@ Capture-then-thin, so nothing is lost across the role boundary (Design cannot wr
   decomposed.
 - **The requirement is agnostic; the binding is not.** This family owns only the concrete side of
   the `INT-NN` seam — keep the agnostic requirement in the register.
-- **A thin *index* is the goal.** `ARCHITECTURE.md` shrinks to context + topology + the concern
-  map; the family as a whole may hold more than the monolith did — distributed context is the
-  point.
+- **A thin *index* is the goal.** The index shrinks to context + topology + the concern map; the
+  family as a whole may hold more than the monolith did — distributed context is the point.
 - **Capture-then-thin.** No content is removed until its destination register row, handoff payload,
   or area shard exists — the durable record, not a line in chat.
-- Versioned into the sprint freeze: `snapshot-slice` pins the whole family — `specs/ARCHITECTURE.md`
-  plus every `specs/architecture/<area>.md` — via the H1 `(vN.N)` convention. Keep `§` anchors stable
-  so slice `Binds to` references don't dangle; bump the file's `(vN.N)` on any binding change.
+- Versioned into the sprint freeze: `snapshot-slice` pins **every `.md` under
+  `specs/architecture/`** (index + concern files) via the H1 `(vN.N)` convention, falling back to
+  `specs/ARCHITECTURE.md` only in the day-0 layout — a retirement stub carries no version and is
+  never pinned. Keep `§` anchors stable so slice `Binds to` references don't dangle; bump the
+  file's `(vN.N)` on any binding change.
 - **Shard by concern, never as mirrors.** Decompose distributes into the index + per-concern files
   (stack/data/runtime/security/operations/quality); the single thin file is the day-0 authoring
   default, not the decompose outcome. No mirror docs of evicted kinds — shipped schema, endpoint

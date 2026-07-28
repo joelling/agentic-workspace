@@ -145,16 +145,20 @@ def audit(c, vault, seeds, closure, per_story):
 
     not_ready = sorted(s for s in closure["SCR"] if readiness(s) != "ready")
     freeze = {rel: c.file_updated.get(rel, "?") for rel in FREEZE_RELS if rel in c.files}
-    freeze["specs/ARCHITECTURE.md"] = arch_version(vault)
-    # Sharded architecture family (design-architecture area-sharding): pin each
-    # specs/architecture/<area>.md alongside the index. Absent dir → no entries,
-    # so unsharded corpora (and the golden fixtures) freeze byte-identically.
+    # Architecture family (design-architecture concern-sharding): once decomposed, the
+    # index moves INTO the folder (specs/architecture/INDEX.md) beside its concern files,
+    # and specs/ARCHITECTURE.md is left as a retirement stub — pin the folder, never the
+    # stub (a stub carries no version, so pinning it would freeze a bogus "v?").
+    # Absent dir → the day-0 single-file layout, so unsharded corpora (and the golden
+    # fixtures) freeze byte-identically.
     arch_dir = os.path.join(vault, "specs", "architecture")
     if os.path.isdir(arch_dir):
         for name in sorted(os.listdir(arch_dir)):
             if name.endswith(".md"):
                 rel = "specs/architecture/" + name
                 freeze[rel] = arch_version(vault, rel)
+    else:
+        freeze["specs/ARCHITECTURE.md"] = arch_version(vault)
     return analysed, happy_only, not_ready, freeze
 
 

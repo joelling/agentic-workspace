@@ -111,7 +111,7 @@ When/how per command: [Chapter 7](07-using-it-daily.md#slash-commands).
 - **Design (craft):** `design-interaction`, `design-visual`, `design-content`,
   `design-accessibility`, `design-research`, `design-validation`, `design-governance`.
 - **Design (system architecture):** `design-architecture` — owns the architecture family
-  (`specs/ARCHITECTURE.md` index + `specs/architecture/<concern>.md`) as the thin concrete layer;
+  (`specs/architecture/INDEX.md` + its `<concern>.md` siblings) as the thin concrete layer;
   decomposes a monolith **by concern** (stack/data/runtime/security/operations/quality) — mirrors
   evict via `/handoff`, designed-but-unshipped subsystem design stays status-tagged in the
   concern files (skill-carried).
@@ -169,7 +169,8 @@ When/how per command: [Chapter 7](07-using-it-daily.md#slash-commands).
   **extract** decisions into `ADR-n`, and keep a one-screen map that references them all — routing
   each eviction to its owning role via `/handoff`. The pass then **distributes the residue by
   concern** (`specs/architecture/<concern>.md` — stack/data/runtime/security/operations/quality —
-  the index staying in `ARCHITECTURE.md`) — never as mirror docs of evicted kinds, which would just
+  the index moving in beside them as `architecture/INDEX.md`, leaving a retirement stub at the old
+  path) — never as mirror docs of evicted kinds, which would just
   rebuild the monolith in pieces. **Designed-but-unshipped subsystem design is not an eviction**:
   no richer SSOT exists yet, so it stays status-tagged in the concern files (the handoff to Develop
   is a build obligation referencing those §s, never the design's only home). `design-lint` flags
