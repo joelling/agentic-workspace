@@ -49,10 +49,11 @@ that accompany them. Figma is available in this harness.
   + idempotency contracts, a one-screen topology map, and `ADR-` references. Shipped schema, endpoint
   inventories, and decision rationale belong to richer SSOTs (the schema MCP/migrations + data-dictionary,
   the code's API source, `decisions/`) — the **`design-architecture`** mode governs this. A decompose
-  pass **distributes by area** (`specs/architecture/<area>.md`, ARCHITECTURE.md as the index — never
-  by kind), evicting mirrors via `/handoff`; **designed-but-unshipped subsystem design stays in its
-  area shard** (the SSOT until the code lands — a handoff is a build obligation, never the design's
-  only home). One thin file is the day-0 authoring default. Never let it sprawl.
+  pass **distributes by concern** (`specs/architecture/<concern>.md` — stack · data · runtime ·
+  security · operations · quality — ARCHITECTURE.md as the index; never mirror docs of evicted
+  kinds), evicting mirrors via `/handoff`; **designed-but-unshipped subsystem design stays in
+  status-tagged concern-file §s** (the SSOT until the code lands — a handoff is a build obligation,
+  never the design's only home). One thin file is the day-0 authoring default. Never let it sprawl.
 - A sprint spec is a **frozen FK-closure** over a release slice — it selects+freezes the per-screen
   specs, pulls architecture patches by slice, and flags stories whose EXC/INT/DF analysis cannot be
   resolved (a register, an inline process-flow exception table, the data-dictionary, or a declared
@@ -79,9 +80,10 @@ Skills, invoked by natural language:
   `design-governance` ("design principles", "pattern library").
 - **System architecture:** `design-architecture` ("system architecture", "architecture doc",
   "provider bindings", "decompose the architecture") — owns the architecture family
-  (`specs/ARCHITECTURE.md` index + `specs/architecture/<area>.md`) as the thin concrete layer and
-  decomposes a monolith **by area**: mirrors evict via `/handoff`, unshipped design stays in its
-  shard. Skill-carried (its SKILL.md is the SSOT — no `process/` chapter).
+  (`specs/ARCHITECTURE.md` index + `specs/architecture/<concern>.md`) as the thin concrete layer
+  and decomposes a monolith **by concern** (stack/data/runtime/security/operations/quality):
+  mirrors evict via `/handoff`, unshipped design stays status-tagged in the concern files.
+  Skill-carried (its SKILL.md is the SSOT — no `process/` chapter).
 - **Synthesis / Develop loop:** `design-canvas` ("canvas brief", "screen spec", "screen readiness" →
   `specs/` + the `figma-readiness` index; also the per-slice "sprint manifest") → `design-wireframe`
   ("wireframe") → `design-screen-compose` ("compose screen" — Figma umbrella) → `design-prototype`

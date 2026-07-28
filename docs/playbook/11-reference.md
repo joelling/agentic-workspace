@@ -111,9 +111,10 @@ When/how per command: [Chapter 7](07-using-it-daily.md#slash-commands).
 - **Design (craft):** `design-interaction`, `design-visual`, `design-content`,
   `design-accessibility`, `design-research`, `design-validation`, `design-governance`.
 - **Design (system architecture):** `design-architecture` — owns the architecture family
-  (`specs/ARCHITECTURE.md` index + `specs/architecture/<area>.md`) as the thin concrete layer;
-  decomposes a monolith **by area** — mirrors evict via `/handoff`, designed-but-unshipped
-  subsystem design stays in its area shard (skill-carried).
+  (`specs/ARCHITECTURE.md` index + `specs/architecture/<concern>.md`) as the thin concrete layer;
+  decomposes a monolith **by concern** (stack/data/runtime/security/operations/quality) — mirrors
+  evict via `/handoff`, designed-but-unshipped subsystem design stays status-tagged in the
+  concern files (skill-carried).
 - **Design (synthesis / Develop loop):** `design-canvas`, `design-wireframe`,
   `design-screen-compose`, `design-prototype`.
 - **Design (Figma library):** `design-foundation-library` umbrella over `figma-connect`,
@@ -166,12 +167,13 @@ When/how per command: [Chapter 7](07-using-it-daily.md#slash-commands).
   endpoints → OpenAPI; tokens → code), **shatter** repeating rows into the registers
   (`INT-`/`DF-`/`FLD-`/`NOTIF-`) so closure-scoped loading pulls only what a story touches,
   **extract** decisions into `ADR-n`, and keep a one-screen map that references them all — routing
-  each eviction to its owning role via `/handoff`. The pass then **distributes the residue by area**
-  (`specs/architecture/<area>.md`, the index staying in `ARCHITECTURE.md`) — never by kind, which
-  would just rebuild the monolith in pieces. **Designed-but-unshipped subsystem design is not an
-  eviction**: no richer SSOT exists yet, so it stays in its area shard (the handoff to Develop is a
-  build obligation referencing the shard, never the design's only home). `design-lint` flags the
-  sprawl; the thin template (`scaffold-context`) keeps new projects decomposed from day 0.
+  each eviction to its owning role via `/handoff`. The pass then **distributes the residue by
+  concern** (`specs/architecture/<concern>.md` — stack/data/runtime/security/operations/quality —
+  the index staying in `ARCHITECTURE.md`) — never as mirror docs of evicted kinds, which would just
+  rebuild the monolith in pieces. **Designed-but-unshipped subsystem design is not an eviction**:
+  no richer SSOT exists yet, so it stays status-tagged in the concern files (the handoff to Develop
+  is a build obligation referencing those §s, never the design's only home). `design-lint` flags
+  the sprawl; the thin template (`scaffold-context`) keeps new projects decomposed from day 0.
 - **Writing a join or key mapping from recall** — the schema is an SSOT like Figma or the token
   build: resolve against it (schema MCP / migrations) or flag the gap. Plausible-but-unresolved
   SQL is how a silently wrong join ships (the Develop "schema-grounded queries" gate).

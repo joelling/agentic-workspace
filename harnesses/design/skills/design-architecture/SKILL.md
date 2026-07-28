@@ -5,23 +5,23 @@ description: >
   it THIN. Two modes. Author/maintain: record the concrete provider bindings the integration
   register points at, the cross-cutting behavioural contracts with no richer home (offline-write
   policy, RPC idempotency), a one-screen topology map, and decisions by ADR reference — nothing a
-  richer SSOT already owns. Decompose: distribute a monolithic ARCHITECTURE.md into the area
+  richer SSOT already owns. Decompose: distribute a monolithic ARCHITECTURE.md into the concern
   family — evict mirrors to their existing richer SSOTs via the handoff queue (shipped schema →
   data-dictionary + code migrations; integration/data-flow detail → INT/DF registers; decisions →
-  ADRs), keep designed-but-unshipped subsystem design in its area shard (the shard is the SSOT
-  until the code lands — a handoff is a build obligation, never the design's only home), and shard
-  the residue by area — ARCHITECTURE.md becomes the index over per-area binding files under
-  specs/architecture/. Triggers
+  ADRs), keep designed-but-unshipped subsystem design in the concern files (status-tagged §s are
+  the SSOT until the code lands — a handoff is a build obligation, never the design's only home),
+  and distribute the residue by concern — ARCHITECTURE.md becomes the index over per-concern files
+  (stack, data, runtime, security, operations, quality) under specs/architecture/. Triggers
   on: "system architecture", "architecture doc", "ARCHITECTURE.md", "provider bindings", "concrete
   provider", "offline-write policy", "decompose the architecture", "refactor the architecture doc",
   "thin the architecture doc", "the architecture doc is a monolith", "split up the architecture doc",
-  "shard the architecture by area", "area binding file".
+  "shard the architecture by concern", "concern file".
 ---
 
 # Design Architecture — the thin concrete layer + its decomposition
 
 > **Role: Design** | Write-scope: the **architecture family** — `product-context/specs/ARCHITECTURE.md`
-> plus `product-context/specs/architecture/<area>.md` once sharded — and nothing else. Everything this
+> plus `product-context/specs/architecture/<concern>.md` once sharded — and nothing else. Everything this
 > mode evicts belongs to **another role's** scope — it routes those via the **handoff queue**
 > (`/handoff`), never by widening scope. This mode is **skill-carried**: this SKILL.md is its SSOT
 > (no separate `process/` chapter), like the base coordination modes.
@@ -49,9 +49,10 @@ refactor that thins one that already sprawled.
    genuinely architecture-level and belong inline.
 4. **Decisions by reference** — `ADR-<n>` pointers, never the decision prose.
 5. **Designed-but-unshipped subsystem design** — schema/RPC/trigger design that no migration
-   implements yet. Until the code SSOT exists, the **area shard is its SSOT-of-record**; when the
-   code lands, retire the section to a pointer at the migrations. (Never let a handoff be the only
-   home of living design.)
+   implements yet. Until the code SSOT exists, the **concern files are its SSOT-of-record** (a
+   status-tagged per-subsystem `§` in each concern file it touches); when the code lands, retire
+   each tagged block to a pointer at the migrations. (Never let a handoff be the only home of
+   living design.)
 
 **Does NOT belong — evict to the richer SSOT (reference, never mirror):**
 
@@ -68,38 +69,45 @@ The test for every block is **two questions**. **(1) Does a tool or register own
 **(2) If no — is it another role's *kind*?** Requirement-shaped or decision-shaped content routes
 to its owning register / ADR via handoff (the destination exists; absorbing it is the owner's
 small edit). But design that no code implements yet fails both: it has no richer home, so it
-**stays in its area shard as the SSOT-of-record**, and the handoff filed to Develop is a *build
-obligation referencing the shard* — never the design's only home. A handoff is a queue entry,
+**stays in the concern files as the SSOT-of-record**, and the handoff filed to Develop is a *build
+obligation referencing those `§`s* — never the design's only home. A handoff is a queue entry,
 not a library.
 
-## The family shape — the index over area shards
+## The family shape — the index over concern files
 
 **One thin file is the day-0 *authoring* default** (Mode A): while a young product's bindings fit
 **a screen or two**, keep everything in `specs/ARCHITECTURE.md`. But **decompose (Mode B) targets
-the family shape** — distributing engineering context across per-area files *is* the point of the
-pass; shrinking the monolith in place is not a decomposition. After a decompose, a single file is
-the *exception*, taken only when the residue (including retained unshipped design) genuinely still
-fits a screen or two — and stated, never defaulted to. The family mirrors the `SPEC-<area>-<n>`
-grammar:
+the family shape** — distributing engineering context across per-concern files *is* the point of
+the pass; shrinking the monolith in place is not a decomposition. After a decompose, a single file
+is the *exception*, taken only when the residue (including retained unshipped design) genuinely
+still fits a screen or two — and stated, never defaulted to. The partition axis is the
+**architectural concern** (arc42-style viewpoints), never the product feature:
 
 ```
-specs/ARCHITECTURE.md            ← the INDEX: topology map + the global contracts
-                                   (offline-write, idempotency) + a section map of areas
-specs/architecture/<area>.md     ← per-area binding files: that area's §-bindings, contracts,
-                                   and any retained designed-but-unshipped subsystem design
+specs/ARCHITECTURE.md              ← the INDEX: context + topology map + the concern map
+specs/architecture/<concern>.md    ← per-concern files. Canonical starter set:
+                                     stack · data · runtime · security · operations · quality
 ```
 
-- **`Binds to:` forms** — unsharded: `ARCHITECTURE.md §N`; sharded: `architecture/<area>.md §N`.
+- **The starter set:** `stack` (chosen stack + concrete provider bindings), `data` (data-model
+  doctrine + unshipped DDL), `runtime` (concurrency/correctness contracts, RPC mechanisms,
+  offline-write policy + outbox), `security` (posture, RLS/grant doctrine), `operations` (deploy,
+  backups, scheduling infra, cost), `quality` (NFR realisation matrix). Split a concern out
+  (e.g. `offline` from `runtime`) only when it outgrows its file.
+- **Unshipped design distributes by concern too:** each subsystem gets a status-tagged
+  per-subsystem `§` in every concern file it touches (`data.md §Star evolution`,
+  `runtime.md §Star evolution`), tagged `designed — not built (Slice N)`; when the code ships,
+  each tagged block retires to a pointer and the file structure does not change.
+- **`Binds to:` forms** — unsharded: `ARCHITECTURE.md §N`; sharded: `architecture/<concern>.md §N`.
   Shard = update every affected `Binds to:` pointer in the same pass (file a Definition handoff for
   the register edits); a pointer must never dangle.
 - **H1 version convention (freeze-parsed):** every family file's H1 contains the word
-  `Architecture` and ends `(vN.N)` — e.g. `# Architecture — <product> (v1.2)`,
-  `# <Area> — Architecture bindings (v0.3)`. `scripts/snapshot-slice` parses exactly this to pin
+  `Architecture` and ends `(vN.N)` — e.g. `# Lumo — Architecture (v0.5)`,
+  `# Runtime — Architecture (v0.1)`. `scripts/snapshot-slice` parses exactly this to pin
   the family into each sprint freeze.
-- **The closure payoff:** a story's sprint slice touches only the area files its `INT-NN`s bind
-  into — the context load scales with the slice, not the product.
-- Never shard by *kind* into sibling architecture docs (a schema doc, an endpoints doc) — those
-  kinds were evicted to richer SSOTs above; kind-sharding just rebuilds the monolith in pieces.
+- **Never create mirror docs of evicted kinds** (a schema dump, an endpoint inventory, a decisions
+  log). A concern file owns doctrine, contracts, bindings, and unshipped design — the moment it
+  starts mirroring a richer SSOT it has gone wrong.
 
 ## Mode A — author / maintain (keep it thin from day 0)
 
@@ -107,8 +115,9 @@ specs/architecture/<area>.md     ← per-area binding files: that area's §-bind
    template `scripts/scaffold-context` seeds for new projects — one source, no drift). If the file
    exists, edit in place.
 2. **Add only binding-shaped content.** A new concrete dependency → a `§` section keyed to its
-   `INT-NN` — in `ARCHITECTURE.md`, or **in its area's binding file once sharded**; a new mutating
-   operation → its offline-write class + idempotency guard (always the index file — global). Anything
+   `INT-NN` — in `ARCHITECTURE.md`, or **in its concern file once sharded** (a new provider →
+   `stack.md`; a new mutating operation → its offline-write class + idempotency guard in
+   `runtime.md`'s policy table). Anything
    requirement-shaped or schema-shaped → **stop**: it belongs upstream (file a handoff) — do not
    record it here.
 3. **Decisions → propose an ADR**, don't inline the rationale (mirror
@@ -131,42 +140,45 @@ Capture-then-thin, so nothing is lost across the role boundary (Design cannot wr
    - **shipped** physical schema / endpoint inventory → `--to develop` (lands in migrations / the
      schema SSOT / the API source — a pointer replaces the mirror);
    - decision + rationale → `--to <human>` as an ADR proposal (`decisions/` is human-gated).
-   **Designed-but-unshipped subsystems are not evictions** — mark each for its area shard, and file
-   the `--to develop` handoff as a *build obligation referencing the shard `§`*, not carrying the
+   **Designed-but-unshipped subsystems are not evictions** — mark each for its concern `§`s, and
+   file the `--to develop` handoff as a *build obligation referencing those `§`s*, not carrying the
    design as its only home.
-3. **Distribute by area** (the family shape above): create `specs/architecture/<area>.md`
-   (freeze-parsed H1) carrying that area's `§`-bindings, contracts, and retained unshipped design;
-   leave `ARCHITECTURE.md` as the **index** — topology map, the *global* contracts (offline-write,
-   idempotency), `ADR-<n>` references, and the area map, with a one-line pointer where each evicted
-   block stood. File the Definition handoff that repoints every affected `Binds to:` line to
-   `architecture/<area>.md §N`. *Single-file exception:* only if the residue (including retained
-   unshipped design) genuinely fits a screen or two — state it, never default to it.
+3. **Distribute by concern** (the family shape above): create the starter-set
+   `specs/architecture/<concern>.md` files (freeze-parsed H1) — each carrying its concern's
+   doctrine, `§`-bindings, and the status-tagged unshipped-design `§`s; leave `ARCHITECTURE.md`
+   as the **index** — context, topology map, `ADR-<n>` references, and the concern map, with a
+   one-line pointer where each evicted block stood. File the Definition handoff that repoints
+   every affected `Binds to:` line to `architecture/<concern>.md §N`. *Single-file exception:*
+   only if the residue (including retained unshipped design) genuinely fits a screen or two —
+   state it, never default to it.
 4. **Never delete before capture.** A block leaves the family only once it is in its destination
-   register, a filed handoff payload, **or its area shard**.
+   register, a filed handoff payload, **or its concern file**.
 5. **Close out.** Provenance bump; `scripts/sync-traceability` + `scripts/graph-compile --check` to
    confirm `Binds to` pointers and register FKs still resolve; report what was routed where.
 
 ## Rules
 
-- **Write only the architecture family** (`specs/ARCHITECTURE.md` + `specs/architecture/<area>.md`).
+- **Write only the architecture family** (`specs/ARCHITECTURE.md` + `specs/architecture/<concern>.md`).
   Every eviction crosses a role boundary → `/handoff`, never a scope widening, never a silent
   switch mid-task.
 - **Reference the richer SSOT *that exists*; never mirror it.** Shipped schema lives in
   migrations/the schema MCP and the data-dictionary; endpoints in code; decisions in ADRs. The
   family points, it does not copy.
-- **A handoff is a queue entry, never a home.** Living design (unshipped subsystems) lives in an
-  area shard; the handoff to Develop references the shard as a build obligation. Content whose only
-  remaining home is a handoff body or a git blob was lost, not decomposed.
+- **A handoff is a queue entry, never a home.** Living design (unshipped subsystems) lives in
+  status-tagged concern-file `§`s; the handoff to Develop references those `§`s as a build
+  obligation. Content whose only remaining home is a handoff body or a git blob was lost, not
+  decomposed.
 - **The requirement is agnostic; the binding is not.** This family owns only the concrete side of
   the `INT-NN` seam — keep the agnostic requirement in the register.
-- **A thin *index* is the goal.** `ARCHITECTURE.md` shrinks to topology + global contracts + the
-  area map; the family as a whole may hold more than the monolith did — distributed context is the
-  point, and the closure loads only the shards a slice touches.
+- **A thin *index* is the goal.** `ARCHITECTURE.md` shrinks to context + topology + the concern
+  map; the family as a whole may hold more than the monolith did — distributed context is the
+  point.
 - **Capture-then-thin.** No content is removed until its destination register row, handoff payload,
   or area shard exists — the durable record, not a line in chat.
 - Versioned into the sprint freeze: `snapshot-slice` pins the whole family — `specs/ARCHITECTURE.md`
   plus every `specs/architecture/<area>.md` — via the H1 `(vN.N)` convention. Keep `§` anchors stable
   so slice `Binds to` references don't dangle; bump the file's `(vN.N)` on any binding change.
-- **Shard by area, never by kind.** Decompose distributes into the index + per-area binding files;
-  the single thin file is the day-0 authoring default, not the decompose outcome. No sibling
-  schema/endpoint/decision docs — those kinds evict.
+- **Shard by concern, never as mirrors.** Decompose distributes into the index + per-concern files
+  (stack/data/runtime/security/operations/quality); the single thin file is the day-0 authoring
+  default, not the decompose outcome. No mirror docs of evicted kinds — shipped schema, endpoint
+  inventories, and decision prose still evict.
