@@ -111,10 +111,10 @@ When/how per command: [Chapter 7](07-using-it-daily.md#slash-commands).
 - **Design (craft):** `design-interaction`, `design-visual`, `design-content`,
   `design-accessibility`, `design-research`, `design-validation`, `design-governance`.
 - **Design (system architecture):** `design-architecture` — owns the architecture family
-  (`specs/architecture/INDEX.md` + its `<concern>.md` siblings) as the thin concrete layer;
-  decomposes a monolith **by concern** (stack/data/runtime/security/operations/quality) — mirrors
-  evict via `/handoff`, designed-but-unshipped subsystem design stays status-tagged in the
-  concern files (skill-carried).
+  (`specs/architecture/INDEX.md` + stack/data/runtime/security/operations/quality), **sharded by
+  concern from day 0** and grown; mirrors evict via `/handoff`, designed-but-unshipped subsystem
+  design stays status-tagged in the concern files; anchors key on `§INT-NN`, never position
+  (skill-carried; *decompose* is the legacy path for an inherited monolith).
 - **Design (synthesis / Develop loop):** `design-canvas`, `design-wireframe`,
   `design-screen-compose`, `design-prototype`.
 - **Design (Figma library):** `design-foundation-library` umbrella over `figma-connect`,
@@ -160,9 +160,14 @@ When/how per command: [Chapter 7](07-using-it-daily.md#slash-commands).
   code divergence breaks traceability (the asymmetry rule).
 - **Mirroring a value into Markdown** — token values live in code, UI in Figma; prose points, never
   copies. A copied value is a value that will drift.
+- **Deferring a split you already know is coming** — "one file for now, shard it when it gets big"
+  sounds prudent and is not: the split then lands late, under pressure, and lossy. Architecture is
+  therefore **sharded by concern from day 0** (`scaffold-context` seeds all seven files), because
+  concerns are knowable up front where product areas are not. The files simply grow.
 - **Growing a monolithic `ARCHITECTURE.md` (or any catch-all) in product-context** — mirrored
   inventories + register-shaped rows + decisions in one file bloat every context load and rot on
-  every migration. The Design **`design-architecture`** mode owns this file and decomposes it:
+  every migration. The Design **`design-architecture`** mode owns this family and, for an inherited
+  monolith, migrates it:
   **evict** what a richer SSOT owns (schema → migrations / schema MCP + `FLD-` data-dictionary;
   endpoints → OpenAPI; tokens → code), **shatter** repeating rows into the registers
   (`INT-`/`DF-`/`FLD-`/`NOTIF-`) so closure-scoped loading pulls only what a story touches,

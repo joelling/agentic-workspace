@@ -44,17 +44,19 @@ that accompany them. Figma is available in this harness.
 - Write objective, checkable acceptance criteria.
 - Classify every mutating operation for offline: unconditional → queue, refusable → block;
   idempotency of side-effecting writes required regardless (status-gate else client key).
-- **The architecture family is the thin concrete layer, not a catch-all.** It owns only the concrete
-  provider bindings the `INT-NN` register points at (`Binds to: … §`), the offline-write
-  + idempotency contracts, a one-screen topology map, and `ADR-` references. Shipped schema, endpoint
-  inventories, and decision rationale belong to richer SSOTs (the schema MCP/migrations + data-dictionary,
-  the code's API source, `decisions/`) — the **`design-architecture`** mode governs this. A decompose
-  pass **distributes by concern** (`specs/architecture/<concern>.md` — stack · data · runtime ·
-  security · operations · quality — with `architecture/INDEX.md` as the index; never mirror docs of
-  evicted kinds), evicting mirrors via `/handoff`; **designed-but-unshipped subsystem design stays in
-  status-tagged concern-file §s** (the SSOT until the code lands — a handoff is a build obligation,
-  never the design's only home). Day 0 it is one file at `specs/ARCHITECTURE.md`; the decompose pass
-  moves the index into the folder and leaves that path a retirement stub. Never let it sprawl.
+- **The architecture family is the concrete technical layer, sharded by concern from day 0.**
+  `specs/architecture/` — `INDEX.md` + **stack · data · runtime · security · operations · quality** —
+  is seeded whole by `scaffold-context` at project birth and **grown**, never a single file that must
+  later be split. Route each fact by the question it answers (*what are we using? · what's true of
+  data at rest? · what happens when it runs? · who can do what? · how do we run it? · how do we know
+  it's good enough?*); when a fact spans files, the artefact goes where its noun lives and the
+  behaviour where its verb lives. It owns concrete provider bindings, the offline-write + idempotency
+  contracts, security posture, ops, the NFR matrix, and **designed-but-unshipped subsystem design**
+  (status-tagged — the SSOT until the code lands; a handoff is a build obligation, never the design's
+  only home). Shipped schema, endpoint inventories and decision rationale belong to richer SSOTs —
+  evict via `/handoff`. **Anchors never encode position:** bindings key on `§INT-NN`, doctrine on a
+  named slug. The **`design-architecture`** mode governs all of this; its *decompose* path is legacy
+  only, for an inherited monolith. Never let it sprawl.
 - A sprint spec is a **frozen FK-closure** over a release slice — it selects+freezes the per-screen
   specs, pulls architecture patches by slice, and flags stories whose EXC/INT/DF analysis cannot be
   resolved (a register, an inline process-flow exception table, the data-dictionary, or a declared
@@ -81,9 +83,8 @@ Skills, invoked by natural language:
   `design-governance` ("design principles", "pattern library").
 - **System architecture:** `design-architecture` ("system architecture", "architecture doc",
   "provider bindings", "decompose the architecture") — owns the architecture family
-  (`specs/architecture/INDEX.md` + its `<concern>.md` siblings) as the thin concrete layer
-  and decomposes a monolith **by concern** (stack/data/runtime/security/operations/quality):
-  mirrors evict via `/handoff`, unshipped design stays status-tagged in the concern files.
+  (`specs/architecture/INDEX.md` + its `<concern>.md` siblings), sharded by concern from day 0 and
+  grown: mirrors evict via `/handoff`, unshipped design stays status-tagged in the concern files.
   Skill-carried (its SKILL.md is the SSOT — no `process/` chapter).
 - **Synthesis / Develop loop:** `design-canvas` ("canvas brief", "screen spec", "screen readiness" →
   `specs/` + the `figma-readiness` index; also the per-slice "sprint manifest") → `design-wireframe`

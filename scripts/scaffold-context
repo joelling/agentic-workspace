@@ -40,7 +40,13 @@ if [ -d "$pc" ]; then
   for d in journeys service-blueprints process-flows stories ia; do keep "$pc/requirements/$d"; done
   # specs + design (Design)
   keep "$pc/specs"
-  seed starter-context/specs/ARCHITECTURE.md "$pc/specs/ARCHITECTURE.md"
+  # Architecture is sharded by CONCERN from day 0 — never a single file that must later be split
+  # on an indeterminate timeline. Concerns are knowable up front (unlike product areas), so the
+  # shape is stable from the first commit and the files simply grow.
+  keep "$pc/specs/architecture"
+  for f in INDEX stack data runtime security operations quality; do
+    seed "starter-context/specs/architecture/$f.md" "$pc/specs/architecture/$f.md"
+  done
   for d in interaction visual content accessibility research governance wireframes prototype foundation-library; do
     keep "$pc/design/$d"
   done

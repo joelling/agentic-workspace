@@ -105,12 +105,12 @@ Write-scope shifts left-to-right, from knowledge base toward code
   - *Craft* (→ `design/`): `design-interaction`, `design-visual`, `design-content`,
     `design-accessibility`, `design-research`, `design-validation`, `design-governance`.
   - *System architecture* (skill-carried): `design-architecture` — owns the architecture family
-    (`specs/architecture/INDEX.md` + its `<concern>.md` siblings) as the **thin concrete
-    layer** (provider bindings + offline/idempotency contracts + topology map + ADR refs) and
-    **decomposes a monolith by concern** (stack · data · runtime · security · operations ·
-    quality — never as mirror docs of evicted kinds): mirrors evict to richer SSOTs via
-    `/handoff`; designed-but-unshipped subsystem design stays status-tagged in the concern files
-    (the SSOT until the code lands); `snapshot-slice` pins the whole family into each sprint freeze.
+    (`specs/architecture/INDEX.md` + **stack · data · runtime · security · operations · quality**),
+    **sharded by concern from day 0** and grown, never a single doc that must later be split.
+    Holds provider bindings, offline/idempotency contracts, security posture, ops, the NFR matrix,
+    ADR refs, and designed-but-unshipped subsystem design (status-tagged — the SSOT until the code
+    lands); mirrors evict to richer SSOTs via `/handoff`. Anchors key on `§INT-NN`, never on
+    position. `snapshot-slice` pins the whole family into each sprint freeze.
   - *Synthesis & the Develop loop*: `design-canvas` (the per-screen spec + sprint manifest) →
     `design-wireframe` → `design-screen-compose` → `design-prototype`.
   - *Figma library (continuous)*: `design-foundation-library` umbrella over the `figma-*` sub-skills.

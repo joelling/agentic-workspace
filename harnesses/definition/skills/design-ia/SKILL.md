@@ -175,16 +175,20 @@ technology dependencies legitimately first appear. One entry per dependency (`IN
 - **Data across the boundary:** <in / out>
 - **Contract & failure modes:** <invariants>; raises → [EXC-NN] [[EXC-NN]]
 - **Fallback:** <degraded path>
-- **Binds to:** `ARCHITECTURE.md` §N — or `architecture/<area>.md` §N once Design shards the
-  family (<concrete provider — Design owns this line>)
+- **Binds to:** `architecture/<concern>.md` §INT-NN — keyed by the integration's own id, **never by
+  position** (<concrete provider — Design owns this line>)
 - **Depended on by:** DS-NNN [[DS-NNN]]
 ```
 
 - **kind:** `platform` (managed service — auth, realtime, storage) · `rpc` (atomic server-side
   function the client calls) · `external` (true third party — email, push).
 - **The requirement is agnostic; the binding is not.** The wording stays tech-agnostic; the
-  `Binds to` line points into `ARCHITECTURE.md` (or its sharded family, `architecture/<area>.md`),
+  `Binds to` line points into the Design-owned architecture family
+  (`specs/architecture/<concern>.md` — stack · data · runtime · security · operations · quality),
   which owns the concrete provider — so the requirement survives a provider swap.
+- **Cite the binding by `§INT-NN`, never by ordinal.** Those files are designed to grow, so a
+  positional pointer (`§2`) dangles on the first insertion. The integration's own id is stable and
+  permanent, which is exactly what makes it a safe anchor.
 - **A story references an integration as a `depends-on` dependency edge, never an AC** — describing
   an integration in AC would break the tech-agnostic story rule.
 
@@ -277,8 +281,8 @@ spreadsheet:
 - **SCR-NNN / NOTIF-NNN / INT-NN / DF-NN IDs are stable.** Split → retire the original with a pointer
   to successors; merge → keep the survivor. Specs and `scripts/sync-traceability` depend on stable IDs.
 - **The requirement is agnostic; the binding is not.** An `INT-NN`'s wording is tech-agnostic; its
-  `Binds to` line points into `ARCHITECTURE.md`, which owns the concrete provider — so the
-  requirement survives a provider swap.
+  `Binds to` line points into the architecture family (`architecture/<concern>.md §INT-NN`), which
+  owns the concrete provider — so the requirement survives a provider swap.
 - **Integrations are dependency edges, data-flows are entity references — never AC.** A story
   `depends-on` an `INT-NN` and `moves-data` a `DF-NN`; putting either in AC would break the
   tech-agnostic story rule. (Exceptions, owned by `design-process-flows`, are the twin case that
@@ -289,7 +293,7 @@ spreadsheet:
   decompose pass carries integration/data-flow/field content evicted from a monolithic
   `ARCHITECTURE.md`. Register it here retroactively — `INT-NN`/`DF-NN` rows (step 7/8), `FLD-` rows in
   the data-dictionary (step 5b) — keeping the agnostic wording and leaving the concrete provider as the
-  `Binds to: ARCHITECTURE.md §` line. Close the handoff when the row lands.
+  `Binds to: architecture/<concern>.md §INT-NN` line. Close the handoff when the row lands.
 - **Retire, don't delete** — a removed screen/integration/data-flow keeps its ID with a
   `[retired — see …]` note on its heading; the ID is never reused.
 - **ClawVault overlay** — every `SCR-NNN`/`DS-NNN`/`BR-NN`/`EXC-NN`/`INT-NN`/`DF-NN`/`NOTIF-NNN`/

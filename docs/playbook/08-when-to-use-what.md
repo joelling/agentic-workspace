@@ -36,7 +36,7 @@ to widen scope ([`harnesses/base/CLAUDE.md`](../../harnesses/base/CLAUDE.md)).
 | Set visual language / colour & type rationale | Design | `design-visual` |
 | Decide labels, microcopy, voice & tone | Design | `design-content` |
 | Ensure accessibility (WCAG, ARIA, keyboard nav) | Design | `design-accessibility` |
-| Record a concrete provider binding / offline-write policy, or decompose a bloated `ARCHITECTURE.md` into concern files | Design | `design-architecture` |
+| Record a concrete provider binding, offline-write policy, or any engineering decision (→ `specs/architecture/<concern>.md`) | Design | `design-architecture` |
 | Write the per-screen spec (the contract that drives code) | Design | `design-canvas` |
 | Build/extend the Figma design system | Design | `design-foundation-library` |
 | Assemble screens in Figma from published components | Design | `design-screen-compose` |
