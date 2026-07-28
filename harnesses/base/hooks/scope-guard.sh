@@ -45,7 +45,7 @@ case "$tool" in
   apply_patch|patch)
     patch_paths="$(printf '%s' "$payload" | jq -r '
       (.tool_input // .arguments // {}) | (.patchText // .patch // .input // "")
-    ' 2>/dev/null | sed -n 's/^\*\*\* \(Add\|Update\|Delete\) File: //p' || true)"
+    ' 2>/dev/null | sed -nE 's/^\*\*\* (Add|Update|Delete) File: //p' || true)"
     paths="$(printf '%s\n%s' "$paths" "$patch_paths")"
     ;;
   *)
