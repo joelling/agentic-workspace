@@ -26,6 +26,9 @@
 | `FLD` | field | `FLD-NN` | `requirements/ia/data-dictionary.md` | `\| FLD-NN \|` row |
 | `PER` | persona | `PER-NN` | `research/user-models/personas/` | its own file |
 | `STU` | study | `STU-NNN` | `research/studies/` | its own folder/file |
+| `ELI` | elicitation-session | `ELI-NNN` | `research/elicitation/sessions/` | its own folder/file |
+| `RC` | requirement-candidate | `RC-NNN` | `research/elicitation/requirement-candidates.md` | register row |
+| `OQ` | open-question | `OQ-NNN` | `research/elicitation/open-questions.md` | register row |
 | `RF` | research-finding | `RF-NN` | `design/research/research-findings.md` | register heading/row |
 | `SCN` | scenario | `SCN-NNN` | `design/research/scenario-scripts.md` | `## SCN-NNN` heading |
 | `GP` | guiding-principle | `GP-NN` | `design/governance/design-principles.md` | register heading/row |
@@ -74,7 +77,9 @@ diagnostics from inside a fence.
 | `handles-exception` | bracketed FK `[EXC-NN]` (acceptance-criteria convention) | story → exception |
 | `serves` | `**Stories served:**` line inside a `### SCR-NNN` block | screen → story |
 | `collects` | `SCR-NN` appearing on a `\| FLD-NN \|` data-dictionary row | screen → field |
-| `cites` | any `STU-`/`RF-` reference, or a link into `research/` | requirement/spec → research |
+| `cites` | any `STU-`/`ELI-`/`RF-` reference, or a link into `research/` | requirement/spec → research |
+| `promotes` | a `Promoted to` cell on an `RC-NNN` register row | requirement-candidate → story/rule/integration/… |
+| `blocks` | a `Blocked by` cell on an `RC-NNN` row, or a `Blocks` cell on an `OQ-NNN` row | open-question → requirement-candidate |
 | `supersedes` | `superseded_by` / `merged_into` / `supersedes` retirement pointers | successor → retired |
 | `mentions` | **fallback** — any other ID reference | anything → anything |
 

@@ -1,5 +1,5 @@
 {
-  "schema_version": 7,
+  "schema_version": 8,
   "comment": "Machine twin of harnesses/base/GRAPH-SCHEMA.md. Loaded by scripts/graph-compile \u2014 the ONLY consumer of these regexes. Evolve by aliasing, never by removing; bump schema_version on any shape change.",
   "node_kinds": {
     "DS": {
@@ -51,6 +51,21 @@
       "kind": "study",
       "pattern": "STU-\\d+",
       "home": "research/studies/"
+    },
+    "ELI": {
+      "kind": "elicitation-session",
+      "pattern": "ELI-\\d+",
+      "home": "research/elicitation/sessions/"
+    },
+    "RC": {
+      "kind": "requirement-candidate",
+      "pattern": "RC-\\d+",
+      "home": "research/elicitation/requirement-candidates.md"
+    },
+    "OQ": {
+      "kind": "open-question",
+      "pattern": "OQ-\\d+",
+      "home": "research/elicitation/open-questions.md"
     },
     "RF": {
       "kind": "research-finding",
@@ -105,7 +120,9 @@
     "moves data": "moves-data",
     "renders on": "renders-on",
     "stories served": "serves",
-    "story served": "serves"
+    "story served": "serves",
+    "promoted to": "promotes",
+    "blocked by": "blocks"
   },
   "bracket_edge_kinds": {
     "BR": "constrained-by",
@@ -113,7 +130,8 @@
   },
   "cites_prefixes": [
     "STU",
-    "RF"
+    "RF",
+    "ELI"
   ],
   "cites_path_prefix": "research/",
   "retirement_fields": [

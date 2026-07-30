@@ -11,6 +11,9 @@ A quick-lookup chapter: ID grammar, scripts, skills-by-role, key files, anti-pat
 | Prefix | Identifies | Owned by (role · file) |
 |---|---|---|
 | `STU-` | Research study | Discovery · `research/studies/` |
+| `ELI-` | Elicitation session (stakeholder) | Discovery · `research/elicitation/sessions/` |
+| `RC-` | Requirement candidate (→ Definition) | Discovery · `research/elicitation/requirement-candidates.md` |
+| `OQ-` | Open question (owned, blocks candidates) | Discovery · `research/elicitation/open-questions.md` |
 | `PER-` | Persona | Discovery · `research/user-models/personas/` |
 | `RF-` | Research finding (evaluative) | Design · `design/research/` |
 | `GP-` | Design principle | Design · `design/governance/` (needs ≥3 sources) |
@@ -106,7 +109,7 @@ When/how per command: [Chapter 7](07-using-it-daily.md#slash-commands).
 
 - **Base (cross-cutting, in every role):** `design-lint`, `design-conformance`, `design-query`,
   `grilling`, `quality-loop`, `workflow-update` (plus the command-backed `handoff` queue).
-- **Discovery:** `design-discovery`, `design-user-models`.
+- **Discovery:** `design-discovery`, `design-elicitation`, `design-user-models`.
 - **Definition:** `design-journeys`, `design-process-flows`, `design-stories`, `design-ia`.
 - **Design (craft):** `design-interaction`, `design-visual`, `design-content`,
   `design-accessibility`, `design-research`, `design-validation`, `design-governance`.
