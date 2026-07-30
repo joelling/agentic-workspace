@@ -39,7 +39,9 @@ You do not call skills by name with a special syntax — you describe what you w
 skill triggers. Examples of the trigger vocabulary per role:
 
 - **Discovery:** "start discovery", "new study", "process these interviews", "conclude STU-001",
-  "build personas", "behavioral archetypes".
+  "build personas", "behavioral archetypes"; and for stakeholder sessions — "process this workshop
+  transcript", "requirement gathering", "what did we agree", "what's still open", "requirement
+  candidates", "open questions".
 - **Definition:** "map the journey", "business rules", "exception register", "story map", "INVEST
   audit", "MVP scope", "information architecture", "RBAC", "integration register", "data flows".
 - **Design:** "interaction model", "colour rationale", "voice & tone", "WCAG", "screen spec",

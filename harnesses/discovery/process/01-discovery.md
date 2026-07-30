@@ -36,22 +36,62 @@ Three tiers, scoped by study:
 The same extraction logic applies to every input, regardless of format. A transcript and a
 handwritten note are processed identically — the format is noise; the signals are what matter.
 
-## Routing gate — is this discovery or research?
+## Routing gate — elicitation, discovery, or research?
 
-Discovery (this chapter) and the Design role's evaluative research (`design-research`) process
-inputs of superficially similar form (interviews, observations, audits), but answer different
-questions and feed different consumers. Apply this gate to **every new input** before processing:
+Applied to **every** new input, in order; **first match wins**. It separates stakeholder **requirement
+setting** (`design-elicitation`), generative **pre-build discovery** (`design-discovery`), and
+evaluative **post-design research** (the Design role's `design-research`).
 
-| Test | Decision |
-|------|----------|
-| **Reference test.** Does the input reference a specific persona (`[[PER-NNN]]`), story (`[[DS-NNN]]`), scenario script, screen, or prototype interaction? | → **Research**. Hand to the Design role's `design-research`; do not place under any discovery study. |
-| **Question test.** Does it answer *"what should we understand or build?"* (generative) | → **Discovery**. Continue to study assignment. |
-| **Question test.** Does it answer *"does what we designed/built work?"* (evaluative) | → **Research**. |
-| Both tests inconclusive (e.g. contextual inquiry on an existing product before redesign). | Ask one clarifying question: *"Is this about understanding the problem space (discovery), or evaluating an existing design (research)?"* Route per answer. |
+| # | Test | Decision |
+|---|------|----------|
+| 1 | **Reference test.** Does the input cite a specific persona (`[[PER-NNN]]`), story (`[[DS-NNN]]`), scenario script, screen, or prototype interaction **in order to evaluate it**? | → **Research**. Hand to the Design role's `design-research`; author nothing here. *(A prototype shown as a **stimulus** for defining the target state is not evaluation — that is elicitation.)* |
+| 2 | **Speech-act test.** Which speech acts dominate — *requiring, deciding, objecting, scoping, prescribing* (people settling what to build), or *recounting, describing, experiencing* (someone reporting their world)? | Settling → **Elicitation**. Reporting → test 3. |
+| 3 | **Question test.** Is the input **evidence about the world** — users, a domain, a market? | → **Discovery**. |
+| 4 | **Question test.** Does it answer *"does what we designed or built work?"* | → **Research**. |
+| 5 | **Mixed, or low-confidence** (both defined below). | → **Split** it, or **ask** one clarifying question. **Never pick.** |
 
-Log the routing decision in the input's frontmatter as `source_mode: discovery | research` so it is
-not re-litigated later. An input that routes to research leaves Discovery's write-scope — it is not
-authored into `product-context/design/`.
+### Why speech acts, not room composition
+
+An earlier version of this gate asked *who is in the room*. That is usually **unobservable in the inputs
+we actually get**: call transcripts arrive without speaker labels, and attribution has to be inferred
+from argument position. Speech acts are observable in the text itself, so that is the primary
+discriminator. Room composition is **corroboration** where labels exist — a session of named
+stakeholders is a strong prior for elicitation — never the test.
+
+### Confidence rule — when to ask instead of pick
+
+Classify the **evidence**, not only the content. If **any** of these hold, the classification is
+low-confidence and rule 5 applies:
+
+- **single source** — nothing to triangulate against (no second recording, artefact, or note);
+- **no speaker labels**, or attribution that had to be inferred;
+- **heavy transcription corruption** — reconstructed wording, unresolved names or terms;
+- the input **changes register partway** — education, then requirement setting.
+
+State the confidence in the artefact's evidence-quality header either way. A confident-looking
+classification resting on weak evidence is the failure this rule exists to prevent.
+
+### Split is the default for mixed inputs, not the last resort
+
+Workshops routinely contain **domain education** (how the business works, which constraints bind —
+genuine evidence) *and* **requirement setting** (what we will therefore build). That is the normal
+shape of a stakeholder session, not an edge case. When both are present:
+
+- file the requirement-setting passages as an **elicitation session**;
+- file the domain evidence as a **study input**;
+- **cross-reference both**, and **do not duplicate the evidence** — one copy, referenced from the other
+  container (house rule: reference, never mirror).
+
+Prefer splitting to forcing one container. Forcing is what invents research questions nobody asked.
+
+Log the decision as `source_mode: elicitation | discovery | research`. An input routed to **research**
+leaves Discovery's write-scope entirely — note the hand-off and stop; it is never authored into
+`product-context/design/`.
+
+> **The failure modes are asymmetric, which is why rule 5 exists.** Misfiling a workshop as a study
+> **invents** research questions and hypothesis verdicts — loud, and usually caught. Misfiling genuine
+> user evidence as elicitation is **silent**: elicitation can never ground a persona, so personas stay
+> `evidence-thin` with nothing announcing why. When the tests disagree, split or ask; do not guess.
 
 ## Studies — the unit of organisation
 

@@ -87,4 +87,9 @@
 {"role": "design", "utterance": "what's the weather in singapore today", "expect": "none", "mode": "none"}
 {"role": "develop", "utterance": "write a haiku about databases", "expect": "none", "mode": "none"}
 {"role": "discovery", "utterance": "bump the npm dependency versions", "expect": "none", "mode": "none"}
+{"role": "discovery", "utterance": "process this workshop transcript", "expect": "design-elicitation", "mode": "verbatim"}
+{"role": "discovery", "utterance": "we had another requirements session, here are the notes", "expect": "design-elicitation", "mode": "verbatim"}
+{"role": "discovery", "utterance": "what did we agree and what's still open?", "expect": "design-elicitation", "mode": "verbatim"}
+{"role": "discovery", "utterance": "add these requirement candidates from the client walkthrough", "expect": "design-elicitation", "mode": "verbatim"}
+{"role": "discovery", "utterance": "who owes an answer on the open questions?", "expect": "design-elicitation", "mode": "verbatim"}
 {"role": "definition", "utterance": "rotate the api keys for staging", "expect": "none", "mode": "none"}

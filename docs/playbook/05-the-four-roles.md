@@ -57,14 +57,26 @@ Write-scope shifts left-to-right, from knowledge base toward code
 - **Reads:** everything (read-only). It is the **origin** of the artefact chain — it has no upstream
   design mode ([`harnesses/discovery/process/00-overview.md`](../../harnesses/discovery/process/00-overview.md)).
 - **Modes:** `design-discovery` (study-driven processing of raw inputs into structured research —
-  `STU-NNN` studies with an objective and an outcome); `design-user-models` (personas, empathy maps,
-  JTBD, behavioral archetypes, each carrying a confidence tier).
-- **Signature gate — the routing gate:** applied to *every* new input to separate generative,
-  pre-build **discovery** from evaluative, post-design **research** (which belongs to Design's
-  `design-research`). An input that cites a specific persona/story/screen/prototype is Research and is
-  handed off; one that answers "what should we understand or build?" is Discovery.
+  `STU-NNN` studies with an objective and an outcome); `design-elicitation` (recurring stakeholder
+  sessions — `ELI-NNN` records feeding a rolling `RC-NNN` requirement-candidate register and an
+  `OQ-NNN` open-questions register, handed to Definition); `design-user-models` (personas, empathy
+  maps, JTBD, behavioral archetypes, each carrying a confidence tier).
+- **Signature gate — the routing gate:** applied to *every* new input, in order, first match wins. It
+  separates stakeholder **requirement setting** (`design-elicitation`), generative pre-build
+  **discovery** (`design-discovery`), and evaluative post-design **research** (Design's
+  `design-research`, handed off). An input citing a specific persona/story/screen/prototype *in order
+  to evaluate it* is Research. Otherwise the **speech-act test** decides: text dominated by
+  *requiring, deciding, objecting, scoping* is elicitation; text dominated by *recounting, describing,
+  experiencing* is discovery. It judges speech acts, **not room composition** — transcripts usually
+  arrive with no speaker labels, so who was present is rarely observable.
 - **Other gates:** RQ1 is the only required field to open a study; an `evidence-grounded` persona must
-  cite ≥1 concluded study.
+  cite ≥1 concluded study. **Confidence-gated routing** — a single source, inferred attribution, heavy
+  transcription corruption, or an input that changes register partway means **split or ask, never pick
+  a container**. **Split before force** — most workshops are mixed (domain education *and* requirement
+  setting) and are filed across both containers with the evidence stored once and referenced.
+- **Two things elicitation must never do:** carry research apparatus (no research questions,
+  hypotheses or verdicts — a one-line purpose is the whole ceremony), and let a stakeholder's claim
+  about users count as evidence (it is tagged `needs-research` and can never ground a persona).
 - **Commands / sub-agents:** `/synthesise-research`, `/triage-inbox`; `research-synthesiser`,
   `interview-coder`.
 

@@ -27,6 +27,8 @@ to widen scope ([`harnesses/base/CLAUDE.md`](../../harnesses/base/CLAUDE.md)).
 | I want to… | Role | Mode |
 |---|---|---|
 | Process interviews/surveys into structured research | Discovery | `design-discovery` |
+| Process a workshop / working-session / client-walkthrough transcript | Discovery | `design-elicitation` |
+| See what is now required, and what a session failed to settle | Discovery | `design-elicitation` |
 | Understand who the users are (personas, JTBD, archetypes) | Discovery | `design-user-models` |
 | Map how a user experiences a process, end to end | Definition | `design-journeys` |
 | Capture decision logic, business rules, exception paths | Definition | `design-process-flows` |
