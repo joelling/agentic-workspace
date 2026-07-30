@@ -89,11 +89,12 @@ Read the relevant files and evaluate:
   than referenced (→ the registers), endpoint/API inventories (→ the code's API source), or decision
   rationale that should be an `ADR-`. **Designed-but-unshipped subsystem design is not sprawl** — it
   is status-tagged and has no richer home until the code lands. Flag each as 🟡 with the target home;
-  recommend eviction via `/handoff` (`design-architecture` Mode A). Also flag a **positional anchor**
+  recommend eviction via `/handoff` (`design-architecture`). Also flag a **positional anchor**
   (`§2`, `§3a`) as 🟡 — bindings key on `§INT-NN`, doctrine on a named slug, because these files grow.
   A semantic read, not a new parser — this rides the existing lint pass (the one-parser rule holds).
-  *(A legacy `specs/ARCHITECTURE.md` only exists as a migration retirement stub; `scaffold-context`
-  never creates one. If a live monolith is found, that is the one case for Mode B.)*
+  *(A `specs/ARCHITECTURE.md` only ever exists as a retirement stub; `scaffold-context` seeds the
+  family and never creates one. A live monolith means the corpus predates day-0 sharding — flag it
+  🟡 and route to `design-architecture`, which seeds the family and evicts block by block.)*
 
 ### Step 2 — classify
 

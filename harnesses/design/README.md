@@ -18,7 +18,6 @@ README. The deltas here are the write-scope (`specs/` + `design/`), the sub-agen
   security · operations · quality) as the concrete technical layer — **sharded by concern from day 0**
   and grown, never split later. Provider bindings keyed `§INT-NN`, offline/idempotency contracts,
   topology map, ADR refs, and status-tagged unshipped design; mirrors evict via `/handoff`.
-  **Decompose (Mode B) is legacy only** — a one-time migration for an inherited monolith.
 - **Synthesis / Develop loop**: `design-canvas` (→ `specs/`), `design-wireframe`,
   `design-screen-compose` (umbrella), `design-prototype` → `product-context/design/{wireframes,figma,prototype}/`.
 - **Figma library**: `design-foundation-library` (umbrella) + `figma-tokens/-component/-inventory/-parking-lot/-audit/-docs/-library-mode`,

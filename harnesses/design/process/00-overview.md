@@ -42,7 +42,7 @@ Grouped by the work they do; all write inside the Design write-scope unless note
 
 | Mode | Produces |
 |---|---|
-| `design-architecture` | Governs the **architecture family** — `specs/architecture/`: `INDEX.md` + **stack · data · runtime · security · operations · quality** — as the **concrete technical layer**, **sharded by concern from day 0** and grown, never a single file that must later be split (`scaffold-context` seeds the family whole at project birth). Owns the concrete provider bindings the `INT-NN` register points at (`Binds to: architecture/<concern>.md §INT-NN`), the offline-write + idempotency contracts, a one-screen topology map, `ADR-` references, and **designed-but-unshipped subsystem design** (status-tagged — the SSOT until the code lands). Mirrors of a richer SSOT evict via `/handoff`. **Anchors never encode position.** `snapshot-slice` pins every `.md` under `specs/architecture/` per freeze. Its **decompose** path (Mode B) is **legacy only** — a one-time migration for an inherited monolith. **Skill-carried:** its [SKILL.md](../skills/design-architecture/SKILL.md) is the SSOT — no `process/` chapter, like the base coordination modes. |
+| `design-architecture` | Governs the **architecture family** — `specs/architecture/`: `INDEX.md` + **stack · data · runtime · security · operations · quality** — as the **concrete technical layer**, **sharded by concern from day 0** and grown, never a single file that must later be split (`scaffold-context` seeds the family whole at project birth). Owns the concrete provider bindings the `INT-NN` register points at (`Binds to: architecture/<concern>.md §INT-NN`), the offline-write + idempotency contracts, a one-screen topology map, `ADR-` references, and **designed-but-unshipped subsystem design** (status-tagged — the SSOT until the code lands). Mirrors of a richer SSOT evict via `/handoff`. **Anchors never encode position.** `snapshot-slice` pins every `.md` under `specs/architecture/` per freeze. **Skill-carried:** its [SKILL.md](../skills/design-architecture/SKILL.md) is the SSOT — no `process/` chapter, like the base coordination modes. |
 
 **Synthesis & the Develop loop:**
 
@@ -120,9 +120,8 @@ published library files).
 ### Key trigger rules (distilled)
 
 - **Recording a concrete provider binding / offline-write policy, or a concern file that has grown
-  into a catch-all** → `design-architecture` Mode A (route the fact by the question it answers, then
-  evict any mirror — schema/INT/DF/decisions — to its real home via `/handoff`). An inherited
-  monolithic `specs/ARCHITECTURE.md` is the one trigger for Mode B, run once.
+  into a catch-all** → `design-architecture` (route the fact by the question it answers, then
+  evict any mirror — schema/INT/DF/decisions — to its real home via `/handoff`).
 - **Defining how screens behave** → `design-interaction`; **visual direction** → `design-visual`;
   **labels/microcopy** → `design-content`; **accessibility** → `design-accessibility`.
 - **Test plan + scenarios before build** → `design-research` Phase A. **Usability results need
