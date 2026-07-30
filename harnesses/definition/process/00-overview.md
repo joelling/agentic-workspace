@@ -63,7 +63,7 @@ Rather than completing each mode across the whole product before the next, work 
 time**: take a flow through process-flows → stories → IA as a vertical slice. Each vertical
 **extends the shared registers** (`BR-NN`/`EXC-NN`/`INT-NN`/`DF-NN`) by appending rows — it never
 forks a parallel register — and produces the flow's story file(s) plus any architecture feedback.
-Tracing one flow's side-effects across the flow, the IA, and `ARCHITECTURE.md` is what surfaces
+Tracing one flow's side-effects across the flow, the IA, and the architecture family is what surfaces
 latent bugs a mode-at-a-time pass misses. **Clarify & question first** (base house rule): when a
 choice creates a new edge, exception, or consequence, **name it and recommend a default** rather than
 implementing silently. A **sprint spec is a frozen transitive closure over the FK graph from a

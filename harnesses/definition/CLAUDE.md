@@ -56,7 +56,7 @@ Skills, invoked by natural language:
   FKs, `depends-on`/`moves-data`/`renders-on` edges, INVEST audit); `story-map.md` is the index.
 - **`design-ia`** — "information architecture", "screen inventory", "sitemap", "RBAC", "navigation",
   "integration register", "data flows". `screen-inventory.md` (`SCR-NNN`) is the SSOT for the screen
-  list; IA also owns the **integration register** (`INT-NN`; agnostic requirement + `Binds to`
-  `ARCHITECTURE.md`) and **data-flows** (`DF-NN`; lifecycles + CRUD × role matrix — data in motion).
+  list; IA also owns the **integration register** (`INT-NN`; agnostic requirement + `Binds to:
+  architecture/<concern>.md §INT-NN`) and **data-flows** (`DF-NN`; lifecycles + CRUD × role matrix — data in motion).
 
 Cross-cutting (from base, every role): `design-lint`, `design-conformance`, `design-query`, `grilling`, `quality-loop`, `workflow-update` (plus the `handoff` queue).

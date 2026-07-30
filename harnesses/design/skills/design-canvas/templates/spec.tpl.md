@@ -120,9 +120,10 @@ see_also: []             # ClawVault wikilinks only, e.g. [[PER-001]], [[DS-011]
 |-----------|-------|----------------|-------------------|-----------------------|
 | [e.g. mark habit done] | Unconditional / Refusable | [Unconditional = no server state can *newly* refuse it. Refusable = a balance/token/availability flag can decline it and that state can change offline.] | Queue / Block | [natural status-gate `if status='confirmed' then return`, else client-supplied idempotency key] |
 
-<!-- Name the class here; keep the mechanics (retry, key, lock) in the exception register / an
-     ARCHITECTURE.md patch, not in the story AC. A schema/RPC change needed for the class is written
-     as an ARCHITECTURE.md patch for human approval (Design owns specs/, so this is in-scope but gated). -->
+<!-- Name the class here; keep the mechanics (retry, key, lock) in the exception register / a patch
+     to the owning architecture concern file, not in the story AC. A schema/RPC change needed for the
+     class is written as a patch to specs/architecture/data.md (the schema) or runtime.md (the
+     operation's contract), for human approval (Design owns specs/, so this is in-scope but gated). -->
 
 ## Out of scope
 
@@ -146,7 +147,8 @@ see_also: []             # ClawVault wikilinks only, e.g. [[PER-001]], [[DS-011]
 
 - **Breakpoints / responsive** — [notes; the Figma frame is authoritative for the visual at each breakpoint]
 - **Architecture references** — [offline class + idempotency approach above map onto which
-  `specs/ARCHITECTURE.md` decisions (RLS, RPC, schema); cite them rather than restate]
+  `specs/architecture/<concern>.md` decisions — `security.md` for RLS/grants, `runtime.md` for the
+  RPC contract, `data.md` for schema; cite them by `§INT-NN` or named slug rather than restate]
 - **product-codebase/ pointers** — [modules the Develop role will touch, if known]
 - **Edge cases** — [known edges the reviewer/tester should watch]
 

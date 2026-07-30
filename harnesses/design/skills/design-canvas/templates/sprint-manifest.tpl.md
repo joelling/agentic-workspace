@@ -1,4 +1,4 @@
-<!-- artifact: product-context/specs/SPRINT-<slice>.md | mode: design-canvas | updated: [DATE] | evidence: release-slices.md@vN, story files@vN, business-rules-register.md@vN, exceptions (register or inline process-flow tables)@vN, integrations (register or INT:none)@vN, data-flows (register or data-dictionary)@vN, ARCHITECTURE.md@vN, screen-inventory.md figma-readiness@vN -->
+<!-- artifact: product-context/specs/SPRINT-<slice>.md | mode: design-canvas | updated: [DATE] | evidence: release-slices.md@vN, story files@vN, business-rules-register.md@vN, exceptions (register or inline process-flow tables)@vN, integrations (register or INT:none)@vN, data-flows (register or data-dictionary)@vN, specs/architecture/**@vN.N each, screen-inventory.md figma-readiness@vN -->
 
 <!--
   ┌─ HOW TO USE THIS TEMPLATE ────────────────────────────────────────────────┐
@@ -42,8 +42,8 @@ frozen_at: [DATE the register versions below were closed over]
 | Business rules `[BR]` | `requirements/process-flows/business-rules-register.md` | @vN / date |
 | Exceptions `[EXC]` | a dedicated exception register **where one exists**, else the inline *Decision nodes & exception paths* table in each `requirements/process-flows/<flow>.md` | @vN / date |
 | Integrations `depends-on(INT)` | an integration register, else **`INT: none`** declared for this slice (no external edge) | @vN / date / N-A |
-| Data flows `moves-data(DF)` | a data-flows register, else `requirements/ia/data-dictionary.md` (`FLD-`) + `specs/ARCHITECTURE.md` §4–5 | @vN / date |
-| Architecture | `specs/ARCHITECTURE.md` | @vN / date |
+| Data flows `moves-data(DF)` | a data-flows register, else `requirements/ia/data-dictionary.md` (`FLD-`) + `specs/architecture/data.md` | @vN / date |
+| Architecture | every `.md` under `specs/architecture/` — `INDEX.md` + stack · data · runtime · security · operations · quality, each pinned by its H1 `(vN.N)` | @vN.N each / date |
 | Screen readiness `figma-readiness` | `requirements/ia/screen-inventory.md` — per-screen `figma-readiness` field (the readiness states this closure froze) | states @ date |
 
 ## Selected leaf specs

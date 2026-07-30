@@ -290,7 +290,7 @@ closure automatically; until it lands, fill the scaffold **by hand** via these s
    acceptance criteria, `depends-on(INT-NN)`, `moves-data(DF-NN)`, `renders-on(SCR-NNN)`,
    `depends-on(DS-NNN)`. Each FK resolves to its owning analysis — a **dedicated register where one
    exists**, else the **inline carrier** (`[EXC]` → the process-flow *Decision nodes & exception paths*
-   table; `moves-data(DF)` → data-dictionary `FLD-` rows + `ARCHITECTURE.md`), else an explicit
+   table; `moves-data(DF)` → data-dictionary `FLD-` rows + `architecture/data.md`), else an explicit
    **`INT: none`** where there is no external edge. The gate is on the analysis, not a file of a given name.
 3. **Freeze** the set and record the **register versions** it closed over (a later register edit then
    reads as drift against the snapshot, not a silent mid-sprint change).
@@ -315,7 +315,8 @@ timeout-then-retry can double-apply either class. Prefer a **natural status-gate
 machine already has one (`if status = 'confirmed' then return`); else a **client-supplied idempotency
 key**. Name the class in the spec; keep the mechanics (retry, key, lock) in the exception register /
 architecture patch, not in the story AC. Where the class needs a schema/RPC change, write it as an
-`ARCHITECTURE.md` patch for approval (Design owns `specs/`, so this is in-scope but gated).
+patch to the owning concern file — `architecture/data.md` for the schema, `architecture/runtime.md`
+for the operation's contract — for approval (Design owns `specs/`, so this is in-scope but gated).
 
 ## ClawVault overlay
 

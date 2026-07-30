@@ -32,6 +32,7 @@ product context that exists, the richer the run. Soft inputs (all under `product
 - `design/research/research-findings.md` — research propagation checks
 - `design/governance/design-principles.md` — principle-violation checks
 - `specs/` — spec (canvas-brief) coverage + traceability to requirements
+- `specs/architecture/` — architecture-family sprawl + positional-anchor checks
 - `specs/`, `design/` — spec anti-mirror: references the SSOT, never transcribes it (via `scripts/sync-spec-conformance`)
 - `product-codebase/**/*.css` — code material conformance (via `scripts/sync-token-conformance`)
 
@@ -82,12 +83,17 @@ Read the relevant files and evaluate:
 - **Principle drift** — spot-check 3–5 recent specs against established principles; flag apparent violations.
 - **Chain integrity** — every spec cites ≥1 requirement; every requirement cites ≥1 research note;
   flag ungrounded links (the workspace's core traceability rule).
-- **`ARCHITECTURE.md` sprawl** — scan `specs/ARCHITECTURE.md` for content that belongs to a richer
-  SSOT: schema/DDL dumps or field catalogs (→ the schema MCP/migrations + `FLD-` data-dictionary),
-  `INT`/`DF`-shaped requirement rows defined inline rather than referenced (→ the registers),
-  endpoint/API inventories (→ the code's API source), or decision rationale that should be an `ADR-`.
-  Flag each as 🟡 with the target home; recommend the `design-architecture` **decompose** mode. A
-  semantic read, not a new parser — this rides the existing lint pass (the one-parser rule holds).
+- **Architecture-family sprawl** — scan `specs/architecture/**` (the `INDEX.md` + its concern files)
+  for content that belongs to a richer SSOT: schema/DDL dumps or field catalogs (→ the schema
+  MCP/migrations + `FLD-` data-dictionary), `INT`/`DF`-shaped requirement rows defined inline rather
+  than referenced (→ the registers), endpoint/API inventories (→ the code's API source), or decision
+  rationale that should be an `ADR-`. **Designed-but-unshipped subsystem design is not sprawl** — it
+  is status-tagged and has no richer home until the code lands. Flag each as 🟡 with the target home;
+  recommend eviction via `/handoff` (`design-architecture` Mode A). Also flag a **positional anchor**
+  (`§2`, `§3a`) as 🟡 — bindings key on `§INT-NN`, doctrine on a named slug, because these files grow.
+  A semantic read, not a new parser — this rides the existing lint pass (the one-parser rule holds).
+  *(A legacy `specs/ARCHITECTURE.md` only exists as a migration retirement stub; `scaffold-context`
+  never creates one. If a live monolith is found, that is the one case for Mode B.)*
 
 ### Step 2 — classify
 

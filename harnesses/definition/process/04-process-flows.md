@@ -124,7 +124,7 @@ its **mechanics stay in the register**, never in the story. This is the exceptio
 reference* not an AC (both owned by `design-ia`); an exception is the one that lands as AC.
 
 **Open items (`OH-N`).** An exception whose handling is unspecified (`gap:spec`) is logged as an
-open handling item `OH-N`, each **routed to the SSOT that must resolve it** (an `ARCHITECTURE.md §`,
+open handling item `OH-N`, each **routed to the SSOT that must resolve it** (an `architecture/<concern>.md §`,
 `design-content`, `design-interaction`, …) with a recommended default — flag, don't silently invent.
 
 `EXC-NN` IDs are stable and retired in place, never deleted or reused (same as `BR-NN`); apply the

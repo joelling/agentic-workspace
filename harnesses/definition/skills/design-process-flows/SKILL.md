@@ -123,7 +123,7 @@ its **mechanics stay in the register**. (An integration is a *dependency edge*, 
 *entity reference* — never AC; only an exception lands as AC.)
 
 **Open items (`OH-N`):** an exception with `gap:spec` handling is logged as an open item `OH-N` and
-**routed to the SSOT that must resolve it** (an `ARCHITECTURE.md §`, `design-content`,
+**routed to the SSOT that must resolve it** (an `architecture/<concern>.md §`, `design-content`,
 `design-interaction`, …) with a recommended default — flag, don't invent.
 
 `EXC-NN` IDs are stable, retired in place, never reused (same as `BR-NN`). **Per-flow verticals
