@@ -289,11 +289,12 @@ spreadsheet:
   *does* become AC.)
 - **Per-flow verticals extend the one shared register** — new `INT-NN`/`DF-NN` rows are appended,
   never forked into a parallel register.
-- **Absorb decomposition handoffs.** A `/handoff --to definition` from Design's `design-architecture`
-  decompose pass (Mode B — legacy, a one-time migration) carries integration/data-flow/field content
-  evicted from an inherited monolithic `ARCHITECTURE.md`. Register it here retroactively — `INT-NN`/`DF-NN` rows (step 7/8), `FLD-` rows in
-  the data-dictionary (step 5b) — keeping the agnostic wording and leaving the concrete provider as the
-  `Binds to: architecture/<concern>.md §INT-NN` line. Close the handoff when the row lands.
+- **Absorb eviction handoffs.** A `/handoff --to definition` from Design's `design-architecture`
+  carries integration/data-flow/field content evicted from the architecture family — content that
+  belongs to a register but was recorded there. Register it here retroactively — `INT-NN`/`DF-NN`
+  rows (step 7/8), `FLD-` rows in the data-dictionary (step 5b) — keeping the agnostic wording and
+  leaving the concrete provider as the `Binds to: architecture/<concern>.md §INT-NN` line. Close the
+  handoff when the row lands.
 - **Retire, don't delete** — a removed screen/integration/data-flow keeps its ID with a
   `[retired — see …]` note on its heading; the ID is never reused.
 - **ClawVault overlay** — every `SCR-NNN`/`DS-NNN`/`BR-NN`/`EXC-NN`/`INT-NN`/`DF-NN`/`NOTIF-NNN`/

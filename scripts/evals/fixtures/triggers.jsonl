@@ -45,9 +45,9 @@
 {"role": "design", "utterance": "set up design system versioning and the contribution guide", "expect": "design-governance", "mode": "verbatim"}
 // ---- design: system architecture ----
 {"role": "design", "utterance": "record the concrete provider bindings and offline-write policy", "expect": "design-architecture", "mode": "verbatim"}
-{"role": "design", "utterance": "decompose the architecture doc into the registers and ADRs", "expect": "design-architecture", "mode": "verbatim"}
-{"role": "design", "utterance": "our ARCHITECTURE.md has grown into a monolith, split it up", "expect": "design-architecture", "mode": "paraphrase"}
 {"role": "design", "utterance": "shard the architecture by concern into per-concern files", "expect": "design-architecture", "mode": "verbatim"}
+{"role": "design", "utterance": "thin the architecture doc — evict anything a register already owns", "expect": "design-architecture", "mode": "verbatim"}
+{"role": "design", "utterance": "the runtime concern file has turned into a catch-all, clean it up", "expect": "design-architecture", "mode": "paraphrase"}
 // ---- design: synthesis / develop loop ----
 {"role": "design", "utterance": "draft the canvas brief for SCR-012", "expect": "design-canvas", "mode": "verbatim"}
 {"role": "design", "utterance": "snapshot the slice for the next sprint", "expect": "design-canvas", "mode": "verbatim"}

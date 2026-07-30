@@ -55,8 +55,7 @@ that accompany them. Figma is available in this harness.
   (status-tagged — the SSOT until the code lands; a handoff is a build obligation, never the design's
   only home). Shipped schema, endpoint inventories and decision rationale belong to richer SSOTs —
   evict via `/handoff`. **Anchors never encode position:** bindings key on `§INT-NN`, doctrine on a
-  named slug. The **`design-architecture`** mode governs all of this; its *decompose* path is legacy
-  only, for an inherited monolith. Never let it sprawl.
+  named slug. The **`design-architecture`** mode governs all of this. Never let it sprawl.
 - A sprint spec is a **frozen FK-closure** over a release slice — it selects+freezes the per-screen
   specs, pulls architecture patches by slice, and flags stories whose EXC/INT/DF analysis cannot be
   resolved (a register, an inline process-flow exception table, the data-dictionary, or a declared
@@ -82,7 +81,7 @@ Skills, invoked by natural language:
   "synthesise usability results"), `design-validation` ("heuristic evaluation", "design review"),
   `design-governance` ("design principles", "pattern library").
 - **System architecture:** `design-architecture` ("system architecture", "architecture doc",
-  "provider bindings", "decompose the architecture") — owns the architecture family
+  "provider bindings", "thin the architecture doc") — owns the architecture family
   (`specs/architecture/INDEX.md` + its `<concern>.md` siblings), sharded by concern from day 0 and
   grown: mirrors evict via `/handoff`, unshipped design stays status-tagged in the concern files.
   Skill-carried (its SKILL.md is the SSOT — no `process/` chapter).

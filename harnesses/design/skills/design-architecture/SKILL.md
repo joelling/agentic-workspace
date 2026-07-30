@@ -9,20 +9,18 @@ description: >
   posture, ops and the NFR matrix — plus designed-but-unshipped subsystem design, status-tagged,
   since no richer SSOT exists for it yet. Evict anything a tool or register already owns (shipped
   schema → migrations + data-dictionary; integration/data-flow detail → INT/DF registers; decisions
-  → ADRs) via the handoff queue. Decompose is the LEGACY path: migrate an inherited monolithic
-  ARCHITECTURE.md into the concern family, leaving a retirement stub. Triggers
+  → ADRs) via the handoff queue. Triggers
   on: "system architecture", "architecture doc", "ARCHITECTURE.md", "provider bindings", "concrete
-  provider", "offline-write policy", "decompose the architecture", "refactor the architecture doc",
-  "thin the architecture doc", "the architecture doc is a monolith", "split up the architecture doc",
+  provider", "offline-write policy", "refactor the architecture doc", "thin the architecture doc",
   "shard the architecture by concern", "concern file".
 ---
 
 # Design Architecture — the concrete technical layer, sharded by concern
 
 > **Role: Design** | Write-scope: the **architecture family** — everything under
-> `product-context/specs/architecture/`, plus `specs/ARCHITECTURE.md` where a legacy monolith or its
-> retirement stub still exists — and nothing else. Everything this mode evicts belongs to **another
-> role's** scope — it routes those via the **handoff queue** (`/handoff`), never by widening scope.
+> `product-context/specs/architecture/` and nothing else. Everything this mode evicts belongs to
+> **another role's** scope — it routes those via the **handoff queue** (`/handoff`), never by
+> widening scope.
 > This mode is **skill-carried**: this SKILL.md is its SSOT (no separate `process/` chapter), like
 > the base coordination modes.
 
@@ -90,9 +88,11 @@ Seeded whole by `scripts/scaffold-context` at project birth, from
 specs/architecture/INDEX.md        ← the INDEX: context + topology map + the concern map
 specs/architecture/<concern>.md    ← the six concerns:
                                      stack · data · runtime · security · operations · quality
-specs/ARCHITECTURE.md              ← LEGACY only: an inherited monolith, or the retirement stub
-                                     left where one used to be. Never created fresh.
 ```
+
+`scaffold-context` never creates a `specs/ARCHITECTURE.md`, so no project starts with one. Where the
+path exists at all, the corpus predates day-0 sharding and it survives only as a **retirement stub**
+pointing at `INDEX.md`.
 
 ### Routing — one question per file
 
@@ -141,9 +141,9 @@ its first insertion. Two forms, both position-independent:
   log). A concern file owns doctrine, contracts, bindings, and unshipped design — the moment it
   starts mirroring a richer SSOT it has gone wrong.
 
-## Mode A — author / grow (the normal mode)
+## The workflow — author / grow
 
-The family already exists — `scaffold-context` seeded it from
+There is only one. The family already exists — `scaffold-context` seeded it from
 `templates/starter-context/specs/architecture/`. There is no "set it up" step and no later split to
 schedule; you are always **growing files that are already the right shape**.
 
@@ -164,48 +164,20 @@ schedule; you are always **growing files that are already the right shape**.
 6. Bump the file's H1 `(vN.N)`; stamp the provenance delta; re-run `scripts/sync-traceability` so
    every `Binds to` pointer still resolves.
 
-## Mode B — migrate a legacy monolith *(one-time, inherited corpora only)*
+### Inheriting an unsharded corpus
 
-**Not part of the normal lifecycle.** New projects are sharded from birth, so this mode exists only
-for a corpus that predates that — an inherited `specs/ARCHITECTURE.md`, or a fork whose family was
-never seeded. Run it once; afterwards the project is in Mode A forever.
-
-Capture-then-thin, so nothing is lost across the role boundary (Design cannot write the registers or
-`decisions/` — the **handoff record is the durable capture** until the owning role absorbs it).
-
-1. **Inventory.** Walk ARCHITECTURE.md section by section; classify each block by the two-question
-   test (belongs / mirror-of-shipped-SSOT / requirement-shaped / decision-shaped /
-   **designed-but-unshipped** / binding-shaped residue). Present the inventory + the planned
-   routing before moving anything (`grilling`-style: recommendation-paired, one pass).
-2. **Route each eviction via `/handoff`**, carrying the extracted content as the payload:
-   - field/entity + data-flow + integration detail → `--to definition` (lands in the
-     `FLD-`/`DF-`/`INT-` registers — see the receive note in `design-ia`);
-   - **shipped** physical schema / endpoint inventory → `--to develop` (lands in migrations / the
-     schema SSOT / the API source — a pointer replaces the mirror);
-   - decision + rationale → `--to <human>` as an ADR proposal (`decisions/` is human-gated).
-   **Designed-but-unshipped subsystems are not evictions** — mark each for its concern `§`s, and
-   file the `--to develop` handoff as a *build obligation referencing those `§`s*, not carrying the
-   design as its only home.
-3. **Distribute by concern** (the family shape above): create the starter-set
-   `specs/architecture/<concern>.md` files (freeze-parsed H1) — each carrying its concern's
-   doctrine, `§`-bindings, and the status-tagged unshipped-design `§`s. Then **move the index into
-   the folder** as `specs/architecture/INDEX.md` (`git mv`, so history follows) — context,
-   topology map, `ADR-<n>` references, the concern map, and a one-line pointer where each evicted
-   block stood — **re-basing every relative link for the extra directory depth**, and leave a
-   **retirement stub** at `specs/ARCHITECTURE.md` pointing to it. File the Definition handoff that
-   repoints every affected `Binds to:` line to `architecture/<concern>.md §INT-NN`. *Single-file
-   exception:* only if the residue (including retained unshipped design) genuinely fits a screen
-   or two — state it, never default to it.
-4. **Never delete before capture.** A block leaves the family only once it is in its destination
-   register, a filed handoff payload, **or its concern file**.
-5. **Close out.** Provenance bump; `scripts/sync-traceability` + `scripts/graph-compile --check` to
-   confirm `Binds to` pointers and register FKs still resolve; report what was routed where.
+Not a separate mode — there is no migration procedure to learn, because the two pieces already
+exist. Run `scripts/scaffold-context` (idempotent; it seeds any missing family file and overwrites
+nothing), then walk the old document block by block through the **eviction table** above, routing
+each by the two-question test exactly as you would any other fact. Leave a retirement stub where
+the old file stood, and file the Definition handoff that repoints every affected `Binds to:` line
+to `architecture/<concern>.md §INT-NN`. Capture-then-thin applies as always: nothing leaves until
+its destination row, handoff payload, or concern file exists.
 
 ## Rules
 
-- **Write only the architecture family** (`specs/architecture/**`, plus a legacy
-  `specs/ARCHITECTURE.md` where one survives). Every eviction crosses a role boundary → `/handoff`,
-  never a scope widening, never a silent switch mid-task.
+- **Write only the architecture family** (`specs/architecture/**`). Every eviction crosses a role
+  boundary → `/handoff`, never a scope widening, never a silent switch mid-task.
 - **Sharded from day 0; grown, never split.** The family is seeded whole at project birth. There is
   no "when do we split it?" question, because the split never happens — a deferred split arrives
   late, under pressure, and lossy. Concerns make this possible: they are knowable up front, where
@@ -216,19 +188,18 @@ Capture-then-thin, so nothing is lost across the role boundary (Design cannot wr
 - **A handoff is a queue entry, never a home.** Living design (unshipped subsystems) lives in
   status-tagged concern-file `§`s; the handoff to Develop references those `§`s as a build
   obligation. Content whose only remaining home is a handoff body or a git blob was lost, not
-  decomposed.
+  evicted.
 - **The requirement is agnostic; the binding is not.** This family owns only the concrete side of
   the `INT-NN` seam — keep the agnostic requirement in the register.
-- **A thin *index* is the goal.** The index shrinks to context + topology + the concern map; the
-  family as a whole may hold more than the monolith did — distributed context is the point.
+- **A thin *index* is the goal.** The index holds context + topology + the concern map and nothing
+  else; the family as a whole may grow large — distributed context is the point.
 - **Capture-then-thin.** No content is removed until its destination register row, handoff payload,
   or concern file exists — the durable record, not a line in chat.
 - **Anchors never encode position.** Bindings key on `§INT-NN`; doctrine keys on a named slug. These
   files grow, so an ordinal citation is a dangling pointer with a delay fuse.
 - Versioned into the sprint freeze: `snapshot-slice` pins **every `.md` under
-  `specs/architecture/`** via the H1 `(vN.N)` convention, falling back to `specs/ARCHITECTURE.md`
-  only for a legacy unsharded corpus — a retirement stub carries no version and is never pinned.
-  Bump the file's `(vN.N)` on any binding change.
+  `specs/architecture/`** via the H1 `(vN.N)` convention — a retirement stub carries no version and
+  is never pinned. Bump the file's `(vN.N)` on any binding change.
 - **Partition by concern, never as mirrors and never by feature.** No sibling schema/endpoint/
   decision docs — those kinds evict. No per-subsystem files — a subsystem spans concerns and gets a
   status-tagged `§` in each.

@@ -145,12 +145,13 @@ def audit(c, vault, seeds, closure, per_story):
 
     not_ready = sorted(s for s in closure["SCR"] if readiness(s) != "ready")
     freeze = {rel: c.file_updated.get(rel, "?") for rel in FREEZE_RELS if rel in c.files}
-    # Architecture family (design-architecture concern-sharding): once decomposed, the
-    # index moves INTO the folder (specs/architecture/INDEX.md) beside its concern files,
-    # and specs/ARCHITECTURE.md is left as a retirement stub — pin the folder, never the
-    # stub (a stub carries no version, so pinning it would freeze a bogus "v?").
-    # Absent dir → the day-0 single-file layout, so unsharded corpora (and the golden
-    # fixtures) freeze byte-identically.
+    # Architecture family: scaffold-context seeds specs/architecture/ (INDEX.md + the six
+    # concern files) at project birth, so this is the normal path — pin every file in the
+    # folder. Where a corpus predates that, specs/ARCHITECTURE.md survives only as a
+    # retirement stub; never pin the stub (it carries no version, so pinning it would
+    # freeze a bogus "v?").
+    # Absent dir → an unseeded or pre-sharding corpus (and the golden fixtures), which
+    # freezes byte-identically off the single file.
     arch_dir = os.path.join(vault, "specs", "architecture")
     if os.path.isdir(arch_dir):
         for name in sorted(os.listdir(arch_dir)):

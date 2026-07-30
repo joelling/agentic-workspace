@@ -114,7 +114,7 @@ When/how per command: [Chapter 7](07-using-it-daily.md#slash-commands).
   (`specs/architecture/INDEX.md` + stack/data/runtime/security/operations/quality), **sharded by
   concern from day 0** and grown; mirrors evict via `/handoff`, designed-but-unshipped subsystem
   design stays status-tagged in the concern files; anchors key on `§INT-NN`, never position
-  (skill-carried; *decompose* is the legacy path for an inherited monolith).
+  (skill-carried — its SKILL.md is the SSOT, no `process/` chapter).
 - **Design (synthesis / Develop loop):** `design-canvas`, `design-wireframe`,
   `design-screen-compose`, `design-prototype`.
 - **Design (Figma library):** `design-foundation-library` umbrella over `figma-connect`,
@@ -164,22 +164,21 @@ When/how per command: [Chapter 7](07-using-it-daily.md#slash-commands).
   sounds prudent and is not: the split then lands late, under pressure, and lossy. Architecture is
   therefore **sharded by concern from day 0** (`scaffold-context` seeds all seven files), because
   concerns are knowable up front where product areas are not. The files simply grow.
-- **Growing a monolithic `ARCHITECTURE.md` (or any catch-all) in product-context** — mirrored
-  inventories + register-shaped rows + decisions in one file bloat every context load and rot on
-  every migration. The Design **`design-architecture`** mode owns this family and, for an inherited
-  monolith, migrates it:
+- **Letting a concern file become a catch-all** — mirrored inventories + register-shaped rows +
+  decisions accumulating in `specs/architecture/` bloat every context load and rot on every
+  migration. Sharding by concern buys the shape, not the discipline. The Design
+  **`design-architecture`** mode owns the family and keeps it honest:
   **evict** what a richer SSOT owns (schema → migrations / schema MCP + `FLD-` data-dictionary;
   endpoints → OpenAPI; tokens → code), **shatter** repeating rows into the registers
   (`INT-`/`DF-`/`FLD-`/`NOTIF-`) so closure-scoped loading pulls only what a story touches,
   **extract** decisions into `ADR-n`, and keep a one-screen map that references them all — routing
-  each eviction to its owning role via `/handoff`. The pass then **distributes the residue by
-  concern** (`specs/architecture/<concern>.md` — stack/data/runtime/security/operations/quality —
-  the index moving in beside them as `architecture/INDEX.md`, leaving a retirement stub at the old
-  path) — never as mirror docs of evicted kinds, which would just
-  rebuild the monolith in pieces. **Designed-but-unshipped subsystem design is not an eviction**:
+  each eviction to its owning role via `/handoff`. Never add sibling mirror docs of evicted kinds
+  (a schema dump, an endpoint inventory, a decisions log), which would rebuild the monolith in
+  pieces; and never give a subsystem its own file — it spans concerns and gets a `§` in each.
+  **Designed-but-unshipped subsystem design is not an eviction**:
   no richer SSOT exists yet, so it stays status-tagged in the concern files (the handoff to Develop
   is a build obligation referencing those §s, never the design's only home). `design-lint` flags
-  the sprawl; the thin template (`scaffold-context`) keeps new projects decomposed from day 0.
+  the sprawl; `scaffold-context` seeds the family so no project starts from a monolith.
 - **Writing a join or key mapping from recall** — the schema is an SSOT like Figma or the token
   build: resolve against it (schema MCP / migrations) or flag the gap. Plausible-but-unresolved
   SQL is how a silently wrong join ships (the Develop "schema-grounded queries" gate).
