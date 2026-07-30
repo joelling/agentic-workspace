@@ -14,10 +14,11 @@ README. The deltas here are the write-scope (`specs/` + `design/`), the sub-agen
   `design-interaction`, `design-visual`, `design-content`, `design-accessibility`, `design-research`,
   `design-validation`, `design-governance`.
 - **System architecture** (skill-carried, no `process/` chapter): `design-architecture` — owns the
-  architecture family (`specs/ARCHITECTURE.md`, + `specs/architecture/<area>.md` once sharded) as the
-  thin concrete layer (provider bindings + offline/idempotency contracts + topology map + ADR refs),
-  **decomposes a monolith** (evictions → richer SSOTs via `/handoff`), and **shards by area** when
-  the residue outgrows a screen or two.
+  architecture family (`specs/architecture/INDEX.md` + `<concern>.md`: stack · data · runtime ·
+  security · operations · quality) as the concrete technical layer — **sharded by concern from day 0**
+  and grown, never split later. Provider bindings keyed `§INT-NN`, offline/idempotency contracts,
+  topology map, ADR refs, and status-tagged unshipped design; mirrors evict via `/handoff`.
+  **Decompose (Mode B) is legacy only** — a one-time migration for an inherited monolith.
 - **Synthesis / Develop loop**: `design-canvas` (→ `specs/`), `design-wireframe`,
   `design-screen-compose` (umbrella), `design-prototype` → `product-context/design/{wireframes,figma,prototype}/`.
 - **Figma library**: `design-foundation-library` (umbrella) + `figma-tokens/-component/-inventory/-parking-lot/-audit/-docs/-library-mode`,

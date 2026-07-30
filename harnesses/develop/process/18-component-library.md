@@ -113,7 +113,7 @@ principles **already decided upstream** apply — read them from the spec, don't
 - **Offline-write policy** — each mutating operation is classed in the spec as **unconditional**
   (server state can never newly refuse it → *queue* offline + optimistic UI) or **refusable** (a
   balance/token/availability flag can decline it → *block* offline, require connectivity). The
-  classification lives in `[[product-context/specs/ARCHITECTURE.md]]` (offline §); honour it, don't
+  classification lives in `[[product-context/specs/architecture/runtime.md]]` (the offline-write policy); honour it, don't
   reclassify in code.
 - **RPC idempotency** — every side-effecting write must apply **exactly once** under retry or
   offline replay: prefer a **natural status-gate** where the state machine allows it, else a

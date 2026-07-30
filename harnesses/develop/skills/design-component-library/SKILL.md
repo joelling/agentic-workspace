@@ -81,7 +81,7 @@ decided upstream** — read them from the spec, don't re-derive:
 
 - **Offline-write policy** — the spec classes each mutating op as **unconditional** (never newly
   refusable → *queue* offline + optimistic UI) or **refusable** (a balance/token/availability flag
-  can decline it → *block* offline). Read the class from `[[product-context/specs/ARCHITECTURE.md]]`
+  can decline it → *block* offline). Read the class from `[[product-context/specs/architecture/runtime.md]]`
   (offline §); honour it, don't reclassify in code.
 - **RPC idempotency** — every side-effecting write must apply **exactly once** under retry/offline
   replay: a **natural status-gate** where the state machine allows, else a **client-supplied

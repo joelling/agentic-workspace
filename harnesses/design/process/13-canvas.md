@@ -192,7 +192,7 @@ resolves to its owning analysis in priority order: a **dedicated register where 
 |---|---|
 | `[BR-NN]` business rule | the business-rules register (canonical for this method) |
 | `[EXC-NN]` exception | a dedicated exception register **where one exists**, else the inline *Decision nodes & exception paths* table in each `requirements/process-flows/<flow>.md` (exceptions are often **flow-local** — co-located with the decision node they guard is at least as traceable as a decontextualised register) |
-| `moves-data(DF-NN)` data flow | a data-flows register, else `requirements/ia/data-dictionary.md` (`FLD-` rows) + `specs/ARCHITECTURE.md` §4–5 |
+| `moves-data(DF-NN)` data flow | a data-flows register, else `requirements/ia/data-dictionary.md` (`FLD-` rows) + `specs/architecture/data.md` |
 | `depends-on(INT-NN)` integration | an integration register, else an explicit **`INT: none`** where the product has no external edge for this slice |
 
 `INT: none` is a **first-class recorded resolution**, not a missing file — a local-first product with a
@@ -221,7 +221,7 @@ the ladder said it would: at the freeze gate, where artefacts become canonical.
 
 Every **mutating operation** a spec sanctions is classified for offline behaviour, and the choice is
 recorded in the spec (and, where it needs a schema/RPC, flagged as an architecture patch for approval —
-Design owns `specs/`, so `ARCHITECTURE.md` edits are in-scope but gated):
+Design owns `specs/`, so `specs/architecture/<concern>.md` edits are in-scope but gated):
 
 | Class | Test | Offline behaviour |
 |---|---|---|

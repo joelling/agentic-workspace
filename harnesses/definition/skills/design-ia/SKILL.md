@@ -233,7 +233,7 @@ Labels feed Design's content strategy.
 | Role-feature access matrix (SSOT for permissions) | `requirements/ia/rbac.md` |
 | Global field catalog (data at rest) | `requirements/ia/data-dictionary.md` |
 | Notification catalog (canonical message text) | `requirements/ia/notifications.md` |
-| Integration register (`INT-NN`; agnostic requirement + `Binds to` ARCHITECTURE.md) | `requirements/ia/integration-register.md` |
+| Integration register (`INT-NN`; agnostic requirement + `Binds to: architecture/<concern>.md §INT-NN`) | `requirements/ia/integration-register.md` |
 | Data-flows (`DF-NN` lifecycles + CRUD × role matrix; data in motion) | `requirements/ia/data-flows.md` |
 
 Create parent dirs on first write. Never write outside `product-context/requirements/`.
@@ -251,8 +251,8 @@ spreadsheet:
 | `rbac.md` | Design specs | Role-based variants per screen |
 | `data-dictionary.md` | Design specs / content | Field-level requirements per screen (data at rest) |
 | `notifications.md` | Design (interaction/content) | Interaction specs link `[NOTIF-NNN]`; copy text stays canonical here |
-| `integration-register.md` | Design specs / ARCHITECTURE.md | Stories `depend-on` `[INT-NN]`; the `Binds to` line names the concrete provider |
-| `data-flows.md` | Design specs / ARCHITECTURE.md | Stories `moves-data` `[DF-NN]`; lifecycles + CRUD × role matrix (data in motion) |
+| `integration-register.md` | Design specs / `specs/architecture/` | Stories `depend-on` `[INT-NN]`; the `Binds to` line names the concrete provider |
+| `data-flows.md` | Design specs / `specs/architecture/` | Stories `moves-data` `[DF-NN]`; lifecycles + CRUD × role matrix (data in motion) |
 
 ## Output checklist
 
@@ -264,7 +264,7 @@ spreadsheet:
 - [ ] `requirements/ia/data-dictionary.md` — global field catalog with source-screen back-refs
 - [ ] `requirements/ia/notifications.md` — canonical NOTIF-NNN catalog
 - [ ] `requirements/ia/integration-register.md` — `INT-NN` deps (kind, agnostic what, trigger, data,
-      failure modes → `EXC-NN`, fallback, `Binds to` ARCHITECTURE.md §, depended-on-by DS-NNN)
+      failure modes → `EXC-NN`, fallback, `Binds to: architecture/<concern>.md §INT-NN`, depended-on-by DS-NNN)
 - [ ] `requirements/ia/data-flows.md` — `DF-NN` lifecycles + CRUD × role matrix (data in motion)
 - [ ] Provenance headers and ClawVault overlay applied
 
@@ -290,8 +290,8 @@ spreadsheet:
 - **Per-flow verticals extend the one shared register** — new `INT-NN`/`DF-NN` rows are appended,
   never forked into a parallel register.
 - **Absorb decomposition handoffs.** A `/handoff --to definition` from Design's `design-architecture`
-  decompose pass carries integration/data-flow/field content evicted from a monolithic
-  `ARCHITECTURE.md`. Register it here retroactively — `INT-NN`/`DF-NN` rows (step 7/8), `FLD-` rows in
+  decompose pass (Mode B — legacy, a one-time migration) carries integration/data-flow/field content
+  evicted from an inherited monolithic `ARCHITECTURE.md`. Register it here retroactively — `INT-NN`/`DF-NN` rows (step 7/8), `FLD-` rows in
   the data-dictionary (step 5b) — keeping the agnostic wording and leaving the concrete provider as the
   `Binds to: architecture/<concern>.md §INT-NN` line. Close the handoff when the row lands.
 - **Retire, don't delete** — a removed screen/integration/data-flow keeps its ID with a

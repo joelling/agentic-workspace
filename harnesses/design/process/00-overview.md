@@ -42,7 +42,7 @@ Grouped by the work they do; all write inside the Design write-scope unless note
 
 | Mode | Produces |
 |---|---|
-| `design-architecture` | Governs the **architecture family** — `specs/ARCHITECTURE.md`, plus `specs/architecture/<area>.md` once sharded — as the **thin concrete layer**: the concrete provider bindings the `INT-NN` register points at (`Binds to §`), the offline-write + idempotency contracts, a one-screen topology map, `ADR-` references. **Decomposes a monolith** (evictions routed via `/handoff`: schema → data-dictionary + migrations/schema MCP; INT/DF detail → registers; decisions → ADRs) and **shards by area** when the thin residue outgrows a screen or two — ARCHITECTURE.md becomes the index; `snapshot-slice` pins the whole family per freeze. **Skill-carried:** its [SKILL.md](../skills/design-architecture/SKILL.md) is the SSOT — no `process/` chapter, like the base coordination modes. |
+| `design-architecture` | Governs the **architecture family** — `specs/architecture/`: `INDEX.md` + **stack · data · runtime · security · operations · quality** — as the **concrete technical layer**, **sharded by concern from day 0** and grown, never a single file that must later be split (`scaffold-context` seeds the family whole at project birth). Owns the concrete provider bindings the `INT-NN` register points at (`Binds to: architecture/<concern>.md §INT-NN`), the offline-write + idempotency contracts, a one-screen topology map, `ADR-` references, and **designed-but-unshipped subsystem design** (status-tagged — the SSOT until the code lands). Mirrors of a richer SSOT evict via `/handoff`. **Anchors never encode position.** `snapshot-slice` pins every `.md` under `specs/architecture/` per freeze. Its **decompose** path (Mode B) is **legacy only** — a one-time migration for an inherited monolith. **Skill-carried:** its [SKILL.md](../skills/design-architecture/SKILL.md) is the SSOT — no `process/` chapter, like the base coordination modes. |
 
 **Synthesis & the Develop loop:**
 
@@ -119,9 +119,10 @@ published library files).
 
 ### Key trigger rules (distilled)
 
-- **Recording a concrete provider binding / offline-write policy, or an `ARCHITECTURE.md` that has
-  grown into a catch-all** → `design-architecture` (author thin, or decompose — routes schema/INT/DF/
-  decisions to their real homes via `/handoff`).
+- **Recording a concrete provider binding / offline-write policy, or a concern file that has grown
+  into a catch-all** → `design-architecture` Mode A (route the fact by the question it answers, then
+  evict any mirror — schema/INT/DF/decisions — to its real home via `/handoff`). An inherited
+  monolithic `specs/ARCHITECTURE.md` is the one trigger for Mode B, run once.
 - **Defining how screens behave** → `design-interaction`; **visual direction** → `design-visual`;
   **labels/microcopy** → `design-content`; **accessibility** → `design-accessibility`.
 - **Test plan + scenarios before build** → `design-research` Phase A. **Usability results need
@@ -161,7 +162,7 @@ references resolved by reading the owning file — never copies of its text.
 >
 > **Resolving a register FK.** Each edge resolves to its owning analysis — a **dedicated register
 > where one exists**, else the **inline carrier** (`[EXC]` → the process-flow *Decision nodes &
-> exception paths* table; `moves-data(DF)` → the data-dictionary `FLD-` rows + `ARCHITECTURE.md`),
+> exception paths* table; `moves-data(DF)` → the data-dictionary `FLD-` rows + `architecture/data.md`),
 > else an explicit **`INT: none`** where the product has no external edge. The readiness gate is on
 > the *analysis*, not on a file of a given name; a declared `N/A` is a resolution, a silent absence is not.
 
@@ -176,7 +177,7 @@ references resolved by reading the owning file — never copies of its text.
 | `design-research` | Scenario scripts, test plan (A); findings, increment flags, governance input (B) | `product-context/design/research/` |
 | `design-validation` | Heuristic evaluation, test plan, scenarios, review checklist | `product-context/design/research/` |
 | `design-governance` | Principles, patterns, versioning, contribution/deprecation policy | `product-context/design/governance/` |
-| `design-architecture` | The thin architecture family (provider bindings, offline/idempotency contracts, topology map, ADR refs); decompose routes evictions via `/handoff`, shard-by-area when the residue outgrows a screen or two | `product-context/specs/ARCHITECTURE.md` (+ `specs/architecture/<area>.md` once sharded) |
+| `design-architecture` | The architecture family, sharded by concern from day 0 (provider bindings keyed `§INT-NN`, offline/idempotency contracts, topology map, ADR refs, status-tagged unshipped design); mirrors evict via `/handoff` | `product-context/specs/architecture/INDEX.md` + `<concern>.md` (stack · data · runtime · security · operations · quality) |
 | `design-canvas` | Per-screen spec; sprint manifest; the `figma-readiness` index (shared-write on `screen-inventory.md` rows) | `product-context/specs/SPEC-<area>-<n>.md`, `SPRINT-<slice>.md` |
 | `design-wireframe` | Wireframes + feedback rounds | `product-context/design/wireframes/` |
 | `design-screen-compose` | Composition logs (+ inventory `draft` rows; commented spec proposals) | `product-context/design/figma/composition-logs/<SCR-NNN>_composition-log.md` |
@@ -212,7 +213,7 @@ vs `test-plan.md`); both skills exist under `skills/`.
 | Human approval of specs | hard | A human approves a new/changed spec; drafts stay `status: draft`; the agent never self-ratifies a contract. |
 | Sprint-snapshot coverage | hard | A frozen sprint closure flags a pulled story **not build-ready** when either its EXC/INT/DF analysis cannot be **resolved** — register row, inline process-flow exception table, data-dictionary coverage, or a declared `INT: none` — **or** a screen it renders on is not `figma-readiness: ready`; absence must be declared, not merely missing. Later-slice fixes are excluded, not silently pulled. |
 | Offline-write classification | hard | Every mutating operation a spec sanctions is classed unconditional (queue) / refusable (block); idempotency of side-effecting writes is required regardless (status-gate else client key). |
-| ARCHITECTURE.md stays thin | soft | `design-architecture`: the family owns only concrete bindings + the offline/idempotency contracts + topology map + ADR refs; schema/endpoint/decision content is evicted to its richer SSOT via `/handoff`. Residue past a screen or two → shard by area (never by kind); a decompose pass that grows the family went the wrong way; `design-lint` flags sprawl. |
+| Architecture family stays clean | soft | `design-architecture`: each concern file owns only doctrine, concrete bindings, the offline/idempotency contracts and status-tagged unshipped design; schema/endpoint/decision **mirrors** are evicted to their richer SSOT via `/handoff`. Route each fact by the question it answers — **partition by concern, never by feature**; a subsystem is never a file (it gets a status-tagged `§` in each concern it touches). Split a concern only when it outgrows its file, and say so in the INDEX concern map. `design-lint` flags sprawl and positional anchors. |
 | `figma-connect` healthy | hard | No composition until the plugin connection is confirmed healthy. |
 | Foundation library before composition | hard | `design-foundation-library` Phase A must complete before per-sprint `design-screen-compose`. |
 | Governance evidence | hard | Never codify a `GP-NNN` principle on fewer than 3 independent sources. |
