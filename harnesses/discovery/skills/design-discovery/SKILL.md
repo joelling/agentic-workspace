@@ -346,7 +346,25 @@ confirmed at Step 0, or *"conclude STU-NNN"* invoked directly.
 13. Regenerate the project-wide Tier 2 rollups.
 14. Regenerate Tier 3 artefacts (delta only — affected sections). Cite `STU-NNN` in each
     `evidence:` header and "Source studies" section.
-15. If part of a series, `design-query` Phase A will refresh the series view on the ClawVault
+15. **Fan out the outcome (Stage C′).** The outcome's *Downstream effects* section names the roles
+    this study informs — naming them there is not enough, since none of them has a reason to open a
+    study folder. File one handoff per constrained role:
+    ```bash
+    scripts/handoff file --to <role> --kind context \
+      --what "STU-NNN concluded: <headline>" \
+      --ref "STU-NNN" \
+      --why "<what it rules in or out for that role> — EVIDENCE CEILING: <n, and any bias>" \
+      --needs "<what it unblocks, revises, or retracts>"
+    ```
+    Design and Develop get `context`; a requirement that should now exist or be revised is `action`
+    to Definition; a hypothesis verdict that overturns a decision already taken is an `ADR-<n>`
+    proposal to the human.
+
+    **Always carry the evidence ceiling** — sample size and known bias — so nobody downstream reads
+    an n=1 finding as a population fact. **Handoffs are also how a study retracts:** an outcome that
+    overturns a hypothesis earlier work was built on is the most important thing a study produces,
+    and the roles that built on it will not discover it from a registry row.
+16. If part of a series, `design-query` Phase A will refresh the series view on the ClawVault
     graph (`scripts/clawvault-index`) on its next run — no separate wiki tree to write.
 
 ### Tier 3 — cross-study assembly (project-level, created at `research/`)
@@ -440,6 +458,8 @@ it does not edit downstream artefacts.
 - **Hypotheses are study-scoped (H1, H2…).** Never globally registered.
 - **TBD answers are acceptable** for any Stage A question except RQ1. They go into `pending_elicitation:` and are re-asked one per session.
 - **Concluded studies require `study-outcome.md`** before downstream modes may cite them.
+- **A concluded study fans out.** File a `--kind context` handoff per constrained role (Stage C′),
+  every one carrying the evidence ceiling. Naming consumers in the outcome is not reaching them.
 - **A study never retires once concluded.** `superseded` only applies pre-conclusion or to abandoned studies (no outcome). Retire-don't-delete: a superseded study keeps its incoming references; it is never deleted or ID-reused.
 - **Discovery is signal extraction and synthesis, not solution design.**
 - **Per-input cleaning preserves source provenance.** Never skip Tier 1.

@@ -119,6 +119,28 @@ A **session** has:
 Sessions have **no lifecycle states**. They happened; they are recorded. The things that carry state are
 the candidates and the open questions.
 
+### Two session shapes — capture and review
+
+A session need not be a workshop. Both shapes are `ELI-NNN`, both use the same registers, and both are
+recorded the same way:
+
+| Shape | What happens | Dominant output |
+|---|---|---|
+| **Capture** | A workshop, walkthrough or working session is processed from a transcript or notes. | New `RC` and `OQ` rows. |
+| **Review** | The human is walked through **open questions**, one at a time, and answers them. | `OQ`s closed, `RC`s advanced or superseded, **new `RC`s** where the answer creates a requirement. |
+
+A review session is elicitation, not something else: the speech acts are *deciding, scoping,
+prescribing*. It has the same one-line purpose and no research apparatus.
+
+Two things a review session must record that a capture session usually need not:
+
+- **Provisionality.** Answers given in review are frequently working calls — "this is not a hard
+  decision, we may revisit." Record that verbatim in the session record and in a standing note on the
+  registers. `confirmed` then means *decided in session*, never *fixed*.
+- **A split answer is two records.** When the human settles part of a question and holds the rest open,
+  close the original `OQ` on the part answered and **open a new `OQ`** for the remainder. Do not mark a
+  half-answered question answered, and do not leave the settled half uncaptured.
+
 ### Evidence-quality header is mandatory
 
 Elicitation inputs are usually transcripts, and transcripts lie. Every `session-record.md` opens with an
@@ -233,18 +255,53 @@ Run whenever a new session lands and at least one earlier session exists in the 
 - For each existing candidate the session touched: advance status, or **supersede** it with a successor.
   Never rewrite in place.
 - For each open question the session answered: close it, recording the answer and where it came from.
+  Then **fan out** — Stage B′ below.
 - **Name reversals explicitly.** Where this session contradicts an earlier one, record it in
   `session-reading.md` as a reversal, with both positions and whether the room acknowledged the earlier
   one. **A reconciliation you construct is yours, not the room's** — label it as the synthesist's reading
   and flag it for the human to confirm.
 - Update the track table in `_register.md`.
 
+### Stage B′ — fan out every answered question
+
+**Run this as each question is answered, not batched at the end of the session.** An answer is only
+recorded in the registers, and the roles it constrains have no reason to open them.
+
+For every `OQ` closed:
+
+1. **Name the roles it constrains.** Not "who might find this interesting" — who will now do their own
+   work differently. An answer that constrains nobody needs no handoff; say so and move on.
+2. **File one `--kind context` handoff per affected role**, via `scripts/handoff file`. Each states:
+   what was decided, what it **rules in or out** for that role, and any consequence the decision creates
+   that nobody asked for.
+3. **Say when it is provisional.** If the human framed the answer as a working call, the handoff says so
+   in `--what`. A downstream role that hits a wall should push back, not design around a decision that
+   was always open.
+4. **Record the handoff ids** in `_register.md` under the session, so the session record and the queue
+   agree.
+
+Typical routing — the `OQ` tag is a prior, not the answer:
+
+| The answer settles… | Goes to | Kind |
+|---|---|---|
+| How something is expressed, sequenced, disclosed, or what the user is shown | Design | `context` |
+| An implementation constraint, format, or technology boundary discovered while deciding | Develop | `context` |
+| A requirement that is now authorable | Definition | `action` |
+| A candidate typed `scope-decision` / `governance` | **human**, as an `ADR-<n>` proposal | `context` |
+
+**`action` is for work that must happen; `context` is for a decision the role must not be ignorant
+of.** Most fan-out from a review session is `context` — the point is that the decision reaches the
+role, not that it commissions a task.
+
 ### Stage C — hand off
 
-Candidates that are `confirmed` and not `blocked by` an open question are ready. File a handoff
-(`scripts/handoff file`) to **Definition** listing the `RC-NNN` IDs, grouped by type. `scope-decision`
-and `governance` candidates instead become `ADR-<n>` **proposals** for `product-context/decisions/` —
-human-gated, never written by this role.
+Candidates that are `confirmed` and not `blocked by` an open question are ready. File an **`action`**
+handoff (`scripts/handoff file`) to **Definition** listing the `RC-NNN` IDs, grouped by type.
+`scope-decision` and `governance` candidates instead become `ADR-<n>` **proposals** for
+`product-context/decisions/` — human-gated, never written by this role.
+
+Stage C is the *actionable* half; Stage B′ is the *advisory* half. They are complementary and both
+run: Definition gets told what to author, every other constrained role gets told what was settled.
 
 Definition sets `Promoted to` when it authors the artefact; that FK closes the loop and is what
 `scripts/sync-traceability` walks.
@@ -325,6 +382,14 @@ downstream artefacts.
   recorded as resolution.
 - **Every requirement is a row.** If it exists only in the session prose, it is lost. Same for open
   questions — and every `OQ` names who owes the answer.
+- **Every answered question fans out.** Close an `OQ` and immediately file a `--kind context` handoff to
+  each role it constrains (Stage B′) — as it is answered, not batched. A decision recorded only in the
+  registers is a decision the constrained role will not see. If it constrains nobody, say so explicitly.
+- **A half-answered question is two records** — close the part settled, open a new `OQ` for the rest.
+  Never mark a partially answered question answered.
+- **Provisionality is recorded, not assumed away.** Where an answer is a working call, say so in the
+  session record, on the registers, and in every handoff it generates. `confirmed` means *decided in
+  session*, never *fixed*.
 - **Registers are rolling and never forked.** One `RC` register, one `OQ` register, across all sessions.
 - **Candidates supersede, never mutate.** Stable IDs, retire-don't-delete, no ID reuse.
 - **Evidence quality is declared up front** — sources, triangulation, attribution reliability, unresolved

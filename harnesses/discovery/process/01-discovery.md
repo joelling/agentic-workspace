@@ -232,6 +232,29 @@ template into the study folder and fills it. The decision-record entry is **prop
 with `actual_end_date:`, update the registry row, regenerate the rollups, and delta-update affected
 Tier 3 artefacts citing `STU-NNN`.
 
+### Stage C′ — fan out the outcome
+
+`study-outcome.md` ends with a **Downstream effects** section naming the artefacts and roles the study
+informs. Naming them there is not enough: those roles have no reason to open a study folder.
+
+**As the outcome is written, file one `--kind context` handoff per constrained role**
+(`scripts/handoff file`). Each states what the study established, what it **rules in or out** for that
+role, and — critically — the **evidence ceiling**, so nobody downstream reads an n=1 finding as a
+population fact.
+
+| The outcome affects… | Goes to | Kind |
+|---|---|---|
+| What may be designed, or a signal worth elevating to a principle | Design | `context` |
+| An end-user constraint the implementation must honour | Develop | `context` |
+| A requirement that should now exist or be revised | Definition | `action` |
+| A hypothesis verdict that overturns a decision already taken | **human**, as an `ADR-<n>` proposal | `context` |
+
+Handoffs are also how a study **retracts**. An outcome that overturns a hypothesis earlier work was
+built on is the most important thing a study ever produces, and the roles that built on it will not
+find out from a registry row.
+
+Discovery still **flags** rather than edits: the handoff carries the finding, the owning role acts.
+
 ### Tier 3 — cross-study assembly
 
 Project-level artefacts that aggregate signals across all studies, each carrying `evidence:` listing
@@ -253,7 +276,8 @@ carries the workspace provenance header as its first line:
 ```
 
 After producing or updating artefacts, run the workspace scripts and report which downstream
-consumers are now potentially stale:
+consumers are now potentially stale — and, for a concluded study, **file the Stage C′ context
+handoffs** so those consumers learn of it without having to read a study folder:
 
 ```bash
 scripts/sync-status          # provenance/version staleness sweep over product-context

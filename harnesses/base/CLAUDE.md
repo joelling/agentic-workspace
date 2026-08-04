@@ -160,7 +160,11 @@ audit hook is carried), so they are available whichever role — and whichever a
 - **handoff** — durable **any-role → any-role** queue for work a session finds but does not own.
   File it (`/handoff`, or `scripts/handoff file`) instead of switching roles mid-task; the owning
   role sees it on its next `harness use`. Command-backed (surface is a command + CLI, not a skill);
-  writes only the active role's own content-repo `handoffs/`. SSOT: `harnesses/base/process/01-handoff.md`.
+  writes only the active role's own content-repo `handoffs/`. Two kinds: **`action`** (default —
+  work the owner must do; counted, drives the nudge) and **`--kind context`** (advisory — a decision
+  or constraint to weigh when next working that area; listed separately, never counted). **Decisions
+  fan out as `context` the moment they are recorded**, to every role they constrain.
+  SSOT: `harnesses/base/process/01-handoff.md`.
 
 ## Design non-negotiables (inherited by every role)
 

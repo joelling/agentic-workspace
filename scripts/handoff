@@ -140,12 +140,14 @@ def tickets():
     by_id = {}
     for ev in all_events():
         hid = ev["handoff"]
-        ticket = by_id.setdefault(hid, {"id": hid, "status": "open", "blocked_by": []})
+        ticket = by_id.setdefault(hid, {"id": hid, "status": "open", "blocked_by": [], "kind": "action"})
         event = ev.get("event", "file")
         if event == "file":
             ticket.update({
                 "from": ev.get("from", ""),
                 "to": ev.get("to", ""),
+                # Records filed before --kind existed carry no field; they are actionable.
+                "kind": ev.get("kind", "action") or "action",
                 "ref": ev.get("ref", ""),
                 "what": ev.get("what", ""),
                 "blocked_by": [b.strip("[] ") for b in split_ids(ev.get("blocked_by", "")) if b.strip("[] ")],
@@ -222,6 +224,7 @@ def cmd_file(args):
         ("event", "file"),
         ("from", role),
         ("to", to),
+        ("kind", args.kind),
         ("ref", ", ".join(refs)),
         ("blocked_by", "[%s]" % ", ".join(blocked)),
         ("what", args.what),
@@ -286,31 +289,46 @@ def cmd_route(args):
     return 0
 
 
+def _is_context(ticket):
+    return ticket.get("kind", "action") == "context"
+
+
+def _filter_audience(rows, args, role):
+    """Narrow to one audience: an explicit --to/--from, else the active role's own queue."""
+    if args.to:
+        return [t for t in rows if t.get("to") == args.to]
+    if args.from_role:
+        return [t for t in rows if t.get("from") == args.from_role]
+    if not args.all and role:
+        return [t for t in rows if t.get("to") == role]
+    return rows
+
+
 def _list_rows(args, role, everything):
-    """The list filter chain: status, --to/--from, the role default, --ready."""
+    """The list filter chain: status, audience, kind, then --ready."""
     rows = list(everything.values())
     if not args.all:
         rows = [t for t in rows if t.get("status") != "done"]
-    if args.to:
-        rows = [t for t in rows if t.get("to") == args.to]
-    elif args.from_role:
-        rows = [t for t in rows if t.get("from") == args.from_role]
-    elif not args.all and role:
-        rows = [t for t in rows if t.get("to") == role]
+    rows = _filter_audience(rows, args, role)
+    if args.kind:
+        rows = [t for t in rows if t.get("kind", "action") == args.kind]
     for t in rows:
         t["_ready"] = is_ready(t, everything)
     if args.ready:
-        rows = [t for t in rows if t["_ready"]]
+        # --ready means "work I can start" — advisory context is never that.
+        rows = [t for t in rows if t["_ready"] and not _is_context(t)]
     return rows
 
 
 def _list_line(t):
     flag = "ready" if t["_ready"] else "BLOCKED"
+    if _is_context(t):
+        flag = "fyi"
     line = "[%s/%s] %s  to:%s" % (t.get("status", "open"), flag, t["id"], t.get("to", "?"))
     if t.get("ref"):
         line += "  ref:%s" % t["ref"]
     line += "  — %s" % t.get("what", "")
-    if not t["_ready"]:
+    if not t["_ready"] and not _is_context(t):
         line += "  (blocked by: %s)" % ", ".join(t.get("blocked_by", []))
     return line
 
@@ -319,9 +337,13 @@ def cmd_list(args):
     role = active_role()
     everything = tickets()
     rows = _list_rows(args, role, everything)
+    actionable = [t for t in rows if not _is_context(t)]
+    context = [t for t in rows if _is_context(t)]
 
     if args.count:
-        open_rows = [t for t in rows if t.get("status") != "done"]
+        # Context tickets are advisory and deliberately excluded — the compose-time
+        # nudge must mean "work is waiting", or it stops being worth reading.
+        open_rows = [t for t in actionable if t.get("status") != "done"]
         ready_ct = sum(1 for t in open_rows if t["_ready"])
         print("%d %d" % (len(open_rows), ready_ct))
         return 0
@@ -331,9 +353,14 @@ def cmd_list(args):
         print("handoff: no tickets" + (" for %s" % scope if scope else ""))
         return 0
 
-    rows.sort(key=lambda t: (not t["_ready"], t["id"]))
-    for t in rows:
+    for t in sorted(actionable, key=lambda t: (not t["_ready"], t["id"])):
         print(_list_line(t))
+    if context:
+        if actionable:
+            print("")
+        print("context — consider when working this area, not a queue (%d):" % len(context))
+        for t in sorted(context, key=lambda t: t["id"]):
+            print(_list_line(t))
     return 0
 
 
@@ -347,6 +374,9 @@ def build_parser():
     f.add_argument("--why", default="", help="the consequence / why it matters")
     f.add_argument("--needs", default="", help="what the fix unblocks downstream")
     f.add_argument("--to", default="", help="override the auto-routed owning role")
+    f.add_argument("--kind", default="action", choices=["action", "context"],
+                   help="action = work the owner must do (default); "
+                        "context = advisory info to weigh when next working that area")
     f.add_argument("--blocked-by", dest="blocked_by", default="", help="handoff id(s) this waits on")
     f.add_argument("--no-commit", dest="no_commit", action="store_true")
     f.set_defaults(func=cmd_file)
@@ -355,8 +385,10 @@ def build_parser():
     l.add_argument("--to", default="", help="filter by owning role")
     l.add_argument("--from", dest="from_role", default="", help="filter by filer role")
     l.add_argument("--all", action="store_true", help="include done and every role")
-    l.add_argument("--ready", action="store_true", help="only unblocked tickets")
-    l.add_argument("--count", action="store_true", help="print '<open> <ready>' only")
+    l.add_argument("--ready", action="store_true", help="only unblocked actionable tickets")
+    l.add_argument("--kind", default="", choices=["action", "context"], help="filter by kind")
+    l.add_argument("--count", action="store_true",
+                   help="print '<open> <ready>' for actionable tickets only")
     l.set_defaults(func=cmd_list)
 
     c = sub.add_parser("claim", help="mark a handoff in progress")

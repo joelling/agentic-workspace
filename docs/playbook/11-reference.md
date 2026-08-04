@@ -97,6 +97,18 @@ never a source — when it disagrees with the markdown, the markdown wins.**
 
 When/how per command: [Chapter 7](07-using-it-daily.md#slash-commands).
 
+### Handoff kinds
+
+| Kind | Meaning | Counted in the nudge? |
+|---|---|---|
+| `action` | Default. Work the owning role must do. | Yes — `--count`, `--ready` |
+| `context` | Advisory: a decision or constraint to weigh when next working that area. | **No** — listed separately as `fyi` |
+
+Records filed before `--kind` existed carry no field and read as `action`. Filter with
+`scripts/handoff list --kind context`. Discovery files these automatically when an open question is
+answered (`01b-elicitation` Stage B′) or a study concludes (`01-discovery` Stage C′). SSOT:
+[`harnesses/base/process/01-handoff.md`](../../harnesses/base/process/01-handoff.md).
+
 ## Sub-agents (`harnesses/<role>/agents/` — Claude Code native; Codex playbook fallback)
 
 | Role | Sub-agents |

@@ -51,6 +51,29 @@ auto-commit passes the commit check without any manifest widening. The carve-out
 own-repo-only: a `handoffs/` path staged into the *other* plane's repo is still blocked, which is
 the invariant above, enforced.
 
+## Two kinds — `action` and `context`
+
+Not everything worth sending another role is work. A session that answers an open question produces
+**decisions** that constrain how another role will do its own job — that role needs to *know* them,
+but there is no task to complete. Filing those as ordinary tickets inflates every queue until the
+compose-time nudge stops meaning anything.
+
+| Kind | Meaning | In the queue |
+|---|---|---|
+| `action` (default) | Work the owning role must do. A gap, a defect, candidates ready to author. | Counted. Drives the `harness use` nudge. `--ready` when unblocked. |
+| `context` | Advisory: a decision, constraint or consequence to weigh **when next working that area**. Nothing to complete. | Listed separately under a `context —` heading, flagged `fyi`, and **excluded** from `--count` and `--ready`. |
+
+`--kind context` is set at file time. Records written before the flag existed carry no field and are
+read as `action` — the conservative default.
+
+**A context ticket is still a ticket.** It is append-only, it is addressed to a role, and it can be
+closed once acknowledged. What it is not is a claim on anyone's time.
+
+> **Choosing between them:** ask whether the receiving role would have to *do* something distinct
+> from work already on its plate. "Author these confirmed candidates" is `action`. "The guidance
+> modality is settled — no conversational surface, so don't reintroduce it as microcopy" is
+> `context`: it changes how design work is done, but commissions none.
+
 ## Routing — finding → owning role
 
 The `to:` field is auto-derived from the finding's `ref` (an artefact id) via a static
@@ -70,11 +93,12 @@ overrides.
 
 ## Verbs (`/handoff` → `scripts/handoff`)
 
-- `file --what <text> [--ref <ids>] [--to <role>] [--blocked-by <ids>] [--no-commit]` — route +
-  write a `file` record into the active role's own repo.
-- `list [--to <role>] [--from <role>] [--all] [--ready] [--count]` — read **both** repos, pair
-  events, show open tickets (default: those addressed to the active role), ready (unblocked)
-  first, blocked flagged; `--count` prints totals (used by the nudge).
+- `file --what <text> [--ref <ids>] [--to <role>] [--kind action|context] [--blocked-by <ids>] [--no-commit]` —
+  route + write a `file` record into the active role's own repo.
+- `list [--to <role>] [--from <role>] [--all] [--ready] [--kind <kind>] [--count]` — read **both**
+  repos, pair events, show open tickets (default: those addressed to the active role), ready
+  (unblocked) first, blocked flagged, `context` tickets in their own trailing section; `--count`
+  prints **actionable** totals (used by the nudge).
 - `claim <id>` / `close <id> [--resolved-by <ref>]` — append a `claim` / `close` record to the
   actor's own repo.
 - `route --ref <ids>` — dry-run: print the role each ref resolves to.
@@ -85,6 +109,22 @@ When a session finds work outside its role's write-scope: **file a handoff, then
 current thread** — do not switch roles mid-task. Batch the switch later; the target role's
 compose-time nudge surfaces its queue. This is the durable form of the base "flag the gap, surface
 the consequence" rule — the finding becomes a record that cannot be forgotten, not a line in chat.
+
+### The companion rule — decisions fan out as `context`
+
+The same logic covers the other direction. When a session **settles** something — an open question
+answered, a study concluded — the consequences land in roles that were not in the room. Naming them
+in a register the owning role has no reason to open is the same failure as flagging in chat.
+
+So: **whenever a decision is recorded, fan out a `--kind context` handoff to every role it
+constrains**, at the moment it is recorded, not in a batch at the end. Each one states what was
+decided, what it rules in or out for that role, and — where the decision is provisional — that it is
+open to revision rather than settled architecture.
+
+The mode chapters that own decision-recording carry the concrete step:
+[`discovery/process/01b-elicitation.md`](../../discovery/process/01b-elicitation.md) (open questions
+answered) and [`discovery/process/01-discovery.md`](../../discovery/process/01-discovery.md) (study
+conclusions).
 
 ## Where outputs land
 
