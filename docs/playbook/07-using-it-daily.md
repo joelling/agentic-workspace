@@ -114,7 +114,7 @@ time, including on an empty or partial corpus ([`README.md`](../../README.md):11
 | `scripts/graph-gate` | The staged strictness switch over `--check` — advisory below 100 notes, **failing** at/over (doctor goes red; `/spec-now` refuses to freeze); `--status` names the stage; `AW_GRAPH_STRICT=1/0` forces/defers visibly |
 | `scripts/clawvault-index` | **Retired shim** — now calls `graph-compile --projection-only`; kept for old habits |
 | `scripts/harness use <role> [--agent <a>]` | Recompose the root for a role/agent (base ∪ role union; replaces `sync-base`) |
-| `scripts/scaffold-context` | (Optional) lay the destination taxonomy into content repos |
+| `scripts/scaffold-context` | (Optional) lay the destination taxonomy into content repos — folders, starter entry files, and each plane's `.gitignore` (what makes `.graph/` / `.clawvault/` actually ignored) |
 | `scripts/snapshot-slice` | FK-closure walker feeding `/spec-now` — **consumes the compiled graph** (sprint policy over typed edges; computes, never writes a manifest) |
 | `scripts/install-git-hooks` | (Re)wire the write-scope pre-commit hook into both content repos — idempotent; `bootstrap` runs it for you |
 | `scripts/parity-diff` | Frame-vs-running-screen pixel diff for `implement-screen` — diff image + numeric drift, OS-chrome bands excluded visibly, `--ledger` appends the evidence row (stdlib-only, no installs) |

@@ -1,0 +1,25 @@
+# product-context — what NOT to track.
+#
+# Seeded by scripts/scaffold-context as .gitignore (this file is named without the dot
+# so it stays an inert template here, and never applies ignore rules to templates/).
+
+# --- Compiled knowledge graph — a cache, never a source ------------------------------
+# Derived from the markdown by `scripts/graph-compile` and rebuilt at session start.
+# The markdown is the source of truth; when the two disagree, the markdown wins.
+# Never hand-edited, never committed, never cited as authority.
+/.graph/
+
+# --- Graph-index projection — machine-local, derived, regenerated on demand ----------
+# `scripts/clawvault-index` (or the optional `clawvault` CLI). Contains ABSOLUTE paths,
+# so it is meaningless on any other machine — do not commit.
+/.clawvault/
+/.clawvault-index.json
+/.clawvault.json
+
+# --- Obsidian — per-machine UI state (created when you open this vault in Obsidian) --
+/.obsidian/workspace.json
+/.obsidian/workspace-mobile.json
+/.obsidian/cache/
+
+# --- OS cruft ------------------------------------------------------------------------
+.DS_Store
