@@ -1,7 +1,7 @@
 # product-codebase — what NOT to track.
 #
-# Seeded by scripts/scaffold-context as .gitignore (this file is named without the dot
-# so it stays an inert template here, and never applies ignore rules to templates/).
+# Seeded into product-codebase/.gitignore by scripts/scaffold-context.
+# (Stored in templates/ without a leading dot, so it never applies ignore rules there.)
 #
 # Deliberately STACK-AGNOSTIC: the framework cannot know your stack. Add the
 # stack's own ignores (node_modules/, dist/, coverage/, build caches, …) when the

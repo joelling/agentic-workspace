@@ -1,7 +1,7 @@
 # product-context — what NOT to track.
 #
-# Seeded by scripts/scaffold-context as .gitignore (this file is named without the dot
-# so it stays an inert template here, and never applies ignore rules to templates/).
+# Seeded into product-context/.gitignore by scripts/scaffold-context.
+# (Stored in templates/ without a leading dot, so it never applies ignore rules there.)
 
 # --- Compiled knowledge graph — a cache, never a source ------------------------------
 # Derived from the markdown by `scripts/graph-compile` and rebuilt at session start.
