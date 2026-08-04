@@ -37,11 +37,11 @@ root="$(cd "$script_dir/.." && pwd)"
 tpl="$root/templates"
 managed_list="$tpl/MANAGED"
 
-mode=report
+mode="report"
 case "${1:-}" in
   "")      : ;;
-  --diff)  mode=diff ;;
-  --apply) mode=apply ;;
+  --diff)  mode="diff" ;;
+  --apply) mode="apply" ;;
   *) echo "usage: sync-templates [--diff|--apply]" >&2; exit 2 ;;
 esac
 
@@ -114,7 +114,7 @@ while IFS= read -r rel; do
 
   if is_managed "$rel"; then
     drift_managed=$((drift_managed + 1))
-    if [ "$mode" = apply ]; then
+    if [ "$mode" = "apply" ]; then
       cp "$src" "$dest"
       echo "updated:  ${dest#"$root"/}  <- templates/$rel"
       applied=$((applied + 1))
@@ -126,7 +126,7 @@ while IFS= read -r rel; do
     echo "diverged: ${dest#"$root"/}  (starter — yours to own; never auto-refreshed)"
   fi
 
-  if [ "$mode" = diff ]; then
+  if [ "$mode" = "diff" ]; then
     # run from the workspace root so the diff header shows workspace-relative labels,
     # not absolute machine paths
     (cd "$root" && diff -u "${dest#"$root"/}" "templates/$rel" | sed 's/^/    /') || true
@@ -139,7 +139,7 @@ if [ "$noplane" -gt 0 ]; then
   echo "note:     $noplane template(s) skipped — content plane not cloned yet (scripts/bootstrap)"
 fi
 
-if [ "$mode" = apply ]; then
+if [ "$mode" = "apply" ]; then
   echo "sync-templates: $applied refreshed, $drift_starter starter file(s) left alone, $unseeded unseeded"
 else
   echo "sync-templates: $drift_managed managed drift, $drift_starter starter divergence, $unseeded unseeded"
