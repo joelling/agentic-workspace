@@ -1,0 +1,20 @@
+# templates/MANAGED — which seeded files scripts/sync-templates may overwrite.
+#
+# Paths are relative to templates/, one per line, exact match. Everything NOT listed here
+# is a "starter" template: seeded once, then yours to own — sync-templates reports its
+# divergence but will never rewrite it, because divergence is the point.
+#
+# Only list a template here when the file is INFRASTRUCTURE that should track the framework
+# rather than the project. The test: would a user ever hand-edit it and expect the edit to
+# survive? If yes, it does not belong here.
+#
+# Deliberately NOT managed, and why:
+#   starter-context/INDEX.md                  the project's own map; graph-compile writes into it
+#   starter-context/README.md                 the project's own front door
+#   starter-context/specs/architecture/*.md   the seven architecture shards ARE the project's
+#                                             architecture — the template is only a skeleton
+#   starter-codebase/CLAUDE.md                the codebase's operative memory; grows with the code
+#   starter-codebase/README.md                the codebase's own front door
+
+starter-context/gitignore
+starter-codebase/gitignore

@@ -110,6 +110,7 @@ time, including on an empty or partial corpus ([`README.md`](../../README.md):11
 | `scripts/sync-traceability` | research → requirement → spec → code chain integrity |
 | `scripts/sync-retirement` | "retire-don't-delete" pointer integrity (superseded artefacts) |
 | `scripts/sync-composition` | Figma composition-log ↔ spec ↔ inventory consistency (Design) |
+| `scripts/sync-templates` | Drift between `templates/starter-*` and the files `scaffold-context` seeded. Report-only by default; `--diff` shows the diffs; `--apply` refreshes **only** the *managed* templates listed in `templates/MANAGED` — starter content you have edited is reported and never rewritten |
 | `scripts/graph-compile` | Compile the corpus into the typed graph index (`.graph/graph.json`) + the ClawVault projection; `--check` reports diagnostics; `--closure DS-NNN` lists a story/slice closure |
 | `scripts/graph-gate` | The staged strictness switch over `--check` — advisory below 100 notes, **failing** at/over (doctor goes red; `/spec-now` refuses to freeze); `--status` names the stage; `AW_GRAPH_STRICT=1/0` forces/defers visibly |
 | `scripts/clawvault-index` | **Retired shim** — now calls `graph-compile --projection-only`; kept for old habits |

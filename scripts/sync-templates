@@ -1,0 +1,149 @@
+#!/bin/sh
+# sync-templates — report (and optionally refresh) drift between templates/starter-* and
+# the files scaffold-context seeded into your content planes.
+#
+#   sync-templates          report drift            (default — report-only, like every sync-*)
+#   sync-templates --diff   report drift + unified diffs
+#   sync-templates --apply  overwrite drifted MANAGED files from their templates
+#
+# WHY THIS EXISTS
+#   scaffold-context's seed() never overwrites, by design — so a template improved upstream
+#   never reaches a workspace scaffolded before the improvement. And every content-plane ROOT
+#   file (.gitignore, INDEX.md, README.md, CLAUDE.md) is outside every role's write-scope, so
+#   it lands on default-deny: no agent can hand-fix that drift in ANY role. A script is the
+#   sanctioned path — the boundary is "agents can't, scripts can", the same way graph-compile
+#   rewrites INDEX.md's generated block.
+#
+# TWO KINDS OF TEMPLATE — the whole safety model
+#   managed  Infrastructure meant to track the framework; listed in templates/MANAGED.
+#            --apply overwrites these.
+#   starter  Seed-once content you are EXPECTED to edit (INDEX.md, CLAUDE.md, READMEs, the
+#            architecture shards). Divergence is the point, not a defect. These are only ever
+#            REPORTED, never rewritten — --apply will not touch them even when asked.
+#
+# DESTINATION MAP — derived, never duplicated (mirroring scaffold-context's seed calls would
+# be the very drift this script exists to catch):
+#   templates/starter-context/<p>   ->  product-context/<p>
+#   templates/starter-codebase/<p>  ->  product-codebase/<p>
+#   ...and a template named `gitignore` seeds `.gitignore` (stored dotless so it stays inert
+#   in templates/ and never applies ignore rules there).
+#
+# Report-only runs exit 0 even when drift is found: this is advisory, safe to run any time,
+# and safe on a partial or empty corpus.
+set -eu
+
+script_dir="$(cd "$(dirname "$0")" && pwd)"
+root="$(cd "$script_dir/.." && pwd)"
+tpl="$root/templates"
+managed_list="$tpl/MANAGED"
+
+mode=report
+case "${1:-}" in
+  "")      : ;;
+  --diff)  mode=diff ;;
+  --apply) mode=apply ;;
+  *) echo "usage: sync-templates [--diff|--apply]" >&2; exit 2 ;;
+esac
+
+if [ ! -d "$tpl" ]; then
+  echo "sync-templates: no templates/ directory at $tpl" >&2
+  exit 1
+fi
+
+# is_managed <template-rel-path> — exact whole-line match in templates/MANAGED.
+# Comment and blank lines in MANAGED can never match a path, so no stripping is needed.
+is_managed() {
+  [ -f "$managed_list" ] || return 1
+  grep -qxF "$1" "$managed_list"
+}
+
+# dest_for <template-rel-path> — print the absolute destination path, or return 1 if the
+# template sits outside a recognised starter-<plane> directory.
+dest_for() {
+  plane="${1%%/*}"
+  rest="${1#*/}"
+  case "$plane" in
+    starter-context)  planedir="product-context" ;;
+    starter-codebase) planedir="product-codebase" ;;
+    *) return 1 ;;
+  esac
+  case "$rest" in
+    gitignore)    rest=".gitignore" ;;
+    */gitignore)  rest="${rest%/gitignore}/.gitignore" ;;
+  esac
+  printf '%s/%s/%s\n' "$root" "$planedir" "$rest"
+}
+
+drift_managed=0
+drift_starter=0
+applied=0
+unseeded=0
+noplane=0
+
+while IFS= read -r rel; do
+  [ -n "$rel" ] || continue
+  # the MANAGED marker is metadata about templates, not itself a seeded template
+  [ "$rel" != "MANAGED" ] || continue
+
+  src="$tpl/$rel"
+  if ! dest="$(dest_for "$rel")"; then
+    echo "skip:     $rel (not under starter-context/ or starter-codebase/)"
+    continue
+  fi
+
+  # A missing content plane is normal before bootstrap — count quietly, don't cry per file.
+  case "$rel" in
+    starter-context/*)  plane_dir="$root/product-context" ;;
+    starter-codebase/*) plane_dir="$root/product-codebase" ;;
+    *)                  plane_dir="" ;;
+  esac
+  if [ -n "$plane_dir" ] && [ ! -d "$plane_dir" ]; then
+    noplane=$((noplane + 1))
+    continue
+  fi
+
+  if [ ! -e "$dest" ]; then
+    echo "unseeded: ${dest#"$root"/}  (run scripts/scaffold-context)"
+    unseeded=$((unseeded + 1))
+    continue
+  fi
+
+  if cmp -s "$src" "$dest"; then
+    continue
+  fi
+
+  if is_managed "$rel"; then
+    drift_managed=$((drift_managed + 1))
+    if [ "$mode" = apply ]; then
+      cp "$src" "$dest"
+      echo "updated:  ${dest#"$root"/}  <- templates/$rel"
+      applied=$((applied + 1))
+    else
+      echo "drift:    ${dest#"$root"/}  (managed — refresh with --apply)"
+    fi
+  else
+    drift_starter=$((drift_starter + 1))
+    echo "diverged: ${dest#"$root"/}  (starter — yours to own; never auto-refreshed)"
+  fi
+
+  if [ "$mode" = diff ]; then
+    # run from the workspace root so the diff header shows workspace-relative labels,
+    # not absolute machine paths
+    (cd "$root" && diff -u "${dest#"$root"/}" "templates/$rel" | sed 's/^/    /') || true
+  fi
+done <<EOF
+$(cd "$tpl" && find . -type f | sed 's|^\./||' | sort)
+EOF
+
+if [ "$noplane" -gt 0 ]; then
+  echo "note:     $noplane template(s) skipped — content plane not cloned yet (scripts/bootstrap)"
+fi
+
+if [ "$mode" = apply ]; then
+  echo "sync-templates: $applied refreshed, $drift_starter starter file(s) left alone, $unseeded unseeded"
+else
+  echo "sync-templates: $drift_managed managed drift, $drift_starter starter divergence, $unseeded unseeded"
+  if [ "$drift_managed" -gt 0 ]; then
+    echo "  refresh the managed files with: scripts/sync-templates --apply"
+  fi
+fi

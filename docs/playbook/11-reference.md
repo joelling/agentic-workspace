@@ -48,6 +48,7 @@ copying its text.
 | `sync-traceability` | check | research → requirement → spec → code chain integrity |
 | `sync-retirement` | check | Retire-don't-delete pointer integrity |
 | `sync-composition` | check | Figma composition-log ↔ spec ↔ inventory consistency |
+| `sync-templates` | check | Drift between `templates/starter-*` and the seeded content-plane files; `--diff` to see it, `--apply` to refresh the *managed* set (`templates/MANAGED`) — starter files are never rewritten |
 | `graph-compile` | index | Compile the corpus into the typed graph (`.graph/graph.json`) + ClawVault projection; `--check` diagnostics; `--closure` walks a story/slice |
 | `graph-gate` | gate | Staged strictness over `--check`: stage 0 advisory < 100 notes, stage 1 failing at ≥ 100 (doctor + `/spec-now` freeze refusal); `AW_GRAPH_STRICT` overrides |
 | `graph-schema.json` | schema | Machine twin of `GRAPH-SCHEMA.md` (loaded by `graph-compile`) |
@@ -159,6 +160,12 @@ When/how per command: [Chapter 7](07-using-it-daily.md#slash-commands).
   product-context/product-codebase. One repo per commit.
 - **Widening a role's write-scope to unblock a task** — the signal is to *switch roles*, not widen
   scope.
+- **Expecting an agent to maintain a content-plane ROOT file** — `product-context/.gitignore`,
+  `INDEX.md`, `README.md` and `product-codebase/README.md` sit outside every role's `allow` globs, so
+  they land on **default deny**: no agent can edit them in *any* role, and switching roles will not
+  help. That is deliberate — the boundary is **agents can't, scripts can**, which is how
+  `graph-compile` rewrites `INDEX.md`'s generated block and `sync-templates --apply` refreshes a
+  managed template. Root-level content files are owned by humans and scripts, never by a role.
 - **Diverging in code from the spec** — if the spec is wrong, switch to Design and amend it; a silent
   code divergence breaks traceability (the asymmetry rule).
 - **Mirroring a value into Markdown** — token values live in code, UI in Figma; prose points, never
