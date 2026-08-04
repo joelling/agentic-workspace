@@ -42,7 +42,7 @@ copying its text.
 | `harness` | control | `use` / `status` / `list` — activate a role, show/list wiring |
 | `doctor` | check | Assert structural invariants; exit 0 when healthy |
 | `bootstrap` | setup | Clone content repos from the manifest (`--check` = dry run) |
-| `scaffold-context` | setup | Lay the destination taxonomy into content repos (optional) |
+| `scaffold-context` | setup | Lay the destination taxonomy into content repos: folders, starter entry files, and each plane's `.gitignore` (optional, idempotent) |
 | `harness use <role> [--agent <a>]` | control | Compose the workspace root (replaces the retired `sync-base` copy propagation) |
 | `sync-status` | check | Provenance-header staleness sweep |
 | `sync-traceability` | check | research → requirement → spec → code chain integrity |
@@ -148,7 +148,7 @@ When/how per command: [Chapter 7](07-using-it-daily.md#slash-commands).
 | `harnesses/<role>/.mcp.json` | Per-harness MCP wiring |
 | `harnesses/base/GRAPH-SCHEMA.md` | Knowledge-graph vocabulary SSOT (node/edge/diagnostic types) |
 | `harnesses/PORT-AUDIT.md` | Lineage / port audit ledger |
-| `product-context/.graph/graph.json` | Compiled typed graph index (derived, git-ignored) |
+| `product-context/.graph/graph.json` | Compiled typed graph index (derived, git-ignored — the rule is seeded by `scaffold-context` from `templates/starter-context/gitignore`) |
 | `.audit/agent-actions.log` | Append-only tool-use trail (git-ignored) |
 
 ## Anti-patterns — the most dangerous mistakes

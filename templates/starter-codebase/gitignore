@@ -1,0 +1,22 @@
+# product-codebase — what NOT to track.
+#
+# Seeded by scripts/scaffold-context as .gitignore (this file is named without the dot
+# so it stays an inert template here, and never applies ignore rules to templates/).
+#
+# Deliberately STACK-AGNOSTIC: the framework cannot know your stack. Add the
+# stack's own ignores (node_modules/, dist/, coverage/, build caches, …) when the
+# stack lands — record the decision as an ADR and mirror it in
+# product-context/specs/architecture/stack.md.
+
+# --- Credentials — never committed ---------------------------------------------------
+.env
+.env.*
+!.env.example
+
+# --- Parity capture scratch (evidence, not committed) --------------------------------
+# Produced when comparing design intent against built output (scripts/parity-diff).
+.parity/
+parity/
+
+# --- OS cruft ------------------------------------------------------------------------
+.DS_Store

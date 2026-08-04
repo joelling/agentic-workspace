@@ -2,9 +2,11 @@
 # scaffold-context — (OPTIONAL) lay the destination taxonomy into the content planes.
 #
 # Creates the empty folder skeleton the role skills write into, dropping a .gitkeep in each leaf,
-# and seeds the starter entry files (product-context/INDEX.md, product-codebase/CLAUDE.md, READMEs)
-# from templates/starter-* where absent — the root CLAUDE.md imports both, so a fresh content plane
-# needs them from day 0. Idempotent; never overwrites an existing file. It writes into
+# and seeds the starter entry files (product-context/INDEX.md, product-codebase/CLAUDE.md, READMEs,
+# and each plane's .gitignore) from templates/starter-* where absent — the root CLAUDE.md imports
+# both entry files, and the .gitignore is what actually makes the derived caches (.graph/,
+# .clawvault/) git-ignored as the method requires, so a fresh content plane needs all of them from
+# day 0. Idempotent; never overwrites an existing file. It writes into
 # product-context/ and product-codebase/ — YOUR content repos — so run it yourself on a fresh
 # workspace once they're cloned. No-op for anything that already exists.
 set -eu
@@ -54,6 +56,10 @@ if [ -d "$pc" ]; then
   # starter entry files (never overwrites — safe on a repo that already has content)
   seed starter-context/INDEX.md "$pc/INDEX.md"
   seed starter-context/README.md "$pc/README.md"
+  # ignore rules for the derived caches. graph-compile writes .graph/ on every session
+  # start, so without this the very first commit tracks a cache the method defines as
+  # never-committed (and .clawvault/ carries absolute, machine-local paths).
+  seed starter-context/gitignore "$pc/.gitignore"
 else
   echo "scaffold-context: no product-context at $pc (run scripts/bootstrap first)" >&2
 fi
@@ -63,6 +69,9 @@ if [ -d "$cb" ]; then
   keep "$cb/handoffs"   # cross-role handoff queue (the code-plane half)
   seed starter-codebase/CLAUDE.md "$cb/CLAUDE.md"
   seed starter-codebase/README.md "$cb/README.md"
+  # stack-agnostic ignore floor (credentials, parity scratch); the stack's own
+  # ignores get appended when the stack lands.
+  seed starter-codebase/gitignore "$cb/.gitignore"
 else
   echo "scaffold-context: no product-codebase at $cb (run scripts/bootstrap first)" >&2
 fi
