@@ -41,6 +41,9 @@
     { "source": "requirements/stories/release-slices", "target": "DS-002" },
     { "source": "research/studies/STU-001_onboarding/study-outcome", "target": "PER-01" },
     { "source": "research/user-models/personas/PER-01", "target": "STU-001" },
+    { "source": "research/user-models/personas/PER-01", "target": "BR-02" },
+    { "source": "research/user-models/personas/PER-01", "target": "BR-02" },
+    { "source": "research/user-models/personas/PER-01", "target": "BR-01" },
     { "source": "specs/SPEC-auth-1", "target": "DS-001" },
     { "source": "specs/SPEC-auth-1", "target": "SCR-001" },
     { "source": "specs/SPEC-auth-1", "target": "research/studies/STU-001_onboarding/study-outcome" }

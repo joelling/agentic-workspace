@@ -1,6 +1,6 @@
 {
   "schema_version": 9,
-  "comment": "Machine twin of harnesses/base/GRAPH-SCHEMA.md. Loaded by scripts/graph-compile \u2014 the ONLY consumer of these regexes. Evolve by aliasing, never by removing; bump schema_version on any shape change.",
+  "comment": "Machine twin of harnesses/base/GRAPH-SCHEMA.md. Loaded by scripts/graph-compile — the ONLY consumer of these regexes. Evolve by aliasing, never by removing; bump schema_version on any shape change.",
   "node_kinds": {
     "DS": {
       "kind": "story",
@@ -161,7 +161,8 @@
       "dangling-target",
       "fk-without-wikilink",
       "wikilink-without-fk",
-      "unknown-token"
+      "unknown-token",
+      "superseded-without-successor"
     ]
   },
   "chrome_files": [
@@ -173,5 +174,10 @@
   "index_markers": {
     "begin": "<!-- graph:begin",
     "end": "<!-- graph:end -->"
-  }
+  },
+  "record_dirs": [
+    "handoffs/",
+    "research/elicitation/sessions/",
+    "research/studies/"
+  ]
 }

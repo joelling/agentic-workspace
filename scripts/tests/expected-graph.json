@@ -3,7 +3,7 @@
   "generated_at": "fixture",
   "source_commit": {
     "context": null,
-    "codebase": null
+    "codebase": "7e69fb6"
   },
   "nodes": [
     {
@@ -16,6 +16,18 @@
       "updated": "2026-05-20",
       "provenance": null,
       "attrs": {}
+    },
+    {
+      "id": "BR-02",
+      "kind": "business-rule",
+      "title": "BR-02 — Legacy password rule *(superseded by BR-01)*",
+      "path": "requirements/process-flows/business-rules-register.md",
+      "anchor": "requirements/process-flows/business-rules-register.md#L10",
+      "status": "retired",
+      "updated": "2026-05-20",
+      "provenance": null,
+      "attrs": {},
+      "superseded_by": "BR-01"
     },
     {
       "id": "BR-99",
@@ -338,6 +350,16 @@
       }
     },
     {
+      "source": "BR-02",
+      "target": "BR-01",
+      "kind": "mentions",
+      "rep": "fk",
+      "origin": {
+        "file": "requirements/process-flows/business-rules-register.md",
+        "line": 10
+      }
+    },
+    {
       "source": "DS-001",
       "target": "BR-01",
       "kind": "constrained-by",
@@ -475,6 +497,36 @@
       "origin": {
         "file": "requirements/ia/integration-register.md",
         "line": 7
+      }
+    },
+    {
+      "source": "PER-01",
+      "target": "BR-01",
+      "kind": "mentions",
+      "rep": "both",
+      "origin": {
+        "file": "research/user-models/personas/PER-01.md",
+        "line": 11
+      }
+    },
+    {
+      "source": "PER-01",
+      "target": "BR-02",
+      "kind": "mentions",
+      "rep": "both",
+      "origin": {
+        "file": "research/user-models/personas/PER-01.md",
+        "line": 9
+      }
+    },
+    {
+      "source": "PER-01",
+      "target": "BR-02",
+      "kind": "mentions",
+      "rep": "both",
+      "origin": {
+        "file": "research/user-models/personas/PER-01.md",
+        "line": 11
       }
     },
     {
@@ -663,6 +715,13 @@
       "file": "requirements/stories/DS-002.md",
       "line": 19,
       "message": "DS-003 is retired but still cited (kind: mentions)"
+    },
+    {
+      "severity": "advisory",
+      "code": "superseded-without-successor",
+      "file": "research/user-models/personas/PER-01.md",
+      "line": 9,
+      "message": "BR-02 was superseded by BR-01 but is cited here without naming it"
     }
   ]
 }
