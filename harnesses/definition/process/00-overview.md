@@ -33,6 +33,64 @@ Cross-cutting modes (`design-lint`, `design-conformance`, `design-query`, `grill
 `workflow-update`, plus the `handoff` queue) ride above the role split —
 see [base/process/00-cross-cutting.md](../../base/process/00-cross-cutting.md).
 
+## The four shapes (and telling them apart)
+
+Definition produces four flow-shaped artefacts. They differ on two axes — **whose viewpoint** and
+**how much span** — and confusing them is the most common failure in this role.
+
+|  | **Person's view** (experiential) | **System's view** (logical) |
+|---|---|---|
+| **Whole arc** | **Journey map** — stages, emotion, pain; includes moments outside the product | **Service blueprint** — frontstage / backstage / support / physical-evidence lanes |
+| **One activity** | **Task flow** — trigger, steps, success criteria | **Process flow** — actor lanes, decision nodes, `BR-NN` rules, `EXC-NN` exceptions |
+
+**A service blueprint is to a journey what a process flow is to a task flow** — same span, flipped
+to the delivery side. If you can name which cell you are in, you are in the right mode.
+
+- **Journey is descriptive; process flow is normative.** A journey records *"checks, feels
+  uncertain, checks again."* A process flow states *"if confirmations < N then state = pending; no
+  match after T → `EXC-04`."*
+- **Decision logic and failure behaviour belong to `design-process-flows`.** A task flow may mark
+  *that* a decision point or failure exists — as a pointer — but never enumerates branches, rules,
+  or recovery behaviour. Those become `BR-NN` / `EXC-NN` register rows, or they stay invisible to
+  `graph-compile`, to the `[EXC-NN]` → AC cardinality rule, and to every coverage gate.
+- **"Flow" alone is ambiguous — always qualify it.** *Task flow* (procedure, `design-journeys`),
+  *process flow* (logic, `design-process-flows`), *per-flow vertical* (the unit of work — one job
+  carried through process-flows → stories → IA).
+
+## Routing a job into requirements
+
+`research/user-models/jtbd.md` is Discovery's output and Definition's scoping input. A job
+(`JOB-NNN`) is **not a layer in this chain** — it is the unit that decides which journey is worth
+mapping and why a flow deserves to exist. A job is stable and solution-free; journeys and flows
+describe one particular way of working, and are replaced when the solution is. Each **dimension** of
+a job routes differently:
+
+| Job dimension | Routes to | Becomes |
+|---|---|---|
+| **Functional** | `design-journeys` → `design-process-flows` | a task flow, then its process flow, then stories |
+| **Emotional** | `design-journeys` | the emotional-arc entry on each journey stage; downstream, story AC and `GP-NN` principles |
+| **Social** | `design-process-flows` · `design-ia` | constraints — `BR-NN` rules and non-functional AC (privacy, disclosure, visibility) |
+
+### Cardinalities
+
+| Edge | Cardinality |
+|---|---|
+| job → journey | **many-to-many** — one journey serves several jobs; one job recurs across journeys |
+| job → task flow | **1:n** — only the functional dimension decomposes into procedures |
+| task flow → process flow | 1:1, or 1:n where one procedure spans several rule contexts |
+| process flow → story | 1:n |
+| story → screen | n:m (via `Stories served`) |
+
+A process flow declares the job it serves with a `**Serves job:** JOB-NNN [[JOB-NNN]]` line — the
+`serves-job` edge `scripts/graph-compile` indexes.
+
+### Coverage
+
+Every `JOB-NNN` carrying a **functional** dimension has ≥ 1 process flow. Emotional- and social-only
+jobs are satisfied by **journey-arc coverage** and **constraint coverage** respectively — assert
+those; never invent a flow for them. A job with no dimension routed anywhere is a gap to flag back
+to Discovery, not a flow to author.
+
 ## Operational lens — Ingest / Query / Lint
 
 All four Definition modes are **Ingest**: they produce authoritative requirements artefacts from
@@ -48,7 +106,8 @@ reading the owning file**, never a spreadsheet join.
 The natural flow, though modes are re-enterable as research changes:
 
 1. **`design-journeys`** — map how each persona experiences the end-to-end process (no screens, no
-   buttons). Service blueprints expose the back-stage; task flows decompose a single JTBD.
+   buttons). Service blueprints expose the back-stage; task flows decompose **one activity**, and
+   each job's emotional dimension lands in the stage's emotional arc.
 2. **`design-process-flows`** — capture the decision logic and exceptions the journeys imply;
    register every business rule with a source.
 3. **`design-stories`** — slice the journeys + flows into a story map; the **walking skeleton** must
@@ -132,7 +191,8 @@ Every create-path sits inside `product-context/requirements/` (Definition's writ
 | `design-ia` | Integration register (`INT-NN`) | `requirements/ia/integration-register.md` |
 | `design-ia` | Data-flows (`DF-NN`; data in motion) | `requirements/ia/data-flows.md` |
 
-> **Inputs (read-only):** `research/user-models/personas/` (directory), `research/user-models/behavioral-archetypes.md`,
+> **Inputs (read-only):** `research/user-models/personas/` (directory), `research/user-models/jtbd.md`,
+> `research/user-models/behavioral-archetypes.md`,
 > `research/{design-brief,value-framework,domain-glossary}.md`. **Hands off to:** Design's
 > `design-canvas`, which aggregates these into `SPEC-<area>-<n>` specs.
 
@@ -144,6 +204,7 @@ Every create-path sits inside `product-context/requirements/` (Definition's writ
 | Every screen traces back | hard | No orphan screens in `screen-inventory.md`; each cites ≥1 story or task flow. |
 | `Stories served` mandatory | hard | Required on every screen-inventory entry — the traceability junction. |
 | Business rules have sources | hard | A sourceless rule is flagged as an assumption and validated before IA begins. |
+| Functional jobs are covered | hard | Every `JOB-NNN` with a functional dimension has ≥ 1 process flow declaring `**Serves job:**`. Emotional-/social-only jobs are covered by journey arc and constraints instead — never by an invented flow. |
 | Exceptions registered + routed | hard | Every non-happy-path branch has an `EXC-NN` row; its user-visible outcome is a story AC `[EXC-NN]`, its mechanics stay in the register, and any `gap:spec` handling is an `OH-N` routed to an SSOT. |
 | INVEST audit per story | hard | Every story file carries an INVEST audit; one failing Estimable/Testable is flagged not-build-ready, not passed through. |
 | Cardinality (edges vs AC) | hard | Exception → AC; integration → `depends-on` edge; data-flow → `moves-data` edge. `[INT-NN]`/`[DF-NN]` never appear as AC — that would break the tech-agnostic rule. |

@@ -64,6 +64,8 @@ Read-only under `product-context/`:
 
 - `requirements/journeys/*` — journeys provide the raw material for stories
 - `research/user-models/personas/*` — stories reference personas
+- `research/user-models/jtbd.md` — the job a story serves; a job's **emotional** dimension becomes
+  non-functional AC, its **social** dimension a constraint (00-overview, *Routing a job*)
 - `requirements/process-flows/business-rules-register.md` — rules reveal hidden activities and
   scope constraints; AC bullets cite `[BR-NN]` from here
 - `requirements/process-flows/exception-register.md` — a user-visible exception's outcome becomes an

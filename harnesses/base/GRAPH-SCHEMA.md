@@ -25,6 +25,7 @@
 | `SCR` | screen | `SCR-NNN` | `requirements/ia/screen-inventory.md` | `### SCR-NNN` block |
 | `FLD` | field | `FLD-NN` | `requirements/ia/data-dictionary.md` | `\| FLD-NN \|` row |
 | `PER` | persona | `PER-NN` | `research/user-models/personas/` | its own file |
+| `JOB` | job | `JOB-NNN` | `research/user-models/jtbd.md` | register heading/row |
 | `STU` | study | `STU-NNN` | `research/studies/` | its own folder/file |
 | `ELI` | elicitation-session | `ELI-NNN` | `research/elicitation/sessions/` | its own folder/file |
 | `RC` | requirement-candidate | `RC-NNN` | `research/elicitation/requirement-candidates.md` | register row |
@@ -76,6 +77,7 @@ diagnostics from inside a fence.
 | `constrained-by` | bracketed FK `[BR-NN]` (acceptance-criteria convention) | story → business-rule |
 | `handles-exception` | bracketed FK `[EXC-NN]` (acceptance-criteria convention) | story → exception |
 | `serves` | `**Stories served:**` line inside a `### SCR-NNN` block | screen → story |
+| `serves-job` | a `**Serves job:**` line | process-flow / story → job |
 | `collects` | `SCR-NN` appearing on a `\| FLD-NN \|` data-dictionary row | screen → field |
 | `cites` | any `STU-`/`ELI-`/`RF-` reference, or a link into `research/` | requirement/spec → research |
 | `promotes` | a `Promoted to` cell on an `RC-NNN` register row | requirement-candidate → story/rule/integration/… |

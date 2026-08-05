@@ -30,7 +30,7 @@ evidence accumulates. Progressive refinement, not perfection-at-first-pass.
 
 - **Persona** = who they are (demographics, goals, frustrations, context of use).
 - **Empathy map** = what they think, feel, say, and do.
-- **JTBD** = what they're trying to accomplish (functional, emotional, social jobs).
+- **JTBD** = what they're trying to accomplish — one job at a time, each carrying functional, emotional, and social **dimensions**.
 - **Behavioral archetype** = how they behave under constraint (cross-role clusters from tension dimensions).
 - **Confidence** (meta) = how much evidence supports each model — applies to archetypes too.
 
@@ -73,8 +73,9 @@ Each user model carries a confidence tier reflecting evidence strength:
 | **Evidence-grounded** | At least one **concluded study** (`study-outcome.md` exists). Ideally full synthesis across qual + quant + docs from one or more concluded studies. Persona cites contributing `[[STU-NNN]]`. |
 | **Validated** | Post-validation feedback incorporated (via the Design role's `design-research` Phase B, or real usage data). |
 
-Each persona and archetype carries: confidence tier, evidence base (including `study_evidence:
-[STU-NNN]` in frontmatter), evidence gaps, and an evolution log. Example trace:
+Each persona, archetype, **and job** carries a confidence tier and evidence base (personas name
+`study_evidence: [STU-NNN]` in frontmatter). Personas and archetypes also carry evidence gaps and
+their own evolution log; `jtbd.md` carries one evolution log for the whole register. Example trace:
 
 ```markdown
 ## PER-03 — <Role Title> [[PER-03]]
@@ -178,29 +179,81 @@ For each primary persona, **create**
 - [What would delight them or ease their job]
 ```
 
-### Step 4 — jobs-to-be-done matrix
+### Step 4 — jobs register
 
-**Create** `product-context/research/user-models/jtbd.md`:
+**One entry per job.** Functional, emotional and social are **dimensions of the same job**, not three
+separate job lists — splitting them manufactures duplicate jobs and orphans a feeling from the task
+it belongs to. A job may carry one, two, or all three; mark the ones it does not.
+
+**Create** `product-context/research/user-models/jtbd.md` — an index table, then one block per job:
 
 ```markdown
 <!-- artifact: product-context/research/user-models/jtbd.md | mode: design-user-models | updated: [DATE] | evidence: … -->
 
-## Jobs-to-be-Done Matrix
+## Jobs-to-be-Done
 
-### Functional jobs (tasks they need to accomplish)
-| Job statement | Persona(s) | Current solution | Desired outcome |
-|--------------|------------|-----------------|-----------------|
+| Job | Name | Dimensions | Frequency | Confidence |
+|---|---|---|---|---|
+| JOB-001 [[JOB-001]] | <short name> | F · E · — | <how often the situation arises> | <tier> |
 
-### Emotional jobs (how they want to feel)
-| Job statement | Persona(s) | Current feeling | Desired feeling |
-|--------------|------------|----------------|-----------------|
+### JOB-001 — <short name> [[JOB-001]]
 
-### Social jobs (how they want to be perceived)
-| Job statement | Persona(s) | Current perception | Desired perception |
-|--------------|------------|-------------------|-------------------|
+**Statement:** When [situation], I want to [motivation], so I can [outcome].
+**Persona(s):** PER-NNN [[PER-NNN]]
+**Confidence:** <tier> · **Evidence:** [[STU-NNN]] — <themes / passages>
+**Frequency:** <observed, or reported and marked as such>
+
+| Dimension | What this job carries |
+|---|---|
+| **Functional** | <the progress to be made — or `—`> |
+| **Emotional** | <how they want to feel — or `—`> |
+| **Social** | <how they want to be perceived — or `—`> |
+
+**Current solution:** <what they do today — including "nothing">
+**Cost of the current solution:** <money · time · risk · effort it actually costs>
+
+| Force | What decides the switch (`push + pull > anxiety + habit`) |
+|---|---|
+| **Push** | <dissatisfaction with the current solution — or `not probed`> |
+| **Pull** | <appeal of the new way — or `not probed`> |
+| **Anxiety** | <fear of switching: risk, competence, the unknown — or `not probed`> |
+| **Habit** | <attachment to what already works — or `not probed`> |
+
+**Desired outcomes** (measurable, solution-free — see the outcome rule):
+- <direction of improvement> the <metric> <object of control> <contextual clarifier>
 ```
 
-JTBD statements use the format: **"When [situation], I want to [motivation], so I can [outcome]."**
+Statement format: **"When [situation], I want to [motivation], so I can [outcome]."** The
+**situation** clause is what makes a job causal — name it concretely, not as a category. The
+persona field scopes the evidence; it does not segment the job (the situation already carries the
+context). With one persona in the project it carries no discriminating information — do not read
+it as segmentation.
+
+**Every job carries a `JOB-NNN` stable ID** — plain FK plus `[[JOB-NNN]]` wikilink on the same line,
+one ID space, no reuse, retire don't delete. Definition routes each job **by dimension**: *functional*
+→ task flow → process flow → stories; *emotional* → the journey stage's emotional arc, then story AC;
+*social* → constraints (`BR-NN`, non-functional AC). An un-IDed job is invisible to the graph and to
+every downstream gate.
+
+**The outcome rule.** A desired outcome states how the user would *measure* success, in a form that
+survives any solution:
+
+- ✅ "Minimise the time it takes to confirm a deposit has arrived."
+- ❌ "Show arrival as a state badge." — a solution.
+- ❌ "Detect, don't ask." — a design principle.
+
+If it cannot be stated as something measurable it is not an outcome — it is a design idea, and it
+belongs downstream (a value lever, a `GP-NN` principle), never in a research artefact.
+
+**Prioritisation without a survey.** ODI ranks outcomes by importance against satisfaction, which
+needs a sample. **Do not fabricate an opportunity score from a handful of interviews** — record
+frequency, cost of the current solution, and confidence tier, and let Definition weigh them.
+
+**Forces decide adoption; outcomes only decide value.** Carry push / pull / anxiety / habit across
+from the interview coding (`design-discovery`). Anxiety and habit oppose progress, so they never
+arrive as feature requests — and a product replacing something that already works is decided by
+them. Where the interview did not probe a force, write `not probed`; **never infer one from a
+transcript that did not ask.**
 
 ### Step 5 — map behavioral dimensions
 
@@ -272,7 +325,8 @@ changed) and learning (reveals which assumptions were wrong).
 ## ClawVault graph overlay
 
 Persona files emit stable IDs (`PER-NNN`) and reference stories (`DS-NNN`) and research findings
-(`RF-NNN`). Per the workspace overlay convention, **every** stable-ID reference appears in both
+(`RF-NNN`); `jtbd.md` emits jobs (`JOB-NNN`), the FK Definition's coverage gate resolves against.
+Per the workspace overlay convention, **every** stable-ID reference appears in both
 plain and `[[wikilink]]` form on the same line — the plain ID is the foreign-key for scripts, the
 wikilink is the traversable graph edge:
 
@@ -290,7 +344,8 @@ All under `product-context/research/user-models/`:
 
 - [ ] `personas/[role].md` — one per primary user role (minimum 2)
 - [ ] `empathy-maps/[role]-empathy.md` — one per primary persona
-- [ ] `jtbd.md` — complete JTBD matrix + edge cases
+- [ ] `jtbd.md` — jobs register: one `JOB-NNN` entry per job (dimensions, current solution + cost,
+      four forces, measurable outcomes, frequency, tier) + edge cases
 - [ ] `behavioral-dimensions.md` — 2–5 tension axes with poles, evidence, design relevance
 - [ ] `behavioral-archetypes.md` — named archetypes with coordinates, participant mapping, persona cross-reference, design implications
 
@@ -300,6 +355,17 @@ All under `product-context/research/user-models/`:
 - Personas must be **grounded in discovery evidence and designer-provided context**, not invented. Every goal and frustration traces to a stakeholder need or brief finding; when evidence is absent, label the claim hypothetical.
 - Avoid stereotyping. Personas represent role archetypes, not demographic stereotypes.
 - JTBD statements use the format "When [situation], I want to [motivation], so I can [outcome]."
+- **One entry per job.** Functional, emotional and social are *dimensions of one job*, never three
+  parallel job lists — splitting them manufactures duplicates and orphans a feeling from its task.
+- **Desired outcomes are measurable and solution-free.** A statement naming a mechanism, a screen,
+  or a principle is a design idea in a research artefact — route it to a value lever or a `GP-NN`.
+- **Never fabricate an opportunity score.** Importance against satisfaction needs a sample; record
+  frequency, cost of the current solution, and confidence tier instead.
+- **Every job carries a `JOB-NNN` stable ID**, unique and never reused. Definition's coverage gate
+  resolves against it; an un-IDed job cannot be consumed.
+- **Every job carries a confidence tier**, on the same scale as personas.
+- **Every job carries its four forces** (push · pull · anxiety · habit), or `not probed`. Never infer
+  a force from an interview that did not probe it.
 - Keep personas concise — one page each. Detail goes into empathy maps.
 - Every persona carries a confidence tier. Do not present hypothetical models as grounded.
 - Re-process **incrementally** — don't discard prior work unless structurally invalidated.
@@ -312,7 +378,10 @@ All under `product-context/research/user-models/`:
 ## Feeds into
 
 - **Definition role** — journeys are persona-specific; stories reference personas; archetype
-  tensions inform process-flow priorities.
+  tensions inform process-flow priorities. **Jobs route by dimension** — functional → task flow →
+  process flow → stories; emotional → the journey stage's emotional arc; social → constraints. An
+  emotional job with no journey stage is dropped silently (`definition/process/00-overview.md`,
+  *Routing a job*).
 - **Design role** — content adapts to audience expertise; archetype tensions inform interaction
   state priorities and error strategy; a canvas brief (spec-shaped, `SPEC-<area>-<n>`) names its
   primary persona and serving archetype(s); validation scenario scripts cover archetype-specific paths.

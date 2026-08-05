@@ -168,6 +168,40 @@ correct output (all under `product-context/research/`):
 | **Analogous system references** | "similar to X", competitor mentions | `competitive-analysis.md` |
 | **Strategic value / commercial drivers** | quantified KPIs, ROI claims | `value-framework.md` |
 | **Hypothesis-relevant signal** | content confirming/contradicting H1/H2 | study Tier 2 + verdict slot in `study-objective.md` |
+| **Forces of progress** | "it kept happening, so I…", "the old way is fine, honestly" | study `qualitative-synthesis.md` → seeds `user-models/jtbd.md` |
+
+### Coding an interview — episodes, not just topics
+
+Themes answer *what was discussed*. A **job** needs *what happened*: a situation, a struggle, and
+something the person hired to make progress. Coding straight to themes and deriving jobs afterwards
+is what produces "jobs" that are really design principles — the theme structure cannot tell the two
+apart, so nothing catches it.
+
+For any interview where the participant has **already solved the problem somehow** (a tool they use,
+a workaround, a habit), code the **switch timeline** alongside the themes:
+
+`first thought → passive looking → active looking → triggering event → the hire → life after`
+
+The **triggering event** is load-bearing: something changed that made an acceptable situation
+unacceptable. Participants rarely volunteer it, and it is the part they can still recall precisely.
+
+Alongside the timeline, capture the **four forces** that decide a switch — `push + pull > anxiety +
+habit`:
+
+| Force | What it is | Sounds like |
+|---|---|---|
+| **Push** | dissatisfaction with the current situation | "it kept happening, so I…" |
+| **Pull** | the appeal of the new way | "I imagined I'd finally be able to…" |
+| **Anxiety** | fear of the new — risk, competence, the unknown | "I wasn't sure it would actually…" |
+| **Habit** | attachment to what already works | "the old way is fine, honestly" |
+
+**Anxiety and habit are the ones that get lost.** They oppose progress, so they never arrive as
+feature requests — and they decide adoption more often than pull does. Recording *current solution*
+alone captures habit and drops the other three.
+
+This is a **collection and coding** change, not a synthesis one: forces cannot be recovered from an
+interview that never probed for them. Where an existing input lacks them, **mark the gap** — never
+infer a force from a transcript that did not ask.
 
 ## Project-relevance filter
 
@@ -324,6 +358,12 @@ deliverable — Discovery triages and clears it.
 - **A study never retires once concluded.** `superseded` only applies pre-conclusion or to abandoned studies. Retire-don't-delete: a superseded study keeps incoming references; never deleted, never ID-reused.
 - **Discovery is signal extraction and synthesis, not solution design.**
 - **Per-input cleaning preserves source provenance.** Never skip Tier 1.
+- **Code job episodes, not only themes.** A job needs a situation, a struggle, and a hire; a theme is
+  a topic. Deriving jobs from themes afterwards is what produces design principles masquerading as
+  jobs — nothing downstream catches it.
+- **Never infer a force the interview did not probe.** Mark it `not probed`. Push, pull, anxiety and
+  habit cannot be recovered from a transcript that did not ask; a fabricated anxiety is worse than a
+  recorded gap.
 - **Per-type synthesis notes contradictions**, not just agreements.
 - **Cross-type assembly (Tier 3) draws from all studies.** The stakeholder map and glossary are never derived from a single study.
 - **Project-wide Tier 2 rollups are derived.** Edit the per-study synthesis; rollups regenerate.

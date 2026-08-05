@@ -60,7 +60,13 @@ Write-scope shifts left-to-right, from knowledge base toward code
   `STU-NNN` studies with an objective and an outcome); `design-elicitation` (recurring stakeholder
   sessions — `ELI-NNN` records feeding a rolling `RC-NNN` requirement-candidate register and an
   `OQ-NNN` open-questions register, handed to Definition); `design-user-models` (personas, empathy
-  maps, JTBD, behavioral archetypes, each carrying a confidence tier).
+  maps, the `JOB-NNN` jobs register, behavioral archetypes, each carrying a confidence tier).
+- **Code episodes, not just topics:** a job needs a *situation, a struggle, and a hire*; a theme is
+  only a topic, and deriving jobs from themes afterwards produces design principles masquerading as
+  jobs. Where the participant already solved the problem somehow, code the **switch timeline** and
+  the **four forces** (`push + pull > anxiety + habit`). Anxiety and habit oppose progress, so they
+  never arrive as feature requests — and they decide adoption more often than pull does. Forces are
+  **collected, not derived**: an unprobed force is recorded `not probed`, never inferred.
 - **Signature gate — the routing gate:** applied to *every* new input, in order, first match wins. It
   separates stakeholder **requirement setting** (`design-elicitation`), generative pre-build
   **discovery** (`design-discovery`), and evaluative post-design **research** (Design's
@@ -94,6 +100,16 @@ Write-scope shifts left-to-right, from knowledge base toward code
   INVEST audit, indexed by the story map); `design-ia` (screen inventory `SCR-NNN`, sitemap,
   navigation, RBAC, data dictionary, notifications, integration register `INT-NN`, data-flows
   `DF-NN`) ([`harnesses/definition/process/00-overview.md`](../../harnesses/definition/process/00-overview.md)).
+- **The four shapes — don't conflate them:** journey map (whole arc, person's view) · service
+  blueprint (whole arc, system's view) · task flow (one activity, person's view) · process flow
+  (one activity, system's view). A blueprint is to a journey what a process flow is to a task flow.
+  Task flows carry the happy path and **point at** forks and failures; `design-process-flows`
+  enumerates them and registers them as `BR-NN` / `EXC-NN`.
+- **Jobs route by dimension, not wholesale:** *functional* → task flow → process flow → stories;
+  *emotional* → the journey stage's emotional arc, then story AC; *social* → constraints. job →
+  journey is **many-to-many** — only functional dimensions earn a flow. Jobs carry `JOB-NNN`
+  (Discovery) and each flow declares `Serves job:`; the coverage gate resolves against that edge, so
+  an emotional job with no journey stage is dropped silently.
 - **Signature discipline — per-flow verticals:** work one JTBD at a time through
   process-flows → stories → IA; each vertical **extends** the shared registers (never forks them).
 - **The most important gate — tech/UI-agnostic:** journeys and stories name no screens, buttons, or

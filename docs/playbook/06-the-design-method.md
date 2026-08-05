@@ -53,7 +53,7 @@ research/          requirements/                    specs/ + design/       produ
 ─────────          ────────────                     ────────────────       ────────────────
 STU- studies   →   DS- stories (AC, edges, INVEST)   →  SPEC-<area>-<n>  →  code + src/design-system/
 PER- personas      BR-/EXC- registers                   RF-/GP-/PA-         figma-mapping.json
-                   SCR- screens · INT-/DF- registers     design artefacts    tokens (from Figma)
+JOB- jobs          SCR- screens · INT-/DF- registers     design artefacts    tokens (from Figma)
 ```
 
 Cross-cutting concerns never get copied down the chain. An exception's user-visible outcome becomes a

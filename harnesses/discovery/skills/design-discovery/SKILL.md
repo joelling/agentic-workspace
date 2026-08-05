@@ -120,6 +120,7 @@ Applied to **every** input before cleaning. Regardless of input type, always loo
 | Analogous system references | `competitive-analysis.md` |
 | Strategic value / commercial drivers | `value-framework.md` |
 | Hypothesis-relevant signal | study `qualitative-`/`quantitative-synthesis.md` + verdict slot in the study's `study-objective.md` |
+| Forces of progress (push · pull · anxiety · habit) | study `qualitative-synthesis.md` → seeds `user-models/jtbd.md` |
 
 ## Project-relevance filter
 
@@ -240,6 +241,31 @@ date_collected: [DATE]
 ### Hypothesis-relevant signals
 - H1: <signal supporting/contradicting H1, with quote>
 - H2: <signal supporting/contradicting H2, with quote>
+
+### Switch timeline
+*Only when the participant already solved this somehow (a tool, a workaround, a habit). The
+triggering event is load-bearing — participants rarely volunteer it, but can recall it precisely.*
+
+| Stage | What happened | When |
+|---|---|---|
+| First thought | | |
+| Passive looking | | |
+| Active looking | | |
+| **Triggering event** | | |
+| The hire | | |
+| Life after | | |
+
+### Forces of progress
+*`push + pull > anxiety + habit`. Anxiety and habit oppose progress, so they never arrive as feature
+requests — and they decide adoption more often than pull does.*
+
+- **Push** (dissatisfaction with the current situation):
+- **Pull** (appeal of the new way):
+- **Anxiety** (fear of the new — risk, competence, the unknown):
+- **Habit** (attachment to what already works):
+
+> Write `not probed` for any force the interview did not ask about. **Never infer a force from a
+> transcript that did not probe it** — a fabricated anxiety is worse than a recorded gap.
 ```
 
 **Survey / analytics** → `inputs/surveys/[name].md`
@@ -463,6 +489,10 @@ it does not edit downstream artefacts.
 - **A study never retires once concluded.** `superseded` only applies pre-conclusion or to abandoned studies (no outcome). Retire-don't-delete: a superseded study keeps its incoming references; it is never deleted or ID-reused.
 - **Discovery is signal extraction and synthesis, not solution design.**
 - **Per-input cleaning preserves source provenance.** Never skip Tier 1.
+- **Code job episodes, not only themes.** A job needs a situation, a struggle, and a hire; a theme is
+  a topic. Deriving jobs from themes afterwards produces design principles masquerading as jobs.
+- **Never infer a force the interview did not probe.** Mark it `not probed` — a fabricated anxiety is
+  worse than a recorded gap.
 - **Per-type synthesis notes contradictions**, not just agreements.
 - **Project-wide Tier 2 rollups are derived.** Edit the per-study synthesis; rollups regenerate.
 - **Tier 3 artefacts cite source studies** in their `evidence:` header and "Source studies" section.

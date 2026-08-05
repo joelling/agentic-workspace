@@ -26,7 +26,7 @@ Think in four layers:
 
 - **Persona** = who they are (demographics, goals, frustrations, context of use).
 - **Empathy map** = what they think, feel, say, and do (internal experience).
-- **JTBD** = what they're trying to accomplish (functional, emotional, social jobs).
+- **JTBD** = what they're trying to accomplish — one job at a time, each carrying functional, emotional, and social **dimensions**.
 - **Behavioral archetype** = how they behave under constraint (cross-role clusters derived from tension dimensions).
 
 And one meta-layer:
@@ -77,7 +77,8 @@ when new evidence arrives.
 | **Evidence-grounded** | At least one concluded study with `study-outcome.md`. Ideally full synthesis (qual + quant + docs) across one or more concluded studies. | Grounded in cross-referenced data with closed-loop evidence. Goals, frustrations, behaviors triangulated. Persona cites contributing `[[STU-NNN]]`. |
 | **Validated** | Post-validation feedback incorporated (usability testing via the Design role's `design-research` Phase B, stakeholder review, or real usage data) | Updated after real-world validation. Highest confidence — but still revisable. |
 
-Each persona, empathy map, and JTBD statement carries its tier and evidence trace. Example:
+Each persona, empathy map, and **job** carries its tier and evidence trace. Personas and archetypes
+carry their own evolution log; `jtbd.md` carries one for the whole register. Example:
 
 ```markdown
 ## PER-03 — <Role Title> [[PER-03]]
@@ -115,9 +116,58 @@ the confidence tier and evidence trace. Persona heading carries a `PER-NNN` stab
 **3. Create empathy maps.** For each primary persona, map what they think, feel, say, and do — the
 emotional dimension personas alone miss. Write to `empathy-maps/[role-name]-empathy.md`.
 
-**4. Build the JTBD matrix.** Map functional jobs (tasks to accomplish), emotional jobs (how they
-want to feel), and social jobs (how they want to be perceived). Format: "When [situation], I want to
-[motivation], so I can [outcome]." Write to `jtbd.md`.
+**4. Build the jobs register.** **One entry per job — functional, emotional and social are
+*dimensions of the same job*, not three separate job lists.** Someone confirming a deposit arrived is
+making functional progress *and* wanting to feel a thesis is working; splitting that across two
+tables manufactures two jobs and orphans the feeling from the task it belongs to. A job may carry
+one, two, or all three dimensions — mark the ones it does not carry.
+
+Statement format: "When [situation], I want to [motivation], so I can [outcome]." The **situation**
+clause is what makes a job causal — name it concretely, not as a category.
+
+**Every job carries a stable `JOB-NNN` ID**, plain FK plus `[[JOB-NNN]]` wikilink on the same line.
+Definition routes each job by dimension and declares coverage against these IDs — a job without an
+ID cannot be consumed downstream. IDs are permanent and never reused (retire, don't delete). Every
+job also carries a **confidence tier**, on the same scale as personas. Write to `jtbd.md`.
+
+#### The outcome rule
+
+A desired outcome states how the user would *measure* success, in a form that survives any solution:
+`<direction of improvement> the <metric> <object of control> <contextual clarifier>`.
+
+- ✅ "Minimise the time it takes to confirm a deposit has arrived."
+- ✅ "Minimise the monetary cost of confirming continued key control."
+- ❌ "Show arrival as a state badge." — a solution.
+- ❌ "Detect, don't ask." — a design principle.
+
+If it cannot be stated as something measurable, it is not an outcome — it is a design idea, and it
+belongs downstream (a value lever, a `GP-NN` principle), never in a research artefact. Solution
+leakage here is expensive: Definition inherits it as evidence and never re-examines it.
+
+#### Prioritisation without a survey
+
+Outcome-Driven Innovation ranks outcomes by importance against satisfaction, which needs a sample.
+**Do not fabricate an opportunity score from a handful of interviews.** Record instead what
+qualitative evidence genuinely supports, and let Definition weigh it:
+
+- **Frequency** — how often the situation arises (observed, or reported and marked as such).
+- **Cost of the current solution** — the money, time, risk, or effort the workaround actually costs.
+- **Confidence tier** — the same scale as personas.
+
+A job that recurs weekly and costs real money today outranks one mentioned once, and both facts are
+defensible at any sample size.
+
+#### Forces decide adoption; outcomes only decide value
+
+Each job also carries the **four forces** coded during discovery — `push + pull > anxiety + habit`
+([01-discovery](01-discovery.md), *Coding an interview*). Outcomes say what a good solution would
+achieve; forces say whether the person would actually switch to it. A product replacing something
+that already works is decided by **anxiety and habit**, which oppose progress and therefore never
+arrive as feature requests.
+
+Where the interview did not probe a force, record `not probed`. **Never infer a force from a
+transcript that did not ask** — forces are collected, not derived, and a fabricated anxiety is worse
+than a recorded gap because nothing downstream will question it.
 
 **5. Map behavioral dimensions.** From discovery synthesis, identify 2–5 sets of opposing tensions
 that produce different design implications at each pole. For each: the two poles, evidence from
@@ -171,7 +221,7 @@ why a persona changed) and **learning** (reveals which assumptions were wrong, c
 |------|-----------------|
 | `personas/[role-name].md` | One per primary user role (minimum 2), with `PER-NNN`, confidence tier, evidence trace, and evolution log |
 | `empathy-maps/[role-name]-empathy.md` | One per primary persona |
-| `jtbd.md` | Complete JTBD matrix + edge cases |
+| `jtbd.md` | Jobs register — one `JOB-NNN` entry per job (dimensions, current solution + its cost, four forces, measurable desired outcomes, frequency, confidence tier) + edge cases |
 | `behavioral-dimensions.md` | 2–5 tension axes with poles, evidence, and design relevance per dimension |
 | `behavioral-archetypes.md` | Named archetypes with dimension coordinates, participant mapping, persona cross-reference, and design implications |
 
@@ -186,7 +236,8 @@ Every output file carries the workspace provenance header as its first line:
 ## ClawVault graph overlay
 
 Persona files emit stable IDs (`PER-NNN`) and reference stories (`DS-NNN`) and research findings
-(`RF-NNN`). Per the workspace overlay convention, every stable-ID reference appears in both plain and
+(`RF-NNN`); `jtbd.md` emits jobs (`JOB-NNN`), the FK Definition's coverage gate resolves against.
+Per the workspace overlay convention, every stable-ID reference appears in both plain and
 `[[wikilink]]` form on the same line — the plain ID is the foreign-key for scripts; the wikilink is
 the traversable graph edge:
 
@@ -204,6 +255,17 @@ the traversable graph edge:
 - Personas must be **grounded in available evidence**, not invented. Every goal and frustration traces to a documented source; when evidence is absent, label the claim hypothetical.
 - Avoid stereotyping. Personas represent role archetypes, not demographic stereotypes.
 - JTBD statements use the format "When [situation], I want to [motivation], so I can [outcome]."
+- **One entry per job.** Functional, emotional and social are *dimensions of one job*, never three
+  parallel job lists — splitting them manufactures duplicates and orphans a feeling from its task.
+- **Desired outcomes are measurable and solution-free.** A statement naming a mechanism, a screen,
+  or a principle is a design idea in a research artefact — route it to a value lever or a `GP-NN`.
+- **Never fabricate an opportunity score.** Importance against satisfaction needs a sample; record
+  frequency, cost of the current solution, and confidence tier instead.
+- **Every job carries a `JOB-NNN` stable ID** — permanent, never reused. Definition's coverage gate
+  is declared against these IDs; an un-IDed job is invisible to the graph and to every gate.
+- **Every job carries a confidence tier**, on the same scale as personas.
+- **Every job carries its four forces** (push · pull · anxiety · habit), or `not probed`. Never infer
+  a force from an interview that did not probe it.
 - Keep personas concise — one page each. Detail goes into empathy maps.
 - Every persona carries a confidence tier. Do not present hypothetical models as grounded.
 - Re-process **incrementally** — don't discard prior work unless structurally invalidated.
@@ -215,6 +277,6 @@ the traversable graph edge:
 
 ## Feeds into
 
-- **Definition role** — journeys are persona-specific; stories reference personas; archetype tensions inform process-flow priorities.
+- **Definition role** — journeys are persona-specific; stories reference personas; archetype tensions inform process-flow priorities. **Jobs route by dimension:** *functional* → task flow → process flow → stories; *emotional* → the journey stage's emotional arc, then story AC; *social* → constraints (`BR-NN`, non-functional AC). A job's emotional dimension reaches requirements **only** through the journey, so an emotional job with no journey stage is dropped silently — see `harnesses/definition/process/00-overview.md`, *Routing a job*.
 - **Design role** — content adapts to audience expertise; archetype tensions inform interaction state priorities and error strategy; each canvas brief (spec-shaped, `SPEC-<area>-<n>`) names its primary persona and serving archetype(s); validation scenario scripts cover archetype-specific paths.
 - **`design-lint`** (base) — checks each persona's confidence tier against its cited evidence (a persona claiming `evidence-grounded` must cite ≥1 concluded study).

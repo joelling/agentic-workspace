@@ -52,6 +52,13 @@ evidence.
   moment you record it, not batched at the end. Say what it rules in or out for them, carry the
   evidence ceiling on anything from a study, and say so when the decision is provisional. `action` is
   for work that must happen; `context` is for a decision a role must not be ignorant of.
+- **Code episodes, not just topics.** A job needs a *situation, a struggle, and a hire* — a theme is
+  only a topic, and deriving jobs from themes afterwards produces design principles masquerading as
+  jobs. Where a participant already solved the problem somehow, code the **switch timeline** (first
+  thought → passive → active looking → **triggering event** → hire → after) and the **four forces**
+  (`push + pull > anxiety + habit`). Anxiety and habit oppose progress, never arrive as feature
+  requests, and decide adoption more often than pull does. **Never infer a force the interview did
+  not probe** — write `not probed`; forces are collected, not derived.
 - Use `/synthesise-research` to produce synthesis notes and `/triage-inbox` to file human
   captures. Sub-agents: `research-synthesiser`, `interview-coder`.
 - Flag gaps rather than inventing findings to fill them.
@@ -73,7 +80,11 @@ Skills, invoked by natural language:
   **stakeholder sessions** deciding what to build → `ELI-NNN` session record plus the rolling
   `RC-NNN` candidate and `OQ-NNN` question registers, handed to Definition. **No research questions,
   no hypotheses, no verdicts** — a one-line purpose is the whole ceremony.
-- **`design-user-models`** — "build personas", "who are the users", "behavioral archetypes". Runs
+- **`design-user-models`** — "build personas", "who are the users", "behavioral archetypes",
+  "jobs to be done". **One entry per job** (`JOB-NNN`) — functional/emotional/social are *dimensions
+  of one job*, not three lists; desired outcomes are **measurable and solution-free** (a mechanism or
+  principle belongs in a value lever, not here); prioritise on frequency + cost of the current
+  solution, never a fabricated opportunity score. Runs
   on concluded **study** evidence only; `evidence-grounded` personas must cite ≥1 concluded study.
   Elicitation never grounds a persona.
 
