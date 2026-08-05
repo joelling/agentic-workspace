@@ -46,6 +46,12 @@ evidence.
   **what it merely reframed** — `reframed` and `conceded-feasible` are not agreement.
 - **A stakeholder claim is not user evidence.** Never let an assertion about users, adoption or value
   from a workshop enter the brief, value framework or a persona as validated; tag it `needs-research`.
+- **Decisions fan out; registers are not delivery.** When you close an open question or conclude a
+  study, the consequences land in roles that were not in the room — and they have no reason to open
+  your registers. File a `--kind context` handoff to **every role the decision constrains**, at the
+  moment you record it, not batched at the end. Say what it rules in or out for them, carry the
+  evidence ceiling on anything from a study, and say so when the decision is provisional. `action` is
+  for work that must happen; `context` is for a decision a role must not be ignorant of.
 - Use `/synthesise-research` to produce synthesis notes and `/triage-inbox` to file human
   captures. Sub-agents: `research-synthesiser`, `interview-coder`.
 - Flag gaps rather than inventing findings to fill them.

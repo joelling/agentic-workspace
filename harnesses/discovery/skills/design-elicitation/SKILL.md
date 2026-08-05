@@ -31,7 +31,7 @@ description: >
 > - **Purpose:** turn a stakeholder session into a faithful record plus actionable requirement candidates.
 > - **Unit of capture:** sessions (`ELI-NNN`) — no lifecycle states; the *registers* carry state.
 > - **Load-bearing output:** the rolling `RC-NNN` requirement-candidate register.
-> - **Hard rules:** no research apparatus; a stakeholder claim is not user evidence; every requirement is a row; every open question has an owner; classify every disagreement; candidates supersede, never mutate.
+> - **Hard rules:** no research apparatus; a stakeholder claim is not user evidence; every requirement is a row; every open question has an owner; **every answered question fans out as a `context` handoff**; classify every disagreement; candidates supersede, never mutate.
 > - **Common mistake:** recording a `reframed` objection as resolved. It is the most damaging error in this mode.
 
 ## Dependency check
@@ -154,20 +154,59 @@ Check `product-context/inbox/`. Then ask what the session is for.
 6. **Write `session-reading.md`** if the session warrants an analytical layer.
 7. **Add the session to `_register.md`.**
 
+> **Two session shapes.** A **capture** session processes a workshop or walkthrough into new `RC`/`OQ`
+> rows. A **review** session walks the human through **open questions** one at a time and closes them —
+> still elicitation (the speech acts are deciding and scoping), same registers, same one-line purpose.
+> A review session must additionally record **provisionality** ("not a hard decision, may be revisited"
+> → `confirmed` means *decided in session*, never *fixed*), and must treat a **half-answered question as
+> two records**: close the part settled, open a new `OQ` for the rest.
+
 ### Stage B — cross-session reconciliation
 
 When a new session lands and the track already has sessions:
 
 - Advance each touched candidate's status, or **supersede** it with a successor. **Never rewrite in place.**
-- Close each answered `OQ`, recording the answer and its source.
+- Close each answered `OQ`, recording the answer and its source — then **fan out** (Stage B′).
 - **Name reversals explicitly** in `session-reading.md`: both positions, and whether the room
   acknowledged the earlier one. A reconciliation *you* construct is **the synthesist's reading, not the
   room's** — label it and flag it for the human.
 - Update the track table in `_register.md`.
 
+### Stage B′ — fan out every answered question
+
+**As each question is answered, not batched at the end.** An answer lives only in the registers, and
+the roles it constrains have no reason to open them.
+
+For every `OQ` closed:
+
+1. **Name the roles it constrains** — who will now do their own work differently, not who might be
+   interested. If it constrains nobody, say so and move on.
+2. **File one handoff per affected role:**
+   ```bash
+   scripts/handoff file --to <role> --kind context \
+     --what "<what was decided> — PROVISIONAL if it is" \
+     --ref "ELI-NNN, OQ-NNN, RC-NNN" \
+     --why "<what it rules in or out for that role, plus any consequence nobody asked for>" \
+     --needs "<what it unblocks or deprioritises>"
+   ```
+3. **Say when it is provisional**, in `--what`. A role that hits a wall should push back, not design
+   around a decision that was always open.
+4. **Record the handoff ids** in `_register.md` under the session.
+
+| The answer settles… | Goes to | Kind |
+|---|---|---|
+| How something is expressed, sequenced, disclosed, or what the user is shown | Design | `context` |
+| An implementation constraint or format discovered while deciding | Develop | `context` |
+| A requirement that is now authorable | Definition | `action` |
+| A `scope-decision` / `governance` candidate | **human**, as an `ADR-<n>` proposal | `context` |
+
+`action` = work that must happen. `context` = a decision the role must not be ignorant of. Most
+fan-out from a review session is `context`.
+
 ### Stage C — hand off
 
-Candidates `confirmed` and not blocked are ready:
+Candidates `confirmed` and not blocked are ready. This is the **actionable** half; Stage B′ is the
+**advisory** half. Both run.
 
 ```bash
 scripts/handoff file --to definition \
@@ -360,6 +399,12 @@ downstream artefacts.
   never ground a persona.
 - **Classify every disagreement.** `reframed` and `conceded-feasible` are not agreement.
 - **Every requirement is a row; every open question has an owner.**
+- **Every answered question fans out.** Close an `OQ` → immediately file a `--kind context` handoff to
+  each role it constrains (Stage B′), as it is answered, not batched. A decision recorded only in the
+  registers is one the constrained role will never see. If it constrains nobody, say so explicitly.
+- **A half-answered question is two records** — close the settled part, open a new `OQ` for the rest.
+- **Provisionality is recorded, not assumed away** — in the session record, on the registers, and in
+  every handoff. `confirmed` means *decided in session*, never *fixed*.
 - **Registers are rolling and never forked** — one `RC` register, one `OQ` register, all sessions.
 - **Candidates supersede, never mutate.** Stable IDs; retire-don't-delete; no ID reuse.
 - **Declare evidence quality up front** — sources, triangulation, attribution, unresolved names.

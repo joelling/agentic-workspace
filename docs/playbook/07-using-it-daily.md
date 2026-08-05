@@ -65,7 +65,7 @@ composed into **every** role, the rest are role-specific:
 |---|---|---|
 | `/setup` | all (base), **until onboarded** | First run in a fresh scaffold — the guided onboarding conversation (env check, content repos, credentials walk-through, role choice, green doctor). Safely re-runnable; it resumes where it stopped. Composed out once onboarding is complete (see below); returns by itself if the workspace regresses. |
 | `/commit` | all (base) | A unit of work is done — Conventional Commits, single-repo, never commits `.env`/`.audit/` |
-| `/handoff` | all (base) | You found work another role owns — file a durable ticket instead of switching roles mid-task (`file` / `list` / `claim` / `close`; auto-routes from the `--ref` id) |
+| `/handoff` | all (base) | You found work another role owns — file a durable ticket instead of switching roles mid-task (`file` / `list` / `claim` / `close`; auto-routes from the `--ref` id). `--kind context` files an advisory note instead of a task |
 | `/audio` | all (base) | Toggle/route the chiptune alert cues — `/audio off`, `/audio on`, `/audio status`, `/audio device <name>`, `/audio volume <0-100>` (Claude surface, macOS device pinning) |
 | `/synthesise-research` | Discovery | Produce synthesis notes from raw inputs |
 | `/triage-inbox` | Discovery | File human quick-captures from `inbox/` into `research/` |
@@ -77,6 +77,36 @@ composed into **every** role, the rest are role-specific:
 > **Tip — the handoff habit:** the moment a session says "this really belongs to Definition/Design/…",
 > that's a `/handoff file --what "…" --ref <id>` — not a role switch. The owning role sees the queue
 > nudge on its next `scripts/harness use`, and `scripts/handoff list` shows what's addressed to you.
+
+### Two kinds of handoff — work, and things to know
+
+Not everything worth telling another role is a task. A session that answers an open question or
+concludes a study produces **decisions** that change how another role does its own job — but
+commission no work. Filing those as ordinary tickets inflates every queue until the nudge stops
+meaning anything.
+
+| Kind | Use it for | Queue behaviour |
+|---|---|---|
+| `action` (default) | Work the owner must do — a gap, a defect, candidates ready to author | Counted; drives the `harness use` nudge; `--ready` when unblocked |
+| `--kind context` | A decision, constraint or consequence to weigh **when next working that area** | Listed separately as `fyi`, **never counted**, never in `--ready` |
+
+```bash
+scripts/handoff file --to design --kind context \
+  --what "Guidance modality settled: no conversational surface — PROVISIONAL" \
+  --ref "ELI-002, OQ-001" \
+  --why "Guidance must be carried by layout and state; don't reintroduce it as microcopy" \
+  --needs "Unblocks the ambient guidance layer; deprioritises the determinism-seam question"
+```
+
+**Discovery fans out automatically.** Answer an open question or conclude a study and the mode files
+these for you — one per role the decision constrains, carrying the evidence ceiling where the source
+is a study. See `scripts/handoff list --kind context`, and the *"decisions fan out"* rule in
+`harnesses/base/process/01-handoff.md`.
+
+The test for which kind: **would the receiving role have to do something distinct from work already
+on its plate?** "Author these confirmed candidates" is `action`. "The guidance modality is settled,
+don't reintroduce chat as microcopy" is `context` — it changes how the work is done, but commissions
+none of it.
 
 ### Composition is conditional on state, not just role
 
