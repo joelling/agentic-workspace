@@ -1,5 +1,5 @@
 {
-  "schema_version": 8,
+  "schema_version": 9,
   "comment": "Machine twin of harnesses/base/GRAPH-SCHEMA.md. Loaded by scripts/graph-compile \u2014 the ONLY consumer of these regexes. Evolve by aliasing, never by removing; bump schema_version on any shape change.",
   "node_kinds": {
     "DS": {
@@ -46,6 +46,11 @@
       "kind": "persona",
       "pattern": "PER-\\d+",
       "home": "research/user-models/personas/"
+    },
+    "JOB": {
+      "kind": "job",
+      "pattern": "JOB-\\d+",
+      "home": "research/user-models/jtbd.md"
     },
     "STU": {
       "kind": "study",
@@ -121,6 +126,7 @@
     "renders on": "renders-on",
     "stories served": "serves",
     "story served": "serves",
+    "serves job": "serves-job",
     "promoted to": "promotes",
     "blocked by": "blocks"
   },

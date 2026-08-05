@@ -7,8 +7,8 @@ description: >
   moves through a process, where they feel pain, and where the opportunities are, before any
   screen is designed. Creates into product-context/requirements/journeys/ and
   requirements/service-blueprints/. Triggers on: "user journey", "journey map", "service
-  blueprint", "task flow", "user flow", "map the experience", "end to end flow", "process map",
-  "touchpoints", or when the experience must be understood before structure is committed.
+  blueprint", "task flow", "user flow", "map the experience", "end to end flow", "touchpoints",
+  or when the experience must be understood before structure is committed.
   Upstream: research/user-models (Discovery). Downstream: feeds design-process-flows (logic
   layer), design-stories, design-ia.
 ---
@@ -36,6 +36,10 @@ The critical lens is **technology- and UI-agnostic**: "provides the required inf
 "fills in the form"; "reviews the current status", not "sees the dashboard". This forces you to
 understand the user's goal before reaching for a solution.
 
+You own **three of the four Definition shapes** — journey map, service blueprint, task flow. The
+fourth, the **process flow**, is `design-process-flows`': it is the task flow's logical twin, and
+every decision branch, rule, and failure behaviour lives there, not here.
+
 ## Agnostic language rules — non-negotiable
 
 | Instead of… | Write… |
@@ -53,6 +57,8 @@ understand the user's goal before reaching for a solution.
 All inputs are read-only and live under `product-context/`:
 
 - `research/user-models/personas/*` — journeys are persona-specific
+- `research/user-models/jtbd.md` — the jobs a journey serves. **Many-to-many, never 1:1.** Carry each
+  job's *emotional* dimension into the stage emotional arc — this is its only route into requirements
 - `research/user-models/behavioral-archetypes.md` — annotate where archetype-specific experience diverges
 - `research/design-brief.md` — scope boundaries
 - `research/value-framework.md` — vision, drivers, value levers (the alignment anchor below)
@@ -142,23 +148,24 @@ Decompose journeys into granular task flows, one per discrete activity, at
 
 ```markdown
 ## Task Flow: <Task Name>
-**Persona:** <Name>
+**Persona:** <Name> [[PER-NNN]]
 **Parent journey:** <Journey name, stage>
 **Trigger:** <What initiates this task>
 **Success criteria:** <How the user knows they're done>
 
-### Flow
+### Flow (happy path)
 1. <Action> → <Outcome>
 2. <Action> → <Outcome>
-   - If <condition>: <alternative path>
-   - If <error>: <recovery path>
 3. <Action> → <Outcome>
 
-### Decision points
-- <Decision>: <options and the criteria for choosing>
+### Fork & failure points — pointers only
+Name where the path forks or can fail, then stop. `design-process-flows` enumerates the branches
+and registers them (`BR-NN` rules, `EXC-NN` behaviour).
 
-### Error & edge cases
-- <What can go wrong and how the user recovers>
+| Step | Kind | What is unresolved here |
+|---|---|---|
+| 2 | decision | <the choice faced — not its options> |
+| 3 | failure | <what can go wrong — not the recovery> |
 ```
 
 ## Routing gate (where each output lands)
@@ -198,7 +205,9 @@ finding belongs in `research/`, it is a gap to hand back to Discovery, not a fil
   is a gap to flag, not an assumption to record.
 - Journeys follow user-story-mapping method — organised by user activities (horizontal backbone)
   and priority (vertical).
-- Error and edge-case paths matter as much as happy paths — map them explicitly.
+- Error and edge-case paths matter as much as happy paths — but they are **registered, not mapped
+  here**: name the failure point, and `design-process-flows` models it as `EXC-NN`. A branch
+  enumerated in a task flow never reaches the registers.
 - Cross-system handoffs are critical moments — always note what information transfers and what
   context is lost.
 - Service blueprints show how user-visible actions relate to backstage processes **without

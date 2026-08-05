@@ -28,6 +28,10 @@ any solution.
 - **Work per-flow verticals** — one JTBD at a time through process-flows → stories → IA; each
   vertical **extends** the shared registers (`BR-/EXC-/INT-/DF-NN`), never forks them, and produces
   the story file(s) + any architecture feedback.
+- **Route a job by dimension, not wholesale** — *functional* → task flow → process flow → stories
+  (declared `**Serves job:** JOB-NNN`); *emotional* → the journey stage's emotional arc, then story
+  AC; *social* → constraints (`BR-NN`, non-functional AC). job → journey is **many-to-many**; only
+  functional dimensions get a flow, and an emotional job with no journey stage is dropped silently.
 - **Cardinality (keeps the story spine tech-agnostic):** an exception → a story **AC** (`[EXC-NN]`);
   an integration → a **`depends-on` edge** (`[INT-NN]`); a data-flow → a **`moves-data` edge**
   (`[DF-NN]`). Integrations and data-flows are never AC.
@@ -40,13 +44,15 @@ any solution.
 ## Pipeline & triggers
 
 Method index: [`process/00-overview.md`](process/00-overview.md) (place in the diamond, modes,
-ordering, AC tag vocabulary, where outputs land, gates). Per-mode SSOTs: [`03-journeys`](process/03-journeys.md),
+**the four shapes**, ordering, AC tag vocabulary, where outputs land, gates). Per-mode SSOTs: [`03-journeys`](process/03-journeys.md),
 [`04-process-flows`](process/04-process-flows.md), [`05-stories`](process/05-stories.md),
 [`06-ia`](process/06-ia.md).
 
 Skills, invoked by natural language:
 
 - **`design-journeys`** — "map the journey", "service blueprint", "task flow". Tech/UI-agnostic.
+  Owns three of the four shapes (journey · blueprint · task flow). A task flow carries the happy
+  path and **points at** forks/failures — it never enumerates them.
 - **`design-process-flows`** — "process flow", "business rules", "exception paths", "exception
   register". Register every rule with a source; register every non-happy-path behaviour as `EXC-NN`
   (the rules register's twin) — its user-visible outcome becomes a story AC `[EXC-NN]`, mechanics

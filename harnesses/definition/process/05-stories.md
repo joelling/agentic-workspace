@@ -33,6 +33,9 @@ Same family as journey mapping — stories describe goals and outcomes, not impl
 
 - `requirements/journeys/*` — journeys provide the raw material for stories
 - `research/user-models/personas/*` — stories reference personas
+- `research/user-models/jtbd.md` — the job a story ultimately serves; a job's **emotional**
+  dimension becomes non-functional AC, its **social** dimension a constraint
+  ([00-overview](00-overview.md), *Routing a job*)
 - `requirements/process-flows/business-rules-register.md` — rules reveal hidden activities and scope
   constraints; AC bullets cite `[BR-NN]` from here
 

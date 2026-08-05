@@ -16,15 +16,23 @@ Definition phase, before any screen structure is committed.
 
 ## The mental model
 
-A process flow sits between a user journey and an interaction model:
+A process flow is the **logical twin of a task flow** — the same single activity, seen from the
+delivery side rather than the person's. Four layers, narrowing:
 
-- **User journey** — what the user experiences (emotional arc, touchpoints, pain)
-- **Process flow** — how the process works (decision logic, rules, actor responsibilities)
+- **User journey** (`design-journeys`) — what the user experiences across the whole arc (emotional
+  arc, touchpoints, pain)
+- **Task flow** (`design-journeys`) — the happy-path procedure for one activity, plus pointers to
+  where it forks or can fail
+- **Process flow** (here) — how that activity actually works: decision logic, rules, actor
+  responsibilities, and the failure behaviour the task flow only pointed at
 - **Interaction model** (later, in Design) — how screens behave (states, transitions, errors)
 
-The journey provides the happy-path spine. Process flows add the logic layer on top — parallel
-system actions, decision branches, business-rule constraints, and the exception paths invisible in
-a journey map. Each flow is composed of three layers:
+Full 2×2: [00-overview](00-overview.md), *The four shapes*.
+
+The journey provides the happy-path spine, and the task flow names where that spine forks or fails.
+Process flows add the logic layer on top — parallel system actions, decision branches,
+business-rule constraints, and the exception paths invisible in a journey map. Each flow is
+composed of three layers:
 
 1. **Actor lanes** — who or what performs each step (User, System, External, Admin/Operator)
 2. **Decision nodes** — branching logic with explicit conditions for each branch
@@ -33,7 +41,8 @@ a journey map. Each flow is composed of three layers:
 ## Inputs (read-only, under `product-context/`)
 
 - `requirements/journeys/` — the happy path becomes the flow spine
-- `research/user-models/jtbd.md` — each job-to-be-done scopes one flow
+- `research/user-models/jtbd.md` — a job's **functional** dimension scopes a flow; its emotional and
+  social dimensions route elsewhere (see [00-overview](00-overview.md), *Routing a job*)
 - `research/domain-glossary.md` — canonical terms for entities, states, and rules
 - `research/design-brief.md` — business constraints, regulatory requirements, scope boundaries
 
@@ -47,9 +56,11 @@ report severity and ask whether to re-process the delta or continue.
 
 ### Step 1 — Identify flows
 
-From the journeys, identify distinct end-to-end processes. Scope each flow to a single JTBD — one
-job, one flow. Name flows `[Actor] [verb]` ("User submits request", "Admin reviews application").
-Present the flow list for confirmation before mapping.
+From the journeys and their task flows, identify distinct end-to-end processes. Scope each flow to
+**one activity serving one job's functional dimension**, and declare it with a
+`**Serves job:** JOB-NNN [[JOB-NNN]]` line. One job may need several flows; one flow never spans two
+jobs. Name flows `[Actor] [verb]` ("User submits request", "Admin reviews application"). Present the
+flow list for confirmation before mapping.
 
 ### Step 2 — Map the happy path
 
@@ -134,17 +145,19 @@ register** — a new flow appends `EXC-NN` rows; it never forks a second registe
 ### Step 7 — Validate upstream coverage
 
 Before completing, cross-reference: every journey pain point addressable within the process logic;
-every JTBD has a flow; every entity and state name in the domain glossary. Flag gaps — route them
-back to the upstream mode; do not resolve them here.
+every `JOB-NNN` with a functional dimension has **≥ 1 flow** declaring `Serves job:` (emotional- and
+social-only jobs are covered by the journey arc and by constraints — do not invent a flow for
+them); every entity and state name in the domain glossary. Flag gaps — route them back to the
+upstream mode; do not resolve them here.
 
 ## Outputs
 
 | File | What it contains |
 |---|---|
-| `requirements/process-flows/<flow-slug>.md` | One per flow: Mermaid swimlane (actor lanes, decision nodes, exception paths) + narrative |
+| `requirements/process-flows/<flow-slug>.md` | One per flow: a `**Serves job:** JOB-NNN [[JOB-NNN]]` line under the provenance header, then the Mermaid swimlane (actor lanes, decision nodes, exception paths) + narrative |
 | `requirements/process-flows/business-rules-register.md` | Single canonical register — the SSOT for business rules |
 | `requirements/process-flows/exception-register.md` | Single canonical register — the SSOT for non-happy-path behaviour (`EXC-NN`); twin of the business-rules register |
-| `requirements/process-flows/index.md` | Flow inventory: description, primary actor, JTBD reference, rule count |
+| `requirements/process-flows/index.md` | Flow inventory: description, primary actor, `JOB-NNN` served, rule count |
 
 Every file opens with a provenance header. Diagram template:
 
@@ -191,7 +204,9 @@ stories in each rule's / each exception's `Cited by` line so the link is walkabl
   undocumented branch is a design gap — a blind spot, not a scope decision.
 - **Business rules have sources.** Every rule traces to a stakeholder input, document, or known
   constraint. Sourceless rules are flagged as assumptions.
-- **One flow per JTBD.** If a flow spans multiple jobs, split it.
+- **One flow per functional job dimension.** A flow serves exactly one job — declare it with
+  `**Serves job:**`; if a flow spans two jobs, split it. One job may legitimately need several
+  flows. Emotional- and social-only jobs get no flow at all.
 - **Domain-glossary terms only.** No new terminology without a glossary update (a gap for Discovery).
 - **Exception paths are first-class.** They belong in the main diagram, the business-rules register,
   and the exception register, at happy-path fidelity.

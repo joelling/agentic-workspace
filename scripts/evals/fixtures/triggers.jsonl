@@ -30,7 +30,9 @@
 // ---- definition ----
 {"role": "definition", "utterance": "map the user journey for claim submission", "expect": "design-journeys", "mode": "verbatim"}
 {"role": "definition", "utterance": "draft the service blueprint end to end", "expect": "design-journeys", "mode": "verbatim"}
+{"role": "definition", "utterance": "decompose that stage into a task flow", "expect": "design-journeys", "mode": "verbatim"}
 {"role": "definition", "utterance": "capture the business rules and exception paths", "expect": "design-process-flows", "mode": "verbatim"}
+{"role": "definition", "utterance": "process mapping for the claims workflow", "expect": "design-process-flows", "mode": "verbatim"}
 {"role": "definition", "utterance": "build the story map and release slices", "expect": "design-stories", "mode": "verbatim"}
 {"role": "definition", "utterance": "run an INVEST audit over the backlog", "expect": "design-stories", "mode": "verbatim"}
 {"role": "definition", "utterance": "define the information architecture and screen inventory", "expect": "design-ia", "mode": "verbatim"}
@@ -81,6 +83,7 @@
 {"role": "discovery", "utterance": "here are 12 survey responses, make sense of them", "expect": "design-discovery", "mode": "paraphrase"}
 {"role": "design", "utterance": "is this flow going to confuse people?", "expect": "design-validation", "mode": "paraphrase"}
 {"role": "definition", "utterance": "when the payment provider times out, what should happen?", "expect": "design-process-flows", "mode": "paraphrase"}
+{"role": "definition", "utterance": "map out the process the customer goes through", "expect": "design-journeys", "mode": "paraphrase"}
 {"role": "design", "utterance": "the figma tab froze again", "expect": "figma-connect", "mode": "paraphrase"}
 {"role": "develop", "utterance": "the colors in code have drifted from the figma variables", "expect": "design-component-library", "mode": "paraphrase"}
 // ---- expect-none (must trigger nothing) ----

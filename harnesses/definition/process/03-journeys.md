@@ -24,6 +24,12 @@ The critical lens is **technology- and UI-agnostic**. "Provides the required inf
 "fills in the form". "Reviews the current status", not "sees the dashboard". This forces you to
 understand the user's goal before jumping to a solution.
 
+This mode owns **three of the four shapes** — journey map (whole arc, person's view), service
+blueprint (whole arc, system's view), and task flow (one activity, person's view). The fourth, the
+**process flow**, belongs to [`design-process-flows`](04-process-flows.md): it is the task flow's
+logical twin, and every decision branch, rule, and failure behaviour lives there — not here. See
+[00-overview](00-overview.md), *The four shapes*.
+
 ## Agnostic language rules
 
 | Instead of… | Write… |
@@ -39,6 +45,10 @@ understand the user's goal before jumping to a solution.
 ## Inputs (read-only, under `product-context/`)
 
 - `research/user-models/personas/*` — journeys are persona-specific
+- `research/user-models/jtbd.md` — the jobs a journey serves. **A journey serves several jobs and a
+  job recurs across journeys — the relationship is many-to-many, never 1:1.** Each job's *emotional*
+  dimension belongs in the stage emotional arc; this is its only route into requirements
+  ([00-overview](00-overview.md), *Routing a job*)
 - `research/user-models/behavioral-archetypes.md` — annotate where archetype-specific experience diverges
 - `research/design-brief.md` — scope boundaries
 - `research/value-framework.md` — vision, drivers, value levers (the alignment anchor)
@@ -75,8 +85,11 @@ processing, message routing), support processes (infrastructure, third parties),
 evidence (documents, notifications).
 
 **4. Decompose into task flows.** Break journeys into granular task flows — one per discrete user
-activity. Each flow has a trigger, success criteria, step-by-step actions with outcomes, decision
-points, and error/edge-case paths.
+activity. Each flow has a trigger, success criteria, and the step-by-step **happy path** with
+outcomes. Where the path forks or can fail, **name the point and stop**: record which step, and
+whether it is a decision or a failure. `design-process-flows` enumerates the branches and registers
+them as `BR-NN` / `EXC-NN`. A branch enumerated here is invisible to those registers and to every
+downstream gate.
 
 ## Outputs
 
@@ -95,7 +108,9 @@ Every file opens with a provenance header
   modals, or any UI element.
 - Every pain point is grounded in persona context, not assumed; an ungrounded pain point is a gap
   to flag, not an assumption to record.
-- Error and edge-case paths are as important as happy paths — map them explicitly.
+- Error and edge-case paths are as important as happy paths — but they are **registered, not
+  mapped here**: name the failure point in the task flow and let `design-process-flows` model the
+  behaviour as `EXC-NN`.
 - Cross-system handoffs are critical moments — always note what information transfers and what
   context is lost.
 - Apply the **ClawVault `[[wikilink]]` overlay**: every stable-ID mention (`PER-NNN`, later

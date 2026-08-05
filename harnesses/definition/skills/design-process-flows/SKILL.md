@@ -27,15 +27,18 @@ journeys (experiential) and information architecture (structural).
 
 ## The mental model
 
-A process flow sits between a user journey and an interaction model:
+A process flow is the **logical twin of a task flow** — the same single activity, seen from the
+delivery side rather than the person's. Four layers, narrowing:
 
-- **User journey** — what the user experiences (emotional arc, touchpoints, pain)
-- **Process flow** — how the process works (decision logic, rules, actor responsibilities)
+- **User journey** (`design-journeys`) — the whole arc as experienced (emotion, touchpoints, pain)
+- **Task flow** (`design-journeys`) — one activity's happy path, plus pointers to where it forks or fails
+- **Process flow** (here) — that activity's decision logic, rules, actor responsibilities, and the
+  failure behaviour the task flow only pointed at
 - **Interaction model** (later, in Design) — how screens behave (states, transitions, errors)
 
-The journey provides the happy-path spine. Process flows add the logic on top — parallel system
-actions, decision branches, business-rule constraints, and the exception paths invisible in a
-journey map. Each flow has three layers: **actor lanes** (who performs each step), **decision
+The journey provides the happy-path spine and the task flow names where it forks or fails. Process
+flows add the logic on top — parallel system actions, decision branches, business-rule constraints,
+and the exception paths invisible in a journey map. Each flow has three layers: **actor lanes** (who performs each step), **decision
 nodes** (branching logic with explicit conditions), and the **business-rules register** (the rules
 governing each decision, with source traceability).
 
@@ -44,7 +47,8 @@ governing each decision, with source traceability).
 All inputs read-only under `product-context/`:
 
 - [ ] `requirements/journeys/` — journey outputs exist (the happy-path spine)
-- [ ] `research/user-models/jtbd.md` — jobs-to-be-done scope each flow to one job
+- [ ] `research/user-models/jtbd.md` — a job's **functional** dimension scopes a flow; emotional and
+      social dimensions route elsewhere (00-overview, *Routing a job*)
 - [ ] `research/domain-glossary.md` — canonical terms for entities and states
 
 ## Workflow
@@ -58,25 +62,30 @@ All inputs read-only under `product-context/`:
 
 ### Step 1 — Identify flows
 
-From the journeys, identify distinct end-to-end processes. Scope each flow to a single JTBD — one
-job, one flow. Name flows `[Actor] [verb]` ("User submits request", "Admin reviews application").
-Present the confirmed list before mapping.
+From the journeys and their task flows, identify distinct end-to-end processes. Scope each flow to
+**one activity serving one job's functional dimension**, declared with a
+`**Serves job:** JOB-NNN [[JOB-NNN]]` line. One job may need several flows; one flow never spans two
+jobs. Name flows `[Actor] [verb]` ("User submits request", "Admin reviews application"). Present the
+confirmed list before mapping.
 
 ### Step 2 — Map each flow
 
 Produce one file per flow at `product-context/requirements/process-flows/<flow-slug>.md` (provenance
 header first), containing:
 
-- **2a — Happy path.** Trace the linear happy-path steps from the journey. Keep steps UI/tech-agnostic.
-- **2b — Actor lanes.** Assign each step to **User | System | External | Admin/Operator**. Steps in
+- **2a — Serves job.** A `**Serves job:** JOB-NNN [[JOB-NNN]]` line directly under the provenance
+  header — the `serves-job` edge `graph-compile` indexes and the coverage gate resolves against.
+- **2b — Happy path.** Trace the linear happy-path steps from the journey's task flow. Keep steps
+  UI/tech-agnostic.
+- **2c — Actor lanes.** Assign each step to **User | System | External | Admin/Operator**. Steps in
   the System / External / Admin lanes are invisible to the user but must be designed for — they
   generate states, delays, and failure modes.
-- **2c — Decision nodes.** For every branch: write the decision question (yes/no or enumerated),
+- **2d — Decision nodes.** For every branch: write the decision question (yes/no or enumerated),
   list **all** branches, name the condition for each. Do not collapse or simplify — every branch in
   the real process must be mapped, including the ones nobody wants to talk about.
-- **2d — Exception paths.** For every decision node, map every non-happy-path branch. Exception
+- **2e — Exception paths.** For every decision node, map every non-happy-path branch. Exception
   paths reveal missing screens, states, error/recovery flows, and scope decisions downstream.
-- **2e — Mermaid swimlane** (see Diagram format).
+- **2f — Mermaid swimlane** (see Diagram format).
 
 ### Step 3 — Business-rules register (canonical, SSOT)
 
@@ -99,7 +108,7 @@ Rules **without a Source** are flagged as assumptions and must be validated befo
 ### Step 3b — Exception register (canonical, SSOT — twin of the rules register)
 
 The business-rules register says what happens on a *decision*; the **exception register** says what
-happens when a step **fails, is refused, or cannot complete** (the non-happy-path behaviour Step 2d
+happens when a step **fails, is refused, or cannot complete** (the non-happy-path behaviour Step 2e
 surfaced). One flat, foreign-keyed register — same discipline as the rules register — at
 `product-context/requirements/process-flows/exception-register.md` (provenance header first), one
 row per exception:
@@ -139,7 +148,8 @@ flow with: brief description, primary actor, JTBD reference, and rule count.
 Cross-reference before closing out:
 
 - Every journey pain point addressable within the process logic?
-- Every JTBD has a flow?
+- Every `JOB-NNN` with a functional dimension has ≥ 1 flow declaring `Serves job:`? (Emotional- and
+  social-only jobs are covered by the journey arc and by constraints — never by an invented flow.)
 - Every entity and state name present in the domain glossary?
 - Exception paths requiring user action flagged for IA?
 
@@ -217,7 +227,9 @@ stories reference each entry, so the link is walkable in both directions.
   design gap, not a scope decision.
 - **Business rules have sources** — every rule traces to a stakeholder input, document, or known
   constraint. Sourceless rules are assumptions, flagged for validation.
-- **One flow per JTBD** — if a flow spans multiple jobs, split it.
+- **One flow per functional job dimension** — a flow serves exactly one job, declared with
+  `**Serves job:**`; if it spans two, split it. One job may need several flows. Emotional- and
+  social-only jobs get no flow.
 - **Domain-glossary terms only** — canonical terms for all entities and states; no new terminology
   without a glossary update (a gap to hand back to Discovery).
 - **Exception paths are first-class** — diagram them, and register their behaviour in the exception
