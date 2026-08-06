@@ -96,5 +96,5 @@
 {"role": "discovery", "utterance": "what did we agree and what's still open?", "expect": "design-elicitation", "mode": "verbatim"}
 {"role": "discovery", "utterance": "add these requirement candidates from the client walkthrough", "expect": "design-elicitation", "mode": "verbatim"}
 {"role": "discovery", "utterance": "who owes an answer on the open questions?", "expect": "design-elicitation", "mode": "verbatim"}
-{"role": "discovery", "utterance": "let's walk through the open questions one by one", "expect": "design-elicitation", "mode": "verbatim"}
+{"role": "discovery", "utterance": "let's walk through the open questions from the last session", "expect": "design-elicitation", "mode": "verbatim"}
 {"role": "definition", "utterance": "rotate the api keys for staging", "expect": "none", "mode": "none"}

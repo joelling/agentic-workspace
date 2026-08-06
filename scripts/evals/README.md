@@ -57,11 +57,24 @@ tier-1-gated), `paraphrase` (natural phrasing, tier 2 only), `expect: "none"`
   `workflow-update` skill propagates it, and CI fails on a fixture pointing at
   a skill that no longer exists.
 
-Baseline (2026-08-06): tier 1 **70/70**; tier 2 **83 rows**, live through `claude -p` — the full
-set ran **81/82** before the colour-drift row was split in two (see below), and `--role develop`
-re-ran **18/18** after it, clearing the only miss. Both measurements are clean; the 83-row set has
-not been run end-to-end in one pass since the split. Earlier: tier 1 59/59, tier 2 69/69
-(2026-07-22, after the skills port and the attribution scrub); 58/58 at introduction.
+Baseline (2026-08-06): tier 1 **70/70**; tier 2 **82/83** end-to-end through `claude -p`. Earlier:
+tier 1 59/59, tier 2 69/69 (2026-07-22, after the skills port and the attribution scrub); 58/58 at
+introduction.
+
+**A tier-2 figure is one sample, not a constant.** The harness asks the model once per role, so a
+row whose top two candidates are near-tied can flip between runs. It happened twice here: the
+colour-drift row missed consistently (a real two-way reading — see below), but "let's walk through
+the open questions one by one" passed at 81/82 and missed at 82/83, routing to `grilling` instead
+of `design-elicitation`. Cause: the utterance carried documented trigger vocabulary from **two**
+skills — "open questions" (elicitation) and, near enough, "one question at a time" (grilling). It
+was reworded to "…from the last session", keeping the elicitation phrase under test and dropping
+grilling's cadence. Read a tier-2 number as a sample; a stable one means the fixtures are
+unambiguous, and drift of a row or two means one is not.
+
+Note which tier caught it. Tier 1 scored that row `(2, 0.5714)` for `design-elicitation` with
+`grilling` nowhere in the ranking, because "one by one" is not a quoted-phrase match — the lexical
+canary is structurally blind to an utterance assembled from two skills' vocabularies. Only tier 2
+sees that class.
 
 **Worked example of the one-defensible-answer rule.** "the colors in code have drifted from the
 figma variables" expected `design-component-library` (stale token build) and routed to
