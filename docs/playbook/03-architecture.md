@@ -233,7 +233,13 @@ non-zero; everywhere else (`research/`, `inbox/`, `decisions/`, `design/`) every
 A **`SessionStart` hook** in every harness runs `graph-compile --quiet` when the agent boots, so every
 session begins on a fresh index and a fresh generated block inside `product-context/INDEX.md` (between
 `<!-- graph:begin -->` / `<!-- graph:end -->` markers) — the map the agent reads first. Nobody has to
-remember to rebuild. A permanent fixture-vault regression test
+remember to rebuild.
+
+That block carries the whole **Current artifacts** section, including its heading. It used to be
+hand-authored prose above the markers, which meant it kept asserting "None yet" long after the first
+artefact landed: no role may hand-edit `INDEX.md`, so nobody could correct it. Generating the section
+means it cannot contradict the data beneath it. `graph-compile` absorbs any leftover hand-authored
+copy on its next run, so workspaces scaffolded before this change migrate themselves. A permanent fixture-vault regression test
 ([`scripts/tests/run`](../../scripts/tests/run)) keeps the single parser honest.
 
 > **Why compile it rather than use a graph database (Neo4j & friends)?** Because the primary data is
