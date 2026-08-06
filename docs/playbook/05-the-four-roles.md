@@ -197,8 +197,8 @@ Write-scope shifts left-to-right, from knowledge base toward code
 If you find yourself needing to write outside your role's scope, that is not a reason to widen the
 scope — it is the signal to **switch roles**:
 
-> "If you need to write somewhere your role can't, that is a signal to **switch roles** — not to
-> widen your own scope." — [`harnesses/base/CLAUDE.md`](../../harnesses/base/CLAUDE.md)
+> "If you need to write outside your scope, that is the signal to **switch roles**. Do not widen
+> your own." — [`harnesses/base/CLAUDE.md`](../../harnesses/base/CLAUDE.md)
 
 This is what keeps each artefact owned by exactly one role, and the chain
 research → requirement → spec → code walkable end to end.

@@ -14,8 +14,8 @@ description: >
 
 # Component Creation Workflow
 
-> **Required reading:** before any `figma_execute` call, follow `_figma-api-rules.md` — pre-flight
-> checklist, error table, HUG enforcement, variable-binding patterns.
+> **Required reading:** before any `figma_execute` call, follow `_figma-api-rules.md`. It holds the
+> pre-flight checklist, the error table, HUG enforcement, and the variable-binding patterns.
 > **Write-scope:** the inventory entry this skill appends lands in
 > `product-context/design/foundation-library/inventory.md`. The component itself lives in Figma.
 
@@ -36,7 +36,8 @@ Annotation/SpecLabel  Annotation/RedlineMarker
 
 ### Hidden/nested components (sub-components inside published ones)
 
-Prefix with `.` (period) — they won't appear in the Assets panel. Applies to all DLS files:
+Prefix with `.` (period), and they won't appear in the Assets panel. DLS stands for Design Language
+System. The prefix convention applies to all DLS files:
 
 ```
 .ButtonIcon  .ButtonLabel  .CardImage  .CardBody  .NavItem  .InputField  .DropdownOption
@@ -44,7 +45,7 @@ Prefix with `.` (period) — they won't appear in the Assets panel. Applies to a
 
 > **Why hidden components?** They let you build a large published component from smaller, composable
 > pieces without cluttering Assets. The tradeoff: hidden components don't receive library updates
-> automatically — keep them simple and close to their parent.
+> automatically. Keep them simple and close to their parent.
 
 ---
 
@@ -75,15 +76,16 @@ Work through these in order every time:
 | `VARIANT` | Mutually exclusive states | `size` (sm/md/lg), `variant` (primary/secondary) |
 
 **Prefer properties over separate components.** A Button with 3 sizes + 3 variants = 9 combinations.
-Don't create 9 components — create 1 with `size` and `variant` properties.
+Don't create 9 components. Create 1 with `size` and `variant` properties.
 
 ### 4. Interactive states
-Create variants for `Default`, `Hover`, `Pressed`, `Disabled`, `Focus` — only those relevant (a
-static card may not need Hover/Pressed). Each state maps 1:1 to a state in the interaction inventory.
+Create variants for `Default`, `Hover`, `Pressed`, `Disabled`, `Focus`. Include only those that are
+relevant; a static card may not need Hover/Pressed. Each state maps 1:1 to a state in the
+interaction inventory.
 
 ### 5. Slots (for flexible content)
 For components accepting variable inner content (modals, cards, dialogs, drawers): create a "slot"
-frame inside and mark it as a slot (Figma's slot feature). Lets the component accept different
+frame inside and mark it as a slot (Figma's slot feature). This lets the component accept different
 content without detaching.
 
 ### 6. Description
@@ -96,9 +98,9 @@ Add a component description in the right-hand panel: what it is, when to use it,
 
 ### 7a. Resolving the needed-but-missing queue
 When `figma-screen-compose` finds a spec-referenced component is not yet `published`, it drops a
-`[MISSING] CMP-NNN` placeholder and writes a `draft` inventory entry (`requested_by:
-figma-screen-compose`, `triggering_screen: {ScreenID}`). Run this skill to resolve those `draft`
-entries — they are the needed-but-missing queue.
+`[MISSING] CMP-NNN` placeholder. It also writes a `draft` inventory entry, carrying
+`requested_by: figma-screen-compose` and `triggering_screen: {ScreenID}`. Those `draft` entries are
+the needed-but-missing queue. Run this skill to resolve them.
 
 ---
 
@@ -121,9 +123,10 @@ Aim for near-total componentization:
 
 ## When to make something hidden vs published
 
-**Published** if reused across multiple screens/pages, or another designer/developer would search
-for it in Assets. **Hidden** (`.` prefix) if it only exists to make a published component work, has
-no standalone utility, and is always nested. When in doubt, publish it.
+Make it **Published** if it is reused across multiple screens/pages, or if another
+designer/developer would search for it in Assets. Make it **Hidden** (`.` prefix) if it only exists
+to make a published component work, has no standalone utility, and is always nested. When in doubt,
+publish it.
 
 ---
 
@@ -166,11 +169,11 @@ for the grid-layout snippet.
 
 ## Generation Notes
 
-After creating a component, add a `⚠️ Generation Notes` frame on the same page documenting:
-assumptions (e.g. default variant chosen), missing tokens or unresolved bindings, spec props not yet
-modelled (e.g. `iconEnd` not wired), focus-ring colour conflicts, any spec props not representable
-in Figma. Light-yellow fill (`#FFFBEB`), auto-layout vertical, HUG sizing. Place below the component
-set. If no issues: "No issues — all tokens resolved, all props wired."
+After creating a component, add a `⚠️ Generation Notes` frame on the same page. Document
+assumptions (e.g. default variant chosen), missing tokens or unresolved bindings, and spec props
+not yet modelled (e.g. `iconEnd` not wired). Document focus-ring colour conflicts too, and any spec
+props not representable in Figma. Light-yellow fill (`#FFFBEB`), auto-layout vertical, HUG sizing.
+Place below the component set. If no issues: "No issues — all tokens resolved, all props wired."
 
 ---
 

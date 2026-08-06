@@ -13,81 +13,127 @@ description: >
 
 # Visual Design — brand & visual language (Foundation guidance)
 
-> **Quick reference**
-> - **Purpose:** Establish visual language — the WHY behind token values, as value-free guidance.
-> - **Inputs (read-only):** design brief / personas (`research/`), IA (`requirements/`) — soft deps.
-> - **Output:** one value-free `product-context/design/foundation-library/FOUNDATION.md` (brand +
->   colour/type/spacing rationale). Figma holds the visuals; code holds the values.
-> - **Hard rules:** every colour choice needs a rationale; colour rationale notes WCAG contrast intent;
->   **value-free** — state the token name/rule, never the hex/px.
-> - **Common mistake:** transcribing values into this plane — a hex or px here means it belongs in
->   Figma / code instead.
+## Quick reference
 
-> **Write-scope.** Writes the value-free `product-context/design/foundation-library/FOUNDATION.md`
-> (`design/` is Design's scope). `research/` and `requirements/` are read-only. The rationale here gives
-> the Figma variables + the Develop token build their intent — it does not set token values, and
-> carries no hex/px (those live in Figma + code).
+- Purpose. Establish the visual language, which is the reasoning behind every token value.
+  The output is **Foundation guidance**. Foundation guidance is the rationale and the rules
+  that give the tokens their intent, written without stating any values.
+- Inputs, all read-only. The design brief and the personas under `research/`, and the
+  information architecture under `requirements/`. Both are soft dependencies.
+- Output. One file, `product-context/design/foundation-library/FOUNDATION.md`. It carries the
+  brand attributes plus the colour, typography and spacing rationale. Figma holds the
+  visuals, and code holds the values.
+- Hard rules. Every colour choice needs a rationale. Every colour rationale notes its WCAG
+  contrast intent. The document is **value-free**. Value-free means it states the token name
+  or the rule, and never writes out a hex code or a pixel measurement.
+- Common mistake. Transcribing values into this plane. A hex code or a pixel value written
+  here means the fact belongs in Figma or in code instead.
+
+## Write-scope
+
+This mode writes one file: the value-free
+`product-context/design/foundation-library/FOUNDATION.md`. That file sits under `design/`,
+which is the Design role's scope. `research/` and `requirements/` are read-only here.
+
+The rationale written here gives the Figma variables and the Develop token build their
+intent. It does not set token values. It carries no hex codes and no pixel measurements,
+because those live in Figma and in code.
 
 ## The three planes
 
-Visual truth lives in **Figma** (source of truth for detailed UI). Token **values** live in **code**
-(`product-codebase/src/design-system/` — DTCG + Style-Dictionary, refreshed from Figma). This mode
-writes **guidance** — the rationale and rules that give the tokens intent. Never a hex, never a px.
+Three separate places hold visual truth, and each holds a different kind of it.
+
+Figma is the source of truth for detailed UI, so the visuals live there. Token values live in
+code, under `product-codebase/src/design-system/`. That directory holds the DTCG source and
+the Style-Dictionary build, refreshed from Figma.
+
+This mode writes the third kind, which is guidance: the rationale and the rules that give the
+tokens their intent. Never write a hex code here, and never write a pixel measurement.
 
 ## Dependency check
 
-Soft inputs (warn if missing, don't block) — read-only:
+These four inputs are soft dependencies. Warn when one is missing, then carry on rather than
+blocking. All four are read-only.
 
-- `research/design-brief.md` — principles guide visual direction
-- `research/user-models/personas/` — user context affects density and complexity
-- `research/user-models/behavioral-archetypes.md` — archetype patterns inform information density
-- `requirements/ia/` — content density affects spacing and hierarchy
+| Input | Why it matters |
+|---|---|
+| `research/design-brief.md` | its principles guide the visual direction |
+| `research/user-models/personas/` | user context affects density and complexity |
+| `research/user-models/behavioral-archetypes.md` | archetype patterns inform information density |
+| `requirements/ia/` | content density affects spacing and hierarchy |
 
-## Step 0 — ground & check staleness
+## Step 0 — ground the work and check staleness
 
-1. **Traceability check.** Visual choices trace back to brand attributes and, behind them, a
-   documented user need or principle. If a choice can't be connected, question whether it belongs.
-2. **Staleness sweep.** Run `scripts/sync-status`. If upstream changed, report the delta
-   (additive / corrective / structural) and ask: re-process or proceed? Process the delta incrementally.
+1. Traceability check. Visual choices trace back to brand attributes, and behind those to a
+   documented user need or principle. Where a choice cannot be connected to one, question
+   whether it belongs.
+2. Staleness sweep. Run `scripts/sync-status`. If anything upstream has changed, report the
+   delta and classify it as additive, corrective or structural. Then ask whether to
+   re-process or to proceed. Process the delta incrementally.
 
 ## Workflow — compose FOUNDATION.md, section by section
 
-Each step writes a **section** of the one `foundation-library/FOUNDATION.md`; none writes values.
+Each step below writes one section of the single `foundation-library/FOUNDATION.md`. None of
+them writes values.
 
 ### Step 1 — brand attributes
-Position the product on personality spectrums (playful↔serious, casual↔formal, simple↔complex,
-bold↔restrained, warm↔cool), each with a rationale tied to domain and users. Derive 3–5 visual
-principles. → the **Brand attributes** section.
+
+Position the product on personality spectrums: playful↔serious, casual↔formal,
+simple↔complex, bold↔restrained, warm↔cool. Give each position a rationale tied to the domain
+and to the users. From those, derive three to five visual principles.
+
+This becomes the Brand attributes section.
 
 ### Step 2 — colour rationale
-Every colour choice answers "why?". Name each semantic role (interactive, background, surface, text;
-success/warning/error/info) and its rationale, **with WCAG contrast intent**, plus the **dark-mode
-strategy** (not just "invert" — shifted backgrounds, adjusted contrast). Name the roles, not the hex —
-the step scales + hex live in Figma / code. → the **Colour rationale** section.
+
+Every colour choice answers the question "why?". Name each semantic role and give its
+rationale. The roles are interactive, background, surface and text, plus success, warning,
+error and info. Each rationale states its WCAG contrast intent.
+
+State the dark-mode approach as well. A **dark-mode strategy** is a defined approach rather
+than an inversion. It covers shifted backgrounds and adjusted contrast, so it is more than
+just "invert".
+
+Name the roles rather than the hex codes. The step scales and the hex values live in Figma
+and in code.
+
+This becomes the Colour rationale section.
 
 ### Step 3 — typography rationale
-Choose fonts (headings, body, data) with rationale; describe the type scale's logic and hierarchy, and
-each named style's role. The family/weight/size **values** bind in Figma; name the roles here, not the
-px. → the **Typography** section.
 
-### Step 4 — spacing, layout & iconography
-Define the spacing philosophy (grid or hand-tuned — document the logic, don't force a grid the product
-doesn't use), the parent/child layout model, elevation/radius intent, and iconography (style, stroke,
-source). Name the scale roles; the px live in Figma / code. → the **Spacing & layout** + **Iconography**
-sections.
+Choose the fonts for headings, body and data, each with a rationale. Describe the logic of
+the type scale and its hierarchy, and describe the role of each named style.
 
-## Create — path & provenance
+The family, weight and size values bind in Figma. Name the roles here rather than the pixel
+values.
 
-Stamp a provenance header on first write; bump the delta on re-processing:
+This becomes the Typography section.
+
+### Step 4 — spacing, layout and iconography
+
+Define the spacing philosophy. It may be a grid or it may be hand-tuned. Document the logic
+either way, and do not force a grid onto a product that does not use one.
+
+Define the parent/child layout model, the intent behind elevation and radius, and the
+iconography: its style, its stroke and its source.
+
+Name the scale roles. The pixel values live in Figma and in code.
+
+This becomes the Spacing & layout section and the Iconography section.
+
+## Create — path and provenance
+
+Stamp a provenance header on the first write, then bump the delta when re-processing:
 
 ```
 <!-- artifact: product-context/design/foundation-library/FOUNDATION.md | mode: design-visual | updated: <DATE> | evidence: design-brief.md@vN, personas/@vN, Figma OtAjkyYUwgP6vISUjTFFDg -->
 ```
 
-Create parent dirs on first write. Never write outside `product-context/design/**`. **Value-free:** no
-hex/px — cite the token name and its rule.
+Create parent directories on the first write. Never write outside `product-context/design/**`.
+Keep the file value-free: carry no hex codes and no pixel values, and cite the token name and
+its rule instead.
 
-## Bridge to Figma, tokens & accessibility
+## Bridge to Figma, tokens and accessibility
 
 | Guidance | Consumed by | How |
 |---|---|---|
@@ -96,20 +142,35 @@ hex/px — cite the token name and its rule.
 | Spacing / radius / layout | Figma variables → token build | intent for `semantic/spacing/*` etc. (px in Figma/code) |
 | Dark-mode strategy | Figma variables → token build | the Light/Dark intent for the Semantic collection |
 | Colour combinations | `design-accessibility` | every text colour audited for contrast |
-| Density + token naming | spec §Visual (per screen, **non-blocking**) | which tokens apply where |
+| Density + token naming | spec §Visual (per screen, non-blocking) | which tokens apply where |
 
 ## Output checklist
 
-- [ ] `product-context/design/foundation-library/FOUNDATION.md` — one value-free style-guidance doc:
-      **Brand attributes** · **Colour rationale** (WCAG intent) · **Typography** (roles + hierarchy) ·
-      **Spacing & layout** (philosophy + parent/child model) · **Iconography**. No hex/px — values in Figma + code.
+- [ ] `product-context/design/foundation-library/FOUNDATION.md` exists as one value-free
+      style-guidance document. It carries no hex codes and no pixel values, because those
+      live in Figma and in code.
+
+It has five sections:
+
+| Section | Also carries |
+|---|---|
+| Brand attributes | |
+| Colour rationale | the WCAG contrast intent |
+| Typography | the roles and the hierarchy |
+| Spacing & layout | the philosophy and the parent/child model |
+| Iconography | |
 
 ## Rules
 
-- **Value-free** — state the rationale and the token *name/rule*, never the hex/px; values live in Figma (SoT) + code.
-- Every colour choice needs a rationale — "it looks good" is not sufficient. Tie it to a brand attribute, accessibility, or domain meaning.
-- All colour rationale notes WCAG contrast intent against its intended background. Min 4.5:1 body, 3:1 large text / UI.
-- The spacing scale is deliberate (mathematical *or* hand-tuned) — document the logic; don't force a grid the product doesn't use.
-- Typography selections consider screen rendering, licensing, and availability in the design tool.
+- The document is value-free. State the rationale and the token name or rule, and never the
+  hex or the pixel value. Values live in Figma, which is the source of truth, and in code.
+- Every colour choice needs a rationale. "it looks good" is not sufficient. Tie the choice to
+  a brand attribute, to accessibility, or to domain meaning.
+- All colour rationale notes WCAG contrast intent against its intended background. The
+  minimum is 4.5:1 for body text, and 3:1 for large text and UI.
+- The spacing scale is deliberate, whether mathematical or hand-tuned. Document the logic,
+  and do not force a grid onto a product that does not use one.
+- Typography selections consider screen rendering, licensing, and availability in the design
+  tool.
 - Dark mode is a defined strategy, not a colour invert.
-- Visual decisions trace back to brand attributes — resolve any contradiction.
+- Visual decisions trace back to brand attributes. Resolve any contradiction.

@@ -18,8 +18,15 @@ description: >
 > **Write-scope:** inventory lifecycle updates land in
 > `product-context/design/foundation-library/inventory.md`. The library files live in Figma.
 
-Library mode is a distinct working mode — you're not designing, you're reorganizing and publishing.
-The end goal is clean, published library files that the working file consumes.
+Library mode is a distinct working mode. You are not designing in it. You are reorganizing
+components and publishing them. The end goal is clean, published library files that the working
+file consumes.
+
+**DLS** stands for Design Language System. It is the set of published Figma library files that
+hold the design system, kept separate from the working file where screens are designed.
+
+The **Parking Lot** is the staging page where finished components wait before they migrate into
+those library files.
 
 ---
 
@@ -32,11 +39,12 @@ Icons & Illustrations – <Project> DLS    ← icon sets, illustration assets (p
 Components – <Project> DLS               ← atoms + molecules + organisms + templates (published)
 ```
 
-**One source of truth for tokens:** variables live in Foundation DLS only; the Components and Icons
+Tokens have one source of truth. Variables live in Foundation DLS only. The Components and Icons
 files consume Foundation as an enabled library.
 
-**When to split Components further:** above ~2,000 components or when file performance degrades.
-Split by domain (e.g. `Data Viz – <Project> DLS`, `Forms – <Project> DLS`).
+Split the Components file further once it passes roughly 2,000 components, or once file
+performance degrades. Split it by domain, for example `Data Viz – <Project> DLS` or
+`Forms – <Project> DLS`.
 
 ---
 
@@ -47,7 +55,7 @@ Before touching anything:
 1. `figma_take_screenshot` on the Parking Lot page.
 2. `figma_audit_design_system` to surface issues.
 3. List all components by category.
-4. Flag any components with hardcoded values (fix before migrating — run `figma-audit`).
+4. Flag any components with hardcoded values. Fix them before migrating, by running `figma-audit`.
 5. Confirm all components have descriptions.
 
 Don't migrate broken components.
@@ -61,34 +69,36 @@ Don't migrate broken components.
 Tokens must exist in Foundation DLS before any file that references them.
 
 1. Open (or create) the Foundation DLS file.
-2. Recreate the 8 numbered variable collections per `figma-tokens` (01 Colour Styles, 02 Colour
-   Tokens, 03 Spacing, 04 Typography, 05 Icon Sizes, 09 Radius, 10 Stroke, 11 Elevation). Don't
-   duplicate the full spec — refer to `figma-tokens` for naming, modes, alias rules.
+2. Recreate the 8 numbered variable collections listed in `figma-tokens`: 01 Colour Styles,
+   02 Colour Tokens, 03 Spacing, 04 Typography, 05 Icon Sizes, 09 Radius, 10 Stroke,
+   11 Elevation. Don't duplicate the full spec here. Refer to `figma-tokens` for naming, modes
+   and alias rules.
 3. Recreate all token values, collection by collection: copy primitive values, set up semantic
    aliases, set up mode variants (Light/Dark for colour, Lg/Md/Sm for spacing and typography).
-4. Verify — spot-check 5–10 tokens.
+4. Verify by spot-checking 5–10 tokens.
 
 > **Warning**: there is no native Figma bulk-relink tool. Token migration is manual. Work
-> systematically — one collection, one category at a time.
+> systematically, one collection and one category at a time.
 
 ### Phase 2 — Atom + Molecule migration → Components DLS
 
 1. Select Atoms from Parking Lot.
 2. Copy component frames to Components DLS.
-3. **Relink variables**: each component's fills/spacing/radius still points to the working file's
-   variables. Rebind each to Foundation DLS's equivalent tokens (Foundation must be published and
-   enabled in Components DLS first).
-4. Verify visually — wrong colours/spacing mean a variable still points to the wrong collection.
+3. Relink the variables. Each component's fills, spacing and radius still point to the working
+   file's variables. Rebind each one to Foundation DLS's equivalent token. Foundation must be
+   published and enabled in Components DLS before you start.
+4. Verify visually. Wrong colours or spacing mean a variable still points to the wrong
+   collection.
 5. Repeat for Molecules.
 
 ### Phase 3 — Organism + Template migration → Components DLS
 
-Same process, same destination. Organisms and Templates reference Foundation DLS tokens via
-cross-file aliases (Figma supports this once Foundation is published first).
+Same process, same destination. Organisms and Templates reference Foundation DLS tokens through
+cross-file aliases. Figma supports those aliases once Foundation is published first.
 
 ### Phase 4 — States + Annotations → Components DLS
 
-States and Annotations are reused everywhere — they belong in Components DLS alongside Atoms.
+States and Annotations are reused everywhere, so they belong in Components DLS alongside Atoms.
 
 ### Icons — migration → Icons & Illustrations DLS
 
@@ -102,9 +112,12 @@ States and Annotations are reused everywhere — they belong in Components DLS a
 ## Inventory lifecycle updates
 
 During migration, update the inventory for each migrated component:
-- Status: `staged` → `audited` (after pre-migration audit passes) → `published` (after successful publish)
-- Location: "Parking Lot" → library file name
-- Published version: record initial version (v0.1)
+
+| Field | Update |
+|---|---|
+| Status | `staged` → `audited` once the pre-migration audit passes → `published` once the publish succeeds |
+| Location | "Parking Lot" → the library file name |
+| Published version | Record the initial version, v0.1 |
 
 ---
 
@@ -118,8 +131,9 @@ Confirm all variable collections are included.
 Enable Foundation DLS as a library in the Icons file (for colour token references), then publish.
 
 ### Step 3 — Publish Components DLS
-Enable Foundation DLS as a library in the Components file, then publish. Confirm all top-level
-components (non-`.` and non-`_`) appear in the publish list and hidden (`.` prefix) components do NOT.
+Enable Foundation DLS as a library in the Components file, then publish. Confirm that every
+top-level component appears in the publish list, meaning each one whose name starts with neither
+`.` nor `_`. Confirm that hidden components, the ones carrying a `.` prefix, do NOT.
 
 ---
 
@@ -157,6 +171,6 @@ Work component by component. There is no shortcut.
 
 ## After migration
 
-Library publication triggers the Develop harness's code-side mirror (`design-component-library`
-Phase B) to rebuild against the migrated library. Figma is the source of truth — never the reverse.
-You signal it; you do not build it.
+Library publication triggers the Develop harness's code-side mirror, `design-component-library`
+Phase B, to rebuild against the migrated library. Figma is the source of truth, and never the
+reverse. You signal the rebuild; you do not build it.

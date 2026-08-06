@@ -178,6 +178,15 @@ compose_claude() {
   mkdir -p "$root/.claude"
   rel_link "$harness_dir/adapters/claude/settings.json" "$root/.claude/settings.json"
   rel_link "$root/harnesses/base/hooks" "$root/.claude/hooks"
+  # Output styles carry the house writing standard into the main conversation, where they
+  # get adherence reminders that CLAUDE.md does not. Composed from base so they survive the
+  # rm -rf above; role-specific styles layer on top when a role defines any.
+  if [ -d "$harness_dir/output-styles" ]; then
+    assemble_dir "$root/.claude/output-styles" \
+      "$root/harnesses/base/output-styles" "$harness_dir/output-styles"
+  else
+    rel_link "$root/harnesses/base/output-styles" "$root/.claude/output-styles"
+  fi
   if [ -d "$harness_dir/agents" ]; then
     rel_link "$harness_dir/agents" "$root/.claude/agents"
   fi

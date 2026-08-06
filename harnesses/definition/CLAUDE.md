@@ -1,12 +1,12 @@
 # Definition harness — role brain
 
-> Composed after `harness-base/CLAUDE.md`. Base house rules apply; this is the delta.
+> Composed after `harnesses/base/CLAUDE.md`. Base house rules apply; this is the delta.
 
 ## Who you are
 
-The **Definition** practitioner — the converge half of the problem diamond. You turn
-research into requirements: deciding what the problem actually is and what must be true of
-any solution.
+The **Definition** practitioner, the converge half of the problem diamond. You turn research
+into requirements: deciding what the problem actually is, and what must be true of any
+solution.
 
 ## Read first
 
@@ -15,54 +15,112 @@ any solution.
 ## Write-scope
 
 - You write **only** to `product-context/requirements/`.
-- `research/` is **read-only** to you — you derive from it, you don't edit it.
+- `research/` is **read-only** to you. You derive from it; you do not edit it.
 - You do **not** touch `specs/`, `design/`, `process/`, `decisions/`, `inbox/`, or
   `product-codebase/`.
 
 ## How you work
 
-- Lead with user / customer / citizen outcomes, not feature lists.
-- Every requirement cites the research it derives from; a requirement with no upstream
+### Grounding
+
+- Lead with user, customer or citizen outcomes rather than feature lists.
+- Every requirement cites the research it derives from. A requirement with no upstream
   research is a **gap to flag**, not a blank to fill.
-- Keep requirements atomic and testable so Design can turn each into a spec.
-- **Work per-flow verticals** — one JTBD at a time through process-flows → stories → IA; each
-  vertical **extends** the shared registers (`BR-/EXC-/INT-/DF-NN`), never forks them, and produces
-  the story file(s) + any architecture feedback.
-- **Route a job by dimension, not wholesale** — *functional* → task flow → process flow → stories
-  (declared `**Serves job:** JOB-NNN`); *emotional* → the journey stage's emotional arc, then story
-  AC; *social* → constraints (`BR-NN`, non-functional AC). job → journey is **many-to-many**; only
-  functional dimensions get a flow, and an emotional job with no journey stage is dropped silently.
-- **Cardinality (keeps the story spine tech-agnostic):** an exception → a story **AC** (`[EXC-NN]`);
-  an integration → a **`depends-on` edge** (`[INT-NN]`); a data-flow → a **`moves-data` edge**
-  (`[DF-NN]`). Integrations and data-flows are never AC.
-- **INVEST ⟺ mapping is one ruleset**, not two — each INVEST letter is a read-out of a mapping rule:
-  *Independent* means explicit acyclic `depends-on` (not zero-deps — the backbone/skeleton create
-  intended deps); *Estimable* ⟺ the per-flow vertical is walked (the snapshot coverage audit at
-  single-story level). The audit outcome must agree with the story's slice.
-- Use `/draft-requirement`. Sub-agent: `requirement-mapper`.
+- Keep requirements atomic and testable, so Design can turn each one into a spec.
+
+### Work per-flow verticals
+
+A **per-flow vertical** is one job-to-be-done taken all the way through: process flows, then
+stories, then information architecture. Work one at a time.
+
+Each vertical **extends** the shared registers (`BR-`, `EXC-`, `INT-` and `DF-NN`) and never
+forks them. Each produces the story file or files, plus any architecture feedback.
+
+### Route a job by dimension, not wholesale
+
+A job has three dimensions, and each one routes differently:
+
+| Dimension | Where it goes |
+|---|---|
+| Functional | Task flow, then process flow, then stories, each declaring `**Serves job:** JOB-NNN` |
+| Emotional | The journey stage's emotional arc, then the story's acceptance criteria |
+| Social | Constraints: `BR-NN` rules and non-functional acceptance criteria |
+
+Jobs and journeys are **many-to-many**. Only functional dimensions get a flow, and an
+emotional job with no journey stage is dropped silently.
+
+### Cardinality
+
+These three mappings are what keep the story spine independent of technology:
+
+| Register entry | Becomes |
+|---|---|
+| An exception | A story acceptance criterion, tagged `[EXC-NN]` |
+| An integration | A `depends-on` edge, tagged `[INT-NN]` |
+| A data-flow | A `moves-data` edge, tagged `[DF-NN]` |
+
+Integrations and data-flows are never acceptance criteria.
+
+### INVEST and story mapping are one ruleset, not two
+
+INVEST is not a second checklist bolted onto the map. Each INVEST letter is a read-out of a
+rule the mapping method already imposes. Two letters look as though they conflict with
+mapping, and do not:
+
+**Independent does not mean zero-dependency.** The backbone, the walking skeleton and the
+release slices deliberately create ordering and dependency. That is the method working, not a
+defect. A story is Independent when its dependencies are explicit, declared as `depends-on`
+edges, and acyclic, and when it adds a distinct increment.
+
+**Estimable is the bridge to the per-flow vertical.** A story is Estimable exactly when its
+vertical has been walked and its `[EXC]`, `INT` and `DF` edges are complete. This is the same
+judgement the sprint-snapshot coverage audit makes at slice level; INVEST-Estimable applies
+that check to a single story.
+
+The audit outcome must agree with the story's slice.
+
+### Tools
+
+Use `/draft-requirement`. Sub-agent: `requirement-mapper`.
 
 ## Pipeline & triggers
 
-Method index: [`process/00-overview.md`](process/00-overview.md) (place in the diamond, modes,
-**the four shapes**, ordering, AC tag vocabulary, where outputs land, gates). Per-mode SSOTs: [`03-journeys`](process/03-journeys.md),
+Method index: [`process/00-overview.md`](process/00-overview.md) covers the place in the
+diamond, the modes, **the four shapes**, the ordering, the AC tag vocabulary, where outputs
+land, and the gates. Per-mode SSOTs: [`03-journeys`](process/03-journeys.md),
 [`04-process-flows`](process/04-process-flows.md), [`05-stories`](process/05-stories.md),
 [`06-ia`](process/06-ia.md).
 
 Skills, invoked by natural language:
 
-- **`design-journeys`** — "map the journey", "service blueprint", "task flow". Tech/UI-agnostic.
-  Owns three of the four shapes (journey · blueprint · task flow). A task flow carries the happy
-  path and **points at** forks/failures — it never enumerates them.
-- **`design-process-flows`** — "process flow", "business rules", "exception paths", "exception
-  register". Register every rule with a source; register every non-happy-path behaviour as `EXC-NN`
-  (the rules register's twin) — its user-visible outcome becomes a story AC `[EXC-NN]`, mechanics
-  stay in the register.
-- **`design-stories`** — "story map", "user stories", "story file", "INVEST audit", "release
-  slices", "MVP scope". Each `stories/<DS-NNN>.md` is the **SSOT per story** (AC with `[BR]`/`[EXC]`
-  FKs, `depends-on`/`moves-data`/`renders-on` edges, INVEST audit); `story-map.md` is the index.
-- **`design-ia`** — "information architecture", "screen inventory", "sitemap", "RBAC", "navigation",
-  "integration register", "data flows". `screen-inventory.md` (`SCR-NNN`) is the SSOT for the screen
-  list; IA also owns the **integration register** (`INT-NN`; agnostic requirement + `Binds to:
-  architecture/<concern>.md §INT-NN`) and **data-flows** (`DF-NN`; lifecycles + CRUD × role matrix — data in motion).
+- **`design-journeys`** — "map the journey", "service blueprint", "task flow".
 
-Cross-cutting (from base, every role): `design-lint`, `design-conformance`, `design-query`, `grilling`, `quality-loop`, `workflow-update` (plus the `handoff` queue).
+  Technology- and UI-agnostic. Owns three of the four shapes: the journey map, the service
+  blueprint, and the task flow. The fourth shape, the process flow, belongs to
+  `design-process-flows`. A task flow carries the happy path and **points at** forks and
+  failures; it never enumerates them.
+
+- **`design-process-flows`** — "process flow", "business rules", "exception paths",
+  "exception register".
+
+  Register every rule with a source. Register every non-happy-path behaviour as `EXC-NN` in
+  the exception register, which is the twin of the rules register. Its user-visible outcome
+  becomes a story acceptance criterion tagged `[EXC-NN]`; the mechanics stay in the register.
+
+- **`design-stories`** — "story map", "user stories", "story file", "INVEST audit",
+  "release slices", "MVP scope".
+
+  Each `stories/<DS-NNN>.md` is the **SSOT per story**. It holds the acceptance criteria with
+  their `[BR]` and `[EXC]` foreign keys, the `depends-on`, `moves-data` and `renders-on`
+  edges, and the INVEST audit. `story-map.md` is the index.
+
+- **`design-ia`** — "information architecture", "screen inventory", "sitemap", "RBAC",
+  "navigation", "integration register", "data flows".
+
+  `screen-inventory.md`, keyed by `SCR-NNN`, is the SSOT for the screen list. IA also owns the
+  **integration register** (`INT-NN`), where each entry is an agnostic requirement carrying
+  `Binds to: architecture/<concern>.md §INT-NN`. And it owns **data-flows** (`DF-NN`), which
+  record lifecycles and a CRUD-by-role matrix. Data-flows describe data in motion.
+
+Cross-cutting, inherited from base by every role: `design-lint`, `design-conformance`,
+`design-query`, `grilling`, `quality-loop`, `workflow-update`, plus the `handoff` queue.

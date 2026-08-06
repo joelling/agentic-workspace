@@ -12,13 +12,15 @@ description: >
 
 # Content Strategy — voice, tone & microcopy
 
-> **Write-scope.** Writes only to `product-context/design/content/`. `research/` and
-> `requirements/` are read-only. Content decisions feed the **spec's** content section and the
+> **Write-scope.** A write-scope is the set of paths a mode is allowed to write to. This mode
+> writes only to `product-context/design/content/`. Both `research/` and `requirements/` are
+> read-only here. Content decisions feed the **spec's** content section, and they feed the
 > downstream component TEXT properties.
 
 ## Dependency check
 
-Soft inputs (warn if missing, don't block) — read-only:
+The inputs below are soft. Warn when one is missing and carry on, rather than blocking the mode.
+All of them are read-only.
 
 - `research/user-models/personas/` — content adapts to audience expertise
 - `research/user-models/behavioral-archetypes.md` — archetype tensions inform terminology complexity and tone
@@ -28,61 +30,79 @@ Soft inputs (warn if missing, don't block) — read-only:
 
 ## Step 0 — ground & check staleness
 
-1. **Traceability check.** Terminology traces to the domain glossary; tone traces to personas. If a
-   content decision can't be grounded, question whether it belongs.
-2. **Staleness sweep.** Run `scripts/sync-status`. If upstream changed, report the delta and ask:
-   re-process or proceed? Process the delta incrementally.
+1. **Traceability check.** Terminology traces to the domain glossary, and tone traces to the
+   personas. Where a content decision cannot be grounded in either, question whether it belongs.
+2. **Staleness sweep.** Run `scripts/sync-status`. If upstream changed, report the delta and ask
+   whether to re-process or to proceed. Process the delta incrementally.
 
 ## Workflow
 
 ### Step 1 — voice & tone
 
-Copy `templates/voice-tone.tpl.md` → `product-context/design/content/voice-tone.md` if it does not
-exist. The template pre-seeds context rows (Success, Error, Warning, Onboarding, Critical, Neutral)
-and the voice-adjective format. Fill the PROJECT-SPECIFIC sections: voice adjectives, definitions,
-and a tone description per context.
+Voice is the product's consistent personality, which stays the same everywhere. Tone is how that
+voice shifts by context: encouraging on success, calm and actionable on errors, cautious on
+destructive actions.
+
+Copy `templates/voice-tone.tpl.md` to `product-context/design/content/voice-tone.md` if that file
+does not already exist. The template pre-seeds the context rows (Success, Error, Warning,
+Onboarding, Critical, Neutral) and the voice-adjective format. Fill in the PROJECT-SPECIFIC
+sections: the voice adjectives, their definitions, and a tone description per context.
 
 ### Step 2 — terminology guide
 
-For every concept: canonical label, abbreviation, terms to never use, role-specific display.
-Define formatting conventions (dates, times, numbers, names, status labels) and abbreviation rules.
-Create `product-context/design/content/terminology.md`. This is the single source of truth — every
-label and message draws from it.
+Record four things for every concept: the canonical label, the abbreviation, the terms to never
+use, and the role-specific display. Then define the formatting conventions for dates, times,
+numbers, names and status labels, along with the abbreviation rules.
+
+Create `product-context/design/content/terminology.md`. It is the single source of truth for
+naming. Every label and every message draws from it.
 
 ### Step 3 — microcopy patterns
 
-Copy `templates/microcopy-patterns.tpl.md` → `product-context/design/content/microcopy-patterns.md`
-if it does not exist. The template pre-seeds the structural rules (button labels, form fields,
-validation, empty states, status). Fill the PROJECT-SPECIFIC copy examples beneath each rule, using
-project terminology and the voice/tone above.
+Microcopy is the small functional text in a user interface: button labels, field hints,
+validation messages and the like.
+
+Copy `templates/microcopy-patterns.tpl.md` to
+`product-context/design/content/microcopy-patterns.md` if that file does not already exist. The
+template pre-seeds the structural rules covering button labels, form fields, validation, empty
+states and status. Fill in the PROJECT-SPECIFIC copy examples beneath each rule, using the
+project terminology and the voice and tone settled above.
 
 ### Step 4 — content templates
 
-Copy `templates/content-templates.tpl.md` → `product-context/design/content/content-templates.md`
-if it does not exist. The template pre-seeds the type inventory (notification, confirmation dialog,
-help text, timestamp logic) with schemas. Fill the PROJECT-SPECIFIC examples.
+Copy `templates/content-templates.tpl.md` to
+`product-context/design/content/content-templates.md` if that file does not already exist. The
+template pre-seeds the type inventory, covering notifications, confirmation dialogs, help text
+and timestamp logic, each with its schema. Fill in the PROJECT-SPECIFIC examples.
 
 ## Create — paths & provenance
 
-Stamp a provenance header on first write; bump the delta on re-processing:
+A provenance header is the comment that records which upstream inputs an artefact derives from,
+which is what makes staleness visible. Stamp one on first write, and bump the delta when you
+re-process:
 
 ```
 <!-- artifact: product-context/design/content/terminology.md | mode: design-content | updated: <DATE> | evidence: domain-glossary.md@vN, personas/@vN -->
 ```
 
-Create parent dirs on first write. Never write outside `product-context/design/**`.
+Create parent directories on first write. Never write outside `product-context/design/**`.
 
-> **Aggregated requirements view.** The source toolchain pushed terminology + acceptance-criteria
-> language into a generated BRD spreadsheet. This workspace has no BRD: the canonical,
-> UI-agnostic requirements view lives in `product-context/requirements/` (read-only to Design). So
-> **cite** the terminology guide from specs and align acceptance-criteria language to canonical
-> terms — do not generate a separate value-of-list artefact.
+> **Aggregated requirements view.** The source toolchain pushed terminology and
+> acceptance-criteria language into a generated BRD spreadsheet, where BRD stands for business
+> requirements document. This workspace has no BRD. The canonical, UI-agnostic requirements view
+> lives in `product-context/requirements/`, which is read-only to Design. So **cite** the
+> terminology guide from specs, and align acceptance-criteria language to the canonical terms. Do
+> not generate a separate value-of-list artefact.
 
 ## ClawVault overlay
 
-Terminology and microcopy are cited by specs and by other design artefacts. Where a content artefact
-references a stable ID (a `NOTIF-NNN`, a screen), add the `[[wikilink]]` adjacent to the plain ID so
-`scripts/clawvault-index` can traverse it; the plain ID remains the foreign key.
+ClawVault is the graph index that lets one artefact be traversed from another. Terminology and
+microcopy are cited by specs and by other design artefacts, so they need to be reachable through
+it.
+
+Where a content artefact references a stable ID, such as a `NOTIF-NNN` or a screen, add the
+`[[wikilink]]` next to the plain ID so `scripts/clawvault-index` can traverse it. The plain ID
+stays the foreign key.
 
 ## Bridge to the spec & to Figma
 
@@ -95,6 +115,10 @@ references a stable ID (a `NOTIF-NNN`, a screen), add the `[[wikilink]]` adjacen
 
 ## Output checklist
 
+The tag on each row records how that file is produced. A `[hybrid template]` starts from a
+shipped template that you then fill in. A `[synthesis]` is written from scratch out of the
+upstream inputs.
+
 - [ ] `product-context/design/content/voice-tone.md` — voice principles, tone by context `[hybrid template]`
 - [ ] `product-context/design/content/terminology.md` — canonical terms, formatting, abbreviation rules `[synthesis]`
 - [ ] `product-context/design/content/microcopy-patterns.md` — buttons, forms, validation, empty states, status `[hybrid template]`
@@ -104,7 +128,9 @@ references a stable ID (a `NOTIF-NNN`, a screen), add the `[[wikilink]]` adjacen
 
 - Every label and text element uses terminology from `terminology.md`. No ad-hoc naming.
 - Error messages follow [what happened] + [what to do]. Never show raw error codes.
-- Button labels are specific verbs ("Save changes" not "OK", "Delete record" not "Remove").
-- Placeholder text is for examples, not labels — never the only label.
-- Content is role-appropriate — document per-role variations explicitly (e.g. clinical vs. administrative language).
-- Sentence case everywhere unless there is a documented reason for Title Case.
+- Button labels are specific verbs: "Save changes" rather than "OK", and "Delete record" rather
+  than "Remove".
+- Placeholder text carries examples rather than labels. It is never the only label on a field.
+- Content is role-appropriate. Document the per-role variations explicitly, for example clinical
+  language against administrative language.
+- Sentence case everywhere, unless there is a documented reason for Title Case.

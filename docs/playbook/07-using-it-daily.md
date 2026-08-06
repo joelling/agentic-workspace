@@ -108,6 +108,32 @@ on its plate?** "Author these confirmed candidates" is `action`. "The guidance m
 don't reintroduce chat as microcopy" is `context` — it changes how the work is done, but commissions
 none of it.
 
+### Alert cues: muting, output device, and volume
+
+The chiptune cues tell you what the agent is doing while you look away. A coin means it needs
+you, 1-up means a turn finished, aw means something errored, bump means an action was blocked,
+and power-up means a background agent finished. These fire on the Claude surface only.
+
+`/audio off` and `/audio on` mute and unmute them, and `/audio status` reports the current state.
+Those write a git-ignored, per-workspace flag at `.audit/sound-muted`. For CI or headless runs
+set `HARNESS_SOUND_ALERTS=0` instead, which overrides the flag until you unset it.
+
+By default the cues follow your system output, so they move to your earphones along with
+everything else. `/audio device <name>` pins them to one output device instead, which is useful
+when you want the cues on the built-in speakers while system audio stays on your earphones.
+`play-alert.sh` routes each cue through `ffmpeg`'s audiotoolbox output. That is per-stream, so it
+does not change your system default. The device name is resolved fresh on every cue, and if the
+device is unavailable the cue falls back to the normal player. `/audio devices` lists what is
+available and `/audio device off` clears the pin.
+
+A pinned device is not the system default, so the Mac volume keys cannot reach it. Use
+`/audio volume <0-100>` to set the cue level. Device pinning needs `ffmpeg`
+(`brew install ffmpeg`) and works on macOS only.
+
+The `.audit/sound-device` and `.audit/sound-volume` flags are per-workspace. The
+`HARNESS_SOUND_DEVICE` and `HARNESS_SOUND_VOLUME` environment variables set durable defaults,
+which a `/audio` flag then overrides.
+
 ### Composition is conditional on state, not just role
 
 Every composed command costs agent context on **every session**: the agent loads each command's

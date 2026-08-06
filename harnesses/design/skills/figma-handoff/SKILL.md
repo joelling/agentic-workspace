@@ -17,19 +17,22 @@ description: >
 > **Write-scope.** Findings and harmonization actions land only in
 > `product-context/design/figma/` (composition logs) and, on the component/token path, as `draft`
 > intake rows in `product-context/design/foundation-library/inventory.md`. Proposed spec edits are
-> written as commented blocks at the end of the spec — never auto-applied.
+> written as commented blocks at the end of the spec. They are never auto-applied.
 
 When a human designer creates or edits elements in Figma outside the AI-assisted workflow, those
-changes must be detected, analyzed, and integrated. This skill bridges freeform design exploration
-and systematic design-system management.
+changes must be detected, analyzed, and integrated. A **designer handoff** is that arrival of human
+edits the workflow has not yet seen. **Harmonization** is the work of bringing those edits into line
+with the design system afterwards. This skill bridges freeform design exploration and systematic
+design-system management.
 
 ---
 
 ## When to run
 
-- **Every session start** (after `figma-connect`): quick scan for changes since last session.
-- **On demand**: when the designer says they've been working in Figma.
-- **After `figma-connect` detects changes**: when the connection check reveals modified pages.
+- At every session start, once `figma-connect` has run. This is a quick scan for changes since the
+  last session.
+- On demand, when the designer says they have been working in Figma.
+- After `figma-connect` detects changes, meaning the connection check revealed modified pages.
 
 ---
 
@@ -37,10 +40,11 @@ and systematic design-system management.
 
 ### Step 1 — Capture current state
 
-1. `figma_get_design_changes` — detect modifications since last session.
-2. `figma_take_screenshot` on each modified page.
-3. `figma_get_file_data` for structural analysis of changed pages.
-4. Compare against the last known state (composition-log sync hashes, inventory records).
+1. Run `figma_get_design_changes` to detect modifications since the last session.
+2. Run `figma_take_screenshot` on each modified page.
+3. Run `figma_get_file_data` for structural analysis of the changed pages.
+4. Compare against the last known state. That state is held in the composition-log sync hashes and
+   the inventory records.
 
 ### Step 2 — Classify changes
 
@@ -54,21 +58,28 @@ and systematic design-system management.
 | **Structural change** | Layout or hierarchy changed | Frames reordered, sections added/removed |
 | **Override on logged composition** | Designer modified an instance placed by `figma-screen-compose` | Cross-reference the screen's composition log; route per the rules below |
 
-**Override on logged composition — routing:** cross-reference
-`product-context/design/figma/composition-logs/{ScreenID}_composition-log.md`. Decide:
-- (a) **Promote to spec edit** — propose as a commented-out block at the end of the spec MD; designer reviews;
-- (b) **Promote to composition rule** — surface to `design-governance` if the override repeats across screens;
-- (c) **Accept as one-off** — record in the composition log so future re-runs do not undo it.
+Routing an override on a logged composition works differently from the other classifications. First
+cross-reference `product-context/design/figma/composition-logs/{ScreenID}_composition-log.md`. Then
+decide between three routes:
+
+| Route | What it means |
+|---|---|
+| Promote to spec edit | Propose it as a commented-out block at the end of the spec MD, which the designer then reviews. |
+| Promote to composition rule | Surface it to `design-governance`, if the override repeats across screens. |
+| Accept as one-off | Record it in the composition log, so that future re-runs do not undo it. |
 
 ### Step 3 — Analyze intent
 
 For each change, determine the designer's likely intent:
 
-1. **Component candidate?** — reused or reusable? Follows a pattern that should be componentized?
-2. **Hardcoded values?** — raw colours, spacing, or radius instead of variables?
-3. **Naming conventions?** — page, layer, and component names.
-4. **Affects the token system?** — new colours, spacing, or type styles not in the current token set.
-5. **Conflicts with existing components?** — similar to an existing component but different enough to be intentional.
+1. Is it a component candidate? Ask whether it is reused or reusable, and whether it follows a
+   pattern that should be componentized.
+2. Does it carry hardcoded values, meaning raw colours, spacing, or radius instead of variables?
+3. Does it follow the naming conventions? Check the page, layer, and component names.
+4. Does it affect the token system? Look for new colours, spacing, or type styles that are not in
+   the current token set.
+5. Does it conflict with an existing component? It may be similar to one but different enough to be
+   intentional.
 
 ### Step 4 — Report findings
 
@@ -112,7 +123,8 @@ After the designer reviews findings and approves actions:
 
 ### For token gaps
 1. Hand to `figma-tokens` to add new tokens to the appropriate collection.
-2. Follow the alias-chain rule — primitive first, then semantic if needed.
+2. Follow the alias-chain rule, which is that a token points at another token rather than holding a
+   raw value. Add the primitive first, then the semantic token if one is needed.
 3. Rebind the designer's elements to the new tokens.
 
 ### For naming issues
@@ -120,7 +132,7 @@ After the designer reviews findings and approves actions:
 2. Update page names if needed.
 
 ### For structural changes
-1. Check spec/brief alignment — does the change match or contradict the spec?
+1. Check alignment with the spec or brief. Does the change match the spec, or contradict it?
 2. If it extends the spec, flag for a spec update (proposed commented block).
 3. If it contradicts the spec, discuss with the designer before proceeding.
 
@@ -141,9 +153,10 @@ After the designer reviews findings and approves actions:
 
 ## Rules
 
-- **Never overwrite designer work without approval.** Present findings, get confirmation, then act.
-- **Preserve designer intent.** The goal is harmonization, not enforcement — if a designer
-  intentionally broke a convention, understand why before correcting.
-- **Hardcoded values are always flagged**, but the designer decides whether to tokenize them.
-- **New components from designer work follow the same lifecycle** — draft → staged → audited → published.
-- **Document everything.** Every harmonization action is logged in the inventory Notes field.
+- Never overwrite designer work without approval. Present the findings, get confirmation, then act.
+- Preserve the designer's intent. The goal is harmonization rather than enforcement. If a designer
+  intentionally broke a convention, understand why before correcting it.
+- Hardcoded values are always flagged. The designer then decides whether to tokenize them.
+- New components from designer work follow the same lifecycle as any other: draft → staged →
+  audited → published.
+- Document everything. Every harmonization action is logged in the inventory Notes field.

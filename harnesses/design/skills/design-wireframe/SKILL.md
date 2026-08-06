@@ -18,11 +18,13 @@ description: >
 > - **Inputs:** specs (hard dep), walking skeleton, screen inventory.
 > - **Outputs:** clickable HTML wireframes → `product-context/design/wireframes/`.
 > - **Hard rules:** fidelity anchoring is non-negotiable. No colour, no polish. Feedback flows into the **spec**, not Figma. Archived when Figma starts.
-> - **Common mistake:** making wireframes too polished — if stakeholders comment on aesthetics, it's too refined.
+> - **Common mistake:** making wireframes too polished. If stakeholders comment on aesthetics, the wireframe is too refined.
 
-> **Write-scope.** Writes only to `product-context/design/wireframes/`. Stakeholder feedback flows
-> back into the **spec** (`product-context/specs/…`, owned by `design-canvas`), not into the
-> wireframe directly and never into Figma.
+> **Write-scope.** Write-scope is the set of paths a mode may write to. This mode writes only to
+> `product-context/design/wireframes/`.
+>
+> Stakeholder feedback flows back into the **spec**, which lives at `product-context/specs/…` and is
+> owned by `design-canvas`. It does not flow into the wireframe directly, and never into Figma.
 
 ## Dependency check
 
@@ -38,13 +40,17 @@ description: >
 - `requirements/ia/screen-inventory.md` — screen list and purposes
 - `requirements/stories/story-map.md` — secondary flows
 
+The **walking skeleton** is the thinnest end-to-end path through the product, touching every
+backbone activity. Here it sets the order in which screens are wired.
+
 ## Step 0 — ground & check staleness
 
-0. **Traceability check.** Every wireframed screen traces to a spec. If there's no spec for a screen,
-   that's a gap — wireframe nothing un-spec'd; flag it.
-1. **Staleness sweep.** Run `scripts/sync-status`. Compare recorded spec versions against current
-   specs. If a spec changed, report which wireframes are affected and ask: regenerate or proceed?
-   Rebuild only affected wireframes — don't rebuild the full set.
+Start with the traceability check. Every wireframed screen traces to a spec. Where a screen has no
+spec, that is a gap: flag it, and wireframe nothing un-spec'd.
+
+Then sweep for staleness. Run `scripts/sync-status`, and compare the recorded spec versions against
+the current specs. If a spec has changed, report which wireframes are affected and ask whether to
+regenerate or proceed. Rebuild only the affected wireframes, not the full set.
 
 ## Workflow
 
@@ -62,48 +68,71 @@ product-context/design/wireframes/
     └── style.css
 ```
 
-Copy `templates/wireframe-style.css` → `product-context/design/wireframes/screens/style.css` if it
-does not exist — static, never regenerated. It enforces monospace, a single accent colour for
-clickable regions, no other colour.
+Copy `templates/wireframe-style.css` to `product-context/design/wireframes/screens/style.css` if
+that file does not already exist. The stylesheet is static and never regenerated. It enforces
+monospace type and a single accent colour for clickable regions, with no other colour.
 
 ### Step 2 — build screen by screen
 
-For each spec in scope, read: frame inventory → how many wireframes; layout & content hierarchy →
-spatial arrangement; components needed → use those labels exactly; states → each significant state
-gets its own page; content specification → real labels, never lorem ipsum. Render the ASCII wireframe
-using box-drawing characters `┌ ┐ └ ┘ ├ ┤ ─ │`, `↓`/`→` for auto-layout direction, `[sticky]`
-`[scrollable]` `[collapsed]` annotations, `(optional)` for conditional regions, `{SlotName}` for
-dynamic content, max width 72 characters. Wrap in HTML with the shared stylesheet, including the
-review-framing header and a footer (screen name, spec reference, frame number). One HTML file per
-frame per significant breakpoint, named `SPEC-<area>-<n>_<screen-name>[_state][_breakpoint].html`.
+For each spec in scope, read five sections and let each one drive part of the wireframe:
+
+| Spec section | What it determines |
+|---|---|
+| frame inventory | how many wireframes |
+| layout & content hierarchy | spatial arrangement |
+| components needed | the component labels, used exactly as the spec names them |
+| states | each significant state gets its own page |
+| content specification | real labels, never lorem ipsum |
+
+Then render the ASCII wireframe using these conventions:
+
+- box-drawing characters `┌ ┐ └ ┘ ├ ┤ ─ │` for structure
+- `↓`/`→` for auto-layout direction
+- `[sticky]` `[scrollable]` `[collapsed]` annotations
+- `(optional)` for conditional regions
+- `{SlotName}` for dynamic content
+- a maximum width of 72 characters
+
+Wrap the result in HTML that uses the shared stylesheet. Include the review-framing header, plus a
+footer carrying the screen name, the spec reference and the frame number. The **review-framing
+header** is the prompt at the top of every page that tells the reviewer which kind of feedback is
+wanted; its exact wording is fixed by fidelity anchoring rule 2 below.
+
+Produce one HTML file per frame per significant breakpoint, named
+`SPEC-<area>-<n>_<screen-name>[_state][_breakpoint].html`.
 
 ### Step 3 — wire navigation
 
-Following the walking skeleton as the primary flow: mark clickable regions `[▸ Label →]`, wrap them
-in `<a>` links to target screen files, wire IA navigation paths, add secondary-flow links from the
-story map, ensure every screen is reachable from the index.
+Take the walking skeleton as the primary flow. Mark clickable regions with `[▸ Label →]`, and wrap
+each one in an `<a>` link pointing at the target screen file. Wire the IA navigation paths, then add
+secondary-flow links from the story map. Every screen must be reachable from the index.
 
 ### Step 4 — generate index
 
-Create `screens/index.html`: screen map (all screens + descriptions + links), flow diagram (walking-
-skeleton order), legend (conventions), entry point for review.
+Create `screens/index.html`. It carries four things: a screen map listing every screen with its
+description and link, a flow diagram in walking-skeleton order, a legend covering the conventions,
+and the entry point for review.
 
 ### Step 5 — stakeholder review
 
-Present for review. For each round, copy `templates/wireframe-feedback.tpl.md` →
-`product-context/design/wireframes/feedback/round-N.md`. Collect structured feedback per screen
-(missing / wrong / unnecessary / misplaced) and at the flow level (missing screens, wrong order, dead ends).
+Present the wireframes for review. For each round, copy `templates/wireframe-feedback.tpl.md` to
+`product-context/design/wireframes/feedback/round-N.md`.
+
+Collect structured feedback at two levels. Per screen, ask what is missing, what is wrong, what is
+unnecessary, and what is misplaced. At the flow level, ask about missing screens, wrong order, and
+dead ends.
 
 ### Step 6 — incorporate feedback
 
-For each piece of structural feedback: update the relevant **spec** (not the wireframe directly) —
-this is a hand-off to `design-canvas` if you are not also operating that mode — then regenerate
-affected wireframes, update the manifest, and repeat review if changes are significant.
+For each piece of structural feedback, update the relevant **spec** rather than the wireframe
+directly. That is a hand-off to `design-canvas` if you are not also operating that mode. Then
+regenerate the affected wireframes, update the manifest, and repeat the review if the changes are
+significant.
 
 ### Step 7 — archive
 
-When Figma execution begins: move wireframe HTML to `archive/`, note the archive date in the
-manifest. Wireframes are no longer maintained or referenced.
+When Figma execution begins, move the wireframe HTML to `archive/` and note the archive date in the
+manifest. Wireframes are no longer maintained or referenced after that point.
 
 ## Create — paths & provenance
 
@@ -117,14 +146,17 @@ Create parent dirs on first write. Never write outside `product-context/design/w
 
 ## Fidelity anchoring rules (non-negotiable)
 
+**Fidelity anchoring** is the set of rules that keep the wireframe visibly rough, so that reviewers
+stay on structure instead of drifting to surface. None of the five is negotiable.
+
 1. **Visual anchoring.** Monospace, box-drawing characters, no colour except a single accent for
    clickable regions. No CSS mistakable for design intent; no images, icons, gradients.
-2. **Review framing.** Every page: *"You're reviewing STRUCTURE and FLOW. What's missing? What's in
-   the wrong place? What shouldn't be here?"*
+2. **Review framing.** Every page carries this header:
+   *"You're reviewing STRUCTURE and FLOW. What's missing? What's in the wrong place? What shouldn't be here?"*
 3. **Feedback capture.** The structured template feeds back into the **spec**, never into Figma.
 4. **Deliberate disposability.** Archived when Figma starts; never maintained alongside high-fidelity work.
-5. **Naming discipline.** This is `design-wireframe`, never "lo-fi prototype." `wireframes/`, never
-   "low-fidelity prototype directory."
+5. **Naming discipline.** The mode is `design-wireframe`, never "lo-fi prototype." The directory is
+   `wireframes/`, never "low-fidelity prototype directory."
 
 ### Example wireframe
 
@@ -164,11 +196,15 @@ Create parent dirs on first write. Never write outside `product-context/design/w
 
 ## Rules
 
-- **Specs are the source.** Wireframes render from specs; changes go to the spec first, then regenerate.
-- **Component labels must match** the spec's component names. No invented names.
-- **Use real content** from the spec's content specification. Lorem ipsum defeats content validation.
-- **Walking skeleton first**, then secondary flows.
-- **One wireframe per frame per significant breakpoint** — only where layout fundamentally changes.
-- **Wireframes are disposable** — archived when Figma starts, never synced, never maintained.
-- **If stakeholders comment on aesthetics, it's too refined** — strip it back.
-- **Soft gate for composition.** When `figma-screen-compose` Phase A starts, it warns if no wireframe exists for the screen (soft gate — designer can proceed). The wireframe remains the structural validation gate before visual execution.
+- Specs are the source. Wireframes render from specs, so a change goes to the spec first, and the
+  wireframe is regenerated afterwards.
+- Component labels match the spec's component names. Do not invent names.
+- Use real content from the spec's content specification. Lorem ipsum defeats content validation.
+- Wire the walking skeleton first, then the secondary flows.
+- One wireframe per frame per significant breakpoint, and only where the layout fundamentally
+  changes.
+- Wireframes are disposable. They are archived when Figma starts, never synced, never maintained.
+- If stakeholders comment on aesthetics, the wireframe is too refined. Strip it back.
+- Soft gate for composition. A **soft gate** warns rather than blocks. When `figma-screen-compose`
+  Phase A starts, it warns if no wireframe exists for the screen, and the designer can proceed. The
+  wireframe remains the structural validation gate before visual execution.

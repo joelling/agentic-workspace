@@ -21,10 +21,10 @@ description: >
 # Discovery — study-driven signal processing into `research/`
 
 > **Scope.** This is the **Discovery** role's mode. It writes **only** under
-> `product-context/research/`. It extracts and synthesises signal; it does **not** design
-> solutions, and it does **not** write `requirements/`, `specs/`, `design/`, or `decisions/`. Where
-> a step would touch those (e.g. a decision record), the agent *proposes* the artefact for the
-> owning role/human to gate — it never crosses scope silently.
+> `product-context/research/`. It extracts and synthesises signal. It does **not** design
+> solutions, and it does **not** write `requirements/`, `specs/`, `design/`, or `decisions/`.
+> Where a step would touch those, such as a decision record, the agent *proposes* the artefact
+> for the owning role/human to gate. It never crosses scope silently.
 
 > **Quick reference**
 > - **Purpose:** transform raw inputs into structured research, organised by study.
@@ -36,20 +36,22 @@ description: >
 
 ## Dependency check
 
-No upstream design mode — discovery is the origin of the chain. **Requires** at least one input
+No upstream design mode. Discovery is the origin of the chain. **Requires** at least one input
 from the team, OR a researcher invoking discovery to declare a new study before inputs arrive.
 
-Inputs may include qualitative research (interview transcripts, usability notes, field
-observations), quantitative research (survey results, analytics, usage metrics), and project /
-client documents (briefs, specs, regulatory docs, meeting notes). If no documentation exists,
-warn the user and ask them to describe the project context verbally; capture what they provide as
-a project/client document input under a newly-elicited study.
+Inputs fall into three categories. Qualitative research covers interview transcripts, usability
+notes, and field observations. Quantitative research covers survey results, analytics, and usage
+metrics. Project / client documents cover briefs, specs, regulatory docs, and meeting notes.
+
+If no documentation exists, warn the user and ask them to describe the project context verbally.
+Capture what they provide as a project/client document input under a newly-elicited study.
 
 ## Routing gate — elicitation, discovery, or research?
 
-Applied to **every** new input, in order; **first match wins**. It separates stakeholder **requirement
-setting** (`design-elicitation`), generative **pre-build discovery** (`design-discovery`), and
-evaluative **post-design research** (the Design role's `design-research`).
+Applied to **every** new input, in order; **first match wins**. It separates three kinds of input.
+Stakeholder **requirement setting** goes to `design-elicitation`. Generative
+**pre-build discovery** goes to `design-discovery`. Evaluative **post-design research** goes to
+the Design role's `design-research`.
 
 | # | Test | Decision |
 |---|------|----------|
@@ -61,11 +63,13 @@ evaluative **post-design research** (the Design role's `design-research`).
 
 ### Why speech acts, not room composition
 
-An earlier version of this gate asked *who is in the room*. That is usually **unobservable in the inputs
-we actually get**: call transcripts arrive without speaker labels, and attribution has to be inferred
-from argument position. Speech acts are observable in the text itself, so that is the primary
-discriminator. Room composition is **corroboration** where labels exist — a session of named
-stakeholders is a strong prior for elicitation — never the test.
+An earlier version of this gate asked *who is in the room*. That is usually
+**unobservable in the inputs we actually get**. Call transcripts arrive without speaker labels,
+and attribution has to be inferred from argument position. Speech acts are observable in the text
+itself, so that is the primary discriminator.
+
+Room composition is **corroboration** where labels exist. A session of named stakeholders is a
+strong prior for elicitation. It is never the test.
 
 ### Confidence rule — when to ask instead of pick
 
@@ -82,29 +86,32 @@ classification resting on weak evidence is the failure this rule exists to preve
 
 ### Split is the default for mixed inputs, not the last resort
 
-Workshops routinely contain **domain education** (how the business works, which constraints bind —
-genuine evidence) *and* **requirement setting** (what we will therefore build). That is the normal
-shape of a stakeholder session, not an edge case. When both are present:
+Workshops routinely contain two things at once. The first is **domain education**: how the
+business works and which constraints bind, which is genuine evidence. The second is
+**requirement setting**: what we will therefore build. That is the normal shape of a stakeholder
+session, not an edge case. When both are present:
 
 - file the requirement-setting passages as an **elicitation session**;
 - file the domain evidence as a **study input**;
-- **cross-reference both**, and **do not duplicate the evidence** — one copy, referenced from the other
-  container (house rule: reference, never mirror).
+- **cross-reference both**, and **do not duplicate the evidence**. Keep one copy, referenced from
+  the other container. The house rule is: reference, never mirror.
 
 Prefer splitting to forcing one container. Forcing is what invents research questions nobody asked.
 
-Log the decision as `source_mode: elicitation | discovery | research`. An input routed to **research**
-leaves Discovery's write-scope entirely — note the hand-off and stop; it is never authored into
-`product-context/design/`.
+Log the decision as `source_mode: elicitation | discovery | research`. An input routed to
+**research** leaves Discovery's write-scope entirely. Note the hand-off and stop. It is never
+authored into `product-context/design/`.
 
-> **The failure modes are asymmetric, which is why rule 5 exists.** Misfiling a workshop as a study
-> **invents** research questions and hypothesis verdicts — loud, and usually caught. Misfiling genuine
-> user evidence as elicitation is **silent**: elicitation can never ground a persona, so personas stay
-> `evidence-thin` with nothing announcing why. When the tests disagree, split or ask; do not guess.
+> **The failure modes are asymmetric, which is why rule 5 exists.** Misfiling a workshop as a
+> study **invents** research questions and hypothesis verdicts. That failure is loud, and usually
+> caught. Misfiling genuine user evidence as elicitation is **silent**. Elicitation can never
+> ground a persona, so personas stay `evidence-thin` with nothing announcing why. When the tests
+> disagree, split or ask; do not guess.
 
 ## Extraction radar
 
-Applied to **every** input before cleaning. Regardless of input type, always look for:
+The **extraction radar** is the fixed list of signal types to look for in any input, whatever its
+format. Applied to **every** input before cleaning. Regardless of input type, always look for:
 
 | Signal type | Routes to (all under `product-context/research/`) |
 |-------------|---------|
@@ -124,6 +131,7 @@ Applied to **every** input before cleaning. Regardless of input type, always loo
 
 ## Project-relevance filter
 
+The **project-relevance filter** decides whether an extracted signal is worth capturing at all.
 Applied to **every** input after the extraction radar. First match wins.
 
 | # | Question | If YES | If NO |
@@ -147,12 +155,13 @@ On every invocation, before anything else:
    - `status: active` past `expected_end_date` without an outcome → propose Stage C.
    - Targeted inputs all cleaned → propose Stage C.
    - Unresolved `pending_elicitation:` items → re-ask one item this session.
-2. Check `product-context/inbox/` for raw human captures awaiting triage (the workspace's
-   quick-capture intake — Discovery's to triage; see the `triage-inbox` command/skill).
+2. Check `product-context/inbox/` for raw human captures awaiting triage. The inbox is the
+   workspace's quick-capture intake, and triaging it is Discovery's job. See the `triage-inbox`
+   command/skill.
 3. Ask: *"Anything in mind for this session — new input to ingest, a study to wrap up, or a follow-up?"*
 
-If the researcher invokes a specific entry like *"conclude STU-001"* or *"synthesise the
-clinician study"*, jump directly to **Stage C** for that study.
+If the researcher invokes a specific entry like *"conclude STU-001"* or
+*"synthesise the clinician study"*, jump directly to **Stage C** for that study.
 
 ### Stage A — study initiation
 
@@ -206,10 +215,14 @@ For each new input:
 6. **Deferred elicitation.** If `pending_elicitation:` is non-empty, re-ask **one** item, framed against what's been learned.
 7. **Drift check (every 2nd or 3rd input).** *"Has anything you've heard made you want to change RQ1 or the hypotheses? Amend the objective, or open a new study?"*
    - Amend → re-stamp the provenance header on `study-objective.md`, append to its Amendments log.
-   - Material amendment → the agent **proposes** an `ADR-<n>` for `product-context/decisions/` (human-gated; out of Discovery's write-scope — never authored here).
+   - Material amendment → the agent **proposes** an `ADR-<n>` for `product-context/decisions/`. A
+     human gates it. It is out of Discovery's write-scope and is never authored here.
    - Supersede → new `STU` with a `supersedes:` pointer; old study sets `status: superseded`, `superseded_by:`.
 
 #### Tier 1 templates (study-scoped, created into `inputs/[type]/`)
+
+**Tier 1** is the per-input cleaning layer. Each raw file becomes one structured artefact inside
+the study it belongs to.
 
 **Interview / transcript** → `inputs/interviews/[name].md`
 ```markdown
@@ -243,8 +256,7 @@ date_collected: [DATE]
 - H2: <signal supporting/contradicting H2, with quote>
 
 ### Switch timeline
-*Only when the participant already solved this somehow (a tool, a workaround, a habit). The
-triggering event is load-bearing — participants rarely volunteer it, but can recall it precisely.*
+*Only when the participant already solved this somehow (a tool, a workaround, a habit). The triggering event is load-bearing — participants rarely volunteer it, but can recall it precisely.*
 
 | Stage | What happened | When |
 |---|---|---|
@@ -256,16 +268,16 @@ triggering event is load-bearing — participants rarely volunteer it, but can r
 | Life after | | |
 
 ### Forces of progress
-*`push + pull > anxiety + habit`. Anxiety and habit oppose progress, so they never arrive as feature
-requests — and they decide adoption more often than pull does.*
+*`push + pull > anxiety + habit`. Anxiety and habit oppose progress, so they never arrive as feature requests — and they decide adoption more often than pull does.*
 
 - **Push** (dissatisfaction with the current situation):
 - **Pull** (appeal of the new way):
 - **Anxiety** (fear of the new — risk, competence, the unknown):
 - **Habit** (attachment to what already works):
 
-> Write `not probed` for any force the interview did not ask about. **Never infer a force from a
-> transcript that did not probe it** — a fabricated anxiety is worse than a recorded gap.
+> Write `not probed` for any force the interview did not ask about.
+> **Never infer a force from a transcript that did not probe it** — a fabricated anxiety is worse
+> than a recorded gap.
 ```
 
 **Survey / analytics** → `inputs/surveys/[name].md`
@@ -324,10 +336,10 @@ date_collected: [DATE]
 - H2:
 ```
 
-> A pre-existing aggregated requirements document (the buyer's own consolidated, UI-agnostic
-> requirements) is cleaned here as a **document** input — it is *evidence*. The aggregated
-> requirements **view** itself lives natively in `product-context/requirements/` (the Definition
-> role's plane); Discovery never writes it.
+> A pre-existing aggregated requirements document, meaning the buyer's own consolidated,
+> UI-agnostic requirements, is cleaned here as a **document** input. It is *evidence*. The
+> aggregated requirements **view** itself lives natively in `product-context/requirements/`,
+> which is the Definition role's plane. Discovery never writes it.
 
 #### Tier 2 — per-study synthesis (created into the study folder)
 
@@ -365,15 +377,15 @@ confirmed at Step 0, or *"conclude STU-NNN"* invoked directly.
 9. Copy the co-located template `templates/study-outcome.md` →
    `studies/STU-NNN_<slug>/study-outcome.md`. Fill in: headline, RQ verdicts, hypothesis verdicts,
    gaps, new questions, comparative deltas, downstream effects, decision-record entry.
-10. The decision-record entry is **proposed** as an `ADR-<n>` for `product-context/decisions/` —
-    the agent offers it; a human gates it. Discovery does not write `decisions/`.
+10. The decision-record entry is **proposed** as an `ADR-<n>` for `product-context/decisions/`.
+    The agent offers it and a human gates it. Discovery does not write `decisions/`.
 11. Update `study-objective.md` frontmatter: `status: concluded`, `actual_end_date:`; re-stamp its provenance header.
 12. Update the `studies/_registry.md` row.
 13. Regenerate the project-wide Tier 2 rollups.
-14. Regenerate Tier 3 artefacts (delta only — affected sections). Cite `STU-NNN` in each
+14. Regenerate Tier 3 artefacts (delta only: the affected sections). Cite `STU-NNN` in each
     `evidence:` header and "Source studies" section.
 15. **Fan out the outcome (Stage C′).** The outcome's *Downstream effects* section names the roles
-    this study informs — naming them there is not enough, since none of them has a reason to open a
+    this study informs. Naming them there is not enough, since none of them has a reason to open a
     study folder. File one handoff per constrained role:
     ```bash
     scripts/handoff file --to <role> --kind context \
@@ -382,22 +394,24 @@ confirmed at Step 0, or *"conclude STU-NNN"* invoked directly.
       --why "<what it rules in or out for that role> — EVIDENCE CEILING: <n, and any bias>" \
       --needs "<what it unblocks, revises, or retracts>"
     ```
-    Design and Develop get `context`; a requirement that should now exist or be revised is `action`
-    to Definition; a hypothesis verdict that overturns a decision already taken is an `ADR-<n>`
-    proposal to the human.
+    Design and Develop get `context`. A requirement that should now exist or be revised is
+    `action` to Definition. A hypothesis verdict that overturns a decision already taken is an
+    `ADR-<n>` proposal to the human.
 
-    **Always carry the evidence ceiling** — sample size and known bias — so nobody downstream reads
-    an n=1 finding as a population fact. **Handoffs are also how a study retracts:** an outcome that
-    overturns a hypothesis earlier work was built on is the most important thing a study produces,
-    and the roles that built on it will not discover it from a registry row.
+    The **evidence ceiling** is the strongest claim the evidence can support.
+    **Always carry the evidence ceiling**, meaning sample size and known bias. That stops anyone
+    downstream reading an n=1 finding as a population fact.
+    **Handoffs are also how a study retracts:** an outcome that overturns a hypothesis earlier work
+    was built on is the most important thing a study produces. The roles that built on it will not
+    discover it from a registry row.
 16. If part of a series, `design-query` Phase A will refresh the series view on the ClawVault
-    graph (`scripts/clawvault-index`) on its next run — no separate wiki tree to write.
+    graph (`scripts/clawvault-index`) on its next run. There is no separate wiki tree to write.
 
 ### Tier 3 — cross-study assembly (project-level, created at `research/`)
 
 Project-level artefacts that aggregate signals across all studies. Each carries `evidence:` citing
-contributing studies + a "Source studies" section near the top. Updated incrementally as studies
-conclude — a new outcome triggers a delta update, not a rebuild.
+contributing studies, plus a "Source studies" section near the top. They are updated incrementally
+as studies conclude. A new outcome triggers a delta update, not a rebuild.
 
 - **Stakeholder map** → `product-context/research/stakeholder-map.md` — every person/role signal
   across studies. Primary user (daily) / secondary user (occasional) / stakeholder (shapes but
@@ -445,9 +459,9 @@ scripts/sync-retirement      # retire-don't-delete pointer integrity (superseded
 scripts/clawvault-index      # refresh the [[wikilink]] graph (STU-NNN / PER-NNN backlinks)
 ```
 
-Then report which downstream consumers are now potentially stale (user models citing a revised
-`study-outcome.md`; the Definition role's requirements citing a revised brief). Discovery flags;
-it does not edit downstream artefacts.
+Then report which downstream consumers are now potentially stale. Two examples are user models
+citing a revised `study-outcome.md`, and the Definition role's requirements citing a revised
+brief. Discovery flags them; it does not edit downstream artefacts.
 
 ## Output checklist
 
@@ -491,13 +505,13 @@ it does not edit downstream artefacts.
 - **Per-input cleaning preserves source provenance.** Never skip Tier 1.
 - **Code job episodes, not only themes.** A job needs a situation, a struggle, and a hire; a theme is
   a topic. Deriving jobs from themes afterwards produces design principles masquerading as jobs.
-- **Never infer a force the interview did not probe.** Mark it `not probed` — a fabricated anxiety is
-  worse than a recorded gap.
+- **Never infer a force the interview did not probe.** Mark it `not probed`. A fabricated anxiety
+  is worse than a recorded gap.
 - **Per-type synthesis notes contradictions**, not just agreements.
 - **Project-wide Tier 2 rollups are derived.** Edit the per-study synthesis; rollups regenerate.
 - **Tier 3 artefacts cite source studies** in their `evidence:` header and "Source studies" section.
 - **Design principles must be specific to this project** ("be user-friendly" is not a principle).
-- **If a category of input is absent, note the gap** — do not fabricate evidence.
+- **If a category of input is absent, note the gap**, and do not fabricate evidence.
 - **Discovery does NOT produce**: personas (that's `design-user-models`), journey maps, user
   stories, voice & tone, visual rationale, or heuristic evaluation. It seeds them with evidence.
 

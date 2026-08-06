@@ -14,13 +14,16 @@ description: >
 # Figma File Setup
 
 > **Required reading:** before any `figma_execute` call, follow `_figma-api-rules.md`.
-> **Write-scope:** any persisted state or reference this skill writes lands under
-> `product-context/design/foundation-library/` (DLS state) or `product-context/design/figma/`
-> (working-file references) — never elsewhere.
+> **Write-scope:** this skill persists state and references to two directories only. DLS state
+> lands under `product-context/design/foundation-library/`, and working-file references land
+> under `product-context/design/figma/`. It never writes elsewhere.
 
 ## 3-File DLS Architecture
 
-Every project uses three Design Language System (DLS) files plus one or more working files:
+A **Design Language System**, abbreviated DLS throughout this file, is the set of Figma files
+holding the project's shared design definitions: variables and styles, icons and illustrations,
+and components. Every project splits its DLS across three files, and adds one or more working
+files alongside them. The four file types are:
 
 | File | Name pattern | Purpose |
 |---|---|---|
@@ -29,9 +32,11 @@ Every project uses three Design Language System (DLS) files plus one or more wor
 | **Components** | `Components – <Project> DLS` | UI components (atoms → templates) |
 | **Working File** | `<Project> — Working` (or `<Project> — Sprint NN`) | Active design canvas — screens, flows, exploration |
 
-`<Project>` is a generic placeholder — substitute the engagement name; the 3-file *structure* is
-the convention. **One source of truth for tokens:** variables live in Foundation DLS only; the
-Components and Icons files consume Foundation as an enabled library; working files enable all three.
+`<Project>` is a generic placeholder. Substitute the engagement name for it. The 3-file
+*structure* is what the convention fixes.
+
+Tokens have one source of truth. Variables live in Foundation DLS only. The Components and Icons
+files consume Foundation as an enabled library, and working files enable all three.
 
 ---
 
@@ -39,10 +44,10 @@ Components and Icons files consume Foundation as an enabled library; working fil
 
 When starting a new project, create files in this order:
 
-1. **Create Foundation DLS** — set up all 8 variable collections via `figma-tokens`.
-2. **Create Icons & Illustrations DLS** — enable Foundation as a library.
-3. **Create Components DLS** — enable Foundation as a library.
-4. **Create Working file** — enable all three DLS libraries.
+1. Create Foundation DLS. Set up all 8 variable collections via `figma-tokens`.
+2. Create Icons & Illustrations DLS. Enable Foundation as a library.
+3. Create Components DLS. Enable Foundation as a library.
+4. Create Working file. Enable all three DLS libraries.
 5. Only then begin screen design.
 
 ---
@@ -62,7 +67,8 @@ Step 6: Initialize inventory (figma-inventory)
 Step 7: Publish the file as a library
 ```
 
-**Why this order matters:**
+The order matters for four reasons:
+
 - Documentation pages require shared components from Step 4 (Artboard header, etc.).
 - Topic documentation pages require variables from Step 2 to bind swatch colours.
 - Inventory initialization (Step 6) records what was published in Step 7.
@@ -70,10 +76,10 @@ Step 7: Publish the file as a library
 
 ### State persistence for long builds
 
-Foundation DLS builds span 20–100+ `figma_execute` calls across potentially multiple sessions. To
-survive context truncation and session breaks, persist build state to disk.
+A Foundation DLS build spans 20–100+ `figma_execute` calls, and may run across several sessions.
+Persist the build state to disk so the work survives context truncation and session breaks.
 
-**State file:** `product-context/design/foundation-library/foundation-build-state.json`
+The state file is `product-context/design/foundation-library/foundation-build-state.json`:
 
 ```json
 {
@@ -90,15 +96,17 @@ survive context truncation and session breaks, persist build state to disk.
 }
 ```
 
-**On session start:** read the state file. If it exists, skip completed steps and resume from `currentStep`.
+Read the state file at the start of every session. If it exists, skip the completed steps and
+resume from `currentStep`.
 
-**After each step:** write the updated state file with new entity IDs and bump `currentStep`.
+After each step, write the state file back with the new entity IDs, and bump `currentStep`.
 
-**Resume protocol:** if starting a new session mid-build, run a read-only `figma_execute` scan to
-verify the state file matches the actual file contents (pages, collections, styles exist).
-Reconcile discrepancies before proceeding.
+The **resume protocol** is the extra check that runs when a new session picks up a build already
+in progress. Run a read-only `figma_execute` scan and verify that the state file matches the
+actual file contents, meaning the pages, collections and styles it names all exist. Reconcile any
+discrepancy before proceeding.
 
-**Continuation prompt** (give to the user when resuming in a new chat):
+Give the user this continuation prompt when resuming in a new chat:
 > "I'm continuing a Foundation DLS build. File key: {fileKey}. Read
 > `product-context/design/foundation-library/foundation-build-state.json` and resume from step {currentStep}."
 
@@ -124,14 +132,15 @@ Status emojis: ✅ = complete, 🚧 = in progress.
 
 ### Page details (DLS files)
 
-**Cover Page** — annotation frame (1440×900) with: project name (large heading), file-type label
-(e.g. "Foundation DLS", "Components DLS"), date started, team / owner.
+**Cover Page** — an annotation frame of 1440×900. It carries the project name as a large heading,
+the file-type label (for example "Foundation DLS", "Components DLS"), the date started, and the
+team or owner.
 
 **↳ Read me** — project overview, usage instructions, contribution guidelines.
 
 **↳ Documentation ✅** — houses reusable documentation components (see `figma-docs`).
 
-**↳ Design Token Fundamentals ✅** — Foundation DLS only — visual reference for the token
+**↳ Design Token Fundamentals ✅** — Foundation DLS only. It is the visual reference for the token
 architecture and alias chain.
 
 **Topic pages** — each topic gets its own page with a status emoji. Foundation DLS topic pages, in
@@ -180,7 +189,8 @@ Cover Page
 X
 ```
 
-Separators (——————————————) divide icons from illustrations from scratch.
+The separator rows (——————————————) divide the icon pages from the illustration pages, and the
+illustration pages from scratch.
 
 ### Icon system
 
@@ -195,16 +205,20 @@ Foundation 03_Spacing.
 | Active area | 20×20px | 2px safe area each side |
 | Optical center | visual, not metric | Icons must feel centered, not just be |
 
-Key shape reference frames (not published — on the Fundamentals page):
-- **Circle:** 20px diameter — round/cyclical concepts
-- **Square:** 18×18px — UI controls and containers
-- **Portrait rect:** 16×20px — vertical/directional metaphors
-- **Landscape rect:** 20×16px — horizontal metaphors
+Key shape reference frames live on the Fundamentals page and are not published:
+
+| Shape | Size | Concepts it serves |
+|---|---|---|
+| Circle | 20px diameter | round/cyclical concepts |
+| Square | 18×18px | UI controls and containers |
+| Portrait rect | 16×20px | vertical/directional metaphors |
+| Landscape rect | 20×16px | horizontal metaphors |
 
 #### Stroke weight
 
-Bound to the Foundation token `stroke_width/stroke_width_medium` (1px) for 24px icons. At 16px use
-`stroke_width/stroke_width_thin` (0.5px); at 32px+ use `stroke_width/stroke_width_thick` (2px).
+A 24px icon binds to the Foundation token `stroke_width/stroke_width_medium`, which is 1px. At
+16px use `stroke_width/stroke_width_thin`, which is 0.5px. At 32px and above use
+`stroke_width/stroke_width_thick`, which is 2px.
 
 #### Size scale
 
@@ -233,11 +247,19 @@ From the Foundation `05_Icon Sizes` collection (Sm/Md/Lg modes):
 Icon/{Category}/{Name}
 ```
 
-Categories follow usage patterns: `Icon/Action/` (add, delete, edit, upload, download),
-`Icon/Navigation/` (arrow-left, chevron-down, home, menu), `Icon/Communication/` (email, phone,
-chat, notification), `Icon/Status/` (check, warning, error, info, loading), `Icon/Content/`
-(document, image, video, file, folder), `Icon/Interface/` (search, filter, sort, settings, close).
-Hidden sub-components use a `.` prefix (e.g. `.IconStroke`, `.IconFill`) — they don't appear in Assets.
+Categories follow usage patterns:
+
+| Category | Typical members |
+|---|---|
+| `Icon/Action/` | add, delete, edit, upload, download |
+| `Icon/Navigation/` | arrow-left, chevron-down, home, menu |
+| `Icon/Communication/` | email, phone, chat, notification |
+| `Icon/Status/` | check, warning, error, info, loading |
+| `Icon/Content/` | document, image, video, file, folder |
+| `Icon/Interface/` | search, filter, sort, settings, close |
+
+Hidden sub-components take a `.` prefix, for example `.IconStroke` and `.IconFill`. Components
+carrying that prefix don't appear in Assets.
 
 #### Component properties
 
@@ -246,14 +268,14 @@ Hidden sub-components use a `.` prefix (e.g. `.IconStroke`, `.IconFill`) — the
 | `size` | VARIANT | `sm` (16), `md` (20), `lg` (24), `xl` (32) | `lg` (24) |
 | `color` | INSTANCE_SWAP or fill variable | bound to `color_icon/*` token | `color_icon/default` |
 
-Do NOT create separate components per size — use the `size` variant on a single component. Icon
-frames resize via fixed width/height bound to `05_Icon Sizes` variables.
+Do NOT create separate components per size. Use the `size` variant on a single component instead.
+Icon frames resize via fixed width/height bound to `05_Icon Sizes` variables.
 
 #### Color tokens (icon-specific)
 
-Icons bind to `color_icon/*` tokens from Foundation 02_Colour Tokens (default, secondary, disabled,
-interactive, inverse, success, warning, error). If these don't yet exist, run `figma-tokens` to add
-them before creating icon components.
+Icons bind to `color_icon/*` tokens from Foundation 02_Colour Tokens. That set is default,
+secondary, disabled, interactive, inverse, success, warning and error. If these don't yet exist,
+run `figma-tokens` to add them before creating icon components.
 
 ### Illustration system
 
@@ -289,23 +311,32 @@ Each `colorMode` variant has fills bound to Foundation colour tokens.
 
 A constrained palette from Foundation 01_Colour Styles:
 
-- **Full colour (Feature + Hero):** Primary `Colour Styles/Primary Colour/*` (2–3 steps), Neutral
-  (2–3 steps for backgrounds/fills), one Secondary Colour accent (1–2 steps).
-- **Spot (simplified):** max 3 colours — Primary 60 + Neutral 20 + white.
-- **Light/Dark adaptation:** light backgrounds use darker fills (steps 60–100); dark backgrounds use
-  lighter fills (20–50 for primary, 80–100 for backgrounds); stroke weights +0.5px on dark;
-  saturation −~15% in dark-mode fills.
+- Full colour, for the Feature and Hero tiers: Primary `Colour Styles/Primary Colour/*` (2–3
+  steps), Neutral (2–3 steps for backgrounds/fills), one Secondary Colour accent (1–2 steps).
+- Spot, simplified: max 3 colours, being Primary 60 + Neutral 20 + white.
+- Light/Dark adaptation, which applies four adjustments:
+  - Light backgrounds use darker fills (steps 60–100).
+  - Dark backgrounds use lighter fills (20–50 for primary, 80–100 for backgrounds).
+  - Stroke weights go up by 0.5px on dark.
+  - Saturation drops by roughly 15% in dark-mode fills.
 
 #### Layer naming inside illustrations
 
-Functional names only — no `Group 1` / `Path 2`: `background`, `primary-shape`, `accent`, `shadow`,
-`detail-*`.
+Use functional names only. Do not leave Figma's defaults such as `Group 1` or `Path 2` in place.
+Name layers `background`, `primary-shape`, `accent`, `shadow`, `detail-*`.
 
 ### Foundation DLS dependency
 
-Icons & Illustrations consumes these Foundation collections: **05_Icon Sizes** (frame sizing),
-**02_Colour Tokens** (`color_icon/*`), **01_Colour Styles** (illustration palette), **10_Stroke**
-(outline weight). Enable Foundation DLS as a library before building any components.
+Icons & Illustrations consumes four Foundation collections:
+
+| Collection | What it supplies |
+|---|---|
+| 05_Icon Sizes | frame sizing |
+| 02_Colour Tokens | `color_icon/*` |
+| 01_Colour Styles | illustration palette |
+| 10_Stroke | outline weight |
+
+Enable Foundation DLS as a library before building any components.
 
 ### Initialization checklist
 
@@ -359,18 +390,22 @@ Cover Page
 **Cover Page** — same as DLS cover but labelled "Working File".
 
 **🗺️ Sitemap** — free-form page for mapping screen hierarchy and user flows. Simple frames
-connected with connectors. No auto-layout required — it's a planning canvas.
+connected with connectors. No auto-layout is required, because this is a planning canvas.
 
-**[Screen pages]** — added as work progresses. Naming: `01 - <Screen Name>`, `02 - <Screen Name>`,
-etc. Each is set up with `figma-page-setup`. This ordering prefix names the **page**; the screen
-**artboard frame** inside it is named to the canonical `SCR-NNN · <descriptor>` convention (+ trailing
-` · <Breakpoint>` only when the screen has >1 breakpoint) — see `process/15-screen-compose.md` ›
-*Frame naming*. Page ≠ frame: the two conventions are independent.
+**[Screen pages]** — added as work progresses, and named `01 - <Screen Name>`, `02 - <Screen Name>`,
+etc. Each is set up with `figma-page-setup`.
 
-**🅿️ Parking Lot** — always the LAST page. Staging area for components before they migrate to a DLS
-file. Set up with a single full-canvas auto-layout frame (vertical, 64px gap) and category header
-frames: Atoms / Molecules / Organisms / Templates / States / Annotations, each a horizontal
-auto-layout row.
+That ordering prefix names the **page**. The screen **artboard frame** inside it takes the
+canonical `SCR-NNN · <descriptor>` convention instead, with a trailing ` · <Breakpoint>` added only
+when the screen has >1 breakpoint. See `process/15-screen-compose.md` › *Frame naming*. The page
+convention and the frame convention are independent of each other.
+
+**🅿️ Parking Lot** — always the LAST page. It is the staging area for components before they
+migrate to a DLS file.
+
+Set the Parking Lot up with a single full-canvas auto-layout frame (vertical, 64px gap). Inside it,
+add one category header frame for each of Atoms / Molecules / Organisms / Templates / States /
+Annotations, each a horizontal auto-layout row.
 
 ---
 
@@ -398,12 +433,13 @@ The 8 variable collections:
 
 ## Non-negotiable rules for all files
 
-- Every frame uses auto-layout — no exceptions.
-- Every value (colour, spacing, radius, opacity) references a variable — no hardcoded values.
+- Every frame uses auto-layout. There are no exceptions.
+- Every value (colour, spacing, radius, opacity) references a variable. Hardcoded values are not
+  allowed.
 - Components are staged in the left area of each page as they're created, then moved to Parking Lot
   when the page is done.
 - The Parking Lot is always the last page of the working file.
-- Variables exist only in Foundation DLS — never duplicated into other files.
+- Variables exist only in Foundation DLS. They are never duplicated into other files.
 
 ## Checklist
 

@@ -34,7 +34,7 @@ harnesses/<role>/
 ## Inheritance model (how "extends base" actually works)
 
 - **Behaviour** (house rules, product context navigation, commit conventions) is inherited at runtime by
-  the workspace-root `CLAUDE.md`, which `@`-imports `harness-base/CLAUDE.md` **before** this
+  the workspace-root `CLAUDE.md`, which `@`-imports `harnesses/base/CLAUDE.md` **before** this
   role's `CLAUDE.md` (see `scripts/harness`).
 - **Machinery** is composed at activation: `scripts/harness use <role> [--agent claude|codex]`
   assembles the workspace root from base + role content plus the chosen adapter, so shared

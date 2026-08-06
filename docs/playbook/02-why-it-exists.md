@@ -42,9 +42,10 @@ editing whichever end was convenient. So write-scope is **split by role and shif
 Discovery writes only research, Definition only requirements, Design only specs/design, Develop only
 code. Reading is broad; writing is narrow.
 
-> "Each role may write only to its designated target(s). Reading the product context is broad;
-> writing it is narrow and role-scoped. If you need to write somewhere your role can't, that is a
-> signal to **switch roles** — not to widen your own scope." —
+> "**Write-scope** is the set of paths a role is allowed to write to. Each role has its own, and
+> they are deliberately narrow. Reading the product context is unrestricted; writing it is not.
+> If you need to write outside your scope, that is the signal to **switch roles**. Do not widen
+> your own." —
 > [`harnesses/base/CLAUDE.md`](../../harnesses/base/CLAUDE.md)
 
 The sharpest edge of this is the **asymmetry rule** in Develop: code can be written, but the spec
@@ -66,10 +67,11 @@ a shell redirect the tool layer never sees.
 A fact copied into Markdown is a fact that will drift. So the workspace forbids duplicating any
 source of truth a more capable tool already owns:
 
-> "**Reference the richer SSOT; never mirror it.** … Token values live in code; UI definition lives
-> in Figma (layout, visual language, component structure). The markdown *points* to that source … and
-> keeps only what the tool cannot hold: intent, rationale, behaviour, acceptance criteria,
-> traceability. Reference not copy, retire not duplicate." —
+> "A more capable tool usually owns a given piece of truth already. Token values live in code.
+> UI definition lives in Figma: layout, visual language, and component structure. Markdown in
+> `product-context/` should name that source and stop there. … Keep in markdown only what those
+> tools cannot hold: intent, rationale, behaviour, acceptance criteria, and traceability. …
+> A copied value drifts away from its original. A reference does not." —
 > [`harnesses/base/CLAUDE.md`](../../harnesses/base/CLAUDE.md)
 
 This is why specs are **thin, Figma-referencing contracts**: the spec names the frame and file id,
@@ -105,9 +107,11 @@ Cross-cutting concerns (business rules, exceptions, integrations, data-flows) at
 UI-agnostic story spine **by foreign key**, resolved by reading the owning file — never by copying
 its text:
 
-> "Cross-cutting concerns attach by reference, not copy. They live in **registers** (`BR` rules,
-> `EXC` exceptions, `INT` integrations, `DF` data-flows …) and hang off the UI-agnostic story spine
-> by **foreign key** — reference not copy, retire not delete, `[[wikilink]]` overlay." —
+> "Cross-cutting concerns attach by reference. They live in **registers**: `BR` for business
+> rules, `EXC` for exceptions, `INT` for integrations, `DF` for data flows … Each hangs off the
+> UI-agnostic story spine by its ID, the way a foreign key points at a row in another table.
+> Reference them rather than copying them, retire them rather than deleting them, and let
+> `[[wikilink]]` provide the overlay." —
 > [`harnesses/base/CLAUDE.md`](../../harnesses/base/CLAUDE.md)
 
 This is what lets a "sprint" be computed as a *graph walk that audits its own coverage* rather than a
@@ -136,9 +140,10 @@ vendor's CLI.
 
 Grounding guards *where facts come from*; this rule guards *the blast radius of acting on them*:
 
-> "Before acting, flag missing info, conflicts, and any **new consequence** a decision creates —
-> always **paired with a recommendation**, never a bare question. When a decision spawns a new edge
-> or consequence, **name it** rather than silently implementing." —
+> "Before acting, raise anything missing, anything that conflicts, and any new consequence a
+> decision would create. Pair each of these with a recommendation. **Never a bare question**: the
+> human should be choosing between options you have set out, not answering an open prompt. When a
+> decision creates a new consequence, name it rather than implementing it silently." —
 > [`harnesses/base/CLAUDE.md`](../../harnesses/base/CLAUDE.md)
 
 The agent is not a silent executor and not a passive question-asker; it names consequences and

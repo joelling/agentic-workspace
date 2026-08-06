@@ -17,17 +17,18 @@ description: >
 > **Write-scope:** optional Storybook stories land under `product-context/design/prototype/stories/`.
 > The Figma documentation pages live in the DLS files.
 
-Documentation lives in two places: **Figma DLS files** (visual documentation for designers) and
-optionally **Storybook** (interactive documentation for developers — the code side is the Develop
-harness's surface; this skill only emits stories into the design context when asked).
+Documentation lives in two places. **Figma DLS files** hold visual documentation for designers.
+**Storybook** optionally holds interactive documentation for developers. The code side of Storybook
+is the Develop harness's surface, so this skill only emits stories into the design context when
+asked.
 
 ---
 
 ## Bootstrap sequence (run this first)
 
 Before any topic documentation page can be built, the Documentation page's shared components must
-exist. One-time setup per DLS file — if the `↳ Documentation ✅` page already has components, skip to
-the relevant topic-page section.
+exist. This is a one-time setup per DLS file. If the `↳ Documentation ✅` page already has
+components, skip to the relevant topic-page section.
 
 ### Step 0 — Build the Documentation page component library
 
@@ -144,7 +145,7 @@ components.
 | `_stroke component` | Stroke | Stroke component-token visualisation |
 
 **Build order:** create topic-specific component sets FIRST on each topic page (staging area, far
-left), then build the documentation artboard using instances of both shared components (from the
+left). Then build the documentation artboard using instances of both shared components (from the
 Documentation page) and topic-specific components. **Exception:** `_Colour Details`, `Dimension`, and
 `Note` live on the Documentation page because they're reused across topic pages and DLS files.
 
@@ -204,18 +205,18 @@ scale); Usage guidelines (do's and don'ts); Accessibility notes (contrast ratios
 
 Two separate artboards: primitives and semantic tokens.
 
-**Artboard 1: Colour Styles (primitives)** — sections per category (Primary, Neutral, Secondary with
+**Artboard 1: Colour Styles (primitives).** Sections per category (Primary, Neutral, Secondary with
 per-hue sub-sections, Semantic with Danger/Warning/Success). Each hue scale shown in rows of 4
 `_Colour Details` (Size=Large) instances: steps 100→70 row 1, 60→30 row 2, 20→10 row 3; below each
 row a `Dimension` (Variant=Bottom) annotation showing the token-reference name or "NYI". `Shade=Dark`
-for steps 60+, `Shade=Light` for 50 and below. Write **project-specific** rationale per category — do
+for steps 60+, `Shade=Light` for 50 and below. Write **project-specific** rationale per category. Do
 NOT copy reference text verbatim.
 
-**Artboard 2: Colour Tokens (semantic)** — header (Title="Colour Tokens", Desc="Light"/"Dark",
+**Artboard 2: Colour Tokens (semantic).** Header (Title="Colour Tokens", Desc="Light"/"Dark",
 token="color_light__"); Parent (HORIZONTAL, FILL, gap 80) with columns per context (Text, Link,
 Button…). Each Section (VERTICAL, gap 40): section header (`_Text Description` + ✅/🚧) + table (header
 row Token | Role | Value; data rows: code block | role text | `_Colour tokens` instance Small).
-Create both Light and Dark artboards — same token names, different resolved values.
+Create both Light and Dark artboards, with the same token names and different resolved values.
 
 ### Icon documentation page (Icon Fundamentals)
 
@@ -270,7 +271,7 @@ product-context/design/prototype/stories/
 2. **Create or update the Figma documentation page** using the layout template. Tools:
    `figma_create_child` (frames), `figma_set_text` (content), `figma_instantiate_component`
    (reusable doc components), `figma_set_fills` with variable references (colour swatches).
-3. **Update page status** — change the page-name suffix 🚧 → ✅ when complete.
+3. **Update page status.** Change the page-name suffix 🚧 → ✅ when complete.
 4. **Optionally generate Storybook stories** if the project has a prototype with a component library.
 
 ---
@@ -279,14 +280,14 @@ product-context/design/prototype/stories/
 
 - Every published token collection MUST have a documentation page in its DLS file.
 - Every published component SHOULD have documentation (prioritize complex/frequent ones).
-- Documentation pages use the standard layout template — no freeform layouts.
+- Documentation pages use the standard layout template, not freeform layouts.
 - All values shown must reference actual tokens (no hardcoded display values).
-- Keep documentation in sync — when tokens or components change, update their docs page.
+- Keep documentation in sync. When tokens or components change, update their docs page.
 - Storybook stories are optional but recommended for projects with coded prototypes.
-- **Write project-specific descriptions** — section body text describes the role, rationale, and
+- **Write project-specific descriptions.** Section body text describes the role, rationale, and
   usage guidelines for THIS project's design system. Do not copy reference text. The skill codifies
   STRUCTURE and COMPONENT PATTERNS, not content.
-- **`_Colour Details`, `Dimension`, and `Note` are published components** — they live on the
+- **`_Colour Details`, `Dimension`, and `Note` are published components.** They live on the
   Documentation page for cross-file use. All other `_`-prefixed components are page-scoped, not published.
-- **Section Header replaces raw `_Text Description` frames** — always instantiate the Section Header
-  component set rather than building headers manually; use its booleans for 1-/2-/3-column layouts.
+- **Section Header replaces raw `_Text Description` frames.** Always instantiate the Section Header
+  component set rather than building headers manually. Use its booleans for 1-/2-/3-column layouts.

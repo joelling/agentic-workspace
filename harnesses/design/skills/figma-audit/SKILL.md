@@ -13,18 +13,20 @@ description: >
 
 # Figma Audit — File Health Check
 
-> **Required reading:** before any `figma_execute` call, follow `_figma-api-rules.md`.
-> **Write-scope:** status corrections land in
-> `product-context/design/foundation-library/inventory.md`; drift entries in
+> **Required reading.** Before any `figma_execute` call, follow `_figma-api-rules.md`.
+>
+> **Write-scope.** Status corrections land in
+> `product-context/design/foundation-library/inventory.md`. Drift entries land in
 > `product-context/design/prototype/drift-log.md`.
 
 Run this before library migrations, periodically during active design, or whenever something looks
 off. The goal is zero violations in a healthy Figma file.
 
-> **Scope note — audit-skill split.** This skill covers Figma-**mechanical** checks (tokens,
-> auto-layout, components, inventory). The 10-heuristic UX evaluation lives in `design-validation`.
-> Cross-role semantic health (orphans, staleness, principle violations, traceability) lives in
-> `design-lint`. All three are complementary, not overlapping.
+> **The audit-skill split.** Three skills share the audit work, and each one covers a different
+> layer. This skill covers the Figma-mechanical checks: tokens, auto-layout, components and
+> inventory. The 10-heuristic UX evaluation lives in `design-validation`. Cross-role semantic health
+> lives in `design-lint`, which means orphans, staleness, principle violations and traceability. The
+> three complement each other, and their scopes do not overlap.
 
 ---
 
@@ -40,74 +42,109 @@ off. The goal is zero violations in a healthy Figma file.
 ## Audit checklist
 
 ### Check 1 — Hardcoded colours
-**What**: any fill or stroke not bound to a `color_{context}/{role}` variable (02_Colour Tokens) or a
-`Colour Styles/...` style (01_Colour Styles). **Fix**: rebind to the correct semantic token.
-**Rule**: primitives are never applied directly — go through semantic or component tokens.
+
+A fill or stroke is a violation when it is bound to neither a `color_{context}/{role}` variable in
+02_Colour Tokens nor a `Colour Styles/...` style in 01_Colour Styles. Fix one by rebinding it to the
+correct semantic token. Primitives are never applied directly. Reach them through a semantic token
+or a component token.
 
 ### Check 2 — Hardcoded spacing
-**What**: padding/gap not referencing a `spacing_size_{N}` variable (03_Spacing). **Fix**: rebind to
-the closest spacing token. **Note**: `0` is acceptable if intentionally zero.
+
+A padding or gap value is a violation when it does not reference a `spacing_size_{N}` variable in
+03_Spacing. Fix one by rebinding it to the closest spacing token. A value of `0` is acceptable where
+the zero is intentional.
 
 ### Check 3 — Hardcoded border radius
-**What**: corner radius not referencing `radius-tokens/radius_{component}` or `radius-semantic/{role}`
-(09_Radius). **Fix**: map to the correct radius token and rebind.
+
+A corner radius is a violation when it does not reference `radius-tokens/radius_{component}` or
+`radius-semantic/{role}` in 09_Radius. Fix one by mapping the value to the correct radius token and
+rebinding it.
 
 ### Check 4 — Non-auto-layout frames
-**What**: frames using absolute positioning. **Fix**: convert to auto-layout, then bind padding/gap
-to tokens. **Exceptions**: intentional absolute overlays (tooltips, floating badges, fixed nav) —
-document with an annotation.
+
+Look for frames that use absolute positioning. Fix one by converting it to auto-layout, then binding
+its padding and gap to tokens. Intentional absolute overlays are the exception, such as tooltips,
+floating badges and fixed nav. Document each of those with an annotation.
 
 ### Check 5 — Detached components
-**What**: instances detached from their master. **Fix**: re-link (delete and re-instantiate) or, if
-detachment was intentional, convert back into a proper new component. **No exceptions** — detachment
-breaks single-source-of-truth.
+
+Look for instances that have been detached from their master. Fix one by re-linking it, which means
+deleting it and re-instantiating it. Where the detachment was intentional, convert the result back
+into a proper new component instead. This check has no exceptions, because detachment breaks
+single-source-of-truth.
 
 ### Check 6 — Missing component properties
-**What**: components with no properties (no boolean/text/instance-swap/variant). **Fix**: add
-appropriate properties — at minimum interactive states as variants, toggleable elements as booleans.
-**Note**: very simple static components (dividers, spacers) may legitimately have none.
+
+Look for components that carry no properties at all: no boolean, no text, no instance-swap and no
+variant property. Fix one by adding the properties it needs. At minimum, interactive states become
+variants and toggleable elements become booleans. Very simple static components such as dividers and
+spacers may legitimately have none.
 
 ### Check 7 — Hidden component publishing
-**What**: `.`/`_`-prefixed components unintentionally showing as published. **Fix**: ensure hidden
-names start with `.` — Figma excludes them from publishing automatically.
+
+Look for components whose name starts with `.` or `_` and which are showing as published
+unintentionally. Fix this by making sure hidden names start with `.`, because Figma then excludes
+them from publishing automatically.
 
 ### Check 8 — Orphan inventory entries
-**What**: components in inventory that no longer exist in the file. **How**: cross-reference
-`product-context/design/foundation-library/inventory.md` against actual components. **Fix**: mark
-orphaned entries `removed` with date and reason.
+
+An orphan entry is an inventory row for a component that no longer exists in the file. Find them by
+cross-referencing `product-context/design/foundation-library/inventory.md` against the components
+actually present. Fix each one by marking the entry `removed`, with the date and the reason.
 
 ### Check 9 — Ghost components
-**What**: components in the file not in inventory. **Fix**: add missing entries with status based on
-location (working page = `draft`, Parking Lot = `staged`, library = `published`).
+
+A ghost component is a component that exists in the file but has no inventory entry. Fix each one by
+adding the missing entry, with a status set by where the component sits. The working page means
+`draft`, the Parking Lot means `staged`, and the library means `published`.
 
 ### Check 10 — Lifecycle consistency
-**What**: inventory status not matching actual location. **Fix**: update status to match, or flag for
-investigation if a component moved without the proper workflow.
+
+Look for inventory statuses that do not match the component's actual location. Fix one by updating
+the status to match. Where a component appears to have moved without the proper workflow, flag it
+for investigation instead.
 
 ### Check 10a — Composition log sync
-**What**: audit Figma screens against the composition log at
-`product-context/design/figma/composition-logs/{ScreenID}_composition-log.md` and against the spec's
-acceptance criteria. **How**: for each screen, read its composition log and diff against current
-Figma nodes. **Fix**: flag any instance not in the composition log (untracked composition) and any
-log entry with no corresponding current node (stale log).
+
+A composition log is an append-only record of the component instances placed on a screen. Each
+screen has one, at
+`product-context/design/figma/composition-logs/{ScreenID}_composition-log.md`. Audit the Figma
+screens against that log, and against the spec's acceptance criteria. For each screen, read its
+composition log and diff it against the current Figma nodes. Flag two kinds of mismatch. An instance
+that is absent from the composition log is untracked composition. A log entry with no corresponding
+current node is a stale log.
 
 ### Check 11 — Completeness Audit
-**What**: per-screen verification that the built Figma screen covers everything the spec specifies.
-**How**: for each screen, locate its spec in `product-context/specs/`. Verify each category:
+
+This check verifies, per screen, that the built Figma screen covers everything the spec specifies.
+For each screen, locate its spec in `product-context/specs/`. Then verify every row below.
 
 | Category | What to check |
 |---|---|
-| Information hierarchy | Primary content visually dominant; secondary within one interaction; tertiary deliberate |
-| Interaction completeness | All states from the state inventory built (empty, loading, populated, error min); all behavioural actions have visible affordances |
-| Visual consistency | Zero hardcoded values; all component instances used (no detached/re-created); naming matches convention |
-| Content accuracy | Labels match the terminology guide; error messages follow content strategy; empty-state copy present and correct |
-| Accessibility | Contrast passes WCAG AA; focus indicators visible; no colour-only state signals; non-text content has accessible labels |
-| Story coverage | Every `DS-NNN` in the spec's traceability block is addressed by ≥1 element or interaction; no features without a story trace |
+| Information hierarchy | Primary content is visually dominant |
+| Information hierarchy | Secondary content is reachable within one interaction |
+| Information hierarchy | Tertiary content is placed deliberately |
+| Interaction completeness | All states from the state inventory are built, at minimum empty, loading, populated and error |
+| Interaction completeness | All behavioural actions have visible affordances |
+| Visual consistency | Zero hardcoded values |
+| Visual consistency | All component instances are used, with none detached and none re-created |
+| Visual consistency | Naming matches convention |
+| Content accuracy | Labels match the terminology guide |
+| Content accuracy | Error messages follow content strategy |
+| Content accuracy | Empty-state copy is present and correct |
+| Accessibility | Contrast passes WCAG AA |
+| Accessibility | Focus indicators are visible |
+| Accessibility | No state is signalled by colour alone |
+| Accessibility | Non-text content has accessible labels |
+| Story coverage | Every `DS-NNN` in the spec's traceability block is addressed by ≥1 element or interaction |
+| Story coverage | No features without a story trace |
 
-**Fix**: document each gap as a completeness finding. Spec → Figma gaps must be reconciled before
-specs are marked final. **Skip condition**: if no spec exists for the current page, skip Check 11 and
-note that the completeness audit cannot run. **Heuristic note**: UX heuristic evaluation
-is **not** part of this skill — route to `design-validation`.
+Document each gap as a completeness finding. Gaps between a spec and Figma must be reconciled before
+specs are marked final.
+
+Two conditions bound this check. If no spec exists for the current page, skip Check 11 and note that
+the completeness audit cannot run. UX heuristic evaluation is not part of this skill, so route that
+work to `design-validation`.
 
 ---
 
@@ -143,35 +180,40 @@ is **not** part of this skill — route to `design-validation`.
 
 ## Fix priority order
 
-1. **Detached components** — highest risk, breaks update propagation
-2. **Hardcoded colours** — most visible in theming/dark mode
-3. **Non-auto-layout frames** — breaks responsive resizing
-4. **Hardcoded spacing/radius** — affects consistency
-5. **Completeness gaps** — reconcile with specs before marking screens final
-6. **Missing component properties** — affects usability
+| Priority | Violation | Why it ranks here |
+|---|---|---|
+| 1 | Detached components | Highest risk, because they break update propagation |
+| 2 | Hardcoded colours | Most visible in theming and dark mode |
+| 3 | Non-auto-layout frames | Breaks responsive resizing |
+| 4 | Hardcoded spacing and radius | Affects consistency |
+| 5 | Completeness gaps | Reconcile with specs before marking screens final |
+| 6 | Missing component properties | Affects usability |
 
 ---
 
 ## Pre-library-migration audit (stricter, zero-tolerance)
 
-- All 11 checks must pass before migration starts.
-- No hardcoded values — every value has a token.
-- No detached components — relinked or recreated.
-- All completeness gaps reconciled with specs.
-- Document intentional exceptions with an annotation component.
-- Run `design-validation` separately for the heuristic evaluation before migration — resolve or
-  explicitly accept violations there too.
+Before a library migration, the audit runs to a stricter standard. Every item below must hold.
+
+- All 11 checks pass before migration starts.
+- No hardcoded values remain. Every value has a token.
+- No detached components remain. Each one is relinked or recreated.
+- All completeness gaps are reconciled with specs.
+- Intentional exceptions are documented with an annotation component.
+- Run `design-validation` separately for the heuristic evaluation before migration. Resolve the
+  violations it reports, or explicitly accept them.
 
 ---
 
 ## Develop-loop drift check
 
-When auditing, also check drift between Figma screens and their specs / prototype:
+While auditing, also check for drift between the Figma screens and both their specs and the
+prototype. Drift here means the two have diverged since they were last in step.
 
-1. **Spec → Figma alignment** — for each screen with a spec, verify components, states, and content
-   strings match. Flag mismatches.
-2. **Figma → Prototype alignment** — if a prototype exists
-   (`product-context/design/prototype/manifest.md`), check Figma and prototype screens are in sync
-   per the manifest's sync hashes.
-3. **Log drifts** — add any detected drifts to `product-context/design/prototype/drift-log.md` for
+1. **Spec → Figma alignment.** For each screen that has a spec, verify that its components, states
+   and content strings match. Flag any mismatch.
+2. **Figma → Prototype alignment.** Where a prototype exists at
+   `product-context/design/prototype/manifest.md`, check that the Figma screens and the prototype
+   screens are in sync, using the manifest's sync hashes.
+3. **Log drifts.** Add every drift you detect to `product-context/design/prototype/drift-log.md` for
    resolution.

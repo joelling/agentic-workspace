@@ -19,7 +19,7 @@ description: >
 > **Write-scope:** token source-of-truth notes land in
 > `product-context/design/foundation-library/token-notes.md`; the tokens themselves live in the
 > Foundation DLS Figma file. The code-side token build (Style Dictionary) is the Develop harness's
-> `design-component-library` — out of scope here.
+> `design-component-library`. That is out of scope here.
 
 ## Token architecture — 3 levels
 
@@ -85,7 +85,7 @@ Colour Styles/Illustration/Purple/Purple 20
 
 ### 02 Colour Tokens (Semantic)
 
-Pattern: `color_{context}/{role}` — all alias to Colour Styles primitives.
+Pattern: `color_{context}/{role}`. They all alias to Colour Styles primitives.
 
 ```
 color_text/primary            color_button-bg/primary_default
@@ -125,18 +125,18 @@ reverse_*.
 | `color_icon/warning` | Warning icons |
 | `color_icon/error` | Error / destructive icons |
 
-> Consumed by the Icons & Illustrations DLS — ensure these exist before building icon components.
+> Consumed by the Icons & Illustrations DLS. Ensure these exist before building icon components.
 
 ### 03 Spacing
 
 Two tiers: a **primitive scale** and the **parent/child layout semantics** that alias onto it.
 
-**Primitive scale** — `spacing_size_{N}` (2, 4, 8, 12, 16, 24, 32, 40, 56 …). **Modes = responsive
-breakpoints (Lg, Md, Sm):** values decrease at smaller breakpoints (e.g. `spacing_size_56` → 56 at
-Lg, 40 at Md, 32 at Sm).
+**Primitive scale**: `spacing_size_{N}` (2, 4, 8, 12, 16, 24, 32, 40, 56 …).
+**Modes = responsive breakpoints (Lg, Md, Sm):** values decrease at smaller breakpoints
+(e.g. `spacing_size_56` → 56 at Lg, 40 at Md, 32 at Sm).
 
-**Parent/child layout semantics** — the six tokens that drive the parent → child → grandchild layout
-model (see `process/15-screen-compose.md`). Each is a **semantic alias** onto a primitive; every
+**Parent/child layout semantics**: the six tokens that drive the parent → child → grandchild layout
+model (see `process/15-screen-compose.md`). Each is a **semantic alias** onto a primitive. Every
 layout frame in every screen binds its gap/padding to one of these (or `spacing_size_0`), never to a
 raw number:
 
@@ -159,7 +159,7 @@ grandchild padding → `spacing/0`; live values in Figma + code, layout model in
 
 Split into sub-groups within one collection. Modes = Lg, Md, Sm (responsive).
 
-**Primitives (rem base):** `_rem/0.625rem` (10px) … `_rem/3.5rem` (56px) — the full ladder
+**Primitives (rem base):** `_rem/0.625rem` (10px) … `_rem/3.5rem` (56px). The full ladder is
 0.625/0.75/0.875/1/1.125/1.25/1.5/1.75/2/2.25/2.75/3.5 rem.
 
 **Header sizes** (alias `_rem/`): `font-header/header-size_{44,36,28,24,20,18}`.
@@ -168,8 +168,9 @@ Split into sub-groups within one collection. Modes = Lg, Md, Sm (responsive).
 **Line height (per-size, direct px):** `Line height Header/line-height_header_{44…18}`,
 `Line height Body/line-height_body_{18,16,14}`, `Line height Caption/line-height_caption_{12,10}`.
 
-**Line-height density (multiplier):** `line-height-density/{narrow(1.1), balanced(1.25),
-spacious(1.4), compact(1.15)}`. **Paragraph spacing:** `paragraph-spacing/{xs(0), sm(8), md(16)}`.
+**Line-height density (multiplier):**
+`line-height-density/{narrow(1.1), balanced(1.25), spacious(1.4), compact(1.15)}`.
+**Paragraph spacing:** `paragraph-spacing/{xs(0), sm(8), md(16)}`.
 **Character spacing:** `letter-spacing/{none(0), tight(1), wide(2)}`.
 
 **Typeface (STRING):** `typeface/family-sans "<Sans>"`, `typeface/family-mono "<Mono>"`.
@@ -177,7 +178,7 @@ spacious(1.4), compact(1.15)}`. **Paragraph spacing:** `paragraph-spacing/{xs(0)
 
 ### 05 Icon Sizes
 
-Modes: Sm, Md, Lg — 6 FLOAT variables total.
+Modes: Sm, Md, Lg. The collection holds 6 FLOAT variables in total.
 
 ### 09 Radius (two tiers, single-mode)
 
@@ -192,17 +193,18 @@ Primitive `stroke_width/stroke_width_{thin(0.5),medium(1),thick(2)}`; component
 
 ### 11 Elevation (Light/Dark)
 
-`Scrim Surface/Scrim Colour` (semi-transparent black light / white dark), `Scrim Surface/Shadow
-Colour`, `Scrim Surface/Shadow Colour Strong`; opacity `opacity/{disabled(0.4), hover(0.08),
-pressed(0.12), scrim(0.5)}`.
+`Scrim Surface/Scrim Colour` (semi-transparent black light / white dark),
+`Scrim Surface/Shadow Colour`, `Scrim Surface/Shadow Colour Strong`;
+opacity `opacity/{disabled(0.4), hover(0.08), pressed(0.12), scrim(0.5)}`.
 
 ---
 
 ## Modular typography system
 
 Each font style is a composition of independent token references. In Figma this is realised by
-**binding each field of the text style to the matching variable** (see *Binding text styles to
-variables*), so no field holds a literal value — change the token, every style re-flows.
+**binding each field of the text style to the matching variable**
+(see *Binding text styles to variables*), so no field holds a literal value. Change the token and
+every style re-flows.
 
 | Attribute | Token pattern | Example |
 |---|---|---|
@@ -227,7 +229,8 @@ variables*), so no field holds a literal value — change the token, every style
 ## Contrast-anchored colour system
 
 Each step has a defined WCAG contrast ratio against white. Steps at the same position across ALL
-hues maintain ratios within a narrow variance — swapping Blue 60 for Teal 60 preserves accessibility.
+hues maintain ratios within a narrow variance, so swapping Blue 60 for Teal 60 preserves
+accessibility.
 
 | Step | Contrast range | WCAG level | Usage |
 |---|---|---|---|
@@ -304,12 +307,13 @@ Figma Styles are separate from Variables. Variables hold individual values; Styl
 design properties (text formatting, paint fills, effects, layout grids). Both must exist in the
 Foundation DLS file.
 
-> **Text styles DO bind to variables — bind them (the cascade).** A text style's font fields are
-> individually bindable to Typography variables via `textStyle.setBoundVariable(field, variable)`,
-> so changing one variable (e.g. the typeface) re-flows every style that references it. This is the
-> whole point of the token system — a text style that stores literal font values is a missed
+> **Text styles DO bind to variables, so bind them (the cascade).** A text style's font fields are
+> individually bindable to Typography variables via `textStyle.setBoundVariable(field, variable)`.
+> Changing one variable (e.g. the typeface) re-flows every style that references it. This is the
+> whole point of the token system. A text style that stores literal font values is a missed
 > binding, not the intended end state. Bind `fontFamily`, `fontStyle`, and `fontSize` on every text
-> style. (Effect-style colours still can't bind — those stay documented literals; see Effect Styles.)
+> style. (Effect-style colours still can't bind, so those stay documented literals; see Effect
+> Styles.)
 
 ### Binding text styles to variables (the cascade)
 
@@ -334,15 +338,16 @@ as STRING.
 
 **Bound `lineHeight` and `letterSpacing` resolve as absolute PIXELS**, not as a multiplier / em /
 percent. Binding a multiplier line-height variable (`1.5`) yields `1.5px`; binding an em tracking
-variable (`0.14`) yields `0.14px` — both visually broken. To make line-height / letter-spacing
+variable (`0.14`) yields `0.14px`. Both are visually broken. To make line-height / letter-spacing
 cascade, model them as **per-size pixel** tokens (the `Line height <Category>/line-height_*` px
-convention) and bind those; otherwise **leave line-height and letter-spacing static** and bind only
+convention) and bind those. Otherwise **leave line-height and letter-spacing static** and bind only
 family / weight / size. Do **not** bind multiplier or em tokens to these two fields.
 
 **The resolved (family + style) pair must be a real, loadable font at bind time.** Load every needed
-weight first (`figma.loadFontAsync`). If a family lacks the style a weight token names — e.g. this
-project's JetBrains Mono has no *Semi Bold*, Caveat ships only *Regular* + *Bold* — the pair won't
-resolve; substitute the nearest available style in the token value and record the substitution.
+weight first (`figma.loadFontAsync`). A family may lack the style a weight token names. This
+project's JetBrains Mono has no *Semi Bold*, for example, and Caveat ships only *Regular* + *Bold*.
+The pair then won't resolve, so substitute the nearest available style in the token value and record
+the substitution.
 
 ```js
 // Bind one text style to family / weight / size variables.
@@ -354,13 +359,13 @@ style.setBoundVariable('fontSize',   vSize);
 ```
 
 > **Gotcha:** `figma.variables.createVariable(name, collection, type)` requires the collection
-> **node** (from `getVariableCollectionByIdAsync`) — passing the collection **id string** throws
+> **node** (from `getVariableCollectionByIdAsync`). Passing the collection **id string** throws
 > *"Cannot call createVariable with a collection id in incremental mode"* on the Desktop Bridge.
 
 ### Text Styles (27 total)
 
-Naming: `{Category}/{Weight} {Size}` — categories Header, Body, Caption, Overline, Numbers. Create
-via `figma.createTextStyle()`:
+Naming: `{Category}/{Weight} {Size}`. The categories are Header, Body, Caption, Overline, Numbers.
+Create via `figma.createTextStyle()`:
 
 ```javascript
 const style = figma.createTextStyle();
@@ -403,9 +408,9 @@ style.letterSpacing = { value: 0, unit: 'PIXELS' };
 | `Numbers/Regular 14` | <Mono> | Regular | 14 | 20px | 0 | 0 |
 
 > **Fonts required:** `<Sans>` (Regular, Italic, Medium, Semi Bold) + `<Mono>` (Regular, Medium).
-> `<Sans>` and `<Mono>` are placeholders — the family names come from the project's visual language
+> `<Sans>` and `<Mono>` are placeholders. The family names come from the project's visual language
 > / token set. Ensure both are loaded before creating text styles. The *structure* here is the
-> convention; the family names are project-configurable.
+> convention. The family names are project-configurable.
 
 ### Effect Styles (4 total)
 
@@ -420,7 +425,7 @@ Via `figma.createEffectStyle()`. Shadow colours should reference 11_Elevation va
 
 ### Grid Styles (3 total)
 
-Via `figma.createGridStyle()` — match the 3 canonical breakpoints.
+Via `figma.createGridStyle()`. Match the 3 canonical breakpoints.
 
 | Style name | Type | Count | Gutter | Margin | Alignment |
 |---|---|---|---|---|---|
@@ -432,8 +437,8 @@ Via `figma.createGridStyle()` — match the 3 canonical breakpoints.
 
 Make colours discoverable via the picker. Naming `{Category}/{Hue}/{Hue} {Step}` (matches Colour
 Styles variable naming). Create via `figma.createPaintStyle()` on demand per hue as documentation
-pages are built — text and effect styles are higher priority than paint styles (the full ~90
-primitives is a significant effort).
+pages are built. Text and effect styles are higher priority than paint styles, because the full ~90
+primitives is a significant effort.
 
 ### Styles creation workflow
 
@@ -473,7 +478,7 @@ levels. `figma_add_mode` to add modes; `figma_rename_mode` to rename the default
 
 When `figma-screen-compose` Phase A reports a token gap (a spec references a token not in the
 catalogue, or an existing token has the wrong scope), run this skill to resolve. Reinforce: always
-check linked-library variable collections, not just local — `getLocalVariableCollectionsAsync()`
+check linked-library variable collections, not just local. `getLocalVariableCollectionsAsync()`
 returns only local, and library-published tokens won't be visible without checking linked collections.
 
 ---

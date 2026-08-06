@@ -90,14 +90,24 @@ lives in the `workflow-update` skill):
   (synonyms are duplication), and add the verbatim fixture row in the same change. (Upstream's
   user-invoked/`disable-model-invocation` axis is noted, not adopted — here every skill is
   description-routed and fixture-gated.)
-- **Information hierarchy: chapter deep, SKILL.md terse, reference disclosed.** The process
-  chapter is the law; the SKILL.md is its terse runtime projection; bulky reference discloses
-  into sibling files reached by pointers (the way `codebase-design` carries `DEEPENING.md`).
-  Steps end on *checkable* completion criteria — "every AC has its legibly-named test", not
-  "write good tests" — because a vague criterion invites premature completion.
-- **Prune relentlessly.** Every line is context load. Cut no-ops (lines the model obeys by
-  default), collapse restatements into one strong leading word (a *tight* loop; the loop goes
-  *red*), and delete sediment rather than letting stale layers settle.
+- **Information hierarchy: chapter deep, SKILL.md narrow, reference disclosed.** The process
+  chapter is the law. The SKILL.md covers the steps the agent actually runs, and it carries the
+  reason for each one. Bulky reference material moves out into sibling files reached by pointers,
+  the way `codebase-design` carries `DEEPENING.md`.
+
+  Make a SKILL.md shorter by covering less, never by compressing more. A step with its reasoning
+  squeezed out is a step the agent cannot apply to a case you did not foresee. The compression
+  also spreads: the agent writes its documentation in whatever voice its instructions model, so a
+  terse skill file teaches a terse register that lands in the product context. Write in full
+  sentences and follow the house writing standard in
+  [`harnesses/base/CLAUDE.md`](../../harnesses/base/CLAUDE.md).
+
+  Steps end on *checkable* completion criteria. "Every AC has its legibly-named test" is
+  checkable; "write good tests" is not, and a vague criterion invites premature completion.
+- **Prune whole items, not words.** Every line is context load, so cut the lines that earn
+  nothing: no-ops the model already obeys by default, and stale layers left behind by earlier
+  edits. Do not buy that budget back by compressing the sentences that survive. One clear
+  sentence costs the agent less than a dense clause it has to decode first.
 
 ## The playbook rides along
 

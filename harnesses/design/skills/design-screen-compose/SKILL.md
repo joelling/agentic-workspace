@@ -14,41 +14,44 @@ description: >
 
 # Screen Composition — Spec / Canvas brief → Figma screens (umbrella)
 
-> **Write-scope.** This mode and its sub-skills write only to `product-context/design/figma/`
-> (composition logs, Figma file/page references) and, on the missing-component path, append
-> `draft` intake rows to the foundation-library inventory under
+> **Write-scope.** This mode and its sub-skills write only to `product-context/design/figma/`,
+> meaning composition logs plus Figma file and page references. On the missing-component path they
+> also append `draft` intake rows to the foundation-library inventory under
 > `product-context/design/foundation-library/`. Specs (`product-context/specs/`) are read-only
-> here — composition is downstream of the spec, never a place to redefine it. `research/` and
+> here. Composition is downstream of the spec, and never a place to redefine it. `research/` and
 > `requirements/` are read-only. If composition reveals the spec is wrong, that is a signal to
-> **switch to spec authoring** (`design-canvas`), not to mutate intent from the canvas.
+> **switch to spec authoring** (`design-canvas`), rather than to mutate intent from the canvas.
 
 > **MCP note.** Every sub-skill under this umbrella executes Figma **writes** through the
-> figma-console plugin MCP (tools from the `figma-console` MCP server, full Plugin API). The harness `.mcp.json`
-> currently wires the read-only official Figma MCP (`figma-developer-mcp`) — that is sufficient
-> for read/extract but **not** for the composition writes these skills perform. If the
-> figma-console tools are absent, run `figma-connect` Step 0 first; it diagnoses and fixes the
-> wiring.
+> figma-console plugin MCP, which supplies the full Plugin API through tools from the
+> `figma-console` MCP server. The harness `.mcp.json` currently wires the read-only official Figma
+> MCP (`figma-developer-mcp`). That is sufficient for reading and extracting, but **not** for the
+> composition writes these skills perform. If the figma-console tools are absent, run
+> `figma-connect` Step 0 first. It diagnoses and fixes the wiring.
 
 ## Mental model
 
-Composition is **assembly**, not **fabrication**. The published Figma library (owned by
-`design-foundation-library`) supplies the parts. The spec / canvas brief (authored by
-`design-canvas` into `product-context/specs/`) supplies the assembly instructions. This mode
-places the parts into per-sprint working files and records what got built.
+Composition is **assembly**, not **fabrication**. Assembly means placing parts that already exist.
+Fabrication would mean making the parts here, and this mode does not do that. The published Figma
+library, owned by `design-foundation-library`, supplies the parts. The spec or canvas brief,
+authored by `design-canvas` into `product-context/specs/`, supplies the assembly instructions. This
+mode places the parts into per-sprint working files and records what got built.
 
-**One of two peer paths — not the only one.** A screen can equally be designed **by a human
-directly in Figma** (Figma-first), which `design-canvas` indexes via its readiness handshake; the
-designer chooses per screen and may switch mid-flow. This mode is the **automate-it** path. Either
-way, screen readiness is the `figma-readiness` field on the screen-inventory row — the composition
-log is evidence, never a readiness source.
+A screen reaches Figma by one of two **peer paths**. Peer paths are two routes to the same
+outcome, where neither is privileged and either is a legitimate way in. A screen can equally be
+designed by a human directly in Figma, which is the **Figma-first** path, and `design-canvas`
+indexes it through its readiness handshake. The designer chooses per screen and may switch
+mid-flow. This mode is the **automate-it** path. Either way, screen readiness is the
+`figma-readiness` field on the screen-inventory row. The composition log is evidence, never a
+readiness source.
 
-The unit of work is a **sprint**, not a screen. One working file per sprint; pages within the
-file map to the requirement areas / story-map epics the sprint covers; screens within pages are
-composed from their specs in walking-skeleton order.
+The unit of work is a **sprint**, not a screen. There is one working file per sprint. Pages within
+the file map to the requirement areas or story-map epics the sprint covers. Screens within pages
+are composed from their specs in walking-skeleton order.
 
-When composition discovers a component the library does not yet have, the workflow does **not**
-block — it drops a `[MISSING]` placeholder, files an intake `draft` row to
-`design-foundation-library`, and continues. Resolution is the foundation library's job.
+When composition discovers a component the library does not yet have, the workflow does not block.
+It drops a `[MISSING]` placeholder, files an intake `draft` row to `design-foundation-library`, and
+continues. Resolution is the foundation library's job.
 
 ## Position in the pipeline
 
@@ -67,24 +70,26 @@ block — it drops a `[MISSING]` placeholder, files an intake `draft` row to
 
 ## Mandatory order (per-sprint session)
 
-Sequence the sub-skills exactly. Each is its own skill; this umbrella owns the ordering and the
+Sequence the sub-skills exactly. Each is its own skill. This umbrella owns the ordering and the
 gates between them.
 
-1. **`figma-connect`** — always first, every session. Establishes the plugin bridge, validates
-   the open file, captures session metadata. **Hard gate:** no composition until the connection
+1. **`figma-connect`** runs first in every session. It establishes the plugin bridge, validates
+   the open file, and captures session metadata. **Hard gate:** no composition until the connection
    is confirmed healthy.
-2. **`figma-handoff`** — detect designer changes since last session. Classify into two streams:
-   - changes *within working files* (overrides, content edits) → propose spec/brief edits as
-     commented-out blocks; designer approves;
-   - changes *introducing new components* (a node not in the library) → route to the
+2. **`figma-handoff`** detects designer changes since the last session, and classifies them into
+   two streams:
+   - changes *within working files*, such as overrides and content edits, become proposed
+     spec/brief edits written as commented-out blocks, which the designer approves;
+   - changes *introducing new components*, meaning a node not in the library, route to the
      `design-foundation-library` parking-lot intake queue.
-3. **`figma-file-setup`** — if a new sprint and no working file exists, create one. **One file per
-   sprint.** Standard pages: Cover, Sitemap, one page per requirement area / epic, Parking Lot last.
-4. **`figma-page-setup`** — for each new screen page, scaffold artboards with auto-layout
+3. **`figma-file-setup`** creates a working file when the sprint is new and none exists yet. There
+   is **one file per sprint**. Standard pages are Cover, Sitemap, one page per requirement area or
+   epic, and Parking Lot last.
+4. **`figma-page-setup`** scaffolds artboards for each new screen page, with auto-layout
    Header / Content / Footer / STAGING frames bound to tokens.
-5. **`figma-screen-compose`** — two-phase per screen: Phase A plans the composition and surfaces
-   gaps without touching Figma; Phase B mutates Figma wrapper-frame-first, section-by-section,
-   with per-section screenshot review, and writes the composition log.
+5. **`figma-screen-compose`** runs two phases per screen. Phase A plans the composition and
+   surfaces gaps without touching Figma. Phase B mutates Figma wrapper-frame-first,
+   section-by-section, with per-section screenshot review, and writes the composition log.
 
 ## File architecture (per project)
 
@@ -95,16 +100,16 @@ gates between them.
 | `Icons & Illustrations – <Project> DLS` | Icon sets, illustration assets | `design-foundation-library` |
 | `Components – <Project> DLS` | Published component library | `design-foundation-library` |
 
-The 3 DLS files are durable, owned by `design-foundation-library`. Working/sprint files are the
-per-sprint surface owned by this mode — clients of the libraries, never authorities. `<Project>`
-is a generic placeholder; substitute the engagement name.
+The 3 DLS files are durable, and owned by `design-foundation-library`. Working and sprint files are
+the per-sprint surface owned by this mode. They are clients of the libraries, never authorities.
+`<Project>` is a generic placeholder; substitute the engagement name.
 
 ## Wireframe review gate (soft)
 
-Before Phase A for a screen, check whether wireframe review has completed for it (the
-`design-wireframe` craft mode owns `product-context/design/wireframes/`). If no wireframe exists
-or its review is pending, **warn** that structural validation hasn't happened — soft gate, the
-designer may proceed with a conscious decision.
+Before Phase A for a screen, check whether wireframe review has completed for it. The
+`design-wireframe` craft mode owns `product-context/design/wireframes/`. If no wireframe exists
+or its review is pending, **warn** that structural validation hasn't happened. This is a soft gate,
+so the designer may proceed with a conscious decision.
 
 ## Missing-component handling (no block)
 
@@ -121,8 +126,8 @@ creation → publication. This mode never creates components.
 
 ## Develop-loop sync rules (asymmetric)
 
-Composition introduces an asymmetry between intent (spec/brief) and evidence (composition log)
-that the rest of the per-sprint loop honours:
+Composition introduces an asymmetry between intent, which is the spec or brief, and evidence,
+which is the composition log. The rest of the per-sprint loop honours that asymmetry:
 
 | Direction | Trivial change (content/label/state) | Structural change |
 |---|---|---|
@@ -141,24 +146,26 @@ drift back into the spec erodes its role as the single source of truth.
 | Missing-component intake row | `product-context/design/foundation-library/inventory.md` (append `draft`) |
 | Proposed spec/brief edits | commented block at end of `product-context/specs/SPEC-<area>-<n>.md` (never auto-applied) |
 
-Composition logs carry a provenance header on first write and append-only entries thereafter:
+Composition logs carry a provenance header on first write, and append-only entries thereafter:
 
 ```
 <!-- artifact: product-context/design/figma/composition-logs/{ScreenID}_composition-log.md | mode: figma-screen-compose | updated: <DATE> | evidence: SPEC-<area>-<n>@vN -->
 ```
 
-Create parent dirs on first write. **Never write outside `product-context/design/**`** (plus the
-read-only commented-edit append into `specs/`, which is a proposal, not a mutation of intent).
+Create parent dirs on first write. **Never write outside `product-context/design/**`**. The one
+exception is the read-only commented-edit append into `specs/`, which is a proposal rather than a
+mutation of intent.
 
 ## Traceability & ClawVault overlay
 
 A composed screen traces back to its **spec** (`SPEC-<area>-<n>`), and through the spec to a
-requirement and to research — the workspace chain stays walkable. Every stable-ID reference in a
+requirement and to research, so the workspace chain stays walkable. Every stable-ID reference in a
 composition log (`SPEC-<area>-<n>`, `CMP-NNN`, story `DS-NNN`) also appears as an Obsidian
-`[[wikilink]]` on the same line: the plain ID is the foreign key for `scripts/sync-traceability`;
-the wikilink is the edge `scripts/clawvault-index` walks. Run `scripts/sync-composition` to
-validate that every composition log references a real spec/brief, every `[MISSING]` placeholder
-has a matching inventory `draft` row, and every brief-edit proposal is still commented.
+`[[wikilink]]` on the same line. The plain ID is the foreign key for `scripts/sync-traceability`,
+and the wikilink is the edge `scripts/clawvault-index` walks. Run `scripts/sync-composition` to
+validate that every composition log references a real spec/brief, that every `[MISSING]`
+placeholder has a matching inventory `draft` row, and that every brief-edit proposal is still
+commented.
 
 > `scripts/sync-composition` is the re-pathed successor to the source's `sync-composition.js`.
 > The central scripts pass must create it (see the port ledger flag). Until it exists, perform the
@@ -177,23 +184,26 @@ has a matching inventory `draft` row, and every brief-edit proposal is still com
 
 ## Hard rules (inherited by every sub-skill)
 
-- **Library instances only** — published `Components – <Project> DLS`. No local components, no
-  parking-lot `staged`/`audited` components.
-- **Zero hardcoded values** — every fill / spacing / radius / typography value is inherited from a
+- Place library instances only, published from `Components – <Project> DLS`. No local components,
+  and no parking-lot `staged`/`audited` components.
+- Use zero hardcoded values. Every fill / spacing / radius / typography value is inherited from a
   variable on the published component.
-- **Parent and child auto-layout everywhere** — no absolute x/y positioning; hug vs fill per
-  breakpoint per brief.
-- **Every reusable element is a component, not a frame.**
-- **One file per sprint.**
-- **Linked-library token discovery** — query linked-library variable collections, never rely on
-  `getLocalVariableCollectionsAsync()` alone.
-- **Wrapper frame first** — prevents silent reparenting failures across `figma_execute` boundaries.
-- **Property overrides via `setProperties`** — never raw `node.characters` (placeholder text leaks).
-- **Per-section screenshots** — full-page screenshots hide truncation and overlap.
-- **No new components in this mode** — delegate to `design-foundation-library` via intake.
-- **No spec auto-edit** — proposed changes written as commented blocks for designer approval.
-- **Composition logs are append-only.**
-- **3-iteration cap per section.**
+- Use parent and child auto-layout everywhere. There is no absolute x/y positioning, and hug vs
+  fill is decided per breakpoint per brief.
+- Every reusable element is a component, not a frame.
+- One file per sprint.
+- Discover tokens across linked libraries. Query linked-library variable collections, and never
+  rely on `getLocalVariableCollectionsAsync()` alone.
+- Create the wrapper frame first. That prevents silent reparenting failures across `figma_execute`
+  boundaries.
+- Apply property overrides via `setProperties`, never raw `node.characters`, because raw character
+  writes leak placeholder text.
+- Take per-section screenshots. Full-page screenshots hide truncation and overlap.
+- Create no new components in this mode. Delegate to `design-foundation-library` via intake.
+- Do not auto-edit the spec. Proposed changes are written as commented blocks for designer
+  approval.
+- Composition logs are append-only.
+- There is a 3-iteration cap per section.
 
 ## Relationship to neighbouring modes
 

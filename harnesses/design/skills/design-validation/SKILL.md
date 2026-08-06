@@ -12,23 +12,27 @@ description: >
 # Design Validation — evaluation & testing
 
 > **Quick reference**
-> - **Purpose:** validate design decisions through structured evaluation (pre-build and post-build).
-> - **Inputs:** whatever design artefacts exist — more artefacts = more thorough evaluation.
-> - **Outputs:** heuristic evaluation, test plan, scenario scripts, review checklist → `product-context/design/research/`.
-> - **Hard rules:** be honest — flag real issues. Test scenarios use persona context and mock data. Never skip error/edge-case scenarios.
-> - **Common mistake:** running only post-build validation — pre-build catches structural issues before they're expensive.
+> - **Purpose:** validate design decisions through structured evaluation, both pre-build and post-build.
+> - **Inputs:** whatever design artefacts exist. The more artefacts there are, the more thorough the evaluation.
+> - **Outputs:** heuristic evaluation, test plan, scenario scripts, and review checklist, all written into `product-context/design/research/`.
+> - **Hard rules:** be honest, and flag real issues. Test scenarios use persona context and mock data. Never skip error/edge-case scenarios.
+> - **Common mistake:** running only post-build validation. Pre-build catches structural issues before they get expensive.
 
-> **Write-scope.** Writes only to `product-context/design/research/` (validation outputs sit
-> alongside research instruments). **Skill split:** the 10-heuristic evaluation, cognitive walkthroughs,
-> usability test plans, and post-build review checklists live here. Figma-mechanical audits
-> (hardcoded values, detached components, auto-layout) live in `figma-audit`. Cross-role semantic
-> health (orphans, staleness, principle drift, broken traceability) lives in `design-lint` (base).
-> Run all three before a library migration; don't duplicate their work.
+> **Write-scope.** This mode writes only to `product-context/design/research/`. Validation outputs
+> sit alongside the research instruments.
+>
+> **Skill split** is how evaluation work is divided between this mode and two neighbouring ones.
+> The 10-heuristic evaluation, cognitive walkthroughs, usability test plans, and post-build review
+> checklists live here. Figma-mechanical audits live in `figma-audit`: hardcoded values, detached
+> components, and auto-layout. Cross-role semantic health lives in `design-lint`, which the base
+> harness carries: orphans, staleness, principle drift, and broken traceability. Run all three
+> before a library migration, and let each do its own part of the work.
 
 ## Dependency check
 
-Flexible — uses whatever exists. More artefacts = more thorough. Reads (read-only where in
-`research/`/`requirements/`):
+Dependencies here are flexible. This mode uses whatever artefacts exist, and the more of them there
+are, the more thorough the evaluation. It reads the following, treating anything under `research/`
+or `requirements/` as read-only:
 
 - `research/design-brief.md` — success metrics to evaluate against
 - `research/user-models/personas/`, `.../archetypes/` — scenario grounding
@@ -41,52 +45,69 @@ Flexible — uses whatever exists. More artefacts = more thorough. Reads (read-o
 ## Step 0 — ground & check staleness
 
 1. **Traceability check.** Each evaluation criterion traces to a brief metric, a principle, or a
-   requirement. Flag ungrounded criteria.
-2. **Staleness sweep.** Run `scripts/sync-status`; bump provenance on changed outputs.
+   requirement. Flag any criterion that has no such grounding.
+2. **Staleness sweep.** Run `scripts/sync-status`, then bump provenance on the outputs that changed.
 
 ## Workflow
 
 ### Step 1 — heuristic evaluation (pre- or post-build)
 
-Evaluate against the 10 classic usability heuristics (or an equivalent set). For each: rating (Good / Needs attention /
-Violation), evidence (specific examples), recommendation if needed. Summarise passed / needs-attention
-/ violations and the top 3 issues. Create
-`product-context/design/research/heuristic-evaluation.md`.
+Evaluate the design against the 10 classic usability heuristics, or an equivalent set. Record three
+things for each heuristic:
+
+| Field | What it holds |
+|---|---|
+| Rating | Good, Needs attention, or Violation |
+| Evidence | specific examples |
+| Recommendation | included where the rating calls for one |
+
+Then summarise how many heuristics passed, how many need attention, and how many were violations,
+along with the top 3 issues. Create `product-context/design/research/heuristic-evaluation.md`.
 
 ### Step 2 — usability test plan
 
-Objectives, participants (5–8), method, metrics (completion, time-on-task, error rate, SUS/CSAT),
-tasks (reference scenario scripts), analysis plan with a redesign threshold. Create
-`product-context/design/research/validation-test-plan.md` (kept distinct from the Phase-A research
-`test-plan.md` so the two don't collide).
+The plan covers objectives, participants (5–8), method, metrics, tasks, and an analysis plan.
+
+The metrics are completion, time-on-task, error rate, and SUS/CSAT. The tasks reference the scenario
+scripts written in step 3. The analysis plan carries a redesign threshold. A **redesign threshold**
+is the result level at which the design gets reworked rather than accepted.
+
+Create `product-context/design/research/validation-test-plan.md`. That filename is deliberately
+distinct from the Phase-A research `test-plan.md`, so the two do not collide.
 
 ### Step 3 — scenario scripts
 
-Task-based scenarios using personas and mock data, including edge cases (error recovery, permission
-boundary, empty state). Create `product-context/design/research/validation-scenarios.md`.
+Write task-based scenarios that use personas and mock data. Include the edge cases: error recovery,
+permission boundary, and empty state. Create
+`product-context/design/research/validation-scenarios.md`.
 
 ### Step 4 — design review checklist (post-build)
 
-A per-screen checklist covering information hierarchy, interaction (all states represented),
-visual consistency (tokens, type scale, spacing), content (canonical terminology, specific verbs,
-error pattern), accessibility (WCAG AA contrast, no colour-only meaning, visible focus, tab order,
-ARIA roles), and completeness (serves all stories, all personas, edge/error paths). Create
-`product-context/design/research/review-checklist.md`.
+Build a per-screen checklist covering six areas:
+
+- Information hierarchy.
+- Interaction: all states represented.
+- Visual consistency: tokens, type scale, and spacing.
+- Content: canonical terminology, specific verbs, and error pattern.
+- Accessibility: WCAG AA contrast, no colour-only meaning, visible focus, tab order, and ARIA roles.
+- Completeness: serves all stories, all personas, and the edge and error paths.
+
+Create `product-context/design/research/review-checklist.md`.
 
 ## Create — paths & provenance
 
-Stamp a provenance header on first write; bump the delta on re-processing:
+Stamp a provenance header on first write. Bump the delta each time the artefact is re-processed:
 
 ```
 <!-- artifact: product-context/design/research/heuristic-evaluation.md | mode: design-validation | updated: <DATE> | evidence: design-brief.md@vN -->
 ```
 
-Create parent dirs on first write. Never write outside `product-context/design/research/**`.
+Create parent directories on first write. Never write outside `product-context/design/research/**`.
 
 ## Handoff triggers — route issues to the owning mode
 
-When validation reveals an issue, update the **upstream artefact first**, then let the fix propagate
-through the normal chain:
+When validation reveals an issue, update the **upstream artefact first**. Then let the fix propagate
+down through the normal chain.
 
 | Finding | Route to | Example |
 |---|---|---|
@@ -99,14 +120,15 @@ through the normal chain:
 | Visual hierarchy unclear | `design-visual` | "Primary action doesn't stand out" |
 | Token / component issue in Figma | `figma-audit` | "Hardcoded spacing found" |
 
-Issues that belong to `requirements/`, `research/`, or the codebase are **flagged across the role
-boundary** (a hand-off), never written here.
+Some issues belong to `requirements/`, to `research/`, or to the codebase. Those are flagged across
+the role boundary as a hand-off, and are never written here.
 
 ## Governance signal
 
-If heuristic violations recur across 3+ screens, mark them in `heuristic-evaluation.md` with a
-`GOVERNANCE SIGNAL` line — `design-governance` Phase B reads these as structural evidence when
-evaluating principle candidates.
+A `GOVERNANCE SIGNAL` line is a marker that flags a repeated heuristic violation for the governance
+mode to pick up. If a violation recurs across 3 or more screens, mark it in
+`heuristic-evaluation.md` with such a line. `design-governance` Phase B reads these as structural
+evidence when it evaluates principle candidates.
 
 ## Output checklist
 
@@ -117,9 +139,13 @@ evaluating principle candidates.
 
 ## Rules
 
-- Heuristic evaluation is honest — flag real issues, not just confirm the design is good.
-- Test scenarios use persona context and mock data — not abstract instructions.
-- The review checklist extends `figma-audit` (tokens/auto-layout) with UX checks (hierarchy, content, a11y). Run both.
-- The 10-heuristic evaluation is owned here, not by `figma-audit`. Recurring violations get a `GOVERNANCE SIGNAL` line.
-- Post-build validation feeds upstream — use the hand-off table; don't fix downstream symptoms.
-- Never skip error/edge-case scenarios — that's where most usability issues hide.
+- Heuristic evaluation is honest. Flag the real issues rather than only confirming that the design
+  is good.
+- Test scenarios use persona context and mock data, rather than abstract instructions.
+- The review checklist extends `figma-audit`, which covers tokens and auto-layout, with UX checks:
+  hierarchy, content, and accessibility. Run both.
+- The 10-heuristic evaluation is owned here rather than by `figma-audit`. Recurring violations get
+  a `GOVERNANCE SIGNAL` line.
+- Post-build validation feeds upstream. Use the hand-off table, and fix the cause rather than the
+  downstream symptom.
+- Never skip error/edge-case scenarios. That is where most usability issues hide.

@@ -28,7 +28,7 @@ Page naming format: `<number> - <Screen Name>`
 03 - <Screen Name>
 ```
 
-Insert the page before `🅿️ Parking Lot` — Parking Lot always stays last.
+Insert the page before `🅿️ Parking Lot`. The Parking Lot always stays last.
 
 ---
 
@@ -43,14 +43,21 @@ Ask (or infer from context) which breakpoints are needed:
 | Desktop | 1440 × 900 | standard laptop |
 | Wide | 1920 × 1080 | large monitor |
 
-Create **all relevant breakpoints** for a responsive product; Mobile only for mobile-only; Desktop +
-Wide minimum for a web app. Arrange frames left → right: Mobile → Tablet → Desktop → Wide, with a
+How many frames you create depends on the kind of product:
+
+| Product | Breakpoint frames to create |
+|---|---|
+| Responsive | all relevant breakpoints |
+| Mobile-only | Mobile |
+| Web app | Desktop and Wide, as a minimum |
+
+Arrange the frames left to right: Mobile → Tablet → Desktop → Wide. Leave a
 `semantic/spacing/3xl` gap between them.
 
-> **This count drives the frame name.** A `· <Breakpoint>` segment is appended (trailing) to each
-> artboard's name **only when more than one breakpoint frame exists** here. A single-breakpoint
-> product (e.g. mobile-only) has one frame and omits the segment entirely. Canonical rule:
-> `process/15-screen-compose.md` › *Frame naming*.
+> That count drives the frame name. A `· <Breakpoint>` segment is appended to the end of each
+> artboard's name, but only when more than one breakpoint frame exists on this page. A
+> single-breakpoint product, mobile-only for example, has one frame and omits the segment
+> entirely. The canonical rule is `process/15-screen-compose.md` › *Frame naming*.
 
 ---
 
@@ -68,9 +75,10 @@ For each breakpoint frame:
   Fill: semantic/color/background/primary
 ```
 
-Inside each artboard frame, create the chrome frames plus the `parent` content region. The content
-region follows the **parent/child layout model** (canonical definition:
-`process/15-screen-compose.md`) — `figma-screen-compose` fills it with `child` blocks.
+Inside each artboard frame, create the chrome frames plus the `parent` content region. That region
+follows the **parent/child layout model**. The parent/child layout model is a strict auto-layout
+tree in which every spacing value binds to a variable, including zero. Its canonical definition is
+`process/15-screen-compose.md`. `figma-screen-compose` later fills the region with `child` blocks.
 
 ```
 [FRAME] Header            (chrome — sibling of parent, not inside it)
@@ -90,15 +98,18 @@ region follows the **parent/child layout model** (canonical definition:
   Padding: semantic/spacing/md
 ```
 
-The artboard root itself binds gap + all four paddings to `spacing/0` (a declared zero). **Every
-auto-layout frame binds gap and all four paddings to a variable — including zero. No hardcoded
-numbers, and no unset defaults.**
+The artboard root itself binds its gap and all four paddings to `spacing/0`. That is a **declared
+zero**: a zero that comes from a variable binding rather than from an unset default.
+
+Every auto-layout frame binds its gap and all four paddings to a variable, including zero. No
+hardcoded numbers, and no unset defaults.
 
 ---
 
 ## Step 4 — Create the component staging area
 
-To the **left of the leftmost artboard** (with a `semantic/spacing/2xl` gap from the artboard edge):
+Place the staging frame to the left of the leftmost artboard, with a `semantic/spacing/2xl` gap
+from the artboard edge:
 
 ```
 [STAGING] <Page Name>
@@ -109,14 +120,14 @@ To the **left of the leftmost artboard** (with a `semantic/spacing/2xl` gap from
   Fill: none (transparent)
 ```
 
-This is where new components are built and held before moving to the Parking Lot — it keeps the
-artboard clean. Label it: `Component Staging — <Page Name>`.
+New components are built and held here before they move to the Parking Lot, which keeps the
+artboard clean. Label the frame `Component Staging — <Page Name>`.
 
 ---
 
 ## Step 5 — Add page annotation
 
-Top-left corner, outside the artboard:
+Place this frame in the top-left corner, outside the artboard:
 
 ```
 [ANNOTATION] Page Info
@@ -159,9 +170,10 @@ Top-left corner, outside the artboard:
 
 Clean layer names make developer handoff and Parking Lot sorting dramatically easier.
 
-The **screen artboard frame** itself takes no prefix — it is named to the canonical screen convention
-`SCR-NNN · <descriptor>` (+ trailing ` · <Breakpoint>` only when the screen has >1 breakpoint), matching
-its `screen-inventory` row. Canonical definition: `process/15-screen-compose.md` › *Frame naming*.
+The screen artboard frame itself takes no prefix. It is named to the canonical screen convention
+`SCR-NNN · <descriptor>`, with a trailing ` · <Breakpoint>` segment only when the screen has more
+than one breakpoint. That name matches its `screen-inventory` row. The canonical definition is
+`process/15-screen-compose.md` › *Frame naming*.
 
 ---
 
@@ -169,18 +181,19 @@ its `screen-inventory` row. Canonical definition: `process/15-screen-compose.md`
 
 This skill participates in the per-sprint Develop sync loop. Before setting up a new page:
 
-1. **Check the spec exists** — verify `product-context/specs/SPEC-<area>-<n>.md` exists for this
-   screen (the spec is the re-pathed successor to the canvas brief; `design-canvas` authors it). Do
-   not set up a page without a spec (except exploratory prototyping).
-2. **Check the sync hash** — if the spec carries a sync hash, confirm it is current (not stale from
-   upstream requirement/research changes).
-3. **Use the spec for structure** — page name, sub-frame structure, and breakpoints come from the
-   spec's layout and breakpoint sections.
+1. Check the spec exists. Verify that `product-context/specs/SPEC-<area>-<n>.md` exists for this
+   screen. The spec is the re-pathed successor to the canvas brief, and `design-canvas` authors it.
+   Do not set up a page without a spec, except for exploratory prototyping.
+2. Check the sync hash. If the spec carries a sync hash, confirm it is current, meaning it is not
+   stale from upstream requirement or research changes.
+3. Use the spec for structure. The page name, sub-frame structure, and breakpoints all come from
+   the spec's layout and breakpoint sections.
 
 ---
 
 ## Handoff to figma-screen-compose
 
-When this skill completes (Header / `parent` / Footer / STAGING frames exist with auto-layout and
-variable bindings — every gap and padding bound, including zero), `figma-screen-compose` takes over
-to fill the `parent` frame with `child` blocks of published-library component instances per the spec.
+This skill completes when the Header, `parent`, Footer and STAGING frames all exist with
+auto-layout and variable bindings, meaning every gap and padding is bound, including zero.
+`figma-screen-compose` then takes over. It fills the `parent` frame with `child` blocks of
+published-library component instances, following the spec.

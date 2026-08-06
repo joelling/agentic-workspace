@@ -16,8 +16,10 @@ role-scoped guardrails and a traceable chain from research to shipped code**
 The single most common misunderstanding is to treat this repo as an application. It is not. The base
 house rules open by naming exactly what you are operating in:
 
-> "A **workspace**, not a single app. The **root is the framework git repo** — the forkable template
-> — and it tracks `harnesses/*` (control plane) and `scripts/`."
+> "A workspace holding three separate git repositories, not a single application. The root
+> directory is the framework repository, the forkable template. It tracks `harnesses/` and
+> `scripts/`. Those files configure how the agent behaves, and together they are called the
+> **control plane**."
 > — [`harnesses/base/CLAUDE.md`](../../harnesses/base/CLAUDE.md)
 
 There is no server to start, no build to run, no `package.json`. The whole product is **Markdown

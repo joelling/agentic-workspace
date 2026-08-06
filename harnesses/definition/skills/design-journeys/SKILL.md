@@ -15,30 +15,42 @@ description: >
 
 # Journey Mapping — user-story-mapping method (tech/UI-agnostic)
 
-> **Definition role · write-scope `product-context/requirements/**` only.** Journeys derive from
-> research; they are *not* research and never write back to `research/`. If the grounding you
-> need does not exist upstream, flag the gap — do not invent it.
+> This mode belongs to the Definition role. Its write-scope is `product-context/requirements/**`
+> and nothing else. Journeys derive from research. They are *not* research, and they never write
+> back to `research/`. If the grounding you need does not exist upstream, flag the gap. Do not
+> invent it.
 
 ## Purpose
 
-Map the complete human experience of each user through their workflow. Journeys describe stages,
-actions, thoughts, feelings, pain points, and opportunities — **never screens, buttons, or UI
-patterns**. This mode is deliberately technology-agnostic to stop premature solution design.
+Map the complete human experience of each user through their workflow. A journey describes
+stages, actions, thoughts, feelings, pain points, and opportunities. It never describes screens,
+buttons, or UI patterns. This mode is deliberately technology-agnostic, and that is what stops
+premature solution design.
 
 ## The mental model
 
 You are a documentary filmmaker following one person through their entire experience with a
 process. You record everything: what they do, what they think, how they feel, where they get
-stuck, where they hand off to someone else. You never suggest what they should click — you
-observe the experience as it unfolds.
+stuck, where they hand off to someone else. You never suggest what they should click. You observe
+the experience as it unfolds.
 
 The critical lens is **technology- and UI-agnostic**: "provides the required information", not
 "fills in the form"; "reviews the current status", not "sees the dashboard". This forces you to
 understand the user's goal before reaching for a solution.
 
-You own **three of the four Definition shapes** — journey map, service blueprint, task flow. The
-fourth, the **process flow**, is `design-process-flows`': it is the task flow's logical twin, and
-every decision branch, rule, and failure behaviour lives there, not here.
+You own three of the four shapes. **The four shapes** are the flow-shaped artefacts the
+Definition role produces. They are told apart on two axes: whose viewpoint the artefact takes,
+and how much of the arc it spans.
+
+| Shape | Viewpoint | Span | Mode |
+|---|---|---|---|
+| Journey map | Person's | Whole arc | this one |
+| Service blueprint | System's | Whole arc | this one |
+| Task flow | Person's | One activity | this one |
+| Process flow | System's | One activity | `design-process-flows` |
+
+The fourth shape, the process flow, is the task flow's logical twin. Every decision branch, rule,
+and failure behaviour lives there, not here.
 
 ## Agnostic language rules — non-negotiable
 
@@ -54,35 +66,40 @@ every decision branch, rule, and failure behaviour lives there, not here.
 
 ## Dependency check (soft — warn, don't block)
 
-All inputs are read-only and live under `product-context/`:
+These dependencies are soft. A soft dependency warns when it is missing; it does not block the
+work. All inputs are read-only and live under `product-context/`:
 
 - `research/user-models/personas/*` — journeys are persona-specific
-- `research/user-models/jtbd.md` — the jobs a journey serves. **Many-to-many, never 1:1.** Carry each
-  job's *emotional* dimension into the stage emotional arc — this is its only route into requirements
+- `research/user-models/jtbd.md` — the jobs a journey serves. One journey serves several jobs, and
+  one job recurs across journeys, so the relationship is many-to-many and never 1:1. Carry each
+  job's *emotional* dimension into the stage emotional arc. That arc is the only route by which
+  the emotional dimension reaches requirements.
 - `research/user-models/behavioral-archetypes.md` — annotate where archetype-specific experience diverges
 - `research/design-brief.md` — scope boundaries
-- `research/value-framework.md` — vision, drivers, value levers (the alignment anchor below)
+- `research/value-framework.md` — vision, drivers, value levers. This file is the anchor for the
+  value-alignment check in Step 0 below.
 
-If a soft input is absent, note it and proceed; richer inputs make a richer journey.
+If a soft input is absent, note it and proceed. Richer inputs make a richer journey.
 
 ## Step 0 — alignment & staleness
 
-1. **Value alignment.** If `research/value-framework.md` exists, verify each journey traces to a
-   vision element, driver, or value lever there. If an output can't connect to a documented user
-   need or lever, question whether it belongs. No framework yet → proceed, but flag outputs whose
-   purpose is unclear.
-2. **Staleness sweep.** Run `scripts/sync-status` (provenance/version sweep over
-   `product-context`). If upstream personas or models changed since the last run, report the
-   change class (additive / corrective / structural) and ask: re-process the delta, or proceed?
-   When re-processing, update **incrementally** — revise affected journeys, don't rebuild.
+1. **Value alignment.** If `research/value-framework.md` exists, verify that each journey traces
+   to a vision element, a driver, or a value lever recorded there. If an output cannot connect to
+   a documented user need or lever, question whether it belongs. Where no framework exists yet,
+   proceed, but flag any output whose purpose is unclear.
+2. **Staleness sweep.** Run `scripts/sync-status`, which sweeps `product-context` for provenance
+   and version drift. If upstream personas or models changed since the last run, report the change
+   class as additive, corrective, or structural. Then ask whether to re-process the delta or to
+   proceed. When re-processing, update incrementally: revise the journeys the change affects
+   rather than rebuilding them.
 
 ## Workflow
 
 ### Step 1 — Identify journeys
 
 From personas and any upstream workflow descriptions, identify distinct end-to-end journeys. A
-journey has a clear trigger (what starts it), a clear outcome (what success looks like), follows
-**one** persona through **one** goal, and may cross system boundaries.
+journey has a clear trigger, which is what starts it, and a clear outcome, which is what success
+looks like. It follows **one** persona through **one** goal, and it may cross system boundaries.
 
 ### Step 2 — Map each journey
 
@@ -122,9 +139,10 @@ opening with a provenance header:
 
 ### Step 3 — Service blueprint
 
-Create at `product-context/requirements/service-blueprints/<process-slug>-blueprint.md` (provenance
-header first). Show the full system behind the experience across five lanes — still agnostic
-("the information is provided", not "the screen shows"):
+Create the blueprint at
+`product-context/requirements/service-blueprints/<process-slug>-blueprint.md`, provenance header
+first. Show the full system behind the experience across five lanes. The language stays agnostic
+in the blueprint too: write "the information is provided", not "the screen shows".
 
 ```markdown
 ## Service Blueprint — <Process Name>
@@ -143,8 +161,8 @@ header first). Show the full system behind the experience across five lanes — 
 
 ### Step 4 — Task flows
 
-Decompose journeys into granular task flows, one per discrete activity, at
-`product-context/requirements/journeys/task-flows/<task-slug>.md` (provenance header first):
+Decompose journeys into granular task flows, one per discrete activity. Create each at
+`product-context/requirements/journeys/task-flows/<task-slug>.md`, provenance header first:
 
 ```markdown
 ## Task Flow: <Task Name>
@@ -176,17 +194,17 @@ and registers them (`BR-NN` rules, `EXC-NN` behaviour).
 | Service blueprint | `requirements/service-blueprints/<process-slug>-blueprint.md` |
 | Task flow | `requirements/journeys/task-flows/<task-slug>.md` |
 
-Create parent dirs on first write. **Never write outside `product-context/requirements/`** — if a
+Create parent dirs on first write. Never write outside `product-context/requirements/`. If a
 finding belongs in `research/`, it is a gap to hand back to Discovery, not a file you write.
 
 ## Step 5 — close out
 
-1. Stamp/refresh the `<!-- artifact: … -->` provenance header on every changed file (bump the
-   `updated:` date; extend `evidence:` with any new upstream versions consumed).
-2. Run `scripts/sync-traceability` to confirm the **research → requirement** links resolve, then
-   report which downstream Definition modes (stories, ia) are now potentially stale.
-3. Apply the ClawVault `[[wikilink]]` overlay (see Rules) and let `scripts/clawvault-index` pick
-   up the new nodes.
+1. Stamp or refresh the `<!-- artifact: … -->` provenance header on every changed file. Bump the
+   `updated:` date, and extend `evidence:` with any new upstream versions consumed.
+2. Run `scripts/sync-traceability` to confirm the **research → requirement** links resolve. Then
+   report which downstream Definition modes, meaning stories and ia, are now potentially stale.
+3. Apply the ClawVault `[[wikilink]]` overlay, described under Rules below, and let
+   `scripts/clawvault-index` pick up the new nodes.
 
 ## Output checklist
 
@@ -198,24 +216,24 @@ finding belongs in `research/`, it is a gap to hand back to Discovery, not a fil
 
 ## Rules
 
-- **TECH- AND UI-AGNOSTIC** — the most important rule. Zero references to screens, buttons,
+- **TECH- AND UI-AGNOSTIC** is the most important rule. Make zero references to screens, buttons,
   forms, modals, or any UI element. Describe what the user does and experiences, not how an
   interface works.
-- **Every decision traces back** to a persona or a documented user need; an ungrounded pain point
+- Every decision traces back to a persona or to a documented user need. An ungrounded pain point
   is a gap to flag, not an assumption to record.
-- Journeys follow user-story-mapping method — organised by user activities (horizontal backbone)
-  and priority (vertical).
-- Error and edge-case paths matter as much as happy paths — but they are **registered, not mapped
-  here**: name the failure point, and `design-process-flows` models it as `EXC-NN`. A branch
-  enumerated in a task flow never reaches the registers.
-- Cross-system handoffs are critical moments — always note what information transfers and what
+- Journeys follow user-story-mapping method. They are organised by user activities along a
+  horizontal backbone, and by priority down the vertical.
+- Error and edge-case paths matter as much as happy paths, but this mode registers them rather
+  than mapping them. Name the failure point here, and `design-process-flows` models it as
+  `EXC-NN`. A branch enumerated in a task flow never reaches the registers.
+- Cross-system handoffs are critical moments. Always note what information transfers, and what
   context is lost.
-- Service blueprints show how user-visible actions relate to backstage processes **without
-  prescribing implementation**.
-- **ClawVault overlay** — every stable-ID mention (`PER-NNN`, and later `DS-NNN`/`BR-NN`) in any
-  `product-context/**/*.md` also appears adjacent as `[[ID]]`. The plain ID is the foreign key for
-  `scripts/sync-traceability`; the wikilink is the traversable edge `scripts/clawvault-index`
-  indexes. Additive, never a replacement.
-- **Traceability chain** — these journeys are upstream of Design's `SPEC-<area>-<n>` specs: a spec
-  cites the requirement, the requirement (this journey) cites the research. Keep the chain
-  walkable backward.
+- Service blueprints show how user-visible actions relate to backstage processes, without
+  prescribing implementation.
+- Apply the **ClawVault overlay**. Every stable-ID mention (`PER-NNN`, and later
+  `DS-NNN`/`BR-NN`) in any `product-context/**/*.md` also appears adjacent as `[[ID]]`. The plain
+  ID is the foreign key for `scripts/sync-traceability`. The wikilink is the traversable edge
+  `scripts/clawvault-index` indexes. The overlay is additive, never a replacement.
+- Keep the **traceability chain** walkable backward. These journeys are upstream of Design's
+  `SPEC-<area>-<n>` specs: a spec cites the requirement, and the requirement, which is this
+  journey, cites the research.

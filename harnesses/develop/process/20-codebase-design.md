@@ -3,7 +3,8 @@
 > **Role: Develop** | Skill: `codebase-design` | Write-scope: `product-codebase/` (the design
 > lands as the shape of the code it precedes; no artefact directory of its own)
 > This chapter is the deep method behind the `codebase-design` skill. The skill carries the
-> terse triggers and workflow; this chapter carries the vocabulary and the reasoning.
+> triggers and the workflow the agent runs; this chapter carries the full vocabulary and the
+> reasoning behind it.
 
 Design **deep modules**: a lot of behaviour behind a small interface, placed at a clean seam,
 testable through that interface. Use this language and these principles wherever code is being

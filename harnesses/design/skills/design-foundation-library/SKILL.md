@@ -17,23 +17,27 @@ description: >
 # Foundation Library — the durable Figma design system (umbrella)
 
 > **Write-scope.** This mode and its sub-skills write only to
-> `product-context/design/foundation-library/` — the Figma-side design-system source of truth:
-> DLS file/page references, token source-of-truth notes, and the component inventory. This is the
-> **Figma side** of the design system. The **code-side mirror** (Style-Dictionary tokens, coded
-> components, Code Connect, `figma-mapping.json`) is the Develop harness's `design-component-library`
-> and is **out of scope here** — this umbrella references the bridge and triggers the code mirror,
+> `product-context/design/foundation-library/`, the Figma-side design-system source of truth.
+> **DLS** stands for Design Language System. That directory holds DLS file/page references,
+> token source-of-truth notes, and the component inventory. This is the **Figma side** of the
+> design system.
+>
+> The **code-side mirror** is out of scope here. It covers Style-Dictionary tokens, coded
+> components, Code Connect and `figma-mapping.json`, and it belongs to the Develop harness's
+> `design-component-library`. This umbrella references the bridge and triggers the code mirror;
 > it does not build it. `research/` and `requirements/` are read-only.
 
-> **MCP note.** All library construction runs Figma **writes** through the figma-console plugin MCP
-> (tools from the `figma-console` MCP server, full Plugin API). The harness `.mcp.json` currently wires the read-only
-> official Figma MCP; if the figma-console tools are absent, run `figma-connect` Step 0 first.
+> **MCP note.** All library construction runs Figma writes through the figma-console plugin
+> MCP, meaning the tools from the `figma-console` MCP server and the full Plugin API. The
+> harness `.mcp.json` currently wires the read-only official Figma MCP. If the figma-console
+> tools are absent, run `figma-connect` Step 0 first.
 
 ## Mental model
 
-The Figma library is the **durable** design surface. Per-sprint working files (owned by
-`design-screen-compose`) are **disposable** scratch space. The library is what persists, what
-publishes, and what every sprint consumes from. This mode owns the *parts* (tokens, components,
-library files); `design-screen-compose` *assembles* them.
+The Figma library is the **durable** design surface. Per-sprint working files, owned by
+`design-screen-compose`, are **disposable** scratch space. The library is what persists, what
+publishes, and what every sprint consumes from. This mode owns the parts: tokens, components
+and library files. `design-screen-compose` assembles them.
 
 Two phases mirror the lifecycle pattern of the research and governance craft modes:
 
@@ -43,6 +47,9 @@ Two phases mirror the lifecycle pattern of the research and governance craft mod
 - **Phase B (Continuous)** — runs throughout the lifecycle, triggered by component need surfaced
   from specs, from `design-screen-compose` `[MISSING]` placeholders, or from designer overrides
   classified by `figma-handoff`.
+
+The **parking lot** is the visual intake surface inside the Components DLS file, where Phase B
+triages candidate components.
 
 ## Position in the architecture
 
@@ -73,10 +80,11 @@ designer-override intake ──────┘
 | **Icons & Illustrations** | `Icons & Illustrations – <Project> DLS` | Icon sets, illustration assets |
 | **Components** | `Components – <Project> DLS` | UI components (atoms → templates) |
 
-`<Project>` is a generic placeholder — substitute the engagement name; the 3-file *structure* is
-the convention, the bracket text is not. **One source of truth for tokens:** variables live in
-Foundation DLS only; the Components and Icons files consume Foundation as an enabled library;
-working files enable all three.
+`<Project>` is a generic placeholder. Substitute the engagement name. The 3-file structure is
+the convention; the bracket text is not.
+
+There is one source of truth for tokens. Variables live in Foundation DLS only. The Components
+and Icons files consume Foundation as an enabled library, and working files enable all three.
 
 ## Phase A — Bootstrap (runs once)
 
@@ -92,8 +100,8 @@ working files enable all three.
 6. **`figma-docs`** — create initial documentation pages for tokens and seed components.
 7. **`figma-inventory`** — record bootstrap entries with `status: published`.
 
-After Phase A publishes, **trigger the Develop harness's `design-component-library` Phase A** so the
-code-side library can mirror the Figma library from day one. (You signal it; you do not build it.)
+After Phase A publishes, trigger the Develop harness's `design-component-library` Phase A so the
+code-side library can mirror the Figma library from day one. You signal it; you do not build it.
 
 ## Phase B — Continuous (no fixed cadence)
 
@@ -110,8 +118,9 @@ code-side library can mirror the Figma library from day one. (You signal it; you
 ### Workflow
 
 1. **`figma-connect`** — establish the bridge.
-2. **Intake routing** — scan the inventory `draft` queue + parking lot. Triage each: **promote** /
-   **defer** (needs more occurrences) / **reject** (one-off; record `status: rejected`).
+2. **Intake routing** — scan the inventory `draft` queue and the parking lot. Triage each:
+   **promote** / **defer** (needs more occurrences) / **reject** (one-off; record
+   `status: rejected`).
 3. **`figma-tokens`** (if needed) — add or revise tokens before component creation.
 4. **`figma-component`** — create or revise the component, bind to tokens, build variants.
 5. **`figma-inventory`** — update lifecycle `draft` → `published`; record `triggering_screen` and
@@ -120,8 +129,8 @@ code-side library can mirror the Figma library from day one. (You signal it; you
 7. **`figma-docs`** — update documentation pages for changed components.
 8. **`figma-library-mode`** — run only during library-reorganisation phases.
 
-After any component publishes, **trigger `design-component-library` Phase B** so the code-side
-mirror stays in sync. Figma is the source of truth for the code mirror — never the reverse.
+After any component publishes, trigger `design-component-library` Phase B so the code-side
+mirror stays in sync. Figma is the source of truth for the code mirror, never the reverse.
 
 ## Component lifecycle
 
@@ -129,9 +138,11 @@ mirror stays in sync. Figma is the source of truth for the code mirror — never
 draft → staged → audited → published → deprecated → removed
 ```
 
-`figma-inventory` tracks transitions; `design-lint` flags components stuck in `draft`/`staged` past
-threshold. A `removed` row is the inventory equivalent of the workspace **retire-don't-delete**
-rule: the record is preserved, the ID is never reused, other artefacts may still cite the asset.
+`figma-inventory` tracks transitions. `design-lint` flags components stuck in `draft` or
+`staged` past threshold.
+
+A `removed` row is the inventory equivalent of the workspace **retire-don't-delete** rule. The
+record is preserved, the ID is never reused, and other artefacts may still cite the asset.
 
 ## Create — paths & provenance
 
@@ -148,24 +159,24 @@ The inventory and notes carry a provenance header:
 <!-- artifact: product-context/design/foundation-library/inventory.md | mode: figma-inventory | updated: <DATE> | evidence: visual-language.md@vN -->
 ```
 
-Create parent dirs on first write. **Never write outside `product-context/design/**`** — the
-code-side library is Develop's; signal it, don't write it.
+Create parent dirs on first write. **Never write outside `product-context/design/**`**. The
+code-side library is Develop's: signal it, do not write it.
 
 ## Hard rules (inherited by every sub-skill)
 
-- **The library is the durable artifact.** Working/sprint files are disposable — never store
+- **The library is the durable artifact.** Working and sprint files are disposable. Never store
   reusable components in them.
 - **Every reusable element is a component** (`createComponent`, not `createFrame`).
 - **Zero hardcoded values** in any library component.
 - **All library frames use auto-layout.**
 - **All components bind only to tokens published in `Foundation – <Project> DLS`.**
 - **Variable collections follow the 8 numbered convention** (Colour Styles, Colour Tokens, Spacing,
-  Typography, Icon Sizes, Radius, Stroke, Elevation; 06/07/08 reserved — 06 = Motion).
-- **Token aliases follow the 3-level chain** (Component → Semantic → Primitive). Never raw values at
-  semantic or component level.
-- **Published-library instances only** propagate downstream; hidden (`.` prefix) components do not
-  receive library updates.
-- **Library publication triggers the code mirror** (`design-component-library` Phase B) — Figma is
+  Typography, Icon Sizes, Radius, Stroke, Elevation; 06/07/08 reserved, 06 = Motion).
+- **Token aliases follow the 3-level chain** (Component → Semantic → Primitive). Never use raw
+  values at semantic or component level.
+- **Only published-library instances propagate downstream.** Hidden components, meaning those
+  with a `.` prefix, do not receive library updates.
+- **Library publication triggers the code mirror** (`design-component-library` Phase B). Figma is
   the source of truth, never the reverse.
 
 ## Designer review checkpoints

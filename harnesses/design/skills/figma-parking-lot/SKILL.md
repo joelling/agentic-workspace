@@ -25,10 +25,11 @@ library migration.
 
 ## Triggers
 
-- Run after each completed page — including after a `figma-screen-compose` Phase B run.
+- Run after each completed page, including after a `figma-screen-compose` Phase B run.
 - **On session start, surface the needed-but-missing queue from inventory:** all `draft`-status
-  entries with `requested_by: figma-screen-compose`. These are components `figma-screen-compose`
-  requested but couldn't find published. The designer can resolve them in batch via `figma-component`.
+  entries with `requested_by: figma-screen-compose`. These are components that
+  `figma-screen-compose` requested but could not find in published form. The designer can resolve
+  them in batch via `figma-component`.
 
 ---
 
@@ -84,8 +85,8 @@ For each component moved, update its status in
 to "Parking Lot".
 
 ### Step 4 — Group hidden components near their parent
-Keep `.ButtonIcon`, `.ButtonLabel` immediately after their published `Button/Primary` in the row —
-don't separate them.
+Keep `.ButtonIcon`, `.ButtonLabel` immediately after their published `Button/Primary` in the row.
+Do not separate them.
 
 ### Step 5 — Add a source label
 Add a sticky annotation near the most recently added batch noting source page name + date. Use an

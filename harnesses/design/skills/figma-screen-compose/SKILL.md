@@ -16,19 +16,19 @@ description: >
 
 # Screen Composition — Spec → Figma screens
 
-> **Required reading:** before any `figma_execute` call, follow `_figma-api-rules.md` — pre-flight
-> checklist, error table, HUG enforcement, variable-binding patterns.
+> **Required reading:** before any `figma_execute` call, follow `_figma-api-rules.md`. It carries the
+> pre-flight checklist, the error table, HUG enforcement, and the variable-binding patterns.
 
 > **Write-scope.** This skill writes the composition log into
 > `product-context/design/figma/composition-logs/`, appends missing-component `draft` rows to
 > `product-context/design/foundation-library/inventory.md`, and proposes spec edits as commented
-> blocks at the end of the spec. It does **not** mutate the spec body — the spec
-> (`product-context/specs/`) is intent and is read-only except for the proposal append.
+> blocks at the end of the spec. It does **not** mutate the spec body. The spec
+> (`product-context/specs/`) is intent, and it is read-only except for the proposal append.
 
-This skill fills the gap between `figma-page-setup` (scaffolds empty frames) and `design-prototype`
-(assumes composed screens). It places published-library component instances into the screen frames
-per the spec, with formal traceability and a designer checkpoint between intent reconciliation and
-visual execution.
+This skill fills the gap between `figma-page-setup`, which scaffolds empty frames, and
+`design-prototype`, which assumes composed screens. It places published-library component instances
+into the screen frames per the spec. It carries formal traceability, and it puts a designer
+checkpoint between intent reconciliation and visual execution.
 
 ## Mental model
 
@@ -49,56 +49,67 @@ Spec / canvas brief ──► [Phase A: Plan] ──► designer review ──�
 ```
 
 Phase A is read-only on Figma. Phase B mutates. The split mirrors the Phase-A/B pattern used across
-the design modes — the designer reviews intent reconciliation before any shared state is touched.
+the design modes. The designer reviews intent reconciliation before any shared state is touched.
 
 ---
 
 ## Hard rules (read before invoking)
 
-Non-negotiable. Most are inherited from the figma-* skills; the rest are lifted from public
-prior-art pitfall lists ([Figma's own skill](https://github.com/figma/mcp-server-guide/blob/main/skills/figma-generate-design/SKILL.md),
-[Bitovi](https://www.bitovi.com/blog/figma-just-opened-the-canvas-to-agents.-heres-what-actually-happens)).
+These rules are non-negotiable. Most are inherited from the figma-* skills. The rest are lifted from
+public prior-art pitfall lists:
+[Figma's own skill](https://github.com/figma/mcp-server-guide/blob/main/skills/figma-generate-design/SKILL.md)
+and [Bitovi](https://www.bitovi.com/blog/figma-just-opened-the-canvas-to-agents.-heres-what-actually-happens).
 
-- **Library instances only.** Only instantiate components with a valid `componentKey` from the
-  published Components DLS. Inventory status must be `published`. **Never** local components,
-  **never** parking-lot (`staged`/`audited`) components.
-- **No hardcoded values.** Every fill / spacing / radius / typography value is inherited from
-  variables on the published component. Do not override with raw values.
-- **Parent/child layout model.** No absolute x/y. Sections become `child` blocks inside the `parent`
-  content frame; **gap and all four paddings bind to a variable on every frame, including zero**;
-  content `child` → `child gap` + L/R `child padding` + T/B `parent padding`; tight runs of ≥2 loose
-  atoms — text *or* instances, on **either axis** — wrap in a `grandchild` (gap `grandchild gap`,
-  padding 0); a frame with its own padding is a **component** and one with ≤1 child is a **crop
-  frame** — neither is a tier; distribution is grow + align, never
-  spacer frames. Canonical definition: `process/15-screen-compose.md`; binding mechanics:
-  `_figma-api-rules.md` › *Parent/child layout binding*.
-- **Linked-library token discovery.** Query linked-library variable collections, not just local.
-  `getLocalVariableCollectionsAsync()` alone is the canonical trap — agents conclude "no variables
-  exist" when only local was checked.
-- **Wrapper frame first.** In Phase B, create a per-screen wrapper frame inside the artboard's
-  Content frame **before any other mutation**. Reparenting children across separate `figma_execute`
-  calls silently fails and produces orphans.
-- **Canonical frame naming.** Any artboard / state frame this skill creates or clones is named
-  `SCR-NNN · <descriptor>` (+ ` · <state>` for a non-default state, + trailing ` · <Breakpoint>` only
-  when the screen has >1 breakpoint) — matching its `screen-inventory` row and the spec's `figma_frame`
-  pointer verbatim. Canonical rule: `process/15-screen-compose.md` › *Frame naming*.
-- **Property overrides via `setProperties`** — never raw `.characters`. Skipping `setProperties`
-  lets placeholder text ("Title", "Heading", "Button") leak into composed screens.
-- **Per-section screenshots, not full-page.** Full-page screenshots hide truncation, overlap, and
-  placeholder leakage. Screenshot each section group as it lands.
-- **No new components.** Composition never builds components — it delegates to `figma-component`.
-  When a needed component is missing, **drop a labelled placeholder + write a `draft` inventory
-  entry + queue to `figma-parking-lot`**. Do not block.
-- **No spec auto-edit.** All proposed changes (including trivial content/label drift) are written as
-  commented-out blocks at the end of the spec MD for designer approval. The composition log is
-  evidence; the spec is intent; the two are kept structurally separate.
-- **No token modification.** Delegate to `figma-tokens`. Token gaps are flagged, not fixed.
-- **No moving components out of staging.** Delegate to `figma-parking-lot`.
-- **Composition log is append-only.** Corrections are new entries that reference and supersede the old one.
-- **3-iteration cap per section.** After three failed screenshot-review iterations on a single
-  section, force designer review — do not loop further.
-- **Visibility-of-incompleteness preferred.** Missing components leave `[MISSING] {ID}` placeholders
-  rather than silent omissions.
+- Instantiate library components only. A component needs a valid `componentKey` from the published
+  Components DLS, and its inventory status must be `published`. **Never** instantiate a local
+  component, and **never** instantiate a parking-lot (`staged`/`audited`) component.
+- Every value comes from a variable. Each fill, spacing, radius and typography value is inherited
+  from variables on the published component. Do not override any of them with a raw value.
+- Screens follow the **parent/child layout model**. That model builds a screen's frame tree from
+  named container tiers rather than from coordinates. Its rules:
+  - Use no absolute x/y.
+  - Sections become `child` blocks inside the `parent` content frame.
+  - **Gap and all four paddings bind to a variable on every frame, including zero.**
+  - A content `child` takes `child gap`, plus L/R `child padding`, plus T/B `parent padding`.
+  - Wrap tight runs of ≥2 loose atoms in a `grandchild` (gap `grandchild gap`, padding 0). An atom
+    is text *or* an instance, and such a run counts on **either axis**.
+  - A frame with its own padding is a **component**, and one with ≤1 child is a **crop frame**.
+    Neither of those is a tier.
+  - Distribution is grow + align, never spacer frames.
+
+  Canonical definition: `process/15-screen-compose.md`. Binding mechanics: `_figma-api-rules.md` ›
+  *Parent/child layout binding*.
+- Discover tokens across linked libraries. Query linked-library variable collections, not just local
+  ones. Calling `getLocalVariableCollectionsAsync()` alone is the canonical trap: agents conclude
+  "no variables exist" when only local was checked.
+- Create the wrapper frame first. In Phase B, create a per-screen wrapper frame inside the
+  artboard's Content frame **before any other mutation**. Reparenting children across separate
+  `figma_execute` calls silently fails and produces orphans.
+- Name frames canonically. Any artboard or state frame this skill creates or clones is named
+  `SCR-NNN · <descriptor>`. Add ` · <state>` for a non-default state, and add a trailing
+  ` · <Breakpoint>` only when the screen has >1 breakpoint. That name matches its `screen-inventory`
+  row and the spec's `figma_frame` pointer verbatim. Canonical rule:
+  `process/15-screen-compose.md` › *Frame naming*.
+- Apply property overrides through `setProperties`, never through raw `.characters`. Skipping
+  `setProperties` lets placeholder text ("Title", "Heading", "Button") leak into composed screens.
+- Screenshot each section group as it lands, rather than the full page. Full-page screenshots hide
+  truncation, overlap, and placeholder leakage.
+- Composition never builds components. It delegates that to `figma-component`. When a needed
+  component is missing,
+  **drop a labelled placeholder + write a `draft` inventory entry + queue to `figma-parking-lot`**.
+  Do not block.
+- Do not auto-edit the spec. All proposed changes, including trivial content or label drift, are
+  written as commented-out blocks at the end of the spec MD for designer approval. The composition
+  log is evidence and the spec is intent, so the two are kept structurally separate.
+- Do not modify tokens. Delegate that to `figma-tokens`. Token gaps are flagged here, and fixed
+  elsewhere.
+- Do not move components out of staging. Delegate that to `figma-parking-lot`.
+- The composition log is append-only. A correction is a new entry that references and supersedes the
+  old one.
+- A 3-iteration cap applies per section. After three failed screenshot-review iterations on a single
+  section, force designer review and stop looping.
+- **Visibility-of-incompleteness** is preferred, meaning a gap is shown on the canvas rather than
+  hidden. A missing component leaves a `[MISSING] {ID}` placeholder rather than a silent omission.
 
 ---
 
@@ -112,7 +123,7 @@ Before either phase, verify upstream sync hashes:
 | Inventory (`product-context/design/foundation-library/inventory.md`) | Last-updated newer than last composition for this screen |
 | Page setup (target Figma page) | Header/Content/Footer sub-frames exist, [STAGING] frame present |
 | Token catalogue (linked-library variables) | `figma_get_variables` returns expected collections (Foundation DLS) |
-| Wireframe (`product-context/design/wireframes/{ScreenID}.txt`) | **Soft warn** if absent — wireframe gate has not run |
+| Wireframe (`product-context/design/wireframes/{ScreenID}.txt`) | **Soft warn** if absent: the wireframe gate has not run |
 
 Report mismatches and ask the designer whether to proceed, refresh upstream, or abort.
 
@@ -124,15 +135,15 @@ Report mismatches and ask the designer whether to proceed, refresh upstream, or 
 
 Read in order:
 
-1. **Spec / canvas brief** — focus on the spec's frame inventory, traceability (story IDs, business
-   rules, interaction specs), layout & content hierarchy, components-needed list, states,
+1. **Spec / canvas brief.** Focus on the spec's frame inventory, traceability (story IDs, business
+   rules, interaction specs), layout and content hierarchy, components-needed list, states,
    content specification, visual specification, and breakpoint notes.
-2. **Inventory** (`product-context/design/foundation-library/inventory.md`) — filter to
+2. **Inventory** (`product-context/design/foundation-library/inventory.md`). Filter to
    `status: published`. **Staged / audited / draft components are not eligible for instantiation.**
-3. **Token catalogue** — `figma_get_variables` with explicit linked-library inclusion. Map what
-   semantic tokens exist.
-4. **Current Figma page state** — existing artboards, sub-frames, staging-area contents so the plan
-   respects what's already there.
+3. **Token catalogue.** Call `figma_get_variables` with explicit linked-library inclusion, then map
+   which semantic tokens exist.
+4. **Current Figma page state.** Read the existing artboards, sub-frames and staging-area contents,
+   so the plan respects what is already there.
 
 ### A.2 — Build the composition plan
 
@@ -164,7 +175,9 @@ Frame 1.1 — SCR-NNN · <descriptor>        ← frame name per process/15 › F
 
 ### A.3 — Build the gap report
 
-Surface every gap that would force Phase B to compromise:
+Surface every gap that would force Phase B to compromise. One gap type in the table needs naming
+first. A **visually-plausible-but-semantically-wrong** choice is one that renders convincingly and
+still carries the wrong meaning, such as a well-formed variant standing for the wrong state.
 
 | Gap type | What to record | What the designer does |
 |---|---|---|
@@ -180,17 +193,19 @@ Surface every gap that would force Phase B to compromise:
 If invoked across N screens:
 
 - After per-screen plans, scan for repeated section patterns.
-- Surface a **pattern report**: "12 of 14 list views share Header → Filter → ListItem composition;
-  consider promoting to a Template component."
-- Designer can: approve all → Phase B; accept the pattern → trigger `design-governance` +
-  `figma-component` to build a Template, then re-run Phase A; reject batch → drop to per-screen flow.
+- Surface a **pattern report**, which is a note of the section compositions that recur across the
+  batch. For example:
+  "12 of 14 list views share Header → Filter → ListItem composition; consider promoting to a Template component."
+- The designer then takes one of three exits. Approve all → Phase B. Accept the pattern → trigger
+  `design-governance` + `figma-component` to build a Template, then re-run Phase A. Reject batch →
+  drop to per-screen flow.
 
 ### A.5 — Designer checkpoint
 
 Render plan + gap report. Four exits:
 
 - **Approve as-is** → Phase B.
-- **Edit the spec MD** (preferred — preserves intent traceability) → re-run Phase A.
+- **Edit the spec MD** (preferred, because it preserves intent traceability) → re-run Phase A.
 - **Accept deviation** (mark a specific gap as an intentional override) → Phase B; deviation logged.
 - **Abort** → no Figma mutations.
 
@@ -200,10 +215,10 @@ Render plan + gap report. Four exits:
 
 ### B.1 — Create the `child` block frames first
 
-Each plan `[SECTION]` becomes a **`child` block** inside the `parent` content frame (from
-`figma-page-setup`). Create the `child` frame(s) **before any other mutation** — reparenting across
-`figma_execute` boundaries silently fails, so the frame that will hold a section's instances must
-exist first.
+Each plan `[SECTION]` becomes a **`child` block** inside the `parent` content frame, which
+`figma-page-setup` created. Create the `child` frame or frames **before any other mutation**.
+Reparenting across `figma_execute` boundaries silently fails, so the frame that will hold a
+section's instances must exist first.
 
 ```
 [child] {SectionName}          (one per section — role name is literally "child")
@@ -215,14 +230,20 @@ exist first.
            (a pure grouping cluster instead binds padding to spacing/0)
 ```
 
-Bind gap + all four paddings on each `child` — set `layoutAlign='STRETCH'` / `layoutGrow` / bindings
-**after** appending into `parent` (see `_figma-api-rules.md` › *Parent/child layout binding*).
-Distribution (centre / pin-to-bottom) is grow + align on a content `child`, **never** a spacer frame.
-Within a `child`, wrap runs of ≥2 loose atoms — text *or* placed instances — in a **`grandchild`**
-frame (gap `grandchild gap`, padding 0): the L3 tight-cluster tier, **axis-agnostic**, so a
-title+subtitle stack and a two-button action row are the same tier on different axes. **Do not skip
-creating the block frame first.** Do not wrap a padded frame (that is a component) or a single-child
-frame (that is a crop frame) — see `process/15-screen-compose.md` › *Not a tier*.
+Bind gap and all four paddings on each `child`. Set `layoutAlign='STRETCH'`, `layoutGrow` and the
+bindings **after** appending into `parent`. See `_figma-api-rules.md` › *Parent/child layout binding*.
+
+Distribution, meaning centring or pinning to the bottom, is grow + align on a content `child`,
+**never** a spacer frame.
+
+Within a `child`, wrap runs of ≥2 loose atoms in a **`grandchild`** frame (gap `grandchild gap`,
+padding 0). An atom here is text *or* a placed instance. The `grandchild` is the L3 tight-cluster
+tier, and it is **axis-agnostic**, so a title+subtitle stack and a two-button action row are the
+same tier on different axes.
+
+**Do not skip creating the block frame first.** Do not wrap a padded frame, which is a component,
+and do not wrap a single-child frame, which is a crop frame.
+See `process/15-screen-compose.md` › *Not a tier*.
 
 ### B.2 — Optional: place [ANNOTATION] Stories sidebar
 
@@ -243,26 +264,26 @@ If the spec's traceability block is populated and the project hasn't opted out:
   - "Spec sync-hash: {hash}"
 ```
 
-A designer review aid — the **only artifact** this skill creates outside the Content wrapper frame.
-Never published, never instantiated, never referenced by other skills.
+This is a designer review aid. It is the **only artifact** this skill creates outside the Content
+wrapper frame. It is never published, never instantiated, and never referenced by other skills.
 
 ### B.3 — Compose section by section
 
 For each `[SECTION]` in the plan, in hierarchy order:
 
-1. **Validate the component is `published`** — re-check inventory just before instantiation (it may
-   have changed since Phase A).
+1. **Validate the component is `published`.** Re-check the inventory just before instantiation,
+   because it may have changed since Phase A.
 2. **`figma_instantiate_component`** with the published `componentKey`. Place inside the wrapper at
    the correct position.
 3. **`figma_set_instance_properties`** for all overrides (TEXT, VARIANT, BOOLEAN, INSTANCE_SWAP).
-   **Never** use `node.characters` — it bypasses the property system and lets placeholder text leak.
-4. **Apply sizing per the breakpoint section** — `layoutSizingHorizontal`/`layoutSizingVertical`.
-   Default: hug both unless the spec specifies fill.
-5. **Verify token inheritance** — confirm no raw value overrides leaked in. On a variable mode
+   **Never** use `node.characters`. It bypasses the property system and lets placeholder text leak.
+4. **Apply sizing per the breakpoint section**, using `layoutSizingHorizontal` and
+   `layoutSizingVertical`. The default is hug on both axes unless the spec specifies fill.
+5. **Verify token inheritance.** Confirm that no raw value overrides leaked in. On a variable mode
    mismatch, call `setExplicitVariableModeForCollection` recursively (see `_figma-api-rules.md`).
 6. **`figma_take_screenshot`** of the section just composed (not the full page).
-7. **Designer review** — accept / nudge / re-plan-section / abort. Hard cap: **3 iterations per
-   section**, then forced review.
+7. **Designer review.** The exits are accept, nudge, re-plan-section, and abort. The hard cap is
+   **3 iterations per section**, after which review is forced.
 
 ### B.4 — Missing-component handling (no block)
 
@@ -286,7 +307,8 @@ If a planned component is no longer `published` (or never was):
    | CMP-NNN | Category/ComponentName | component | draft | Working / <Page Name> | Needed for {ScreenID} — <one-line desc from spec> | triggering_screen: {ScreenID} | requested_by: figma-screen-compose | requested_at: {sync-hash} |
    ```
    The `triggering_screen` and `requested_by` fields let `design-foundation-library` Phase B
-   aggregate "what is the design system being asked for, and for which screens" — a roadmap signal.
+   aggregate "what is the design system being asked for, and for which screens". That aggregate is
+   a roadmap signal.
 3. **Continue composing** the rest of the section. Do **not** halt. The designer resolves the queue
    in batch via `figma-component` later.
 
@@ -297,8 +319,8 @@ them as a needed-but-missing queue at the start of each session.
 
 For every VARIANT selection, cross-check against the spec's explicit state-to-variant mapping. If
 the spec is silent on which variant matches the state, **flag as a deviation rather than guessing**.
-Canonical failure: composing Button/Neutral for a "Save" action when intent (and design-system
-convention) is Button/Primary.
+The canonical failure is composing Button/Neutral for a "Save" action when the intent, and the
+design-system convention, is Button/Primary.
 
 ### B.6 — Write the composition log
 
@@ -343,20 +365,22 @@ After each frame is composed, append to
 <!-- composition-sync-hash: {hash} -->
 ```
 
-The log is **append-only**. Re-running composition for this screen appends a new "Frame 1.X" block;
-old entries stay.
+The log is **append-only**. Re-running composition for this screen appends a new "Frame 1.X" block,
+and old entries stay.
 
 ### B.7 — Back-pressure (none auto-applied)
 
-After Phase B completes a screen, surface:
+**Back-pressure** is the set of messages this skill sends upstream when composition finds work that
+another skill owns. None of it is applied automatically. After Phase B completes a screen, surface:
 
-- Inventory `draft` entries written this run → "{N} components flagged as needed-but-missing. Run
-  `figma-component` when ready."
-- Token gaps flagged → "{N} token gaps. Run `figma-tokens` when ready."
-- Spec edit proposals → "{N} spec edits proposed in commented blocks at the bottom of
-  `product-context/specs/SPEC-<area>-<n>.md`. Review and accept manually."
-- Story orphans (traceability references story IDs not in the story map) → "Run
-  `scripts/sync-traceability`."
+- Inventory `draft` entries written this run →
+  "{N} components flagged as needed-but-missing. Run `figma-component` when ready."
+- Token gaps flagged →
+  "{N} token gaps. Run `figma-tokens` when ready."
+- Spec edit proposals →
+  "{N} spec edits proposed in commented blocks at the bottom of `product-context/specs/SPEC-<area>-<n>.md`. Review and accept manually."
+- Story orphans (traceability references story IDs not in the story map) →
+  "Run `scripts/sync-traceability`."
 
 ---
 
@@ -370,11 +394,14 @@ scripts/sync-traceability    # research → requirement → spec → code chain 
 scripts/sync-composition     # validate composition ↔ spec ↔ inventory
 ```
 
-> `scripts/sync-composition` is the re-pathed successor to the source's `sync-composition.js`; the
-> central scripts pass must create it (see the port ledger). Until it exists, run the four checks by
-> hand: every composition log references a real spec; every `[MISSING]` placeholder has a matching
-> inventory `draft` row; every spec-edit proposal is still commented; the spec sync-hash at
-> composition matches a real spec revision.
+> `scripts/sync-composition` is the re-pathed successor to the source's `sync-composition.js`. The
+> central scripts pass must create it; see the port ledger. Until it exists, run the four checks by
+> hand:
+>
+> 1. Every composition log references a real spec.
+> 2. Every `[MISSING]` placeholder has a matching inventory `draft` row.
+> 3. Every spec-edit proposal is still commented.
+> 4. The spec sync-hash at composition matches a real spec revision.
 
 ---
 
@@ -385,9 +412,9 @@ scripts/sync-composition     # validate composition ↔ spec ↔ inventory
 | **Spec → Figma → Prototype** | Auto-sync | Flag drift, designer approves |
 | **Figma → Spec (via composition log)** | **Always require approval** — proposed edit written as a commented block | **Always require approval** |
 
-Why the asymmetry: the composition log is *evidence* of what got built; the spec is the *intent
-ledger*. Conflating them erodes the spec's role as single source of truth. Trivial drift is recorded
-but never silently merged upward.
+Why the asymmetry? The composition log is *evidence* of what got built, and the spec is the
+*intent ledger*. Conflating them erodes the spec's role as single source of truth. Trivial drift is
+recorded but never silently merged upward.
 
 ---
 
@@ -417,15 +444,16 @@ but never silently merged upward.
 
 ## Anti-patterns
 
-- **Bypassing this skill with raw `figma_execute`** — loses composition logging, screenshot review,
-  back-pressure.
-- **Instantiating local or staged components** — no `componentKey` discipline; library updates won't propagate.
-- **Calling `node.characters` instead of `setProperties`** — lets placeholder text leak.
-- **Full-page screenshots** — hide truncation, overlap, missing instances.
-- **Skipping the wrapper frame** — guarantees orphan nodes when later mutations try to reparent.
-- **Auto-applying proposed spec edits** — erodes the intent ledger.
-- **Blocking on missing components** — kills batch throughput. Use placeholder + queue.
-- **Looping past 3 iterations on a single section** — force designer review instead.
+- **Bypassing this skill with raw `figma_execute`.** Loses composition logging, screenshot review,
+  and back-pressure.
+- **Instantiating local or staged components.** No `componentKey` discipline, so library updates
+  won't propagate.
+- **Calling `node.characters` instead of `setProperties`.** Lets placeholder text leak.
+- **Full-page screenshots.** Hide truncation, overlap, missing instances.
+- **Skipping the wrapper frame.** Guarantees orphan nodes when later mutations try to reparent.
+- **Auto-applying proposed spec edits.** Erodes the intent ledger.
+- **Blocking on missing components.** Kills batch throughput. Use placeholder + queue.
+- **Looping past 3 iterations on a single section.** Force designer review instead.
 
 ---
 

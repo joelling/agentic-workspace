@@ -2,8 +2,9 @@
 
 > **Role: Develop** | Skill: `tdd` | Write-scope: `product-codebase/` (tests co-located with
 > the code; the spec is read-only)
-> This chapter is the deep method behind the `tdd` skill. The skill carries the terse loop;
-> this chapter carries what a good test is, where tests go, the anti-patterns, and the rules.
+> This chapter is the deep method behind the `tdd` skill. The skill carries the loop the agent
+> runs; this chapter carries what a good test is, where tests go, the anti-patterns, and the
+> rules.
 > (Ported and adapted from an external MIT-licensed skills library — dispositions and
 > attribution in [`harnesses/SKILLS-PORT.md`](../../SKILLS-PORT.md).)
 

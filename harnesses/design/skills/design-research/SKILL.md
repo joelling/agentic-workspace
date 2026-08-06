@@ -15,60 +15,105 @@ description: >
 # Design Research — planning + synthesis
 
 > **Quick reference**
-> - **Phase A:** scenario scripts + test plan — instruments derived from personas and stories. Runs once before build.
-> - **Phase B:** synthesizes completed research into findings, flags persona/story revisions, feeds governance Phase B. Requires actual research output.
-> - **Hard rule:** this mode never writes principles. Only `design-governance` Phase B writes GP-NNN entries.
+> - **Phase A** writes the research instruments: scenario scripts and a test plan, derived from personas and stories. It runs once, before build.
+> - **Phase B** synthesizes completed research into findings, flags persona and story revisions, and feeds governance Phase B. It requires actual research output to exist.
+> - **Hard rule:** this mode never writes principles. Only `design-governance` Phase B writes `GP-NNN` entries.
 
-> **Write-scope.** Writes only to `product-context/design/research/`. This is **evaluative**
-> design research (does the designed thing work?), distinct from **Discovery's** generative
-> research in `research/studies/` — which is read-only to this role. Phase B *flags* persona/story
-> revisions; it does not edit `research/` or `requirements/` (those are Discovery's and
-> Definition's to own). A flag is a hand-off, not a write.
+> **Write-scope.** Write-scope is the set of paths a mode may write to. This mode writes only to
+> `product-context/design/research/`.
+>
+> This mode does **evaluative** research. Evaluative research asks whether the designed thing
+> works, once there is something to test. It is distinct from the **generative** research the
+> **Discovery** role produces in `research/studies/`, which explores the problem before a design
+> exists. Discovery's `research/studies/` is read-only to this role.
+>
+> Phase B *flags* persona and story revisions rather than making them. It does not edit
+> `research/` or `requirements/`; those belong to Discovery and Definition. A flag is a hand-off:
+> you record what should change, and the owning role decides whether to change it.
 
 ## Boundary with Discovery
 
-Discovery is generative (pre-build); design research is evaluative (after personas, stories, and
-scenarios exist). Studies (`STU-NNN`) belong to Discovery; design research stays finding-centric
-(`RF-NNN`). A Phase A scenario may cite an originating `[[STU-NNN]]` if a discovery study's
-unresolved question became the scenario's testable hypothesis. Phase B findings may close a
-discovery gap but never retroactively become study outcomes. When unsure how to route an input, that
-is a Discovery routing-gate decision — defer to the Discovery role.
+Discovery is generative and runs before build. Design research is evaluative and runs after
+personas, stories, and scenarios exist.
+
+| | Discovery | Design research |
+|---|---|---|
+| Kind of research | generative | evaluative |
+| When it runs | pre-build | after personas, stories and scenarios exist |
+| Its unit of output | the study, `STU-NNN` | the finding, `RF-NNN` |
+
+Design research stays finding-centric. Finding-centric means `RF-NNN` findings are its unit of
+output; it never creates studies of its own.
+
+Two directions of reference are allowed between the two roles:
+
+- A Phase A scenario may cite an originating `[[STU-NNN]]`. Do this when a discovery study left a
+  question unresolved and that question became the scenario's testable hypothesis.
+- A Phase B finding may close a discovery gap. It never retroactively becomes a study outcome.
+
+When you are unsure how to route an input, that call belongs to Discovery's routing gate. The
+routing gate is Discovery's test for which container a raw input belongs in. Defer to the
+Discovery role rather than deciding here.
 
 ## Dependency check
 
-**Phase A** — warn if missing, don't block (read-only):
-- `research/user-models/personas/` — participant criteria and scenario context
-- `research/user-models/behavioral-archetypes.md` — archetype-specific scenario variations
-- `requirements/stories/story-map.md` — task list and story coverage
-- `research/design-brief.md` — success metrics for test thresholds
-- `product-context/design/interaction/state-inventory.md` — error and edge-case coverage
+### Phase A — warn if missing, and continue
 
-**Phase B** — exit if absent:
-- Completed research output (session notes, test results, field observations) — provided by the designer
-- `product-context/design/research/scenario-scripts.md` — to interpret findings against intended tasks
-- `research/user-models/personas/` — to assess confidence change
-- `requirements/stories/story-map.md` — to identify story gaps
+This mode reads all of these and writes none of them. Note any that are absent, then proceed. A
+missing artefact here never blocks the run.
+
+| Artefact | What it supplies |
+|---|---|
+| `research/user-models/personas/` | participant criteria and scenario context |
+| `research/user-models/behavioral-archetypes.md` | archetype-specific scenario variations |
+| `requirements/stories/story-map.md` | task list and story coverage |
+| `research/design-brief.md` | success metrics for test thresholds |
+| `product-context/design/interaction/state-inventory.md` | error and edge-case coverage |
+
+### Phase B — exit if absent
+
+Each of these must be present. If one is missing, exit.
+
+| Artefact | What it supplies |
+|---|---|
+| Completed research output: session notes, test results, field observations | the evidence itself; the designer provides it |
+| `product-context/design/research/scenario-scripts.md` | the intended tasks to interpret findings against |
+| `research/user-models/personas/` | the baseline for assessing confidence change |
+| `requirements/stories/story-map.md` | the basis for identifying story gaps |
 
 ## Step 0 — ground & check staleness
 
-- **Phase A (first run):** note available artefacts; proceed regardless. Value-alignment check: if a
-  `research/value-framework.md` exists, verify scenarios trace to documented user needs.
-- **Phase B (synthesis):** check `product-context/design/research/_research-log.md` for the last run
-  date. Confirm new research output exists since then. If none, exit. Report accumulation scope.
-- Either phase: run `scripts/sync-status` for staleness; bump provenance on changed outputs.
+**Phase A, on a first run.** Note which artefacts are available and proceed regardless. Then run
+the value-alignment check. If `research/value-framework.md` exists, verify that your scenarios
+trace to user needs documented there.
+
+**Phase B, on synthesis.** Check `product-context/design/research/_research-log.md` for the date
+of the last run. Confirm that new research output has arrived since that date. If none has, exit.
+Otherwise report the accumulation scope, which is what has built up since the last run.
+
+**Either phase.** Run `scripts/sync-status` to check staleness, then bump provenance on any output
+you changed.
 
 ## Workflow — Phase A: init
 
 ### Step 1 — copy the test-plan template
 
-Copy `templates/test-plan.tpl.md` → `product-context/design/research/test-plan.md` if it does not
-exist. The template pre-seeds methodology, metric frameworks, and the analysis-plan format. Fill the
-PROJECT-SPECIFIC sections: participant criteria (from in-scope personas/archetypes), task list
-(reference `SCN-NNN` ids from scenario scripts), success thresholds (from `design-brief.md`).
+Copy `templates/test-plan.tpl.md` to `product-context/design/research/test-plan.md`, if that file
+does not already exist. The template pre-seeds the methodology, the metric frameworks, and the
+analysis-plan format.
+
+Then fill the PROJECT-SPECIFIC sections. Each draws on a different source:
+
+| Section | Where its content comes from |
+|---|---|
+| Participant criteria | the in-scope personas and archetypes |
+| Task list | the `SCN-NNN` ids in the scenario scripts |
+| Success thresholds | `design-brief.md` |
 
 ### Step 2 — write scenario scripts
 
-Task-based scenarios grounded in persona context, in **user language** (not system/UI language):
+Write task-based scenarios grounded in persona context. Phrase them in **user language**, the
+words a participant would use, rather than in system or UI language. Use this shape:
 
 ```markdown
 **SCN-NNN**
@@ -80,18 +125,31 @@ Success criteria: [observable outcome confirming completion]
 Edge case variation: [alternate starting condition or boundary case]
 ```
 
-Minimum coverage: ≥1 scenario per primary story per in-scope persona; ≥1 archetype-specific path
-where behaviour differs; ≥1 error-recovery scenario per form/submit; ≥1 permission-boundary scenario
-if RBAC is in scope; ≥1 empty-state scenario. Create
-`product-context/design/research/scenario-scripts.md`.
+Meet these coverage minimums:
+
+- At least one scenario per primary story, per in-scope persona.
+- At least one archetype-specific path wherever behaviour differs between archetypes.
+- At least one error-recovery scenario per form or submit.
+- At least one permission-boundary scenario, if RBAC is in scope.
+- At least one empty-state scenario.
+
+Create `product-context/design/research/scenario-scripts.md`.
 
 ## Workflow — Phase B: synthesis
 
-0. **Confirm accumulation.** Check `_research-log.md`. If no new output since last run, exit. Report
-   sessions, participants, scenarios covered.
-1. **Read all research output.** Cross-reference against scenario scripts — which tasks succeeded,
-   failed, or produced unexpected behaviour.
-2. **Document findings (RF-NNN)** in `product-context/design/research/research-findings.md`:
+### Step 0 — confirm accumulation
+
+Check `_research-log.md`. If no new output has arrived since the last run, exit. Otherwise report
+the sessions, the participants, and the scenarios covered.
+
+### Step 1 — read all research output
+
+Cross-reference it against the scenario scripts. Establish which tasks succeeded, which failed,
+and which produced unexpected behaviour.
+
+### Step 2 — document findings (RF-NNN)
+
+Record each finding in `product-context/design/research/research-findings.md`, using this shape:
 
 ```markdown
 ## RF-[NNN] — [finding statement — specific and observable]
@@ -103,41 +161,72 @@ if RBAC is in scope; ≥1 empty-state scenario. Create
 **Implication:** [what it means for the design or user model]
 ```
 
-3. **Persona increment flags** → `product-context/design/research/_increment-flags/user-models-<YYYYMMDD>.md`
-   (a hand-off to Discovery — confidence change up/down/gap-revealed, evidence `RF-NNN`, recommended
-   action, `Status: pending`).
-4. **Story increment flags** → `product-context/design/research/_increment-flags/stories-<YYYYMMDD>.md`
-   (a hand-off to Definition — gap / assumption-change / deprioritize-candidate).
-5. **Governance input** → `product-context/design/research/governance-input-<YYYYMMDD>.md`
-   (behavioural patterns seen in 3+ participants, contradictions, observed conventions). Governance
-   decides whether any of it qualifies as a design principle — this mode never makes that call. Every
-   Phase B run produces this file even if it contains no codifiable patterns (absence is evidence).
-6. **Update the research log** → append a run record to `_research-log.md`.
+### Step 3 — write persona increment flags
+
+An **increment flag** is a record of a change another role should consider making. You write the
+flag; the owning role decides whether to act on it.
+
+Persona increment flags go to
+`product-context/design/research/_increment-flags/user-models-<YYYYMMDD>.md`. They are a hand-off
+to Discovery. Each one records four things:
+
+- the confidence change: up, down, or gap-revealed
+- the evidence, as an `RF-NNN` reference
+- the recommended action
+- `Status: pending`
+
+### Step 4 — write story increment flags
+
+Story increment flags go to
+`product-context/design/research/_increment-flags/stories-<YYYYMMDD>.md`. They are a hand-off to
+Definition. Type each one as gap, assumption-change, or deprioritize-candidate.
+
+### Step 5 — write the governance input
+
+Write `product-context/design/research/governance-input-<YYYYMMDD>.md`. This file is the
+behavioural evidence stream that governance reads. It carries behavioural patterns seen in three
+or more participants, contradictions, and observed conventions.
+
+Governance decides whether any of that qualifies as a design principle. This mode never makes
+that call.
+
+Produce this file on every Phase B run, even when it holds no codifiable patterns. An empty file
+is itself evidence: it records that nothing reached the threshold this round.
+
+### Step 6 — update the research log
+
+Append a run record to `_research-log.md`.
 
 ## Create — paths, provenance, traceability
 
-Stamp a provenance header on first write; bump the delta on re-processing:
+A provenance header records what an artefact was derived from, and when. Stamp one on first
+write, then bump the delta each time you re-process:
 
 ```
 <!-- artifact: product-context/design/research/research-findings.md | mode: design-research | updated: <DATE> | evidence: scenario-scripts.md@vN, sessions@<date> -->
 ```
 
-`RF-NNN` ids are stable scaffolding under the workspace's `SPEC-`/`ADR-` chain — critical findings
-feed back as corrections to a spec's acceptance criteria (propose; never auto-apply). Create parent
-dirs on first write. Never write outside `product-context/design/research/**`.
+`RF-NNN` ids are stable scaffolding sitting under the workspace's `SPEC-`/`ADR-` chain. A
+critical finding feeds back as a correction to a spec's acceptance criteria. Propose that
+correction; never auto-apply it.
+
+Create parent directories on first write. Never write outside
+`product-context/design/research/**`.
 
 ## ClawVault overlay
 
-Findings emit `RF-NNN` and reference personas (`PER-NNN`) and stories (`DS-NNN`). Per the ClawVault
-convention, every id appears in both plain and `[[wikilink]]` form on the same line so
-`scripts/clawvault-index` can traverse the edge while the plain id stays the foreign key:
+Findings emit `RF-NNN` ids, and reference personas as `PER-NNN` and stories as `DS-NNN`.
 
-- Finding heading `### RF-011 — {headline}` (plain); body opens `RF-011 [[RF-011]]`.
-- Persona links: `Observed in: PER-03 [[PER-03]]`.
-- Increment flags: `confidence evidence-thin → evidence-grounded, grounded in RF-011 [[RF-011]]`.
+The ClawVault convention is that every id appears twice on the same line, once in plain form and
+once in `[[wikilink]]` form. The plain id stays the foreign key. The wikilink is the graph edge
+that `scripts/clawvault-index` traverses. Three examples:
 
-There is no separate `WIKI/` tree: the finding artefact *is* the graph node; `design-query` Phase A
-indexes it and links persona/story/principle nodes to it.
+- A finding heading is plain: `### RF-011 — {headline}`. Its body then opens with `RF-011 [[RF-011]]`.
+- A persona link reads `Observed in: PER-03 [[PER-03]]`.
+- An increment flag reads `confidence evidence-thin → evidence-grounded, grounded in RF-011 [[RF-011]]`.
+
+There is no separate `WIKI/` tree. The finding artefact is itself the graph node. `design-query`
+Phase A indexes that node, then links the persona, story, and principle nodes to it.
 
 ## Output checklist
 
@@ -154,9 +243,13 @@ indexes it and links persona/story/principle nodes to it.
 
 ## Rules
 
-- This mode writes findings and flags. It never writes principles — only governance Phase B codifies `GP-NNN`.
-- Phase B requires actual research output. Do not synthesize without evidence — check the log.
-- Increment flags are hand-offs to the owning role (Discovery / Definition). They decide whether to apply.
-- Scenario scripts use persona context and mock data — "Click submit" is not a scenario; "You've finished your report — submit it for review" is.
-- `RF-NNN` ids are stable, never reused. Retired findings retain the id with a `[RETIRED]` marker.
-- Every Phase B run produces a governance-input file, even if empty.
+- This mode writes findings and increment flags. It never writes principles. Only governance
+  Phase B codifies `GP-NNN`.
+- Phase B requires actual research output. Check the log, and synthesize only where evidence
+  exists.
+- Increment flags are hand-offs to the owning role: Discovery for personas, Definition for
+  stories. That role decides whether to apply the change.
+- Scenario scripts use persona context and mock data. "Click submit" is not a scenario; "You've finished your report — submit it for review" is.
+- `RF-NNN` ids are stable and are never reused. A retired finding keeps its id and gains a
+  `[RETIRED]` marker.
+- Every Phase B run produces a governance-input file, even when that file is empty.

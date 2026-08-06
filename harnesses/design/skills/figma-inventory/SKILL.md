@@ -28,7 +28,7 @@ process (which tracks lifecycle and decisions).
 
 **Path:** `product-context/design/foundation-library/inventory.md`
 
-A markdown file with structured tables. It is NOT a Figma artifact — it lives in the product context
+A markdown file with structured tables. It is NOT a Figma artifact. It lives in the product context
 alongside the rest of the design system records.
 
 ---
@@ -135,7 +135,7 @@ missing entries (ghost components → Check 9 in audit), mark removed entries (o
 When starting a new project or adding inventory to an existing one:
 
 1. Copy `templates/design-inventory.tpl.md` to
-   `product-context/design/foundation-library/inventory.md` if it does not already exist — the
+   `product-context/design/foundation-library/inventory.md` if it does not already exist. The
    template pre-seeds the status definitions, column schema, and lifecycle log structure.
 2. Run full reconciliation against all Figma files.
 3. Populate entries with best-guess status based on location.
@@ -148,15 +148,15 @@ For existing Foundation DLS files, pre-populate token collections (01_Colour Sty
 
 ## Rules
 
-- The inventory is **append-only for history** — never delete an entry, mark it `removed` instead.
+- The inventory is **append-only for history**. Never delete an entry; mark it `removed` instead.
 - Every asset in the design system MUST have an inventory entry.
-- Status transitions follow the lifecycle strictly — no skipping (except `draft` → `removed` for
-  abandoned work).
+- Status transitions follow the lifecycle strictly, with no skipping. The one exception is
+  `draft` → `removed` for abandoned work.
 - The inventory is reconciled during every `figma-audit` run (Checks 8, 9, 10).
 - Token collections are tracked as single entries; individual tokens only when they have notable
   history (renamed, deprecated).
-- The inventory does NOT replace Figma as the source of truth for visual design — it tracks lifecycle
-  metadata Figma doesn't store.
+- The inventory does NOT replace Figma as the source of truth for visual design. It tracks
+  lifecycle metadata Figma doesn't store.
 - A `removed` entry is this skill's form of the workspace **retire-don't-delete** rule: the record
   is preserved, the ID is never reused, other artifacts may still cite the asset.
 

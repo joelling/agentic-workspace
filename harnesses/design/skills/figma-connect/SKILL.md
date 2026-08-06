@@ -12,12 +12,13 @@ description: >
 
 # figma-console MCP — Connection Management
 
-> ⚠️ **This skill is for the figma-console plugin MCP only.**
-> It uses tools from the `figma-console` MCP server and connects via WebSocket on ports 9223–9232 — the
-> **write-capable** Plugin API path the whole Figma pipeline depends on.
-> It is NOT the official Figma Dev Mode MCP (tools from an MCP server named `Figma` / `figma-developer-mcp`, REST-based,
-> read-only cloud extraction). If you see tools from an MCP server named `Figma` but none from `figma-console`,
-> you are on the wrong MCP — go to Step 0.
+> ⚠️ This skill covers the figma-console plugin MCP only.
+> It uses tools from the `figma-console` MCP server and connects via WebSocket on ports
+> 9223–9232. That is the write-capable Plugin API path the whole Figma pipeline depends on.
+> It is NOT the official Figma Dev Mode MCP. That one is REST-based, does read-only cloud
+> extraction, and its tools come from an MCP server named `Figma` or `figma-developer-mcp`.
+> If you see tools from an MCP server named `Figma` but none from `figma-console`, you are
+> on the wrong MCP. Go to Step 0.
 
 ---
 
@@ -26,9 +27,8 @@ description: >
 Before calling any tool, check whether the figma-console MCP tool `figma_get_status` is available in the
 tool list.
 
-**If tools from the `figma-console` MCP server are NOT available:**
-
-The figma-console plugin MCP is not registered with the plugin host. Fix it:
+If tools from the `figma-console` MCP server are NOT available, the figma-console plugin MCP
+is not registered with the plugin host. Fix it:
 
 1. Check the MCP host's config (the file that lists `mcpServers` for your client).
 2. If the `figma-console` entry is missing, locate the install path:
@@ -49,14 +49,15 @@ The figma-console plugin MCP is not registered with the plugin host. Fix it:
    ```bash
    npm install -g figma-console-mcp
    ```
-5. Fully quit and relaunch the MCP host — a refresh is not enough.
+5. Fully quit and relaunch the MCP host. A refresh is not enough.
 6. After relaunch, confirm the `figma-console` MCP tools appear before proceeding.
 
 > Note: this harness's `.mcp.json` wires the read-only official Figma MCP, not figma-console.
-> The figma-console plugin MCP is what the composition and library sub-skills need for writes;
-> it is added at the MCP-host level (above this harness), not in the harness `.mcp.json`.
+> The figma-console plugin MCP is what the composition and library sub-skills need for
+> writes. It is added at the MCP-host level, above this harness, rather than in the harness
+> `.mcp.json`.
 
-**If tools from the `figma-console` MCP server ARE available → proceed to Step 1.**
+If tools from the `figma-console` MCP server ARE available, proceed to Step 1.
 
 ---
 
@@ -65,8 +66,8 @@ The figma-console plugin MCP is not registered with the plugin host. Fix it:
 Call `figma_get_status`. If it returns a healthy connection and lists an active file, confirm the
 file name with the user and proceed to Step 4.
 
-> The server may run on port 9224 (or higher) if 9223 is taken by another instance. This is
-> normal — the plugin scans all ports and connects automatically.
+> The server may run on port 9224, or higher, if 9223 is taken by another instance. This is
+> normal: the plugin scans all ports and connects automatically.
 
 ---
 
@@ -81,13 +82,13 @@ file name with the user and proceed to Step 4.
 
 ## Step 3 — Hard reset (if soft refresh failed)
 
-Guide the user through this sequence **in order** — order matters:
+Guide the user through this sequence in the order given. The order matters.
 
-1. **In Figma:** close the figma-console plugin panel (Plugins menu → close).
-2. **Here:** `figma_reconnect` to reset the MCP side.
-3. **In Figma:** reopen the plugin (Plugins → figma-console → Open).
-4. **Here:** `figma_get_status` to verify.
-5. **Here:** `figma_list_open_files` to confirm available files.
+1. In Figma: close the figma-console plugin panel (Plugins menu → close).
+2. Here: `figma_reconnect` to reset the MCP side.
+3. In Figma: reopen the plugin (Plugins → figma-console → Open).
+4. Here: `figma_get_status` to verify.
+5. Here: `figma_list_open_files` to confirm available files.
 
 If still failing after the hard reset, ask the user to:
 - quit and relaunch Figma entirely;
@@ -98,10 +99,11 @@ If still failing after the hard reset, ask the user to:
 
 ## Step 4 — Confirm active file
 
-Once connected, always confirm:
-- which file is currently active (`figma_list_open_files`);
-- ask the user to click into the correct file if multiple are open;
-- note the file name — use it to set session context.
+Once connected, always do three things:
+
+- Confirm which file is currently active, using `figma_list_open_files`.
+- Ask the user to click into the correct file if multiple are open.
+- Note the file name, and use it to set session context.
 
 ---
 
@@ -110,6 +112,6 @@ Once connected, always confirm:
 - Never start design work until the connection is confirmed healthy.
 - If a tool call fails mid-session, run Step 2 before assuming it's a design error.
 - Document which file was active at session start in your response to the user.
-- If the user says "Figma MCP" without specifying which, **always clarify** — there are two
-  distinct systems (figma-console plugin vs. official Dev Mode) and conflating them wastes
-  significant diagnostic time.
+- If the user says "Figma MCP" without specifying which, always clarify. There are two
+  distinct systems, the figma-console plugin and the official Dev Mode, and conflating them
+  wastes significant diagnostic time.

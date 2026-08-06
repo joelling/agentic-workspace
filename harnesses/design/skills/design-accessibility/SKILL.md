@@ -10,88 +10,147 @@ description: >
   standards. Reads visual/interaction/IA; feeds the spec's accessibility section.
 ---
 
-# Accessibility — built in, not bolted on
+# Accessibility
 
-> **Write-scope.** Writes only to `product-context/design/accessibility/`. The patterns here feed
-> the **spec's** accessibility section and downstream component descriptions. WCAG AA is a
-> workspace non-negotiable — every role honours it.
+Write the accessibility requirements while the design is being made, and let them shape it. Do
+not add them to a design that is already finished. Retrofitting costs more, and it usually
+produces a worse result for the people who need it most.
+
+**Assistive technology**, abbreviated AT, is the software or hardware someone uses to operate a
+product. A screen reader, a switch device, and voice control are all examples.
+
+> **Write-scope.** This mode writes only to `product-context/design/accessibility/`. What you
+> produce here feeds two places: the accessibility section of the spec, and the component
+> descriptions downstream of it. WCAG AA is a workspace non-negotiable, which means every role
+> honours it and no role may trade it away.
 
 ## Dependency check
 
-Soft inputs (warn if missing, don't block):
+Check for three **soft inputs**. A soft input is one you warn about when it is missing, and then
+carry on. A missing soft input never blocks the work.
 
-- `product-context/design/foundation-library/FOUNDATION.md` (+ Figma variables) — colour roles to audit for contrast
-- `product-context/design/interaction/interaction-model.md` — interactions need keyboard equivalents
-- `requirements/ia/navigation-model.md` — navigation needs a keyboard plan (read-only)
+| Soft input | Why this mode wants it |
+|---|---|
+| `product-context/design/foundation-library/FOUNDATION.md`, plus the Figma variables | it holds the colour roles to audit for contrast |
+| `product-context/design/interaction/interaction-model.md` | every interaction needs a keyboard equivalent |
+| `requirements/ia/navigation-model.md`, which is read-only to this role | navigation needs a keyboard plan |
 
-## Step 0 — ground & check staleness
+## Step 0 — ground the work and check staleness
 
-1. **Traceability check.** Accessibility requirements trace to the WCAG target and to the
-   interactions/visuals they cover. Flag any gap rather than inventing a pattern.
-2. **Staleness sweep.** Run `scripts/sync-status`. If upstream changed, report the delta and ask:
-   re-process or proceed? Process the delta incrementally.
+1. **Traceability check.** Every accessibility requirement traces back to two things: the WCAG
+   target, and the interaction or visual that it covers. Where that trace does not exist, flag
+   the gap. Never invent a pattern to fill it.
+2. **Staleness sweep.** Run `scripts/sync-status`. If an upstream artefact has changed, report
+   the delta and ask whether to re-process or to proceed. Process the delta incrementally.
 
 ## Workflow
 
-### Step 1 — requirements definition
+### Step 1 — define the requirements
 
-Copy `templates/a11y-requirements.tpl.md` →
-`product-context/design/accessibility/accessibility-requirements.md` if it does not exist. The
-template pre-seeds the WCAG 2.1 AA target, AT support matrix, keyboard requirements, focus-management
-standards, contrast minimums, and motion rules. Fill the PROJECT-SPECIFIC section with domain or
-regulatory additions (e.g. EN 301 549, Section 508).
+Copy `templates/a11y-requirements.tpl.md` to
+`product-context/design/accessibility/accessibility-requirements.md`, if that file does not
+already exist.
 
-### Step 2 — colour-contrast audit
+The template arrives pre-seeded with six things: the WCAG 2.1 AA target, the AT support matrix,
+keyboard requirements, focus-management standards, contrast minimums, and motion rules. The
+**AT support matrix** is the table that records which assistive technologies the product
+supports, on which platform and browser, and at what level.
 
-Audit every colour combination from the visual spec: text on background (4.5:1 normal, 3:1 large),
-UI elements on background (3:1). Flag failures with suggested fixes. Verify the
-**colour-independence** rule — no information conveyed by colour alone; always pair with text, icon,
-or pattern. Create `product-context/design/accessibility/color-contrast-audit.md`.
+Fill in the PROJECT-SPECIFIC section with any domain or regulatory additions. EN 301 549 and
+Section 508 are two examples of what belongs there.
 
-> If the audit reveals failures, **hand them back to `design-visual`** for colour adjustment before
-> the spec proceeds — don't quietly accept a sub-AA combination.
+### Step 2 — audit colour contrast
 
-### Step 3 — ARIA patterns
+Audit every colour combination in the visual spec against these minimums.
 
-Copy `templates/aria-reference.tpl.md` →
-`product-context/design/accessibility/aria-reference.md` if it does not exist — a static reference,
-no customization. Then create `product-context/design/accessibility/aria-application.md` mapping
-each component in the project's set to its: role, states, properties, keyboard behaviour, focus
-management, and screen-reader announcement.
+| Combination | Minimum contrast ratio |
+|---|---|
+| Normal text on background | 4.5:1 |
+| Large text on background | 3:1 |
+| UI elements on background | 3:1 |
 
-### Step 4 — keyboard navigation plan
+Flag every failure, and suggest a fix alongside it.
 
-Define global shortcuts; per-screen tab order; focus-management rules (modal open/close, inline
-error on submit, new content loaded, page navigation, toast). Create
-`product-context/design/accessibility/keyboard-nav-plan.md`.
+Then verify the **colour-independence** rule. Colour independence means that no information is
+carried by colour alone. Always pair a colour with text, an icon, or a pattern.
 
-### Step 5 — screen-reader specs
+Write the result to `product-context/design/accessibility/color-contrast-audit.md`.
 
-For each screen, document exactly what AT users hear: navigation order (role + announcement),
-landmarks, dynamic announcements (`aria-live` + timing), and touch-target sizes (44×44px min). Create
-`product-context/design/accessibility/screen-reader-specs/<screen-name>-sr-spec.md`. These feed
-`figma-component` (component descriptions) and the spec's accessibility section.
+> Where the audit finds failures, hand them back to `design-visual` for colour adjustment before
+> the spec proceeds. Never quietly accept a combination that falls below AA.
 
-## Create — paths & provenance
+### Step 3 — define the ARIA patterns
 
-Stamp a provenance header on first write; bump the delta on re-processing:
+Copy `templates/aria-reference.tpl.md` to
+`product-context/design/accessibility/aria-reference.md`, if that file does not already exist.
+This one is a static reference. Leave it exactly as it arrives, because it needs no
+customization.
+
+Then create `product-context/design/accessibility/aria-application.md`. Map every component in
+the project's component set to six things:
+
+- its role
+- its states
+- its properties
+- its keyboard behaviour
+- its focus management
+- its screen-reader announcement
+
+### Step 4 — plan keyboard navigation
+
+Create `product-context/design/accessibility/keyboard-nav-plan.md`. It covers three things:
+
+- the global shortcuts
+- the tab order, per screen
+- the focus-management rules
+
+The focus-management rules cover five events: a modal opening or closing, an inline error
+appearing on submit, new content loading, page navigation, and a toast.
+
+### Step 5 — write the screen-reader specs
+
+For each screen, document exactly what AT users hear. That means four things:
+
+- the navigation order, giving the role and the announcement at each stop
+- the landmarks
+- the dynamic announcements, giving the `aria-live` setting and the timing
+- the touch-target sizes, which are 44×44px at minimum
+
+Write each one to
+`product-context/design/accessibility/screen-reader-specs/<screen-name>-sr-spec.md`.
+
+These specs feed two consumers. `figma-component` uses them in its component descriptions, and
+the accessibility section of the spec draws on them directly.
+
+## Create — paths and provenance
+
+Stamp a **provenance header** on the first write of any artefact. A provenance header is the
+comment line that records what the artefact is, which mode produced it, when it was last
+updated, and which upstream evidence it derives from. Bump the delta on every re-processing.
 
 ```
 <!-- artifact: product-context/design/accessibility/color-contrast-audit.md | mode: design-accessibility | updated: <DATE> | evidence: color-rationale.md@vN -->
 ```
 
-Create parent dirs on first write. Never write outside `product-context/design/**`.
+Create parent directories on the first write. Never write outside `product-context/design/**`.
 
-## Bridge to the spec & to Figma
+## Bridge to the spec and to Figma
+
+In the table below, a11y is the usual abbreviation for accessibility.
 
 | A11y artefact | Consumed by | How |
 |---|---|---|
 | Contrast audit | Develop token build | may require adjusting primitive colour values |
 | ARIA patterns | `figma-component`, spec §Accessibility | component descriptions include ARIA roles |
 | Focus management | `figma-component` | focus-state variant required for interactive components |
-| Keyboard nav / SR specs | spec §Accessibility | tab order + announcements per screen |
+| Keyboard nav plan | spec §Accessibility | tab order per screen |
+| SR specs | spec §Accessibility | announcements per screen |
 
 ## Output checklist
+
+Each item carries a type tag. `[pure template]` means the file is copied from a template rather
+than composed, and only its project-specific section is filled in. `[synthesis]` means you
+compose the content yourself from the inputs.
 
 - [ ] `product-context/design/accessibility/accessibility-requirements.md` — WCAG target, AT matrix `[pure template]`
 - [ ] `product-context/design/accessibility/color-contrast-audit.md` — all combos tested, failures flagged `[synthesis]`
@@ -103,9 +162,9 @@ Create parent dirs on first write. Never write outside `product-context/design/*
 ## Rules
 
 - WCAG AA is the minimum. Never lower the target without explicit user approval.
-- Colour is never the only indicator of meaning — always pair with text, icon, or pattern.
-- Every interactive element is keyboard-operable. No mouse-only interactions.
-- Focus is visible at all times — never hide the focus indicator.
-- Modal dialogs trap focus (Tab cycles within, not behind).
-- Dynamic-content announcements use `aria-live="polite"` by default, `assertive` only for errors or time-sensitive alerts.
+- Colour is never the only indicator of meaning. Always pair it with text, an icon, or a pattern.
+- Every interactive element is keyboard-operable. There are no mouse-only interactions.
+- Focus is visible at all times. Never hide the focus indicator.
+- Modal dialogs trap focus. Tab cycles within the dialog, and never reaches what sits behind it.
+- Dynamic-content announcements use `aria-live="polite"` by default. Use `assertive` only for errors or time-sensitive alerts.
 - Contrast failures go back to `design-visual` for adjustment before the spec proceeds.
