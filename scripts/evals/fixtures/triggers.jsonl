@@ -85,7 +85,8 @@
 {"role": "definition", "utterance": "when the payment provider times out, what should happen?", "expect": "design-process-flows", "mode": "paraphrase"}
 {"role": "definition", "utterance": "map out the process the customer goes through", "expect": "design-journeys", "mode": "paraphrase"}
 {"role": "design", "utterance": "the figma tab froze again", "expect": "figma-connect", "mode": "paraphrase"}
-{"role": "develop", "utterance": "the colors in code have drifted from the figma variables", "expect": "design-component-library", "mode": "paraphrase"}
+{"role": "develop", "utterance": "the figma variables changed last week and the code tokens never picked it up", "expect": "design-component-library", "mode": "paraphrase"}
+{"role": "develop", "utterance": "someone hardcoded hex in the button styles instead of the token", "expect": "design-conformance", "mode": "paraphrase"}
 // ---- expect-none (must trigger nothing) ----
 {"role": "design", "utterance": "what's the weather in singapore today", "expect": "none", "mode": "none"}
 {"role": "develop", "utterance": "write a haiku about databases", "expect": "none", "mode": "none"}

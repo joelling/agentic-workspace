@@ -54,14 +54,21 @@ tier-1-gated), `paraphrase` (natural phrasing, tier 2 only), `expect: "none"`
   `workflow-update` skill propagates it, and CI fails on a fixture pointing at
   a skill that no longer exists.
 
-Baseline (2026-08-06): tier 1 **70/70**; tier 2 **81/82** live through `claude -p`. The single
-miss — "the colors in code have drifted from the figma variables" routed to `design-conformance`
-instead of `design-component-library` — was a menu-text overlap, not a bad fixture: conformance
-asks whether a value is tokenised, never whether a token's value is current. Its description
-gained that scope clause in response; the row is not yet re-measured against the sharpened menu.
+Baseline (2026-08-06): tier 1 **70/70**; tier 2 **81/82** live through `claude -p`, the one miss
+since resolved as an ambiguous fixture — see below. That split took the tier-2 set to 83 rows
+(tier 1 is unchanged: both replacement rows are `paraphrase`), not yet re-measured. Earlier:
+tier 1 59/59, tier 2 69/69 (2026-07-22, after the skills port and the attribution scrub);
+58/58 at introduction.
 
-Earlier: tier 1 59/59, tier 2 69/69 (2026-07-22, after the skills port and the attribution
-scrub); 58/58 at introduction.
+**Worked example of the one-defensible-answer rule.** "the colors in code have drifted from the
+figma variables" expected `design-component-library` (stale token build) and routed to
+`design-conformance` — twice, before and after `design-conformance`'s description was narrowed to
+"whether a value is tokenised, never whether a token's value is current". The narrowing was right
+on its own terms and stays, but it could not fix the row: colours diverging from Figma is a stale
+build *or* a hardcoded value, and hardcoding is the commoner cause, so the model was reading a
+real second meaning rather than misrouting. The utterance was replaced by one that admits only the
+build reading ("…the code tokens never picked it up"), and the hardcoding reading became its own
+row expecting `design-conformance`. Ambiguity found by tier 2 is coverage waiting to be split.
 
 ## What this is not
 
