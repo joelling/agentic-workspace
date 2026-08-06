@@ -54,11 +54,11 @@ tier-1-gated), `paraphrase` (natural phrasing, tier 2 only), `expect: "none"`
   `workflow-update` skill propagates it, and CI fails on a fixture pointing at
   a skill that no longer exists.
 
-Baseline (2026-08-06): tier 1 **70/70**; tier 2 **81/82** live through `claude -p`, the one miss
-since resolved as an ambiguous fixture — see below. That split took the tier-2 set to 83 rows
-(tier 1 is unchanged: both replacement rows are `paraphrase`), not yet re-measured. Earlier:
-tier 1 59/59, tier 2 69/69 (2026-07-22, after the skills port and the attribution scrub);
-58/58 at introduction.
+Baseline (2026-08-06): tier 1 **70/70**; tier 2 **83 rows**, live through `claude -p` — the full
+set ran **81/82** before the colour-drift row was split in two (see below), and `--role develop`
+re-ran **18/18** after it, clearing the only miss. Both measurements are clean; the 83-row set has
+not been run end-to-end in one pass since the split. Earlier: tier 1 59/59, tier 2 69/69
+(2026-07-22, after the skills port and the attribution scrub); 58/58 at introduction.
 
 **Worked example of the one-defensible-answer rule.** "the colors in code have drifted from the
 figma variables" expected `design-component-library` (stale token build) and routed to
@@ -68,7 +68,9 @@ on its own terms and stays, but it could not fix the row: colours diverging from
 build *or* a hardcoded value, and hardcoding is the commoner cause, so the model was reading a
 real second meaning rather than misrouting. The utterance was replaced by one that admits only the
 build reading ("…the code tokens never picked it up"), and the hardcoding reading became its own
-row expecting `design-conformance`. Ambiguity found by tier 2 is coverage waiting to be split.
+row expecting `design-conformance` — both route correctly, and the split closed a real coverage
+gap: `design-conformance` previously had no develop-menu row at all. Ambiguity found by tier 2 is
+coverage waiting to be split.
 
 ## What this is not
 
