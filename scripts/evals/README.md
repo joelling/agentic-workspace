@@ -19,6 +19,14 @@ Tier 2 shells the prompt into `claude -p` by default; point it elsewhere with
 prints a JSON array — see `run --help`). Misses are advisory unless
 `--strict-model`: model routing is judgment, the deterministic tier is the gate.
 
+**Run tier 2 from a plain terminal.** The default `claude -p` refuses to launch
+inside an existing Claude Code session ("cannot be launched inside another Claude
+Code session"), so every role fails to route and the run reports `0/82 … 82 miss`.
+That is a launch failure, not a routing regression — the `FAIL [tier2:<role>] no
+routing answer` line carries the underlying error. Tier 2 also runs silently for
+minutes per role; the `run [tier2:<role>] asking model` line says what it is
+waiting on (suppressed by `--quiet`).
+
 ## What each tier asserts
 
 | Tier | Rows | Assertion | Failure means |
@@ -46,9 +54,14 @@ tier-1-gated), `paraphrase` (natural phrasing, tier 2 only), `expect: "none"`
   `workflow-update` skill propagates it, and CI fails on a fixture pointing at
   a skill that no longer exists.
 
-Baseline (2026-07-22): tier 1 **59/59** (50 at introduction + the quality-loop, grilling,
-develop method-trio, and quality-conformance rows); tier 2 **69/69** live through `claude -p`
-after the skills port and the attribution scrub (58/58 at introduction).
+Baseline (2026-08-06): tier 1 **70/70**; tier 2 **81/82** live through `claude -p`. The single
+miss — "the colors in code have drifted from the figma variables" routed to `design-conformance`
+instead of `design-component-library` — was a menu-text overlap, not a bad fixture: conformance
+asks whether a value is tokenised, never whether a token's value is current. Its description
+gained that scope clause in response; the row is not yet re-measured against the sharpened menu.
+
+Earlier: tier 1 59/59, tier 2 69/69 (2026-07-22, after the skills port and the attribution
+scrub); 58/58 at introduction.
 
 ## What this is not
 

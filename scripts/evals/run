@@ -133,22 +133,31 @@ def tier2(rows, skills, model_cmd, quiet):
             '[{"i": 1, "skill": "<name-or-none>"}, ...]\n\n'
             f"## Skill menu (role: {role})\n{menu_lines}\n\n## Utterances\n{utt_lines}\n"
         )
+        if not quiet:
+            # tier 2 is otherwise silent for minutes per role — say what it is waiting on
+            print(f"  run   [tier2:{role}] asking model — {len(role_rows)} rows, {len(role_menu)} skills",
+                  flush=True)
         try:
             # iso5055: allow CWE-1050 one model call per role menu is tier 2's isolation contract
             proc = subprocess.run(
                 shlex.split(model_cmd), input=prompt, capture_output=True, text=True, timeout=300
             )
         except (OSError, subprocess.TimeoutExpired) as exc:
-            print(f"  FAIL  [tier2:{role}] model command failed: {exc}")
+            print(f"  FAIL  [tier2:{role}] model command {shlex.split(model_cmd)[0]!r} failed to run: {exc}")
             misses += len(role_rows)
+            ran += len(role_rows)
             continue
         text = proc.stdout
         start, end = text.find("["), text.rfind("]")
         try:
             answers = {a["i"]: str(a["skill"]) for a in json.loads(text[start : end + 1])}
         except (ValueError, KeyError, TypeError):
-            print(f"  FAIL  [tier2:{role}] unparseable model output (rc={proc.returncode}): {text[:200]!r}")
+            # stdout is empty when the command never produced a routing answer, so the
+            # cause is on stderr — surface it, or the run reads as a routing regression
+            detail = (text or proc.stderr or "").strip() or "<no output on stdout or stderr>"
+            print(f"  FAIL  [tier2:{role}] no routing answer (rc={proc.returncode}): {detail[:300]!r}")
             misses += len(role_rows)
+            ran += len(role_rows)
             continue
         for i, row in enumerate(role_rows, 1):
             got = answers.get(i, "<missing>")

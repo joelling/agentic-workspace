@@ -3,10 +3,11 @@ name: design-conformance
 description: >
   Material-conformance lint across both planes — a spec REFERENCES the token/Figma SSOT (never
   transcribes a value), and code USES the token var (never hardcodes it). Two toolchain-free
-  canaries (scripts/sync-spec-conformance, scripts/sync-token-conformance) report drift; a
+  canaries (scripts/sync-spec-conformance, scripts/sync-token-conformance) report material drift; a
   stack-coupled blocking gate (Stylelint `lint:design` inside `audit:frontend`) is provisioned
   into each UI product-codebase. The allowlist IS the generated token output — "must be a token
-  var" — never a hand-authored list. Reported through design-lint; the fix is owned by each
+  var" — never a hand-authored list. Scope is whether a value is tokenised at all, never whether
+  a token's own value is current. Reported through design-lint; the fix is owned by each
   plane's producing role. Triggers on: "design-conformance", "token lint", "no hardcoded values",
   "hardcoded hex", "design-system lint", "conformance gate", "audit:frontend", "raw tailwind value".
 ---

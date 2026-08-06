@@ -165,7 +165,8 @@ time, including on an empty or partial corpus ([`README.md`](../../README.md):11
 name+description — `scripts/evals/run` keeps that surface honest against a fixture set of
 utterances ([`scripts/evals/README.md`](../../scripts/evals/README.md)). Editing a skill's
 `description` and losing a documented trigger phrase turns CI red; run `scripts/evals/run --model`
-occasionally to hear what a real model does with the same menu (58/58 at introduction).
+occasionally to hear what a real model does with the same menu (58/58 at introduction) — **from a
+plain terminal**, since the default `claude -p` will not launch inside a Claude Code session.
 
 **The framework's own code has a quality loop.** After editing anything under `scripts/` or
 `harnesses/*/hooks/`, run `scripts/quality-gate` (the `quality-loop` skill walks the
