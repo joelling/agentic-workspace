@@ -22,7 +22,9 @@ Tiers:
 
 Also reported (advisory): skills with zero fixture rows (coverage gaps) and
 quoted trigger phrases claimed by 2+ skills in one menu (collisions; some are
-deliberate umbrella/sub-skill pairs).
+deliberate umbrella/sub-skill pairs). --role narrows both notes to that role's
+menu; coverage stays scored against the whole fixture set, since a skill covered
+by another role's row is covered.
 
 Exit: non-zero on tier-1 failures or fixture errors; tier-2 misses are
 advisory unless --strict-model.
@@ -102,15 +104,17 @@ def tier1(rows, skills, quiet):
     return failures
 
 
-def advisories(rows, skills, quiet):
-    covered = {(r["role"], r["expect"]) for r in rows if r["expect"] != "none"}
-    for role in tl.ROLES:
-        gaps = [s for s in tl.menu(skills, role) if not any(c[1] == s for c in covered)]
-        # base skills count as covered if any role exercises them
-        gaps = [s for s in gaps if s not in {c[1] for c in covered}]
+def advisories(all_rows, skills, quiet, roles):
+    """Coverage is a whole-set property, so it is always computed from the unfiltered
+    fixtures — scoring it on a --role subset reports every skill covered elsewhere as a
+    false gap. `roles` narrows only which menus get reported."""
+    # base skills count as covered if any role exercises them, hence the role-blind set
+    covered = {r["expect"] for r in all_rows if r["expect"] != "none"}
+    for role in roles:
+        gaps = sorted(s for s in tl.menu(skills, role) if s not in covered)
         if gaps:
-            say(quiet, f"  note  [{role}] skills with no fixture row: {', '.join(sorted(set(gaps)))}")
-    for role in tl.ROLES:
+            say(quiet, f"  note  [{role}] skills with no fixture row: {', '.join(gaps)}")
+    for role in roles:
         for phrase, names in sorted(tl.phrase_collisions(tl.menu(skills, role)).items()):
             say(quiet, f"  note  [{role}] phrase \"{phrase}\" claimed by: {', '.join(names)}")
 
@@ -182,13 +186,12 @@ def main(argv):
     args = ap.parse_args(argv)
 
     skills = tl.load_harness_skills(args.skills_root)
-    rows, errors = load_fixtures(args.fixtures, skills)
-    if args.role:
-        rows = [r for r in rows if r["role"] == args.role]
+    all_rows, errors = load_fixtures(args.fixtures, skills)
+    rows = [r for r in all_rows if r["role"] == args.role] if args.role else all_rows
     for e in errors:
         print(f"  FAIL  fixture {e}")
     t1 = tier1(rows, skills, args.quiet)
-    advisories(rows, skills, args.quiet)
+    advisories(all_rows, skills, args.quiet, [args.role] if args.role else tl.ROLES)
     verbatim = sum(1 for r in rows if r["mode"] != "paraphrase")
     print(f"evals/run: tier 1 — {verbatim - t1}/{verbatim} deterministic rows pass"
           + (f", {t1} FAIL" if t1 else ""))

@@ -37,7 +37,10 @@ waiting on (suppressed by `--quiet`).
 
 Also reported (advisory): skills with **zero fixture rows** and quoted phrases
 **claimed by 2+ skills** in one menu (some are deliberate umbrella/sub-skill
-pairs — e.g. "library mode" — and stay as notes).
+pairs — e.g. "library mode" — and stay as notes). `--role` narrows both notes to
+that role's menu, but coverage is still scored against the **whole** fixture set:
+a cross-cutting skill covered by another role's row is covered, and scoring it on
+the subset would report every one of them as a false gap.
 
 ## The fixtures (`fixtures/triggers.jsonl`)
 
