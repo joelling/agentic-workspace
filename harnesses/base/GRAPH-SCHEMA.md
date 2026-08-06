@@ -124,11 +124,35 @@ The invariant **binds once per file, in prose only** — two scopes keep it from
 | `missing-provenance` | artefact without a `<!-- artifact: … \| mode: … -->` header |
 | `missing-updated` | provenance header without an `updated: YYYY-MM-DD` field |
 | `retired-still-cited` | non-`supersedes` edge pointing at a retired node |
+| `superseded-without-successor` | citation of an entity superseded by a **named** successor, where the successor is not named nearby |
 
 **Severity is directory-scoped** so drafting stays cheap: in `requirements/` and `specs/`
 (canonical registers), the reference-integrity codes (`dangling-target`, `fk-without-wikilink`,
-`wikilink-without-fk`, `unknown-token`) are **errors** — `graph-compile --check` exits non-zero.
-Everywhere else (`research/`, `inbox/`, `decisions/`, `design/`) every finding is advisory.
+`wikilink-without-fk`, `unknown-token`, `superseded-without-successor`) are **errors** —
+`graph-compile --check` exits non-zero. Everywhere else (`research/`, `inbox/`, `decisions/`,
+`design/`) every finding is advisory.
+
+### Supersession — how a dead id stays navigable
+
+A rolling register retires a row **in place**, in prose, naming its successor:
+`| RC-008 | ~~…~~ | … | **superseded** by RC-046 | …`. That is the documented vocabulary
+(*candidates supersede, never mutate*), and `graph-compile` reads it: the row's entity becomes
+`status: retired` and records `superseded_by`.
+
+A citation of a superseded id then passes **only if the successor is named within one line of it** —
+the line itself, or its immediate neighbours, because prose wraps. A citation that names no successor
+hands the reader a dead id with nowhere to go, and is exactly the drift this code exists to catch.
+
+Two exemptions, both deliberate:
+
+- **The entity's own home register** — the row *is* the supersession record.
+- **`record_dirs`** (`handoffs/`, `research/elicitation/sessions/`, `research/studies/`) — append-only
+  or historical artefacts. A handoff filed before the supersession was correct when written and must
+  never be rewritten; flagging it forever would be noise, not signal.
+
+This distinguishes supersession from plain retirement: a plainly retired node (`[retired]`,
+`status: retired`) has no successor to point at, so **any** citation of it raises
+`retired-still-cited` instead.
 
 ## Where the outputs live (and why they are git-ignored)
 

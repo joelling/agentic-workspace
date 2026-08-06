@@ -75,9 +75,15 @@ copying its text.
 `supersedes`, and `mentions` (untyped fallback).
 
 **Diagnostics:** `dangling-target`, `fk-without-wikilink`, `wikilink-without-fk`, `unknown-token`,
-`missing-provenance`, `missing-updated`, `retired-still-cited`. Reference-integrity codes are
-**errors** in `requirements/` + `specs/` (where `graph-compile --check` exits non-zero) and advisory
-elsewhere.
+`missing-provenance`, `missing-updated`, `retired-still-cited`, `superseded-without-successor`.
+Reference-integrity codes are **errors** in `requirements/` + `specs/` (where `graph-compile --check`
+exits non-zero) and advisory elsewhere.
+
+**Supersession:** a register that retires a row in place — `**superseded** by RC-046` — makes that id
+navigable. Citing it elsewhere passes only if the successor is named within one line; otherwise
+`superseded-without-successor` fires. Exempt: the entity's own home register, and `record_dirs`
+(`handoffs/`, `research/elicitation/sessions/`, `research/studies/`) — append-only or historical
+artefacts that were correct when written and are never rewritten.
 
 **Outputs (both derived, git-ignored, rebuilt at session start):** `product-context/.graph/graph.json`
 (typed) and `product-context/.clawvault/graph-index.json` (untyped projection). Vocabulary SSOT:

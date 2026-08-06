@@ -48,6 +48,10 @@ PROVENANCE = re.compile(r"<!--\s*artifact:\s*([^|]*?)\s*\|\s*mode:\s*([^|]*?)\s*
 UPDATED = re.compile(r"updated:\s*(\d{4}-\d{2}-\d{2})")
 LABEL_LINE = re.compile(r"\*\*([A-Za-z][A-Za-z ]+?):?\*\*")
 RETIRED_MARK = re.compile(r"\[retired\]|\(retired\)", re.I)  # heading `[retired]` or row `*(retired)*`
+# A register row retiring itself in favour of a named successor, in the rolling-register
+# vocabulary: `**superseded** by RC-046`. Distinct from the `superseded_by:` frontmatter field
+# (RETIREMENT via retirement_fields) — registers state it in the status cell, in prose.
+SUPERSEDED_BY = re.compile(r"superseded\b[^|]{0,20}?\bby\s+\**([A-Z]{2,6}-\d+)", re.I)
 STATUS_RETIRED = re.compile(r"^status:\s*retired\b", re.I | re.M)
 FIGMA_READY = re.compile(r"figma-readiness:\s*(\w+)")
 
@@ -124,6 +128,7 @@ class Compiler:
         self.file_updated = {} # rel path -> updated: date of the file
         self.file_reps = {}    # rel path -> {entity id -> set of reps seen anywhere in the file}
         self.pending_dualrep = []  # (rel, line, entity, rep) deferred until per-file reps are known
+        self.line_ids = {}     # (rel, line) -> set of entity ids named on that line
 
     # -- vocabulary helpers ---------------------------------------------------
     def kind_of(self, entity_id):
@@ -285,6 +290,13 @@ class Compiler:
                              line.lstrip("#").strip() if is_heading else None)
         if RETIRED_MARK.search(line):
             entity["status"] = "retired"
+        # A candidate that supersedes itself in favour of a named successor is retired under
+        # retire-don't-delete. Recorded separately from a plain retirement so a citation can be
+        # judged on whether it names the successor.
+        sm = SUPERSEDED_BY.search(line)
+        if sm and sm.group(1) != block_id:
+            entity["status"] = "retired"
+            entity["superseded_by"] = sm.group(1)
         # readiness-index TABLE form: a `| SCR-NNN | <frame> | ready — … |` row in
         # the screen home. Cell 3's first word is a readiness fallback, folded into
         # attrs in finish() only when no inline `figma-readiness:` field set it.
@@ -356,6 +368,7 @@ class Compiler:
             self.edges.append({"source": src, "target": dst, "kind": kind, "rep": rep,
                                "origin": {"file": rel, "line": lineno}})
             self.file_reps.setdefault(rel, {}).setdefault(t, set()).update(reps)
+            self.line_ids.setdefault((rel, lineno), set()).add(t)
             if not in_table_row and rep != "both":
                 self.pending_dualrep.append((rel, lineno, t, rep))
 
@@ -457,10 +470,33 @@ class Compiler:
 
     def _retired_cited_diags(self):
         retired = {n["id"] for n in self.nodes.values() if n["status"] == "retired"}
+        superseded = {n["id"]: n["superseded_by"] for n in self.nodes.values()
+                      if n.get("superseded_by")}
         for e in self.edges:
-            if e["target"] in retired and e["kind"] != "supersedes":
-                self.diag("retired-still-cited", e["origin"]["file"], e["origin"]["line"],
-                          f"{e['target']} is retired but still cited (kind: {e['kind']})")
+            if e["target"] not in retired or e["kind"] == "supersedes":
+                continue
+            target, origin = e["target"], e["origin"]
+            successor = superseded.get(target)
+            if successor is None:
+                self.diag("retired-still-cited", origin["file"], origin["line"],
+                          f"{target} is retired but still cited (kind: {e['kind']})")
+                continue
+            # Superseded, not plainly retired. A citation that names the successor nearby is a
+            # pointer — the documented way to reference a superseded id — so it passes. One that
+            # does not is stale: the reader is handed a dead id with nowhere to go.
+            # The window is the citing line ±1, because prose wraps and the successor routinely
+            # lands on the next line of the same sentence.
+            near = any(successor in self.line_ids.get((origin["file"], origin["line"] + d), ())
+                       for d in (0, -1, 1))
+            if near:
+                continue
+            if self.is_home(target, origin["file"]):
+                continue          # the register itself; the row is the supersession record
+            if any(origin["file"].startswith(d) for d in self.schema.get("record_dirs", ())):
+                continue          # append-only or historical: correct when written, never rewritten
+            self.diag("superseded-without-successor", origin["file"], origin["line"],
+                      f"{target} was superseded by {successor} but is cited here "
+                      f"without naming it")
 
     # -- outputs ------------------------------------------------------------------
     def graph_json(self):

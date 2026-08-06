@@ -6,3 +6,7 @@
 
 Passwords require 12+ characters with mixed classes. Applies to the sign-in
 vertical: DS-001 [[DS-001]].
+
+### BR-02 — Legacy password rule *(superseded by BR-01)*
+
+Retired under retire-don't-delete: the row stays, the id is never reused.
