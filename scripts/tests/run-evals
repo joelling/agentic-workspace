@@ -5,8 +5,10 @@
 # machinery is proven independent of the real fixtures: a passing menu, a
 # seeded description regression (documented trigger phrase removed → tier 1
 # must FAIL), fixture validation (unknown expect skill), an expect-none row,
-# and the tier-2 path through a mock model command (a good mock must pass
-# --strict-model; a garbage mock must fail it gracefully). The real fixtures
+# the tier-2 path through a mock model command (a good mock must pass
+# --strict-model; a garbage mock must fail it gracefully), and the coverage
+# advisory under --role (whole-set scoring, role-scoped reporting — a real gap
+# must still surface, a cross-role-covered skill must not). The real fixtures
 # are gated directly by `scripts/evals/run` in CI; this suite guards the
 # harness itself. Exits 0 when all pass.
 set -u
@@ -73,7 +75,43 @@ if "$runner" --skills-root "$tmp/ws" --fixtures "$fixtures" --model --strict-mod
   bad "tier 2 passed despite unparseable model output"
 else ok "tier 2 fails strict mode gracefully on unparseable model output"; fi
 
-# 6. the real fixtures pass against the real skills (same gate CI runs)
+# ---- coverage advisories are whole-set, reporting is role-scoped ------------
+# s-base sits in every role's menu but is exercised only by a design row, so a
+# --role develop run must still see it as covered (the bug: advisories() got the
+# role-filtered rows and called every cross-cutting skill a gap, in all 4 menus).
+cat > "$tmp/cross-role.jsonl" <<'EOF'
+{"role": "develop", "utterance": "build the widget now", "expect": "s-dev", "mode": "verbatim"}
+{"role": "develop", "utterance": "other thing entirely here", "expect": "s-other", "mode": "verbatim"}
+{"role": "design", "utterance": "shared canary please", "expect": "s-base", "mode": "verbatim"}
+EOF
+# note assertions need the notes, so no --quiet here
+coverage_notes() { # <fixtures> [args…] → the "no fixture row" lines
+  f="$1"; shift
+  "$runner" --skills-root "$tmp/ws" --fixtures "$f" "$@" 2>&1 | grep 'no fixture row'
+}
+count() { printf '%s' "$1" | grep -c . | tr -d ' '; }
+
+# 6. a skill covered by another role's row is not a false gap under --role
+if [ -z "$(coverage_notes "$tmp/cross-role.jsonl" --role develop)" ]; then
+  ok "--role: a skill covered by another role's row counts as covered"
+else
+  bad "--role reported a false gap: $(coverage_notes "$tmp/cross-role.jsonl" --role develop)"
+fi
+
+# 7. a genuine gap still surfaces under --role, and only for the selected role.
+#    Only s-dev is covered here, so s-other gaps in develop's menu and s-base —
+#    a base skill — gaps in all four.
+printf '{"role": "develop", "utterance": "build the widget now", "expect": "s-dev", "mode": "verbatim"}\n' \
+  > "$tmp/gap.jsonl"
+scoped="$(coverage_notes "$tmp/gap.jsonl" --role develop)"
+unscoped="$(coverage_notes "$tmp/gap.jsonl")"
+if printf '%s' "$scoped" | grep -q 's-other' && [ "$(count "$scoped")" = 1 ] && [ "$(count "$unscoped")" = 4 ]; then
+  ok "--role still reports a real gap, scoped to that role's menu (1 note vs 4 unscoped)"
+else
+  bad "coverage scoping wrong: scoped=$(count "$scoped") (want 1, naming s-other), unscoped=$(count "$unscoped") (want 4)"
+fi
+
+# 8. the real fixtures pass against the real skills (same gate CI runs)
 if "$runner" --quiet >/dev/null 2>&1; then ok "real fixtures pass tier 1 against the shipped skills"
 else bad "real fixtures FAIL tier 1 — run: scripts/evals/run"; fi
 
