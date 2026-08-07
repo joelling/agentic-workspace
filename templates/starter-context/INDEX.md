@@ -20,12 +20,6 @@ README). This file is the map — the base house rules say to read it first.
 > **evaluative** research — the Design role's usability instruments and findings.
 > Different phase, different owner; not a duplicate.
 
-## Current artifacts
-
-None yet — this is a fresh product context. As the roles produce artifacts, list the
-load-bearing ones here (the PRD, the architecture spec, registers and indexes, ADRs)
-so every session starts oriented.
-
 <!-- graph:begin -->
 <!-- graph:end -->
 

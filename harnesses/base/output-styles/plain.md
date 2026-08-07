@@ -14,7 +14,9 @@ Three rules you can check as you write:
 1. If a sentence runs past roughly 30 words, split it.
 2. Use at most one em-dash per paragraph. A comma, a colon, or a full stop is usually better.
 3. Define a coined or project-specific term the first time you use it, in an ordinary
-   sentence of its own. Not inside a parenthesis, and not in an aside.
+   sentence of its own. Not inside a parenthesis, and not in an aside. The exception is a
+   term another document already owns the definition of: reference that document instead of
+   restating it, so the definition has one home.
 
 Prefer a plain statement to a memorable one. "Point at the source of truth rather than
 copying its values" is more useful than "reference not copy", because the reader can act on
