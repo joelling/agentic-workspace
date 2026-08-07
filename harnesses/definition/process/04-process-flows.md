@@ -128,8 +128,9 @@ discipline as the business-rules register — at
 - **Status** — `handled` (behaviour + screen both defined) · `gap:screen` (behaviour defined, no
   render surface yet) · `gap:spec` (handling unspecified)
 
-**Cardinality rule (keeps the story spine tech-agnostic).** An exception's **user-visible outcome →
-a story acceptance criterion**, foreign-keyed `[EXC-NN]` (`when <exception> → <outcome> [EXC-NN]`);
+**Cardinality rule (keeps the story spine tech-agnostic).** An exception's
+**user-visible outcome → a story acceptance criterion**, foreign-keyed `[EXC-NN]`
+(`when <exception> → <outcome> [EXC-NN]`);
 its **mechanics stay in the register**, never in the story. This is the exception twin of the
 `[BR-NN]` AC rule — an integration is a *dependency edge* not an AC, and a data-flow an *entity
 reference* not an AC (both owned by `design-ia`); an exception is the one that lands as AC.
@@ -139,8 +140,9 @@ open handling item `OH-N`, each **routed to the SSOT that must resolve it** (an 
 `design-content`, `design-interaction`, …) with a recommended default — flag, don't silently invent.
 
 `EXC-NN` IDs are stable and retired in place, never deleted or reused (same as `BR-NN`); apply the
-ClawVault `[[wikilink]]` overlay to every `EXC-NN`. **Per-flow verticals extend the one shared
-register** — a new flow appends `EXC-NN` rows; it never forks a second register.
+ClawVault `[[wikilink]]` overlay to every `EXC-NN`.
+**Per-flow verticals extend the one shared register** — a new flow appends `EXC-NN` rows; it never
+forks a second register.
 
 ### Step 7 — Validate upstream coverage
 
@@ -192,8 +194,9 @@ There is **no generated BRD spreadsheet** in this workspace. The aggregated, UI-
 requirements view lives natively in `product-context/requirements/`: the story files, this business-
 rules register, the exception register, and the IA files together are the source of truth.
 Acceptance criteria are enriched in place on each story — for a rule, `design-stories` appends
-`<condition> → <outcome> [BR-NN] [[BR-NN]]`; for an exception, `when <exception> → <outcome>
-[EXC-NN] [[EXC-NN]]`. Both are **foreign keys, not copies** — the rule text lives only in the
+`<condition> → <outcome> [BR-NN] [[BR-NN]]`; for an exception,
+`when <exception> → <outcome> [EXC-NN] [[EXC-NN]]`. Both are **foreign keys, not copies** — the rule
+text lives only in the
 business-rules register, the exception mechanics only in the exception register. Record the citing
 stories in each rule's / each exception's `Cited by` line so the link is walkable both ways.
 

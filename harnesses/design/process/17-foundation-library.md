@@ -31,10 +31,11 @@ This mode's **context-plane surface** — the style **guidance** (`FOUNDATION.md
 **inventory** — lives under `product-context/design/foundation-library/`. The token **values** do not:
 they live in **Figma** (the visual source of truth) and in **code** (`product-codebase/src/design-system/`
 — the DTCG source + Style-Dictionary build). Do not keep a hand-maintained value mirror in this plane,
-and do not duplicate the code exports here — code lives only in `product-codebase`. The **code-side
-mirror** — Style-Dictionary
-tokens, coded components, Code Connect, the `figma-mapping.json` bridge — is the **Develop harness's
-`design-component-library`** and is **out of this harness's scope**. This mode *references* the bridge
+and do not duplicate the code exports here — code lives only in `product-codebase`. The
+**code-side mirror** — Style-Dictionary
+tokens, coded components, Code Connect, the `figma-mapping.json` bridge — is the
+**Develop harness's `design-component-library`** and is **out of this harness's scope**. This mode
+*references* the bridge
 and *triggers* the code mirror after publication; it never builds the code side, and Figma is always
 the source of truth for that mirror, never the reverse.
 

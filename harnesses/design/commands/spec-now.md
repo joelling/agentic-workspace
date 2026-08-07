@@ -11,8 +11,8 @@ over screens or verticals that aren't ready. Method SSOT: `harnesses/design/proc
 
 ## 1. Determine the slice
 
-- If `$ARGUMENTS` names a slice, use it. Otherwise the target is the **lowest slice in
-  `product-context/requirements/stories/release-slices.md` that has no *frozen* `SPRINT-<slice>.md`**
+- If `$ARGUMENTS` names a slice, use it. Otherwise the target is the
+  **lowest slice in `product-context/requirements/stories/release-slices.md` that has no *frozen* `SPRINT-<slice>.md`**
   in `product-context/specs/` (a manifest with `status: frozen`). A `draft` snapshot means the slice
   is mid-assessment — resume it, don't start a new one.
 - Read the slice's stories from `release-slices.md`.
@@ -33,8 +33,9 @@ hand-picked, you produced an inventory, not a manifest.
 - **Verticals resolved.** Every story's EXC / INT / DF analysis must resolve — a register row, an inline
   process-flow exception table, data-dictionary coverage, or a declared `INT: none` (a first-class
   resolution). Absence must be **declared**, not merely missing.
-- **Reference integrity.** Run **`scripts/graph-gate`**. **Armed (stage 1) and failing → the slice is
-  NOT ready**: a manifest must not be frozen over dangling references, FK↔wikilink drift, or retired
+- **Reference integrity.** Run **`scripts/graph-gate`**.
+  **Armed (stage 1) and failing → the slice is NOT ready**: a manifest must not be frozen over
+  dangling references, FK↔wikilink drift, or retired
   artefacts still cited — list each finding with its file and owning role. Stage 0 (advisory) → record
   the findings in the manifest's build-readiness audit as advisory blockers; they do not block the
   freeze yet.
@@ -57,8 +58,9 @@ spine screens as not yet `ready`.)
 **Ready → cut + freeze.** Copy `harnesses/design/skills/design-canvas/templates/sprint-manifest.tpl.md`
 → `product-context/specs/SPRINT-<slice>.md` and fill it:
 
-- **Frozen register versions** — pin `@vN`/date for BR / EXC / INT / DF / ARCHITECTURE **and the
-  `figma-readiness` states** this closure froze. Frozen means frozen: later edits read as drift.
+- **Frozen register versions** — pin `@vN`/date for BR / EXC / INT / DF / ARCHITECTURE
+  **and the `figma-readiness` states** this closure froze. Frozen means frozen: later edits read as
+  drift.
 - **Selected leaf specs** — the per-screen `SPEC-<area>-<n>` files this sprint builds.
 - **Transitive closure** — one row per pulled story with the edges it dragged in.
 - **Build-readiness audit** — per story: EXC/INT/DF resolved + all screens `ready` → build-ready yes/NO.

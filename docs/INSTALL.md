@@ -14,8 +14,8 @@ copy-paste, and every step tells you what you should see. No terminal experience
 **Open Terminal.** Press `⌘ + Space`, type `Terminal`, press Return. The black window that
 opens is where every command below goes.
 
-Check each tool by pasting the "check" command. A version number = you have it. `command
-not found` = run the "install" command, then check again.
+Check each tool by pasting the "check" command. A version number = you have it.
+`command not found` = run the "install" command, then check again.
 
 | Tool | Check | If missing |
 |---|---|---|

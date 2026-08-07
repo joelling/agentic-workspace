@@ -87,8 +87,8 @@ artefacts that were correct when written and are never rewritten.
 
 **Outputs (both derived, git-ignored, rebuilt at session start):** `product-context/.graph/graph.json`
 (typed) and `product-context/.clawvault/graph-index.json` (untyped projection). Vocabulary SSOT:
-[`harnesses/base/GRAPH-SCHEMA.md`](../../harnesses/base/GRAPH-SCHEMA.md). Rule: **the graph is a cache,
-never a source — when it disagrees with the markdown, the markdown wins.**
+[`harnesses/base/GRAPH-SCHEMA.md`](../../harnesses/base/GRAPH-SCHEMA.md). Rule:
+**the graph is a cache, never a source — when it disagrees with the markdown, the markdown wins.**
 
 ## Slash commands
 
@@ -133,8 +133,9 @@ answered (`01b-elicitation` Stage B′) or a study concludes (`01-discovery` Sta
 - **Design (craft):** `design-interaction`, `design-visual`, `design-content`,
   `design-accessibility`, `design-research`, `design-validation`, `design-governance`.
 - **Design (system architecture):** `design-architecture` — owns the architecture family
-  (`specs/architecture/INDEX.md` + stack/data/runtime/security/operations/quality), **sharded by
-  concern from day 0** and grown; mirrors evict via `/handoff`, designed-but-unshipped subsystem
+  (`specs/architecture/INDEX.md` + stack/data/runtime/security/operations/quality),
+  **sharded by concern from day 0** and grown; mirrors evict via `/handoff`, designed-but-unshipped
+  subsystem
   design stays status-tagged in the concern files; anchors key on `§INT-NN`, never position
   (skill-carried — its SKILL.md is the SSOT, no `process/` chapter).
 - **Design (synthesis / Develop loop):** `design-canvas`, `design-wireframe`,

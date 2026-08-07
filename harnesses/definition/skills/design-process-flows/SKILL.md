@@ -144,15 +144,16 @@ row per exception:
 
 **Cardinality rule.** This is the rule that keeps the story spine independent of technology. An
 exception's **user-visible outcome** becomes **a story acceptance criterion**, foreign-keyed
-`[EXC-NN]` and written `when <exception> → <outcome> [EXC-NN]`. Its **mechanics stay in the
-register**.
+`[EXC-NN]` and written `when <exception> → <outcome> [EXC-NN]`. Its
+**mechanics stay in the register**.
 
 An integration is a *dependency edge*, and a data-flow is an *entity reference*. Those two are
 never AC. Only an exception lands as AC.
 
 **Open items.** An open item is an exception whose handling is not yet specified. An exception with
-`gap:spec` handling is logged as an open item `OH-N`, and **routed to the SSOT that must resolve
-it**: an `architecture/<concern>.md §`, `design-content`, `design-interaction`, and so on. Give each
+`gap:spec` handling is logged as an open item `OH-N`, and
+**routed to the SSOT that must resolve it**: an `architecture/<concern>.md §`, `design-content`,
+`design-interaction`, and so on. Give each
 one a recommended default. Flag the gap rather than inventing an answer.
 
 `EXC-NN` IDs are stable. They are retired in place and never reused, the same as `BR-NN`.

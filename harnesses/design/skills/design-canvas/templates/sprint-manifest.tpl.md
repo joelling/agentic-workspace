@@ -91,8 +91,8 @@ frozen_at: [DATE the register versions below were closed over]
     not hand-picked. If you hand-picked, you produced an inventory, not a manifest.
   • Freeze the register versions above; leave later-slice fixes out.
   • Any story flagged NOT build-ready blocks that story from the sprint until it clears: its EXC/INT/DF
-    vertical is walked (a hand-off to Definition), AND every screen it renders on is `figma-readiness:
-    ready` (prep it in Figma + run the design-canvas readiness handshake).
+    vertical is walked (a hand-off to Definition), AND every screen it renders on is
+    `figma-readiness: ready` (prep it in Figma + run the design-canvas readiness handshake).
   • status: draft → frozen only on human approval. design-screen-compose consumes the frozen manifest
     as its per-sprint unit of work (one Figma file per sprint, pages per requirement area).
 -->

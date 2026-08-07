@@ -32,8 +32,9 @@ continues. Resolution is `design-foundation-library`'s responsibility, not this 
 
 ## The parent/child layout model
 
-Every screen is a strict **parent → child → grandchild** auto-layout tree in which **all spacing
-binds to a variable — including zero**. This is the house layout contract: it makes global rhythm
+Every screen is a strict **parent → child → grandchild** auto-layout tree in which
+**all spacing binds to a variable — including zero**. This is the house layout contract: it makes
+global rhythm
 tunable from a handful of tokens and leaves no raw spacing number anywhere in the frame tree. Three
 standardised nesting levels, tightest gap innermost.
 
@@ -75,8 +76,9 @@ SCR-NNN · <descriptor>[ · <state>][ · <Breakpoint>]
 
 - **`SCR-NNN`** — the stable screen ID from the `screen-inventory` row (the canonical screen SSOT).
 - **` · `** — space · middot · space joins every segment. Never an em-dash, never a hyphen.
-- **`<descriptor>`** — the canonical screen name from that same row (`SCR-001 · Welcome & privacy
-  intro`). A non-default state extends the chain with its role · surface · state
+- **`<descriptor>`** — the canonical screen name from that same row
+(`SCR-001 · Welcome & privacy intro`). A non-default state extends the chain with its role · surface
+· state
   (`SCR-049 · Kid · Redeem · offline, can't redeem yet`) — a state is a *section of that screen's
   spec*, never a new `SCR-NNN`.
 - **`· <Breakpoint>`** — the **trailing** segment (`Mobile` / `Tablet` / `Desktop` / `Wide`), appended
@@ -156,8 +158,9 @@ per-sprint loop is bidirectional per [Develop-loop sync rules](#develop-loop-syn
      blocks; designer approves;
    - changes *introducing new components* (a node not in the library) → push to
      `design-foundation-library` parking-lot intake.
-3. **`figma-file-setup`** — if a new sprint and no working file exists, create one. **One file per
-   sprint.** Standard pages: Cover, Sitemap, one page per requirement area, Parking Lot last.
+3. **`figma-file-setup`** — if a new sprint and no working file exists, create one.
+**One file per sprint.** Standard pages: Cover, Sitemap, one page per requirement area, Parking Lot
+last.
 4. **`figma-page-setup`** — for each new screen page, scaffold artboards with auto-layout
    Header / Content / Footer / STAGING frames bound to tokens.
 5. **`figma-screen-compose`** — two-phase per screen (Phase A plan → designer review → Phase B execute).

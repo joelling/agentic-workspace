@@ -73,8 +73,9 @@ legitimate way in. A designer may build the frame directly, which is Figma-first
 ### The architecture family
 
 `specs/architecture/` is the concrete technical layer, sharded by concern from day 0. It holds
-`INDEX.md` plus six concern files: **stack · data · runtime · security · operations ·
-quality**. `scaffold-context` seeds the whole set at project birth. Grow it. Never let it
+`INDEX.md` plus six concern files:
+**stack · data · runtime · security · operations · quality**. `scaffold-context` seeds the whole set
+at project birth. Grow it. Never let it
 start as one file that has to be split later.
 
 Route each fact by the question it answers:

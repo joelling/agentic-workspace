@@ -77,8 +77,9 @@ Write-scope shifts left-to-right, from knowledge base toward code
   arrive with no speaker labels, so who was present is rarely observable.
 - **Other gates:** RQ1 is the only required field to open a study; an `evidence-grounded` persona must
   cite ≥1 concluded study. **Confidence-gated routing** — a single source, inferred attribution, heavy
-  transcription corruption, or an input that changes register partway means **split or ask, never pick
-  a container**. **Split before force** — most workshops are mixed (domain education *and* requirement
+  transcription corruption, or an input that changes register partway means
+  **split or ask, never pick a container**. **Split before force** — most workshops are mixed
+  (domain education *and* requirement
   setting) and are filed across both containers with the evidence stored once and referenced.
 - **Two things elicitation must never do:** carry research apparatus (no research questions,
   hypotheses or verdicts — a one-line purpose is the whole ceremony), and let a stakeholder's claim

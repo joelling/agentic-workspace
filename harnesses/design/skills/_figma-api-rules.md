@@ -110,8 +110,8 @@ Run through before submitting any `figma_execute` code:
 Screens follow the **parent/child layout model** (canonical definition: `process/15-screen-compose.md`).
 The mechanics an agent must honour when creating or retrofitting a screen frame tree:
 
-1. **Bind gap AND all four paddings on every auto-layout frame you create — even when the value is
-   zero** (bind `spacing/0`). No raw spacing number survives in the frame tree.
+1.
+   **Bind gap AND all four paddings on every auto-layout frame you create — even when the value is zero** (bind `spacing/0`). No raw spacing number survives in the frame tree.
 2. **Bind with `node.setBoundVariable(field, variable)`** — `field` ∈ `itemSpacing`, `paddingTop`,
    `paddingRight`, `paddingBottom`, `paddingLeft`; `variable` is a Variable object (fetch by id
    first). Binding sets the resolved value automatically. Older Desktop-Bridge builds want a
@@ -130,8 +130,9 @@ The mechanics an agent must honour when creating or retrofitting a screen frame 
    `primaryAxisAlignItems` rather than overriding it.
 6. **Don't `resize()` a frame you want to hug** — it locks the axis to FIXED. Set
    `primaryAxisSizingMode` / `counterAxisSizingMode` instead.
-7. **Grandchild clustering (L3).** Within a `child`, wrap every run of **≥2 consecutive loose
-   atoms** — `TEXT` nodes *or* placed instances — into a `grandchild` frame (hug on the layout axis,
+7. **Grandchild clustering (L3).** Within a `child`, wrap every run of
+   **≥2 consecutive loose atoms** — `TEXT` nodes *or* placed instances — into a `grandchild` frame
+   (hug on the layout axis,
    STRETCH across it, gap = `spacing/grandchild gap`, padding = `spacing/grandchild padding`). L3 is
    **axis-agnostic**: VERTICAL for a text stack, HORIZONTAL for a row (a two-button action row, a
    chip row) — same tier, same tokens. Inherit the `child`'s `counterAxisAlignItems` so alignment is
@@ -139,8 +140,9 @@ The mechanics an agent must honour when creating or retrofitting a screen frame 
    where a cluster exists.
 
    **Do not wrap** either of the two non-tier shapes: a frame with **its own padding** is a
-   component (componentise it — its internals are outside L3), and a frame with **≤1 child and no
-   gap/padding** is a crop frame (leave it unnamed and unbound). See `process/15-screen-compose.md`
+   component (componentise it — its internals are outside L3), and a frame with
+   **≤1 child and no gap/padding** is a crop frame (leave it unnamed and unbound). See
+   `process/15-screen-compose.md`
    › *Not a tier*.
 
 ```js

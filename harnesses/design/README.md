@@ -37,8 +37,9 @@ Cross-cutting `design-lint` / `design-conformance` / `design-query` / `grilling`
 ## MCP
 
 - `github` — via `${GITHUB_TOKEN}`.
-- `figma` — via `${FIGMA_TOKEN}`. **Prefer the local Figma Dev Mode MCP server for sensitive
-  client data**; a remote/cloud Figma server is data egress, which matters on regulated
+- `figma` — via `${FIGMA_TOKEN}`.
+  **Prefer the local Figma Dev Mode MCP server for sensitive client data**; a remote/cloud Figma
+  server is data egress, which matters on regulated
   (regulated / high-assurance) accounts. Swap the `figma` entry for the local server when
   handling client-confidential material.
 

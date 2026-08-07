@@ -46,8 +46,9 @@ There is deliberately **no objective/hypothesis/verdict apparatus** here. A sess
 
 ## Routing gate — elicitation, discovery, or research?
 
-Applied to **every** new input, in order; **first match wins**. It separates stakeholder **requirement
-setting** (`design-elicitation`), generative **pre-build discovery** (`design-discovery`), and
+Applied to **every** new input, in order; **first match wins**. It separates stakeholder
+**requirement setting** (`design-elicitation`), generative **pre-build discovery**
+(`design-discovery`), and
 evaluative **post-design research** (the Design role's `design-research`).
 
 | # | Test | Decision |
@@ -60,8 +61,9 @@ evaluative **post-design research** (the Design role's `design-research`).
 
 ### Why speech acts, not room composition
 
-An earlier version of this gate asked *who is in the room*. That is usually **unobservable in the inputs
-we actually get**: call transcripts arrive without speaker labels, and attribution has to be inferred
+An earlier version of this gate asked *who is in the room*. That is usually
+**unobservable in the inputs we actually get**: call transcripts arrive without speaker labels, and
+attribution has to be inferred
 from argument position. Speech acts are observable in the text itself, so that is the primary
 discriminator. Room composition is **corroboration** where labels exist — a session of named
 stakeholders is a strong prior for elicitation — never the test.
@@ -144,16 +146,18 @@ Two things a review session must record that a capture session usually need not:
 ### Evidence-quality header is mandatory
 
 Elicitation inputs are usually transcripts, and transcripts lie. Every `session-record.md` opens with an
-explicit statement of: source type and count, whether **triangulation** was possible, whether **speaker
-attribution** is reliable, and which names/terms are unresolved. Mark reconstructed wording as
+explicit statement of: source type and count, whether **triangulation** was possible, whether
+**speaker attribution** is reliable, and which names/terms are unresolved. Mark reconstructed
+wording as
 reconstructed and residual uncertainty `[?]`. A session recorded from a single corrupted ASR stream with
 inferred attribution is materially weaker evidence than one with two sources, and every downstream reader
 must be able to see that without opening the raw file.
 
 ## The requirement-candidate register — `RC-NNN`
 
-`product-context/research/elicitation/requirement-candidates.md`. **The load-bearing output of this
-mode.** One rolling register across all sessions — never per-session, never forked.
+`product-context/research/elicitation/requirement-candidates.md`.
+**The load-bearing output of this mode.** One rolling register across all sessions — never
+per-session, never forked.
 
 Each row/block carries:
 
@@ -289,8 +293,7 @@ Typical routing — the `OQ` tag is a prior, not the answer:
 | A requirement that is now authorable | Definition | `action` |
 | A candidate typed `scope-decision` / `governance` | **human**, as an `ADR-<n>` proposal | `context` |
 
-**`action` is for work that must happen; `context` is for a decision the role must not be ignorant
-of.** Most fan-out from a review session is `context` — the point is that the decision reaches the
+**`action` is for work that must happen; `context` is for a decision the role must not be ignorant of.** Most fan-out from a review session is `context` — the point is that the decision reaches the
 role, not that it commissions a task.
 
 ### Stage C — hand off
@@ -325,8 +328,9 @@ An input processed under the wrong mode is **re-filed, not deleted** (retire-don
 
 1. Create the correct container and **move** the evidence files into it. Evidence lives in one place.
 2. In the original container, keep its files as a tombstone: add a retirement banner at the top of each,
-   set frontmatter `status: superseded` and `superseded_by: <new ID>`, and **void any conclusions the
-   wrong container forced** — an explicit statement that the research questions / hypothesis verdicts
+   set frontmatter `status: superseded` and `superseded_by: <new ID>`, and
+   **void any conclusions the wrong container forced** — an explicit statement that the research
+   questions / hypothesis verdicts
    were an artefact of misfiling and are not findings.
 3. Re-point inbound references: `evidence:` provenance headers, registry rows, and any open handoffs
    (append a note to the handoff rather than rewriting its history).

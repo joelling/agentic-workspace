@@ -104,8 +104,8 @@ not.
 
 Where a participant has already solved the problem somehow, code two structures.
 
-**The switch timeline:** first thought → passive looking → active looking → **triggering
-event** → the hire → life after.
+**The switch timeline:** first thought → passive looking → active looking →
+**triggering event** → the hire → life after.
 
 **The four forces:** `push + pull > anxiety + habit`. Push and pull move the participant
 toward a new solution; anxiety and habit hold them to the old one. Anxiety and habit never

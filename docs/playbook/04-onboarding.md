@@ -95,8 +95,9 @@ cp workspace.manifest.yaml workspace.manifest.local.yaml
 #    edit the two URLs → your product-context and product-codebase repos
 ```
 The tracked `workspace.manifest.yaml` is a template with placeholder URLs; your real URLs go in
-`workspace.manifest.local.yaml` (git-ignored). `bootstrap` prefers the `.local` file and **refuses to
-run on placeholder URLs** ([`scripts/bootstrap`](../../scripts/bootstrap):46–53). Each entry can be a
+`workspace.manifest.local.yaml` (git-ignored). `bootstrap` prefers the `.local` file and
+**refuses to run on placeholder URLs** ([`scripts/bootstrap`](../../scripts/bootstrap):46–53). Each
+entry can be a
 repo you already have, or a new empty repo you create first (e.g. with
 `gh repo create YOUR-USER/product-context --private`).
 

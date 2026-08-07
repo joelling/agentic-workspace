@@ -19,8 +19,8 @@ Three things, before you write any code:
    reached through the figma-console MCP.
 
 The spec is thin on visuals by design. It points at a frame; it does not transcribe one. So
-building a screen without opening its frame means building blind. That is the **Slice-0
-mistake**, named for the slice that shipped an app in the wrong typeface.
+building a screen without opening its frame means building blind. That is the
+**Slice-0 mistake**, named for the slice that shipped an app in the wrong typeface.
 
 Both SSOTs are read-only here.
 

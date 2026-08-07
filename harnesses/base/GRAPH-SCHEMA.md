@@ -59,8 +59,9 @@ gate) read the attr — they never re-parse the inventory.
 **A defining heading/row may emphasise its ID.** The registers' house style wraps the defining
 ID in inline markdown — `| **BR-01** [[BR-01]] |`, `### **SCR-012**` — and strikes it through
 when a row is retired (`~~**EXC-07**~~ *(retired)*`). The compiler reads through a leading run of
-emphasis/bracket markers (`*` `_` `~` `` ` `` `[`) to the ID, so those rows still define the
-entity; `(retired)` on the row (or `[retired]` on a heading) marks it retired.
+emphasis/bracket markers (`*` `_` `~` ``
+` `` `[`) to the ID, so those rows still define the entity; `(retired)` on the row (or `[retired]`
+on a heading) marks it retired.
 
 **Fenced code blocks are skipped.** Everything between ` ``` ` (or `~~~`) fences is content, not
 references — Mermaid diagram labels and code samples routinely contain ID-shaped tokens

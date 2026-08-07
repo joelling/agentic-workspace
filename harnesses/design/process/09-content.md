@@ -24,8 +24,9 @@ truth: the **terminology guide** — every concept has one canonical label, docu
 
 ## Upstream sync
 
-**On entry:** run `scripts/sync-status`; report and classify changes; re-process the delta. **On
-completion:** bump provenance; report stale downstream (accessibility, canvas, figma-component).
+**On entry:** run `scripts/sync-status`; report and classify changes; re-process the delta.
+**On completion:** bump provenance; report stale downstream (accessibility, canvas,
+figma-component).
 
 ## Process
 

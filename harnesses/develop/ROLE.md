@@ -9,10 +9,12 @@ Converge the solution space: implement approved specs in the codebase.
 
 Two ported modes carry specialised workflows (canonical in `skills/`, composed for the active agent by `scripts/harness use`):
 
-- **`design-component-library`** — the code-side mirror of the Figma design system across **three
-  legs**: Style Dictionary **tokens** (generated from **live** Figma variables, never authored),
-  **components** re-implementing published Figma components (atoms & molecules), and the **asset
-  library** (illustrations & custom graphics exported from Figma as SVG), plus the `figma-mapping.json`
+- **`design-component-library`** — the code-side mirror of the Figma design system across
+  **three legs**: Style Dictionary **tokens** (generated from **live** Figma variables, never
+  authored),
+  **components** re-implementing published Figma components (atoms & molecules), and the
+  **asset library** (illustrations & custom graphics exported from Figma as SVG), plus the
+  `figma-mapping.json`
   bridge (components + assets, node IDs). Phase A bootstraps once under a spec; Phase B syncs deltas
   with drift detection; every build emits a token-parity report and re-exports drifted assets.
 - **`implement-screen`** — build a screen (**organism**) **1:1 from its Figma frame** with

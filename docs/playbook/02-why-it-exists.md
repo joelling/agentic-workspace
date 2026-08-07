@@ -80,8 +80,8 @@ exactly one home — code, Figma, or a register — and everything else points a
 
 The same thesis governs the **knowledge graph**: rather than store the corpus's relationships in a
 separate database (a second copy that would need syncing forever), the workspace *compiles* them from
-the markdown into a derived, git-ignored index — **the graph is a cache, never a source; when the
-graph and the markdown disagree, the markdown wins**
+the markdown into a derived, git-ignored index —
+**the graph is a cache, never a source; when the graph and the markdown disagree, the markdown wins**
 ([`harnesses/base/CLAUDE.md`](../../harnesses/base/CLAUDE.md),
 [`ARCHITECTURE.md`](../../ARCHITECTURE.md)). The workspace has the scar of a retired parallel wiki
 index to prove why: two representations of the same knowledge always drift

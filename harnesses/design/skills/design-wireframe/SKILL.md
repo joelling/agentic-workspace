@@ -94,8 +94,9 @@ Then render the ASCII wireframe using these conventions:
 - a maximum width of 72 characters
 
 Wrap the result in HTML that uses the shared stylesheet. Include the review-framing header, plus a
-footer carrying the screen name, the spec reference and the frame number. The **review-framing
-header** is the prompt at the top of every page that tells the reviewer which kind of feedback is
+footer carrying the screen name, the spec reference and the frame number. The
+**review-framing header** is the prompt at the top of every page that tells the reviewer which kind
+of feedback is
 wanted; its exact wording is fixed by fidelity anchoring rule 2 below.
 
 Produce one HTML file per frame per significant breakpoint, named

@@ -39,8 +39,8 @@ base rules call repo confusion "the most dangerous mistake" and give three hard 
 
 ## Composition: how a role is activated ("Pattern A")
 
-Role switching is not a build step; it is symlinks plus text generation. `scripts/harness use
-<role> [--agent claude|codex]` composes **both agent surfaces** on every run
+Role switching is not a build step; it is symlinks plus text generation.
+`scripts/harness use <role> [--agent claude|codex]` composes **both agent surfaces** on every run
 ([`scripts/harness`](../../scripts/harness)):
 
 1. Assemble root `.claude/` — symlink the role's `adapters/claude/settings.json`, the shared
@@ -52,8 +52,8 @@ Role switching is not a build step; it is symlinks plus text generation. `script
    `.agents/skills` (same base ∪ role union, plus generated `cmd-<name>` skills from the role's
    commands); generate root `AGENTS.md` by concatenation (base brain + role brain inlined,
    volatile maps directive-read, sub-agent playbook footer).
-4. Write `role agent` to `.harness`. A mid-project agent swap is just `scripts/harness agent
-   codex` — both surfaces already exist; only the record changes.
+4. Write `role agent` to `.harness`. A mid-project agent swap is just
+   `scripts/harness agent codex` — both surfaces already exist; only the record changes.
 
 The composed `CLAUDE.md` is built from `@`-imports in a fixed order
 ([`CLAUDE.root.template.md`](../../CLAUDE.root.template.md):10–13):
@@ -83,8 +83,9 @@ O(1) and reversible — switch roles any time; nothing is merged or rebuilt.
 
 ### Base is canonical; composition replaces propagation
 
-Activation assembles the workspace root as a **union of base + the active role**: `scripts/harness
-use <role> [--agent claude|codex]` symlinks each base skill/command and each role skill/command into
+Activation assembles the workspace root as a **union of base + the active role**:
+`scripts/harness use <role> [--agent claude|codex]` symlinks each base skill/command and each role
+skill/command into
 the root surfaces (`.claude/skills`, `.claude/commands` for Claude Code; `.agents/skills` for
 Codex), with the role winning on a name clash. The cross-cutting skills (`design-lint`,
 `design-conformance`, `design-query`, `grilling`, `quality-loop`, `workflow-update`), the shared `/commit`
@@ -94,8 +95,9 @@ command, and the hooks therefore exist
 ## Write-scope enforced at the permission layer — and at the git layer
 
 The traceability wall from [Chapter 2](02-why-it-exists.md) is not a convention — it is deny-lists in
-each harness's `scopes` manifest + `adapters/claude/settings.json`, backed by a **git pre-commit
-hook** in each content repo ([`git-scope-guard.sh`](../../harnesses/base/hooks/git-scope-guard.sh),
+each harness's `scopes` manifest + `adapters/claude/settings.json`, backed by a
+**git pre-commit hook** in each content repo
+([`git-scope-guard.sh`](../../harnesses/base/hooks/git-scope-guard.sh),
 installed by `scripts/install-git-hooks`) that re-checks every staged path against the same manifest
 through the shared matcher (`scope-lib.sh`) — so shell writes that slip past the tool layer are
 caught at commit time, on every agent runtime. The hook blocks agent sessions and only advises

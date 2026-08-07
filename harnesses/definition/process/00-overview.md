@@ -98,8 +98,8 @@ upstream research. There is **no BRD** in this workspace — the aggregated, UI-
 *view* lives natively across these files (per-story `stories/<DS-NNN>.md` files as the story SSOT
 indexed by `story-map.md`; `business-rules-register.md` for rules and `exception-register.md` for
 non-happy-path behaviour; `ia/{rbac,notifications,data-dictionary,integration-register,data-flows}.md`),
-read directly. `[BR-NN]`/`[EXC-NN]`/`[NOTIF-NNN]`/`[INT-NN]`/`[DF-NN]` are **foreign keys resolved by
-reading the owning file**, never a spreadsheet join.
+read directly. `[BR-NN]`/`[EXC-NN]`/`[NOTIF-NNN]`/`[INT-NN]`/`[DF-NN]` are
+**foreign keys resolved by reading the owning file**, never a spreadsheet join.
 
 ## Pipeline & ordering
 
@@ -118,15 +118,17 @@ The natural flow, though modes are re-enterable as research changes:
 
 ### Per-flow verticals (how the modes are re-entered in practice)
 
-Rather than completing each mode across the whole product before the next, work **one JTBD/flow at a
-time**: take a flow through process-flows → stories → IA as a vertical slice. Each vertical
+Rather than completing each mode across the whole product before the next, work
+**one JTBD/flow at a time**: take a flow through process-flows → stories → IA as a vertical slice.
+Each vertical
 **extends the shared registers** (`BR-NN`/`EXC-NN`/`INT-NN`/`DF-NN`) by appending rows — it never
 forks a parallel register — and produces the flow's story file(s) plus any architecture feedback.
 Tracing one flow's side-effects across the flow, the IA, and the architecture family is what surfaces
 latent bugs a mode-at-a-time pass misses. **Clarify & question first** (base house rule): when a
 choice creates a new edge, exception, or consequence, **name it and recommend a default** rather than
-implementing silently. A **sprint spec is a frozen transitive closure over the FK graph from a
-release slice** — a Design/synthesis concern; Definition's job is to keep every story's FK edges
+implementing silently. A
+**sprint spec is a frozen transitive closure over the FK graph from a release slice** — a
+Design/synthesis concern; Definition's job is to keep every story's FK edges
 complete so the closure can be walked and can audit coverage (a story lacking EXC/INT/DF analysis is
 flagged not build-ready).
 
@@ -148,8 +150,9 @@ flagged not build-ready).
 ### AC tag vocabulary (shared with Design)
 
 One vocabulary, agreed across the Definition↔Design seam. Story-origin AC bullets in each story file
-stay **untagged**. Bullets that reference downstream artefacts **append** an origin tag. **Cardinality:
-an exception → an AC (`[EXC-NN]`); an integration → a `depends-on` edge (`[INT-NN]`), never AC; a
+stay **untagged**. Bullets that reference downstream artefacts **append** an origin tag.
+**Cardinality: an exception → an AC (`[EXC-NN]`); an integration → a `depends-on` edge (`[INT-NN]`),
+never AC; a
 data-flow → a `moves-data` edge (`[DF-NN]`), never AC** — this keeps the story spine tech-agnostic:
 
 | Tag | Appended by | Owning file | Where it attaches |

@@ -51,8 +51,8 @@
 ## Write-scope audit
 
 - `grilling` writes **nothing** (pure method; decisions land in the active role's own artefacts).
-- `tdd`, `diagnosing-bugs`, `codebase-design`, `quality-conformance` write **only inside
-  `product-codebase/`** — already granted by `harnesses/develop/scopes` +
+- `tdd`, `diagnosing-bugs`, `codebase-design`, `quality-conformance` write
+  **only inside `product-codebase/`** — already granted by `harnesses/develop/scopes` +
   `adapters/claude/settings.json` (`Write/Edit(product-codebase/**)`). No scope manifest or
   settings change was needed; no read-only plane is written by any ported body.
 - The one executable artefact (`hitl-loop.template.sh`) ships as a **template** under

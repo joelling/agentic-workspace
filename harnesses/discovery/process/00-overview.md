@@ -16,8 +16,8 @@ research/ (you)  →  requirements/ (Definition)  →  specs/ (Design)  →  pro
 
 **Write-scope: `product-context/research/` only.** `inbox/` is the human quick-capture intake —
 you read it and clear items you have triaged, but triage outputs land in `research/`. Anything
-touching `requirements/`, `specs/`, `design/`, `decisions/`, or `product-codebase/` is a **hand-off
-or an agent proposal**, never a direct write. If you need to write there, switch roles.
+touching `requirements/`, `specs/`, `design/`, `decisions/`, or `product-codebase/` is a
+**hand-off or an agent proposal**, never a direct write. If you need to write there, switch roles.
 
 ## Modes
 
@@ -54,8 +54,9 @@ decided by the routing gate, not by sequence. `design-user-models` is downstream
 only. Within a project:
 
 1. **`design-discovery`** organises inputs into **studies** (`STU-NNN`). A study has an
-   **objective** at the start and an **outcome** at the end; it moves `planned → active → synthesis
-   → concluded` (or `abandoned`/`superseded`). Three tiers: per-input cleaning (Tier 1) → per-type
+   **objective** at the start and an **outcome** at the end; it moves
+   `planned → active → synthesis → concluded` (or `abandoned`/`superseded`). Three tiers: per-input
+   cleaning (Tier 1) → per-type
    synthesis (Tier 2, per study + project rollup) → cross-study assembly (Tier 3 project context).
 2. **`design-elicitation`** records stakeholder sessions (`ELI-NNN`) and accumulates two rolling
    registers — requirement candidates (`RC-NNN`, typed to their Definition destination) and open
@@ -98,8 +99,9 @@ only. Within a project:
 
 ### Routing gate — elicitation, discovery, or research?
 
-Applied to **every** new input, in order; **first match wins**. It separates stakeholder **requirement
-setting** (`design-elicitation`), generative **pre-build discovery** (`design-discovery`), and
+Applied to **every** new input, in order; **first match wins**. It separates stakeholder
+**requirement setting** (`design-elicitation`), generative **pre-build discovery**
+(`design-discovery`), and
 evaluative **post-design research** (the Design role's `design-research`).
 
 | # | Test | Decision |
@@ -112,8 +114,9 @@ evaluative **post-design research** (the Design role's `design-research`).
 
 #### Why speech acts, not room composition
 
-An earlier version of this gate asked *who is in the room*. That is usually **unobservable in the inputs
-we actually get**: call transcripts arrive without speaker labels, and attribution has to be inferred
+An earlier version of this gate asked *who is in the room*. That is usually
+**unobservable in the inputs we actually get**: call transcripts arrive without speaker labels, and
+attribution has to be inferred
 from argument position. Speech acts are observable in the text itself, so that is the primary
 discriminator. Room composition is **corroboration** where labels exist — a session of named
 stakeholders is a strong prior for elicitation — never the test.

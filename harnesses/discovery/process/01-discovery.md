@@ -38,8 +38,9 @@ handwritten note are processed identically — the format is noise; the signals 
 
 ## Routing gate — elicitation, discovery, or research?
 
-Applied to **every** new input, in order; **first match wins**. It separates stakeholder **requirement
-setting** (`design-elicitation`), generative **pre-build discovery** (`design-discovery`), and
+Applied to **every** new input, in order; **first match wins**. It separates stakeholder
+**requirement setting** (`design-elicitation`), generative **pre-build discovery**
+(`design-discovery`), and
 evaluative **post-design research** (the Design role's `design-research`).
 
 | # | Test | Decision |
@@ -52,8 +53,9 @@ evaluative **post-design research** (the Design role's `design-research`).
 
 ### Why speech acts, not room composition
 
-An earlier version of this gate asked *who is in the room*. That is usually **unobservable in the inputs
-we actually get**: call transcripts arrive without speaker labels, and attribution has to be inferred
+An earlier version of this gate asked *who is in the room*. That is usually
+**unobservable in the inputs we actually get**: call transcripts arrive without speaker labels, and
+attribution has to be inferred
 from argument position. Speech acts are observable in the text itself, so that is the primary
 discriminator. Room composition is **corroboration** where labels exist — a session of named
 stakeholders is a strong prior for elicitation — never the test.
@@ -185,8 +187,8 @@ a workaround, a habit), code the **switch timeline** alongside the themes:
 The **triggering event** is load-bearing: something changed that made an acceptable situation
 unacceptable. Participants rarely volunteer it, and it is the part they can still recall precisely.
 
-Alongside the timeline, capture the **four forces** that decide a switch — `push + pull > anxiety +
-habit`:
+Alongside the timeline, capture the **four forces** that decide a switch —
+`push + pull > anxiety + habit`:
 
 | Force | What it is | Sounds like |
 |---|---|---|
@@ -251,8 +253,8 @@ a **material** amendment is proposed as an `ADR-<n>` for `product-context/decisi
 the agent, gated by a human, since `decisions/` is outside Discovery's write-scope. A supersede
 creates a new `STU` with a `supersedes:` pointer and marks the old one `superseded`.
 
-Tier 2 per-study synthesis aggregates cleaned inputs of the same type within the study and **must
-note contradictions, not just agreements**. The project-wide Tier 2 rollups at
+Tier 2 per-study synthesis aggregates cleaned inputs of the same type within the study and
+**must note contradictions, not just agreements**. The project-wide Tier 2 rollups at
 `product-context/research/` are **derived** — edit the per-study synthesis; regenerate the rollups.
 
 ### Stage C — synthesis / wrap-up
@@ -310,8 +312,9 @@ carries the workspace provenance header as its first line:
 ```
 
 After producing or updating artefacts, run the workspace scripts and report which downstream
-consumers are now potentially stale — and, for a concluded study, **file the Stage C′ context
-handoffs** so those consumers learn of it without having to read a study folder:
+consumers are now potentially stale — and, for a concluded study,
+**file the Stage C′ context handoffs** so those consumers learn of it without having to read a study
+folder:
 
 ```bash
 scripts/sync-status          # provenance/version staleness sweep over product-context

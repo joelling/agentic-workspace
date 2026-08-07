@@ -98,8 +98,8 @@ tree in which every spacing value binds to a variable, including zero. Its canon
   Padding: semantic/spacing/md
 ```
 
-The artboard root itself binds its gap and all four paddings to `spacing/0`. That is a **declared
-zero**: a zero that comes from a variable binding rather than from an unset default.
+The artboard root itself binds its gap and all four paddings to `spacing/0`. That is a
+**declared zero**: a zero that comes from a variable binding rather than from an unset default.
 
 Every auto-layout frame binds its gap and all four paddings to a variable, including zero. No
 hardcoded numbers, and no unset defaults.

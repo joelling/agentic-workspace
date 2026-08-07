@@ -103,8 +103,9 @@ these for you — one per role the decision constrains, carrying the evidence ce
 is a study. See `scripts/handoff list --kind context`, and the *"decisions fan out"* rule in
 `harnesses/base/process/01-handoff.md`.
 
-The test for which kind: **would the receiving role have to do something distinct from work already
-on its plate?** "Author these confirmed candidates" is `action`. "The guidance modality is settled,
+The test for which kind:
+**would the receiving role have to do something distinct from work already on its plate?** "Author
+these confirmed candidates" is `action`. "The guidance modality is settled,
 don't reintroduce chat as microcopy" is `context` — it changes how the work is done, but commissions
 none of it.
 
@@ -191,8 +192,9 @@ time, including on an empty or partial corpus ([`README.md`](../../README.md):11
 name+description — `scripts/evals/run` keeps that surface honest against a fixture set of
 utterances ([`scripts/evals/README.md`](../../scripts/evals/README.md)). Editing a skill's
 `description` and losing a documented trigger phrase turns CI red; run `scripts/evals/run --model`
-occasionally to hear what a real model does with the same menu (58/58 at introduction) — **from a
-plain terminal**, since the default `claude -p` will not launch inside a Claude Code session.
+occasionally to hear what a real model does with the same menu (58/58 at introduction) —
+**from a plain terminal**, since the default `claude -p` will not launch inside a Claude Code
+session.
 
 **The framework's own code has a quality loop.** After editing anything under `scripts/` or
 `harnesses/*/hooks/`, run `scripts/quality-gate` (the `quality-loop` skill walks the

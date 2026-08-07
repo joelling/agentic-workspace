@@ -35,8 +35,9 @@ Run the toggler with the requested action and report its result verbatim (the
 
 **Diagnose**
 - `doctor` runs an end-to-end self-check and reports each layer (mute state, pinned device, volume,
-  whether `ffmpeg`/`afplay` are on `PATH`, the resolved CoreAudio device index) then plays **one real
-  test cue synchronously** through the same routing code the hook fires, printing a PASS/FAIL verdict.
+  whether `ffmpeg`/`afplay` are on `PATH`, the resolved CoreAudio device index) then plays
+  **one real test cue synchronously** through the same routing code the hook fires, printing a
+  PASS/FAIL verdict.
   Run this first whenever "the alert stopped working" — it distinguishes a missing `ffmpeg`, an
   unavailable pinned device, and a mute from a genuinely-silent path. Plays even when muted (says so).
 
