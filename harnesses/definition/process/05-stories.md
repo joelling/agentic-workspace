@@ -86,8 +86,9 @@ per-story judgement, recorded in the story file and mirrored in the index row.
 
 ### The INVEST audit (required quality gate)
 
-Every story file carries an INVEST audit — a short table judging **Independent, Negotiable,
-Valuable, Estimable, Small, Testable**, each with a verdict and a one-line note, closing with an
+Every story file carries an INVEST audit — a short table judging
+**Independent, Negotiable, Valuable, Estimable, Small, Testable**, each with a verdict and a
+one-line note, closing with an
 **audit outcome** (`ready` / `partial` / `blocked`). A story that fails Estimable or Testable is not
 build-ready; flag it (with a recommended split or the blocker) rather than passing it through. The
 audit outcome is what the index row's status reflects.
@@ -105,8 +106,9 @@ appear to conflict:
   is not independently *releasable* but is independently *identifiable and prioritisable* — record it
   `⚠ partial — bundled in slice N`, never fail it.
 - **Estimable is the bridge to the per-flow vertical.** A story whose exceptions / integrations /
-  data-flows are not yet mapped (vertical un-walked, or an open `OH-`/`AP-` parameter) is **not
-  Estimable** — its scope is unknown. So `Estimable ✓` ⟺ the vertical is walked and its `[EXC]`/
+  data-flows are not yet mapped (vertical un-walked, or an open `OH-`/`AP-` parameter) is
+  **not Estimable** — its scope is unknown. So `Estimable ✓` ⟺ the vertical is walked and its
+  `[EXC]`/
   `INT`/`DF` edges are complete. This is the *same* judgement the sprint-snapshot coverage audit makes
   at slice level ("a story lacking EXC/INT/DF is not build-ready"); INVEST-Estimable is that check at
   the single-story level.
@@ -155,8 +157,9 @@ owning file.
 | `[SPEC]` | gap surfaced during spec synthesis | Design (canvas → spec) |
 
 **Cardinality (the one rule that keeps the story spine tech-agnostic):** an **exception → an AC**
-(`[EXC-NN]`); an **integration → a `depends-on` edge** (`[INT-NN]`), never AC; a **data-flow → a
-`moves-data` edge** (`[DF-NN]`), never AC. Only exceptions and rules land as AC; integrations and
+(`[EXC-NN]`); an **integration → a `depends-on` edge** (`[INT-NN]`), never AC; a
+**data-flow → a `moves-data` edge** (`[DF-NN]`), never AC. Only exceptions and rules land as AC;
+integrations and
 data-flows are edges the snapshot closure walks.
 
 Example AC bullets:
@@ -195,8 +198,8 @@ Every file opens with a provenance header.
 - **Per-story status can differ within one flow** — status is a per-story judgement; two stories in
   one JTBD may be `ready` and `blocked` respectively.
 - **`[BR-NN]`/`[EXC-NN]`/`[NOTIF-NNN]` are foreign keys, not copies.** Reference by ID; the text
-  lives only in its owning file. Integrations (`[INT-NN]`) and data-flows (`[DF-NN]`) are **edges,
-  not AC**.
+  lives only in its owning file. Integrations (`[INT-NN]`) and data-flows (`[DF-NN]`) are
+  **edges, not AC**.
 - **Retire, don't delete** — a superseded story keeps its ID with a `retired — see DS-NNN` note on
   its index row and in its file heading.
 - Apply the **ClawVault `[[wikilink]]` overlay** to every
@@ -208,8 +211,9 @@ There is **no generated BRD spreadsheet**. The per-story files are the aggregate
 requirements view for stories and acceptance criteria — read directly, never rendered into a
 spreadsheet; `story-map.md` indexes them. The IA files (`rbac.md`, `notifications.md`,
 `data-dictionary.md`, `integration-register.md`, `data-flows.md`) and the business-rules and
-exception registers complete that view alongside them. A **sprint spec is a frozen transitive
-closure over the foreign-key graph from a release slice** — a Design/synthesis concern, not authored
+exception registers complete that view alongside them. A
+**sprint spec is a frozen transitive closure over the foreign-key graph from a release slice** — a
+Design/synthesis concern, not authored
 here; Definition's job is to keep every story file's FK edges complete so that closure can be walked.
 
 ## Feeds into

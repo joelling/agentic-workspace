@@ -10,15 +10,17 @@ readiness gates you enforce, governance of the corpus over time, and the securit
 
 ## The management model in one line
 
-You are not managing an agent's prose — you are **managing a traceable chain of artefacts and the
-gates between them**. The framework does the enforcement (write-scope, provenance, audit); your job
+You are not managing an agent's prose — you are
+**managing a traceable chain of artefacts and the gates between them**. The framework does the
+enforcement (write-scope, provenance, audit); your job
 is to run the health checks, hold the human gates, and keep the corpus from rotting.
 
 ## Health checks: your dashboard
 
 The health surface splits by plane. For the **framework itself** (the control plane), CI is real:
-every PR to the root repo runs `doctor`, the fixture suites, the trigger evals, and the **ISO 5055
-quality gate** (`scripts/quality-gate` — shellcheck at info severity + python AST weakness checks
+every PR to the root repo runs `doctor`, the fixture suites, the trigger evals, and the
+**ISO 5055 quality gate** (`scripts/quality-gate` — shellcheck at info severity + python AST
+weakness checks
 over the whole executable surface; [`docs/ISO-5055.md`](../ISO-5055.md))
 ([`.github/workflows/ci.yml`](../../.github/workflows/ci.yml)) — a red check means an invariant
 broke, reproducible locally with the same commands. For **your corpus** (the context plane)

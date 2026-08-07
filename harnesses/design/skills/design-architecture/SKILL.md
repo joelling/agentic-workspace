@@ -172,8 +172,9 @@ schedule. You are always growing files that are already the right shape.
    here, status-tagged `designed — not built (Slice N)`.
 3. **Key the section stably.** A new concrete dependency gets `## §INT-NN — <name>` in `stack.md`,
    or in `runtime.md` for a mutating operation's contract, so that `Binds to:` resolves by id,
-   never by position. A new mutating operation also needs its **offline-write class + idempotency
-   mechanism** in `runtime.md`. That pair is the contract Develop consumes.
+   never by position. A new mutating operation also needs its
+   **offline-write class + idempotency mechanism** in `runtime.md`. That pair is the contract
+   Develop consumes.
 4. **Propose an ADR for a decision**, rather than inlining the rationale. This mirrors
    [`design-governance`](../design-governance/SKILL.md)'s propose-then-reference pattern.
 5. **Retire on ship.** When a slice lands the code for a `designed — not built` block, replace that
@@ -219,8 +220,9 @@ as always: nothing leaves until its destination row, handoff payload, or concern
   chat.
 - **Anchors never encode position.** Bindings key on `§INT-NN`; doctrine keys on a named slug. These
   files grow, so an ordinal citation is a dangling pointer with a delay fuse.
-- Versioned into the sprint freeze: `snapshot-slice` pins **every `.md` under
-  `specs/architecture/`** via the H1 `(vN.N)` convention. A retirement stub carries no version and
+- Versioned into the sprint freeze: `snapshot-slice` pins
+  **every `.md` under `specs/architecture/`** via the H1 `(vN.N)` convention. A retirement stub
+  carries no version and
   is never pinned. Bump the file's `(vN.N)` on any binding change.
 - **Partition by concern, never as mirrors and never by feature.** There are no sibling schema,
   endpoint or decision docs, because those kinds evict. There are no per-subsystem files either,

@@ -97,8 +97,8 @@ Measure first, fix second.
 
 Write the regression test **before the fix** — at a **correct seam** (ch. 20): one where the
 test exercises the real bug pattern as it occurs at the call site. If the only available seam
-is too shallow to replicate the triggering chain, a test there is false confidence — **"no
-correct seam exists" is itself a finding**: record it and route it to `codebase-design`. If a
+is too shallow to replicate the triggering chain, a test there is false confidence —
+**"no correct seam exists" is itself a finding**: record it and route it to `codebase-design`. If a
 correct seam exists: minimised repro → failing test → watch it fail → fix → watch it pass →
 re-run the Phase 1 loop against the original scenario.
 

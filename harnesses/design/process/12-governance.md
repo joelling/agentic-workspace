@@ -20,8 +20,9 @@ its lifecycle, feed it back.
 ## Where decisions land
 
 Principles (`GP-NNN`) and patterns (`PA-NNN`) are method scaffolding living *under* the workspace's
-`SPEC-`/`ADR-` chain, written to `product-context/design/governance/`. But a one-off **decision with
-rationale** (a naming-authority ruling, a breaking-change policy) belongs in an `ADR-<n>` under
+`SPEC-`/`ADR-` chain, written to `product-context/design/governance/`. But a one-off
+**decision with rationale** (a naming-authority ruling, a breaking-change policy) belongs in an
+`ADR-<n>` under
 `product-context/decisions/` — proposed from governance and recorded through the normal decision flow.
 Codify the recurring convention here; route the singular decision to an ADR.
 

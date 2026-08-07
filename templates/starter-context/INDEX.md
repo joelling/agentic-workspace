@@ -1,7 +1,8 @@
 # Product context — map
 
-The knowledge base for your product: the traceable chain **research → requirements →
-specs → design**. Each role harness writes only into its own slice (see the workspace
+The knowledge base for your product: the traceable chain
+**research → requirements → specs → design**. Each role harness writes only into its own slice (see
+the workspace
 README). This file is the map — the base house rules say to read it first.
 
 ## Where things live

@@ -30,16 +30,18 @@ same way `design-conformance` provisions `lint:design`.
      (**Performance Efficiency**).
    - **Python:** ruff selects — `S` (bandit, **Security**), `BLE`/`TRY` (**Reliability**),
      `C901` complexity at 20 (**Maintainability**), `PERF` (**Performance Efficiency**).
-   The rule is honesty, not completeness: **wire what the stack natively has; the manifest
-   records the gaps** — a characteristic with thin coverage is *flagged, never faked*.
+   The rule is honesty, not completeness:
+   **wire what the stack natively has; the manifest records the gaps** — a characteristic with thin
+   coverage is *flagged, never faked*.
 3. **Write the mapping manifest** — `product-codebase/docs/quality/iso5055-map.md`, from the
    skill's template: one row per analyzer rule-set → CWE family → ISO 5055 characteristic →
    blocking or advisory → waiver route; a coverage section (four characteristics × covered-by,
    gaps named); a **Staging** line; a provenance header. The manifest is the SSOT for what the
    gate measures — analyzer config and manifest must never disagree (Phase B checks it).
 4. **Add the blocking `audit:code` script** to the product's toolchain (`package.json` script,
-   Makefile target, or equivalent) running the wired analyzers, and **wire it into product CI
-   beside `lint:design`/`audit:frontend`** — two gates, two conformance axes (material +
+   Makefile target, or equivalent) running the wired analyzers, and
+   **wire it into product CI beside `lint:design`/`audit:frontend`** — two gates, two conformance
+   axes (material +
    structural), one CI wall.
 
 ## Phase B — Hold (continuous)
@@ -62,8 +64,9 @@ same way `design-conformance` provisions `lint:design`.
 
 ## Waivers — reasoned, counted, visible
 
-Use the analyzer's **native suppression** (eslint-disable, `# noqa`, …) **with a reason at the
-site** — a bare suppression is not a waiver. Waived counts are recorded in the manifest so
+Use the analyzer's **native suppression** (eslint-disable, `# noqa`, …)
+**with a reason at the site** — a bare suppression is not a waiver. Waived counts are recorded in
+the manifest so
 accepted debt stays visible in review, exactly matching `scripts/iso5055-scan`'s
 `# iso5055: allow CWE-<n> <reason>` doctrine on the framework surface.
 

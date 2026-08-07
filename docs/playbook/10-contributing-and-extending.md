@@ -35,8 +35,9 @@ runtime glue (`.claude`, `.mcp.json`, `CLAUDE.md`, `.codex`, `.agents`, `AGENTS.
 
 ## Changing how a role works: `workflow-update`
 
-Never hand-edit a `SKILL.md` and a `process/` chapter separately — they will drift. The **process
-chapter is the single source of truth**; the `workflow-update` skill edits it and **propagates** the
+Never hand-edit a `SKILL.md` and a `process/` chapter separately — they will drift. The
+**process chapter is the single source of truth**; the `workflow-update` skill edits it and
+**propagates** the
 change to that role's `skills/<name>/SKILL.md` and role `CLAUDE.md`
 ([`harnesses/base/process/00-cross-cutting.md`](../../harnesses/base/process/00-cross-cutting.md)):
 
@@ -113,8 +114,7 @@ lives in the `workflow-update` skill):
 
 This playbook is the framework's **user manual** — it must describe the framework as shipped, not
 as remembered. So the house rule (also in [`harnesses/base/CLAUDE.md`](../../harnesses/base/CLAUDE.md)):
-**any change to user-facing behaviour — a script, a slash command, a hook, a gate, a flow — updates
-the affected playbook chapter(s) in the same commit/PR.** The usual suspects are
+**any change to user-facing behaviour — a script, a slash command, a hook, a gate, a flow — updates the affected playbook chapter(s) in the same commit/PR.** The usual suspects are
 [Chapter 7](07-using-it-daily.md) (daily reference: commands, scripts, what-you'll-see) and
 [Chapter 11](11-reference.md) (tables, FAQ, anti-patterns); onboarding-visible changes also touch
 [Chapter 4](04-onboarding.md) (steps, troubleshooting). No tool lints prose drift — this one is on
@@ -134,8 +134,9 @@ human/machine twin: [`harnesses/base/GRAPH-SCHEMA.md`](../../harnesses/base/GRAP
 3. Propagate with `workflow-update` if the change touches role process chapters or skills, and run
    `scripts/harness use <role>` after editing base skills (recomposition picks them up).
 
-Two rules keep this safe to evolve: **`graph-compile` is the only tool allowed to parse graph
-structure out of the markdown** (nothing else may regex the corpus for structure), and downstream
+Two rules keep this safe to evolve:
+**`graph-compile` is the only tool allowed to parse graph structure out of the markdown** (nothing
+else may regex the corpus for structure), and downstream
 readers of `graph.json` are insulated — adding a kind changes only the schema pair. The fixture-vault
 regression test ([`scripts/tests/run`](../../scripts/tests/run)) is a permanent golden test that keeps
 the single parser honest; run it after any change to `graph-compile` or the schema.

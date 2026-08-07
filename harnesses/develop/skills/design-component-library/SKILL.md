@@ -28,8 +28,8 @@ description: >
 
 The Figma library defines visual and structural truth, and the code library mirrors it. The
 mirror has **three legs**, one per Figma DLS file. A leg is one strand of the mirror with its
-own upstream file: **tokens** (← Foundation), **components** (← Components), and the **asset
-library** of illustrations and custom graphics (← Icons & Illustrations).
+own upstream file: **tokens** (← Foundation), **components** (← Components), and the
+**asset library** of illustrations and custom graphics (← Icons & Illustrations).
 
 Every published Figma component has a code counterpart with matching variants, props and
 tokens. Every published illustration is exported from Figma as SVG and reused, never redrawn in
@@ -229,8 +229,8 @@ a read-only Plan that a human approves, then a scoped Execute.
      missing, deprecated, or revised.
    - **Mappings** — flag any Figma node ID with no `figma-mapping.json` entry, and any mapping
      entry whose Figma node no longer exists (orphan).
-2. **Build a delta report** — tokens to rebuild, components to add/update/deprecate, **assets to
-   re-export/add/deprecate**, mappings to add/refresh/remove.
+2. **Build a delta report** — tokens to rebuild, components to add/update/deprecate,
+   **assets to re-export/add/deprecate**, mappings to add/refresh/remove.
 3. **Get approval** — present the delta, and a human approves before any mutation. For any
    token-value mismatch the resolution is always "rebuild from Figma", so confirm that Figma is
    authoritative.

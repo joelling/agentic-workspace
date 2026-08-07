@@ -52,8 +52,9 @@ topic points at.
    makes reverse lookups possible, meaning questions of the form
    "every artefact that cites PER-03". It also runs automatically at session start.
 
-2. **Overlay check.** Read the `rep` field and the diagnostics. The **dual-representation
-   convention** asks every referenced entity to carry two forms: the plain ID is the foreign key
+2. **Overlay check.** Read the `rep` field and the diagnostics. The
+   **dual-representation convention** asks every referenced entity to carry two forms: the plain ID
+   is the foreign key
    that scripts read, and `[[ID]]` is the traversable edge. The **overlay** is that second form,
    the wikilink layer laid over the plain IDs. `fk-without-wikilink` and `wikilink-without-fk`
    findings are exactly where the convention has drifted. Where artefacts lack the overlay, note
@@ -64,8 +65,9 @@ topic points at.
    gathering what the corpus says about one entity into one place. Generate these only if the
    user wants per-entity summaries, and only **within the active role's write-scope**. A persona
    synthesis under `research/user-models/` is one example. Each page carries a provenance header
-   and a `tags: [graph/{type}]` block, and it has four sections: **Synthesis · Claims ·
-   Cross-references · Delta log**. The Delta log is append-only and survives regeneration.
+   and a `tags: [graph/{type}]` block, and it has four sections:
+   **Synthesis · Claims · Cross-references · Delta log**. The Delta log is append-only and survives
+   regeneration.
    Synthesis and Claims are overwritten on each regeneration. Shard a page when a cross-reference
    table passes ~200 rows.
 

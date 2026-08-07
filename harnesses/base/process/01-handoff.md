@@ -105,8 +105,9 @@ overrides.
 
 ## The rule — file, don't switch
 
-When a session finds work outside its role's write-scope: **file a handoff, then continue the
-current thread** — do not switch roles mid-task. Batch the switch later; the target role's
+When a session finds work outside its role's write-scope:
+**file a handoff, then continue the current thread** — do not switch roles mid-task. Batch the
+switch later; the target role's
 compose-time nudge surfaces its queue. This is the durable form of the base "flag the gap, surface
 the consequence" rule — the finding becomes a record that cannot be forgotten, not a line in chat.
 
@@ -116,8 +117,9 @@ The same logic covers the other direction. When a session **settles** something 
 answered, a study concluded — the consequences land in roles that were not in the room. Naming them
 in a register the owning role has no reason to open is the same failure as flagging in chat.
 
-So: **whenever a decision is recorded, fan out a `--kind context` handoff to every role it
-constrains**, at the moment it is recorded, not in a batch at the end. Each one states what was
+So:
+**whenever a decision is recorded, fan out a `--kind context` handoff to every role it constrains**,
+at the moment it is recorded, not in a batch at the end. Each one states what was
 decided, what it rules in or out for that role, and — where the decision is provisional — that it is
 open to revision rather than settled architecture.
 

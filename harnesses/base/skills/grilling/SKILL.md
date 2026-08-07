@@ -19,8 +19,9 @@ understanding. **Shared understanding** means the human has confirmed that the t
 the same picture of what was decided and why.
 
 Walk down each branch of the decision tree, resolving dependencies between decisions one by
-one. The method operationalises the base house rule: **always paired with a recommendation,
-never a bare question**. Every question you put to the human arrives with a recommended answer
+one. The method operationalises the base house rule:
+**always paired with a recommendation, never a bare question**. Every question you put to the human
+arrives with a recommended answer
 beside it, so they are choosing between options you have set out rather than answering an open
 prompt.
 

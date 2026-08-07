@@ -14,11 +14,12 @@ tables don't settle.
 
 ## Where this sits
 
-The **Figma foundation library** — variables, styles, published components, **and the Icons &
-Illustrations assets** — is built and owned by the **Design** harness, upstream of you. It is the
+The **Figma foundation library** — variables, styles, published components,
+**and the Icons & Illustrations assets** — is built and owned by the **Design** harness, upstream of
+you. It is the
 visual and structural source of truth. You do not touch it; you read its published state and
-**mirror it into code**. Everything flows one direction only: **Figma is authoritative; code is
-generated.**
+**mirror it into code**. Everything flows one direction only:
+**Figma is authoritative; code is generated.**
 
 This code mirror has **three legs, one per Figma DLS file** (see the Design harness's file
 architecture): **tokens** (← Foundation), **components** (← Components), and the **asset library** (←
@@ -70,8 +71,9 @@ The source of truth for a token value is the **live Figma variable**, read via t
 **at build time** — not any token JSON committed in the repo. A `tokens/source/` (or DTCG) file is a
 **generated pull**, evidence of the last extraction; it is *never* a hand-authored source. The moment
 a committed token file is edited by hand and treated as the source, it drifts from Figma silently —
-which is exactly the Slice-0 failure: a hand-carried `tokens.dtcg.json` said `font-family: JetBrains
-Mono / Caveat` while the live Figma variables had moved to `TASA Explorer / DynaPuff`, and the app
+which is exactly the Slice-0 failure: a hand-carried `tokens.dtcg.json` said
+`font-family: JetBrains Mono / Caveat` while the live Figma variables had moved to
+`TASA Explorer / DynaPuff`, and the app
 shipped in the wrong typeface. The variable *names* had even diverged (`font-family/mono` in the file
 vs `font-family/primary` in Figma) — proof the source was never re-pulled.
 
@@ -100,8 +102,9 @@ The build must be sanctioned before it runs:
 - A human gates the merge. The agent never self-merges to a protected branch.
 
 The source toolchain's per-component stable IDs (`CMP-`) are kept as local bookkeeping in the
-manifest, but top-level traceability rides the workspace chain **research → requirement → spec →
-code**. Each code component traces to the spec it implements; a decision about the library's shape
+manifest, but top-level traceability rides the workspace chain
+**research → requirement → spec → code**. Each code component traces to the spec it implements; a
+decision about the library's shape
 that needs a rationale is recorded as an `ADR-<n>` (in `product-context/decisions/`, by the role
 that owns it — not here).
 
@@ -121,8 +124,8 @@ principles **already decided upstream** apply — read them from the spec, don't
   timeout-retry can double-apply either way. Which operations need which guard is carried by the
   spec's exception register (`EXC-NN` rows); implement the mechanics it names, don't invent your own.
 
-If the spec is silent on an operation's class or its idempotency guard, that is a spec gap — **flag
-it and switch to Design to amend the spec**, per the asymmetry rule; don't decide it in code.
+If the spec is silent on an operation's class or its idempotency guard, that is a spec gap —
+**flag it and switch to Design to amend the spec**, per the asymmetry rule; don't decide it in code.
 
 ## Code Connect is optional; the JSON manifest is universal
 
@@ -139,10 +142,12 @@ on Code Connect's availability.
 
 ## Asset library (the third leg) — illustrations & custom graphics, exported not redrawn
 
-The Figma library's third file is **Icons & Illustrations**. Its **illustrations and custom
-graphics** (a mascot, celebration art, decorative scenes, bespoke glyphs) are *visual assets* — and
-like tokens and components, **the code must use the same asset Figma uses, not a hand-drawn
-approximation.** Redrawing an illustration in code (inline SVG paths, CSS shapes) forks it from
+The Figma library's third file is **Icons & Illustrations**. Its
+**illustrations and custom graphics** (a mascot, celebration art, decorative scenes, bespoke glyphs)
+are *visual assets* — and
+like tokens and components,
+**the code must use the same asset Figma uses, not a hand-drawn approximation.** Redrawing an
+illustration in code (inline SVG paths, CSS shapes) forks it from
 Figma: the two diverge the moment either changes, and the running app stops matching the design. This
 is the same failure class as the token drift — a parallel source of truth.
 
@@ -159,8 +164,9 @@ is the same failure class as the token drift — a parallel source of truth.
   copy. One exported asset, many consumers — exactly as Figma reuses one published illustration.
 
 **Icons vs illustrations.** Icons may legitimately come from the **project's icon strategy** — if the
-project uses an icon library/font, icons resolve from there and need not be exported. **Illustrations
-and custom graphics have no such library** — they are bespoke to this product, so they **must** be
+project uses an icon library/font, icons resolve from there and need not be exported.
+**Illustrations and custom graphics have no such library** — they are bespoke to this product, so
+they **must** be
 exported from Figma and maintained here. When in doubt (a custom-drawn "icon" that only exists in this
 Figma file), treat it as a custom graphic: export it.
 
@@ -210,8 +216,8 @@ that sanctions the stack and first slice.
    & Illustrations file as optimised SVG into `assets/` (figma-console SVG export). Stamp provenance;
    these are generated, never hand-drawn. Icons only if the project exports them (else they come from
    the icon library).
-7. **Write `figma-mapping.json`** — map each seed Figma node ID to its code path (components **and
-   assets**).
+7. **Write `figma-mapping.json`** — map each seed Figma node ID to its code path (components
+   **and assets**).
 8. **Write Code Connect files** *(if available)* — generate `code-connect/<C>.figma.tsx` per
    component via the Code Connect CLI (official Figma MCP).
 9. **Record upstream** — write `_upstream.md` with the consumed Figma library version.
@@ -240,8 +246,8 @@ mechanism — nothing mutates the codebase until the delta is reviewed.
      missing, deprecated, or revised.
    - **Mappings** — flag any Figma node ID with no `figma-mapping.json` entry, and any mapping entry
      whose Figma node no longer exists (orphan).
-2. **Build a delta report** — tokens to rebuild, components to add/update/deprecate, **assets to
-   re-export/add/deprecate**, mappings to add/refresh/remove.
+2. **Build a delta report** — tokens to rebuild, components to add/update/deprecate,
+   **assets to re-export/add/deprecate**, mappings to add/refresh/remove.
 3. **Get approval** — present the delta; a human approves before any mutation. For any token-value
    mismatch, the resolution is always "rebuild from Figma" — confirm Figma is authoritative.
 
@@ -249,8 +255,8 @@ mechanism — nothing mutates the codebase until the delta is reviewed.
 1. **Rebuild tokens** — pull updated Figma variables into `tokens/source/`, run the Style Dictionary
    build into `tokens/build/`, re-stamp provenance.
 2. **Update components** — new Figma component → generate a skeleton bound to tokens; revised →
-   update variants/props to match Figma; deprecated → mark the code component deprecated, **do not
-   delete** (retire-don't-delete keeps consumers building).
+   update variants/props to match Figma; deprecated → mark the code component deprecated,
+   **do not delete** (retire-don't-delete keeps consumers building).
 3. **Re-export assets** — illustration/custom-graphic changed in Figma → re-export the SVG into
    `assets/`, re-stamp provenance; new → export + map; deprecated → mark, don't delete. Never
    hand-patch an exported SVG — re-export from Figma.

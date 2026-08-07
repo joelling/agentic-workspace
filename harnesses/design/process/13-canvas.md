@@ -4,8 +4,9 @@
 
 ## Why this matters
 
-Two jobs live here, both serving one house rule: **`product-context` must not re-maintain a source of
-truth a richer tool already owns.** Figma owns the UI; the spec owns the contract; the markdown *points*
+Two jobs live here, both serving one house rule:
+**`product-context` must not re-maintain a source of truth a richer tool already owns.** Figma owns
+the UI; the spec owns the contract; the markdown *points*
 at Figma and keeps only what Figma can't hold.
 
 1. **Screen readiness** — record *which* screens are ready in Figma as a lightweight index, so the sprint
@@ -21,8 +22,8 @@ The per-screen spec is authored at `product-context/specs/SPEC-<area>-<n>.md` fr
 `design-canvas/templates/spec.tpl.md`, carries a stable `SPEC-` id, and cites its upstream requirement(s).
 **The spec is the source of truth for intent** — behaviour, acceptance criteria, accessibility, the offline
 class. It is **not** the source of truth for how the screen looks: that is **Figma**, referenced by a
-canonical frame name + file id and resolved live via the figma-console MCP. **A human approves the spec
-before it becomes a contract.**
+canonical frame name + file id and resolved live via the figma-console MCP.
+**A human approves the spec before it becomes a contract.**
 
 ## The mental model
 
@@ -50,14 +51,15 @@ you took, and neither path is the "real" one.
 When a designer says a screen is ready — or you need to confirm one for a snapshot — verify and record it
 *without transcribing the Figma content*:
 
-1. **Connect.** Confirm the figma-console bridge is live (`figma-connect`). If it isn't, **prompt the
-   designer to open the Desktop Bridge** rather than guessing at readiness.
+1. **Connect.** Confirm the figma-console bridge is live (`figma-connect`). If it isn't,
+   **prompt the designer to open the Desktop Bridge** rather than guessing at readiness.
 2. **Verify.** Resolve the screen's **canonical frame name** (owned by `screen-inventory.md`) to a live node
    through the bridge — confirm the frame exists. Persist the **name + file id**, never a raw node id (node
    ids are session-scoped and go stale).
 3. **Record.** Set the screen's **`figma-readiness`** field on its `screen-inventory.md` row
-   (`not-started` → `placeholder` → `partial` → `ready`) with the date. This field is the **single
-   source of truth for screen readiness**: it retires the old hand-maintained *Figma realisation*
+   (`not-started` → `placeholder` → `partial` → `ready`) with the date. This field is the
+   **single source of truth for screen readiness**: it retires the old hand-maintained *Figma
+   realisation*
    table, and it is what `/spec-now` gates on (only `ready` passes).
 
 `figma-readiness` and the Figma pointer are **shared-write** — the readiness handshake may set them even
@@ -108,8 +110,9 @@ backward-propagation check (below).
   state and its condition and points to its Figma frame. It does **not** re-describe the pixels.
 - **Traceability** — stories served (validated against the story map), process-flow coverage, interaction
   specs referenced (matched via `Host:`).
-- **Behaviour** — the contract Figma can't hold: **states**, **accessibility**, **behavioural specs
-  (given/when/then)**. Content strings **cite `design/content/`** (Figma renders them; content/ is their
+- **Behaviour** — the contract Figma can't hold: **states**, **accessibility**,
+  **behavioural specs (given/when/then)**. Content strings **cite `design/content/`** (Figma renders
+  them; content/ is their
   SSOT). Layout and visual are the Figma reference, not prose here.
 - **Out of scope** — what this spec deliberately omits.
 - **Acceptance criteria** — objectively checkable, aggregated from stories + validation checklist.
@@ -120,8 +123,9 @@ backward-propagation check (below).
 
 **3. Cross-reference check.** Every story id exists in the story map; every assigned story appears (no
 orphans); every cited business rule is listed; every interaction spec whose `Host:` names this screen is
-listed; every content string comes from `design/content/`; every state matches the inventory; the **Figma
-reference resolves to a live frame** through the bridge. Then run `scripts/sync-traceability` to validate the
+listed; every content string comes from `design/content/`; every state matches the inventory; the
+**Figma reference resolves to a live frame** through the bridge. Then run
+`scripts/sync-traceability` to validate the
 `research → requirement → spec → code` chain bidirectionally.
 
 ## Canvas-first backward propagation

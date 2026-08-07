@@ -116,8 +116,8 @@ the confidence tier and evidence trace. Persona heading carries a `PER-NNN` stab
 **3. Create empathy maps.** For each primary persona, map what they think, feel, say, and do — the
 emotional dimension personas alone miss. Write to `empathy-maps/[role-name]-empathy.md`.
 
-**4. Build the jobs register.** **One entry per job — functional, emotional and social are
-*dimensions of the same job*, not three separate job lists.** Someone confirming a deposit arrived is
+**4. Build the jobs register.**
+**One entry per job — functional, emotional and social are *dimensions of the same job*, not three separate job lists.** Someone confirming a deposit arrived is
 making functional progress *and* wanting to feel a thesis is working; splitting that across two
 tables manufactures two jobs and orphans the feeling from the task it belongs to. A job may carry
 one, two, or all three dimensions — mark the ones it does not carry.
@@ -165,8 +165,9 @@ achieve; forces say whether the person would actually switch to it. A product re
 that already works is decided by **anxiety and habit**, which oppose progress and therefore never
 arrive as feature requests.
 
-Where the interview did not probe a force, record `not probed`. **Never infer a force from a
-transcript that did not ask** — forces are collected, not derived, and a fabricated anxiety is worse
+Where the interview did not probe a force, record `not probed`.
+**Never infer a force from a transcript that did not ask** — forces are collected, not derived, and
+a fabricated anxiety is worse
 than a recorded gap because nothing downstream will question it.
 
 **5. Map behavioral dimensions.** From discovery synthesis, identify 2–5 sets of opposing tensions

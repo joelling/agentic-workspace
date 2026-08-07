@@ -6,8 +6,8 @@
 
 Accessibility is not a layer you add at the end. It is a set of requirements that shape component
 design, colour choices, keyboard behaviour, and content structure from the start. Retrofitting it is
-expensive and often results in poor experiences for assistive-technology users. **WCAG AA is a
-workspace non-negotiable** — every role honours it.
+expensive and often results in poor experiences for assistive-technology users.
+**WCAG AA is a workspace non-negotiable** — every role honours it.
 
 ## The mental model
 
@@ -23,8 +23,8 @@ semantic structure, keyboard operability, screen-reader announcements, and contr
 
 ## Upstream sync
 
-**On entry:** run `scripts/sync-status`; report and classify changes; re-process the delta. **On
-completion:** bump provenance; report stale downstream (canvas, token build, figma-component).
+**On entry:** run `scripts/sync-status`; report and classify changes; re-process the delta.
+**On completion:** bump provenance; report stale downstream (canvas, token build, figma-component).
 
 ## Process
 

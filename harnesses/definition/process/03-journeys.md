@@ -45,8 +45,8 @@ logical twin, and every decision branch, rule, and failure behaviour lives there
 ## Inputs (read-only, under `product-context/`)
 
 - `research/user-models/personas/*` — journeys are persona-specific
-- `research/user-models/jtbd.md` — the jobs a journey serves. **A journey serves several jobs and a
-  job recurs across journeys — the relationship is many-to-many, never 1:1.** Each job's *emotional*
+- `research/user-models/jtbd.md` — the jobs a journey serves.
+  **A journey serves several jobs and a job recurs across journeys — the relationship is many-to-many, never 1:1.** Each job's *emotional*
   dimension belongs in the stage emotional arc; this is its only route into requirements
   ([00-overview](00-overview.md), *Routing a job*)
 - `research/user-models/behavioral-archetypes.md` — annotate where archetype-specific experience diverges
@@ -108,8 +108,9 @@ Every file opens with a provenance header
   modals, or any UI element.
 - Every pain point is grounded in persona context, not assumed; an ungrounded pain point is a gap
   to flag, not an assumption to record.
-- Error and edge-case paths are as important as happy paths — but they are **registered, not
-  mapped here**: name the failure point in the task flow and let `design-process-flows` model the
+- Error and edge-case paths are as important as happy paths — but they are
+  **registered, not mapped here**: name the failure point in the task flow and let
+  `design-process-flows` model the
   behaviour as `EXC-NN`.
 - Cross-system handoffs are critical moments — always note what information transfers and what
   context is lost.

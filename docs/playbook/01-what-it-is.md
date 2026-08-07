@@ -6,8 +6,9 @@
 
 ## In one sentence
 
-The Agentic Workspace is a **forkable workspace for running a CLI coding agent (e.g. Claude Code)
-coherently across a product's whole lifecycle — Discovery → Definition → Design → Develop — with
+The Agentic Workspace is a
+**forkable workspace for running a CLI coding agent (e.g. Claude Code) coherently across a product's
+whole lifecycle — Discovery → Definition → Design → Develop — with
 role-scoped guardrails and a traceable chain from research to shipped code**
 ([`README.md`](../../README.md):1–5).
 
