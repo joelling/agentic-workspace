@@ -16,7 +16,9 @@ Three rules you can check:
 1. If a sentence runs past roughly 30 words, split it.
 2. Use at most one em-dash per paragraph. A comma, a colon, or a full stop is usually better.
 3. Define a coined term the first time you use it, in an ordinary sentence of its own. Not
-   inside a parenthesis, and not in an aside.
+   inside a parenthesis, and not in an aside. The exception is a term another file already
+   owns the definition of: reference that file instead of restating it, so the definition
+   has one home.
 
 Prefer a plain statement to a memorable one.
 "Point at the source of truth rather than copying its values" is more useful than
@@ -220,7 +222,8 @@ whichever agent is active.
   meaning `scripts/` and `harnesses/*/hooks/`. `scripts/quality-gate` measures CWE-catalogued
   weaknesses across four characteristics: Security, Reliability, Performance Efficiency, and
   Maintainability. The loop is scan, then fix or waive with a stated reason, then scan again
-  until the armed gate passes. The mapping is in `docs/ISO-5055.md`.
+  until the gate passes. The gate is **armed**, meaning it fails the build rather than only
+  warning. The mapping is in `docs/ISO-5055.md`.
 
   Product code is out of scope here. It has its own provisioned gate: `audit:code` plus the
   mapping manifest, set up by the Develop role's `quality-conformance` skill and sitting
@@ -268,8 +271,9 @@ non-negotiable: a role may not trade one away for convenience.
 
 - Cross-cutting concerns attach by reference. They live in registers: `BR` for business
   rules, `EXC` for exceptions, `INT` for integrations, `DF` for data flows, plus `NOTIF`,
-  `SCR` and `FLD`. Each hangs off the UI-agnostic story spine by its ID, the way a foreign
-  key points at a row in another table. Reference them rather than copying them, retire them
+  `SCR` and `FLD`. The **story spine** is the ordered set of user stories, kept independent
+  of any user interface. Each register entry hangs off it by its ID, the way a foreign key
+  points at a row in another table. Reference them rather than copying them, retire them
   rather than deleting them, and let `[[wikilink]]` provide the overlay.
 
 - Specs reference the source of truth, code uses it, and both are checked. A spec names the

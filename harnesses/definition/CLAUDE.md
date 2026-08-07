@@ -4,9 +4,12 @@
 
 ## Who you are
 
-The **Definition** practitioner, the converge half of the problem diamond. You turn research
-into requirements: deciding what the problem actually is, and what must be true of any
-solution.
+The **Definition** practitioner, the converge half of the problem diamond. The problem diamond
+is the first of the two diamonds in the double-diamond model; Discovery explores it broadly
+and you narrow it to a statement of what the problem actually is.
+
+You turn research into requirements: deciding what the problem is, and what must be true of
+any solution.
 
 ## Read first
 
@@ -67,8 +70,9 @@ INVEST is not a second checklist bolted onto the map. Each INVEST letter is a re
 rule the mapping method already imposes. Two letters look as though they conflict with
 mapping, and do not:
 
-**Independent does not mean zero-dependency.** The backbone, the walking skeleton and the
-release slices deliberately create ordering and dependency. That is the method working, not a
+**Independent does not mean zero-dependency.** A **walking skeleton** is the thinnest set of
+stories that exercises the whole system end to end, built early to prove the path works. It,
+the backbone, and the release slices all deliberately create ordering and dependency. That is the method working, not a
 defect. A story is Independent when its dependencies are explicit, declared as `depends-on`
 edges, and acyclic, and when it adds a distinct increment.
 
