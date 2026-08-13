@@ -13,6 +13,7 @@
 #   parity tests  scripts/tests/run-parity   — parity-diff vs synthetic PNG fixtures
 #   gate tests    scripts/tests/run-gate     — the stage-1 strictness ladder arms/holds
 #   slice tests   scripts/tests/run-slice    — snapshot-slice vs its legacy-equivalent goldens
+#   plan tests    scripts/tests/run-plan     — plan-tasks vs a synthetic sprint (order/status/delta)
 #   quality tests scripts/tests/run-quality  — iso5055-scan/quality-gate vs seeded fixtures
 #   quality gate  scripts/quality-gate       — the ISO 5055 weakness gate over the sh+python
 #                 surface (shebang-discovered, so new scripts are covered automatically).
@@ -63,6 +64,9 @@ jobs:
 
       - name: snapshot-slice fixture tests (graph-consumer goldens)
         run: scripts/tests/run-slice
+
+      - name: plan-tasks fixture tests (build order, status evidence, revision delta)
+        run: scripts/tests/run-plan
 
       - name: quality-gate fixture tests (scanner + gate vs seeded weaknesses)
         run: scripts/tests/run-quality

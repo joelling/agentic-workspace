@@ -1,0 +1,539 @@
+#!/usr/bin/env python3
+"""
+plan-tasks — compile the build order for a sprint manifest, and derive its live status.
+
+The manifest (`specs/SPRINT-<slice>.md`) freezes WHAT a sprint builds; this script compiles
+the ORDER: library tasks first, then screens in walking-skeleton order, with parallel-safe
+rows marked. It computes and never writes — `/spec-now` pastes the `--markdown` output into
+the manifest's `## Build order` section at freeze time, a human adjusts and approves it, and
+from then on the committed section is the decision of record.
+
+Doctrine (why this parser is allowed to exist):
+  * `graph-compile` is the only tool that parses graph structure out of the CORPUS. This
+    script parses only the SPRINT manifest and its leaf specs' AC/needs lines. `SPRINT` and
+    `AC` are ignore-prefixes in GRAPH-SCHEMA.md — the manifest is a pinned freeze artefact,
+    a decision record outside the graph, so reading its own tables re-derives nothing.
+  * Status is DERIVED, never stored. Evidence comes from the codebase: commits and files
+    referencing a task key, and the parity ledger. The manifest carries no checkboxes to
+    rot. The verdict stays advisory — the gate remains the test suite and human PR review.
+  * Task keys are stable and content-keyed (`lib:<slug>`, `SPEC-<area>-<n>:screen`,
+    `SPEC-<area>-<n>:AC-NN`), never sequential — a re-walk cannot renumber them, so a
+    revision delta (`--delta`) can classify added / removed / invalidated work.
+
+Usage:
+  scripts/plan-tasks <slice> [--status] [--markdown] [--json] [--delta [REV]]
+                     [--vault DIR] [--codebase DIR]
+
+  <slice>       "0" | "SPRINT-0" — resolves to <vault>/specs/SPRINT-<slice>.md
+  --status      derive live evidence per task (✓ evidenced · › started · · todo)
+  --markdown    emit the `## Build order` section for the manifest (freeze-time seed)
+  --json        machine output (tasks with keys, order, deps, and status when derived)
+  --delta [REV] compare against the manifest + leaf specs at REV (default: the last
+                commit where this manifest was frozen at a lower version)
+  --vault DIR / --codebase DIR   default: ./product-context and ./product-codebase
+"""
+import json
+import os
+import re
+import subprocess
+import sys
+
+ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+
+SPEC_RE = re.compile(r"\bSPEC-[A-Za-z0-9]+-\d+\b")
+SCR_RE = re.compile(r"\bSCR-\d+\b")
+DS_RE = re.compile(r"\bDS-\d+\b")
+AC_RE = re.compile(r"\bAC-\d+\b")
+
+
+def fail(msg):
+    print("plan-tasks: %s" % msg, file=sys.stderr)
+    sys.exit(1)
+
+
+def read_file(path):
+    try:
+        with open(path, encoding="utf-8") as fh:
+            return fh.read()
+    except OSError:
+        return None
+
+
+def git(args, cwd):
+    """Run git, returning stdout or None on any failure (missing repo, unknown rev)."""
+    try:
+        out = subprocess.run(
+            ["git", "-C", cwd] + args, capture_output=True, text=True, check=False
+        )
+    except OSError:
+        return None
+    return out.stdout if out.returncode == 0 else None
+
+
+# ---------------------------------------------------------------- parsing
+
+def frontmatter(text):
+    m = re.search(r"^---\n(.*?)\n---\n", text, re.S | re.M)
+    fields = {}
+    if m:
+        for line in m.group(1).splitlines():
+            if ":" in line and not line.lstrip().startswith("#"):
+                k, _, v = line.partition(":")
+                fields[k.strip()] = v.split("#")[0].strip()
+    return fields
+
+
+def section(text, heading):
+    """Body of `## <heading>` up to the next ## (tolerant of trailing decorations)."""
+    m = re.search(
+        r"^##\s+%s.*?\n(.*?)(?=^##\s|\Z)" % re.escape(heading), text, re.S | re.M
+    )
+    return m.group(1) if m else ""
+
+
+def table_rows(body):
+    """Data rows of the first markdown table(s) in a section body (skips header/rule rows)."""
+    rows = []
+    for line in body.splitlines():
+        line = line.strip()
+        if not line.startswith("|"):
+            continue
+        cells = [c.strip() for c in line.strip("|").split("|")]
+        if all(set(c) <= set("-: ") for c in cells):
+            continue  # rule row
+        rows.append(cells)
+    return rows
+
+
+def parse_manifest(text):
+    fm = frontmatter(text)
+    man = {
+        "id": fm.get("manifest_id", "SPRINT-?"),
+        "status": fm.get("status", "draft"),
+        "version": int(fm.get("version", "1") or 1),
+        "specs": [],  # [{id, screen, stories}]
+        "deps": {},  # story -> [story deps]
+        "story_screens": {},  # story -> [SCR]
+    }
+    leaf_rows = table_rows(section(text, "Selected leaf specs"))
+    for row in leaf_rows[1:] if leaf_rows else []:
+        joined = " | ".join(row)
+        spec = SPEC_RE.search(joined)
+        if not spec:
+            continue
+        man["specs"].append(
+            {
+                "id": spec.group(0),
+                "screen": (SCR_RE.search(joined) or spec).group(0),
+                "stories": DS_RE.findall(joined),
+            }
+        )
+    closure_rows = table_rows(section(text, "Transitive closure"))
+    header = closure_rows[0] if closure_rows else []
+    dep_col = next((i for i, c in enumerate(header) if "Story deps" in c), None)
+    scr_col = next((i for i, c in enumerate(header) if "Screens" in c), None)
+    for row in closure_rows[1:]:
+        story = DS_RE.search(row[0]) if row else None
+        if not story:
+            continue
+        story = story.group(0)
+        if dep_col is not None and dep_col < len(row):
+            man["deps"][story] = DS_RE.findall(row[dep_col])
+        if scr_col is not None and scr_col < len(row):
+            man["story_screens"][story] = SCR_RE.findall(row[scr_col])
+    return man
+
+
+def parse_spec(spec_id, text, warnings):
+    """AC list + components flagged `needs creation` from one leaf spec."""
+    info = {"id": spec_id, "acs": [], "needs": [], "frame": ""}
+    if text is None:
+        warnings.append("leaf spec missing: specs/%s.md" % spec_id)
+        return info
+    info["frame"] = frontmatter(text).get("figma_frame", "")
+    ordinal = 0
+    for line in section(text, "Acceptance criteria").splitlines():
+        m = re.match(r"\s*-\s*\[[ xX]\]\s*(.*)", line)
+        if not m:
+            continue
+        ordinal += 1
+        body = m.group(1).strip()
+        key = AC_RE.search(body)
+        if key:
+            key = key.group(0)
+        else:
+            key = "AC-%02d" % ordinal
+            warnings.append(
+                "%s: unnumbered acceptance criterion — positional key %s is "
+                "unstable across edits; label it in the spec" % (spec_id, key)
+            )
+        info["acs"].append({"key": key, "text": re.sub(r"\s+", " ", body)})
+    for line in text.splitlines():
+        if re.search(r"needs[- ]creation", line, re.I):
+            # the component name is the bold nearest the flag — never the section label
+            bolds = [
+                b for b in re.findall(r"\*\*([^*]+)\*\*", line)
+                if not re.search(r"components?\s+needed", b, re.I)
+            ]
+            name = bolds[-1] if bolds else re.split(r"[—:]", line.strip("-* \t"))[0]
+            slug = re.sub(r"[^a-z0-9]+", "-", name.strip().lower()).strip("-")
+            if slug and slug not in info["needs"]:
+                info["needs"].append(slug)
+    return info
+
+
+# ---------------------------------------------------------------- ordering
+
+def story_layers(stories, deps):
+    """Kahn layering over the in-set dependency DAG; cycles fall back to input order."""
+    in_set = set(stories)
+    pend = {s: [d for d in deps.get(s, []) if d in in_set and d != s] for s in stories}
+    layer, current, n = {}, 0, 0
+    while pend:
+        ready = [s for s, d in pend.items() if not d]
+        if not ready:  # cycle — keep going deterministically
+            ready = sorted(pend)[:1]
+        for s in ready:
+            layer[s] = current
+            del pend[s]
+        for d in pend.values():
+            for s in ready:
+                if s in d:
+                    d.remove(s)
+        current += 1
+        n += 1
+        if n > len(stories) + 2:
+            break
+    return layer
+
+
+def ancestors(story, deps, memo):
+    if story in memo:
+        return memo[story]
+    memo[story] = set()  # cycle guard
+    acc = set()
+    for d in deps.get(story, []):
+        acc.add(d)
+        acc |= ancestors(d, deps, memo)
+    memo[story] = acc
+    return acc
+
+
+def compile_tasks(man, spec_info, warnings):
+    """The ordered task list: phase-1 library rows, phase-2 screen rows with AC keys."""
+    stories = sorted({s for sp in man["specs"] for s in sp["stories"]} | set(man["deps"]))
+    layer = story_layers(stories, man["deps"])
+    memo = {}
+    ordered = sorted(
+        range(len(man["specs"])),
+        key=lambda i: (
+            min((layer.get(s, 0) for s in man["specs"][i]["stories"]), default=0),
+            i,
+        ),
+    )
+    # phase 1 — library components, ordered by the first screen that needs them
+    lib, tasks = [], []
+    for i in ordered:
+        for slug in spec_info[man["specs"][i]["id"]]["needs"]:
+            if slug not in lib:
+                lib.append(slug)
+    for slug in lib:
+        needed = [sp["id"] for sp in man["specs"] if slug in spec_info[sp["id"]]["needs"]]
+        tasks.append({"key": "lib:%s" % slug, "phase": 1, "after": [], "needed_by": needed})
+    # phase 2 — screens; `after` = earlier screens serving an ancestor story + lib deps
+    placed = []
+    for i in ordered:
+        sp = man["specs"][i]
+        info = spec_info[sp["id"]]
+        anc = set()
+        for s in sp["stories"]:
+            anc |= ancestors(s, man["deps"], memo)
+        after = ["lib:%s" % n for n in info["needs"]]
+        screen_after = [
+            "%s:screen" % p["id"] for p in placed if anc & set(p["stories"])
+        ]
+        after += screen_after
+        tasks.append(
+            {
+                "key": "%s:screen" % sp["id"],
+                "phase": 2,
+                "spec": sp["id"],
+                "screen": sp["screen"],
+                "stories": sp["stories"],
+                "after": after,
+                "parallel": not screen_after,
+                "acs": [a["key"] for a in info["acs"]],
+            }
+        )
+        placed.append(sp)
+    if not man["specs"]:
+        warnings.append("manifest selects no leaf specs — nothing to order")
+    return tasks
+
+
+# ---------------------------------------------------------------- status
+
+def derive_status(tasks, spec_ids, codebase):
+    """Advisory evidence per task key. Never a verdict — the gate stays the test suite."""
+    log = git(["log", "--format=%s%n%b"], codebase) or ""
+    pattern = r"\b(?:%s):AC-[0-9]+\b" % "|".join(re.escape(s) for s in spec_ids or ["SPEC-x-0"])
+    grep = git(["grep", "-h", "-o", "-E", pattern], codebase) or ""
+    keys_seen = set(re.findall(pattern, log + "\n" + grep))
+    ledger = read_file(os.path.join(codebase, "src", "screens", "parity-ledger.md")) or ""
+    status = {}
+    for t in tasks:
+        if t["phase"] == 1:
+            status[t["key"]] = "todo"
+            continue
+        spec, screen = t["spec"], t["screen"]
+        if spec in ledger or screen in ledger:
+            status[t["key"]] = "evidenced"
+        elif spec in log:
+            status[t["key"]] = "started"
+        else:
+            status[t["key"]] = "todo"
+        for ac in t["acs"]:
+            k = "%s:%s" % (spec, ac)
+            status[k] = "evidenced" if k in keys_seen else (
+                "started" if status[t["key"]] != "todo" else "todo"
+            )
+    return status
+
+
+# ---------------------------------------------------------------- delta
+
+def resolve_previous(vault, rel, version):
+    """Last commit where this manifest was frozen at a lower version."""
+    shas = (git(["log", "--format=%H", "--", rel], vault) or "").split()
+    for sha in shas:
+        old = git(["show", "%s:%s" % (sha, rel)], vault)
+        if old is None:
+            continue
+        fm = frontmatter(old)
+        if fm.get("status") == "frozen" and int(fm.get("version", "1") or 1) < version:
+            return sha, old
+    return None, None
+
+
+def snapshot_at(vault, sha, manifest_text):
+    """(manifest, spec_info) parsed from the tree at sha."""
+    warnings = []
+    man = parse_manifest(manifest_text)
+    info = {}
+    for sp in man["specs"]:
+        text = git(["show", "%s:specs/%s.md" % (sha, sp["id"])], vault)
+        info[sp["id"]] = parse_spec(sp["id"], text, warnings)
+    return man, info
+
+
+def compute_delta(new_tasks, new_info, old_tasks, old_info):
+    new_keys = {t["key"]: t for t in new_tasks}
+    old_keys = {t["key"]: t for t in old_tasks}
+    ac_text = lambda info, spec: {a["key"]: a["text"] for a in info.get(spec, {}).get("acs", [])}
+    delta = {"added": [], "removed": [], "invalidated": []}
+    for key in new_keys:
+        if key not in old_keys:
+            delta["added"].append(key)
+    for key in old_keys:
+        if key not in new_keys:
+            delta["removed"].append(key)
+    for key, t in new_keys.items():
+        if t["phase"] != 2 or key not in old_keys:
+            continue
+        new_acs, old_acs = ac_text(new_info, t["spec"]), ac_text(old_info, t["spec"])
+        for ac in t["acs"]:
+            k = "%s:%s" % (t["spec"], ac)
+            if ac in old_acs and ac in new_acs and old_acs[ac] != new_acs[ac]:
+                delta["invalidated"].append(k)
+            elif ac in new_acs and ac not in old_acs:
+                delta["added"].append(k)
+        for ac in old_acs:
+            if ac not in new_acs:
+                delta["removed"].append("%s:%s" % (t["spec"], ac))
+        if new_info[t["spec"]]["frame"] != old_info.get(t["spec"], {}).get("frame", ""):
+            delta["invalidated"].append(key)
+    return delta
+
+
+# ---------------------------------------------------------------- output
+
+MARK = {"evidenced": "✓", "started": "›", "todo": "·"}
+
+BUILD_ORDER_COMMENT = (
+    "<!-- Generated by scripts/plan-tasks --markdown at freeze time; a human may reorder\n"
+    "     before freezing — the frozen section is then the decision of record. It carries NO\n"
+    "     status: run  scripts/plan-tasks <slice> --status  for the live board. Task keys are\n"
+    "     stable (lib:<slug> · SPEC-<area>-<n>:screen · SPEC-<area>-<n>:AC-NN); commits\n"
+    "     reference the driving key beside the spec id. AC text stays in the leaf spec —\n"
+    "     referenced by key here, never copied. -->"
+)
+
+
+def emit_markdown(tasks):
+    out = ["## Build order", "", BUILD_ORDER_COMMENT, ""]
+    lib = [t for t in tasks if t["phase"] == 1]
+    if lib:
+        out += ["### Phase 1 — library (serial)", "", "| # | Task | Needed by |", "|---|------|-----------|"]
+        for n, t in enumerate(lib, 1):
+            out.append("| L%d | `%s` | %s |" % (n, t["key"], ", ".join(t["needed_by"])))
+        out.append("")
+    out += [
+        "### Phase 2 — screens (walking-skeleton order)",
+        "",
+        "| # | ∥ | Task | After | Screen | Stories | ACs |",
+        "|---|---|------|-------|--------|---------|-----|",
+    ]
+    for n, t in enumerate((t for t in tasks if t["phase"] == 2), 1):
+        out.append(
+            "| %d | %s | `%s` | %s | %s | %s | %s |"
+            % (
+                n,
+                "P" if t["parallel"] else "",
+                t["key"],
+                ", ".join("`%s`" % a for a in t["after"]) or "—",
+                t["screen"],
+                " ".join(t["stories"]),
+                " ".join(t["acs"]) or "—",
+            )
+        )
+    return "\n".join(out) + "\n"
+
+
+def emit_board(man, tasks, status, warnings):
+    lib = [t for t in tasks if t["phase"] == 1]
+    screens = [t for t in tasks if t["phase"] == 2]
+    acs = sum(len(t["acs"]) for t in screens)
+    print(
+        "plan-tasks: %s v%d (%s) — %d library task(s), %d screen(s), %d AC(s)"
+        % (man["id"], man["version"], man["status"], len(lib), len(screens), acs)
+    )
+    if lib:
+        print("Phase 1 — library (serial)")
+        for t in lib:
+            print("  %s %-28s needed by %s" % (MARK.get(status.get(t["key"], ""), " "), t["key"], ", ".join(t["needed_by"])))
+    print("Phase 2 — screens (walking-skeleton order; ∥ = independent of every screen above it)")
+    for n, t in enumerate(screens, 1):
+        par = "∥ " if t["parallel"] else "  "
+        print(
+            "  %d. %s%s %-24s %s · after: %s"
+            % (n, par, MARK.get(status.get(t["key"], ""), " "), t["key"], t["screen"], ", ".join(t["after"]) or "—")
+        )
+        for ac in t["acs"]:
+            k = "%s:%s" % (t["spec"], ac)
+            print("        %s %s" % (MARK.get(status.get(k, ""), " "), k))
+    for w in warnings:
+        print("  note: %s" % w)
+    if status:
+        print("status is advisory evidence (commits/ledger) — the gate remains the test suite and PR review")
+
+
+def parse_args(args):
+    opts = {
+        "status": False, "markdown": False, "json": False, "delta": False,
+        "rev": None, "slice": None,
+        "vault": os.path.join(ROOT, "product-context"),
+        "codebase": os.path.join(ROOT, "product-codebase"),
+    }
+    i = 0
+    while i < len(args):
+        a = args[i]
+        if a in ("--status", "--markdown", "--json"):
+            opts[a[2:]] = True
+        elif a == "--delta":
+            opts["delta"] = True
+            if i + 1 < len(args) and not args[i + 1].startswith("--"):
+                i += 1
+                opts["rev"] = args[i]
+        elif a in ("--vault", "--codebase"):
+            if i + 1 >= len(args):
+                fail("%s needs a directory" % a)
+            i += 1
+            opts[a[2:]] = args[i]
+        elif a in ("-h", "--help"):
+            print(__doc__.strip())
+            sys.exit(0)
+        elif opts["slice"] is None:
+            opts["slice"] = a
+        else:
+            fail("unrecognised argument: %s" % a)
+        i += 1
+    if opts["slice"] is None:
+        fail("usage: plan-tasks <slice> [--status|--markdown|--json|--delta [REV]]")
+    return opts
+
+
+def run_delta(opts, rel, man, spec_info, tasks):
+    if opts["rev"]:
+        sha, old_text = opts["rev"], git(["show", "%s:%s" % (opts["rev"], rel)], opts["vault"])
+        if old_text is None:
+            fail("cannot read %s at %s" % (rel, opts["rev"]))
+    else:
+        sha, old_text = resolve_previous(opts["vault"], rel, man["version"])
+        if old_text is None:
+            fail(
+                "no earlier frozen version found in history — bump `version:` before "
+                "comparing, or name a revision: --delta <REV>"
+            )
+    old_man, old_info = snapshot_at(opts["vault"], sha, old_text)
+    old_tasks = compile_tasks(old_man, old_info, [])
+    delta = compute_delta(tasks, spec_info, old_tasks, old_info)
+    if opts["json"]:
+        print(json.dumps({"against": sha, "delta": delta}, indent=2))
+        return
+    print("plan-tasks: %s v%d vs %s (v%d)" % (man["id"], man["version"], sha[:9], old_man["version"]))
+    for kind, label in (
+        ("added", "added (new work)"),
+        ("removed", "removed (descope — retire, and clean up code that served it)"),
+        ("invalidated", "invalidated (upstream wording changed — what was built proves the OLD contract; re-verify)"),
+    ):
+        print("  %s:" % label)
+        for key in sorted(set(delta[kind])):
+            print("    %s" % key)
+        if not delta[kind]:
+            print("    (none)")
+
+
+def main(argv):
+    opts = parse_args(argv[1:])
+    name = opts["slice"] if opts["slice"].upper().startswith("SPRINT-") else "SPRINT-%s" % opts["slice"]
+    rel = "specs/%s.md" % name.upper()
+    text = read_file(os.path.join(opts["vault"], rel))
+    if text is None:
+        fail("no manifest at product-context/%s — run /spec-now first" % rel)
+
+    warnings = []
+    man = parse_manifest(text)
+    spec_info = {
+        sp["id"]: parse_spec(
+            sp["id"], read_file(os.path.join(opts["vault"], "specs", sp["id"] + ".md")), warnings
+        )
+        for sp in man["specs"]
+    }
+    tasks = compile_tasks(man, spec_info, warnings)
+
+    if opts["delta"]:
+        run_delta(opts, rel, man, spec_info, tasks)
+        return 0
+
+    flags = opts
+    status = (
+        derive_status(tasks, [sp["id"] for sp in man["specs"]], opts["codebase"])
+        if flags["status"]
+        else {}
+    )
+    if flags["json"]:
+        for t in tasks:
+            if flags["status"]:
+                t["state"] = status.get(t["key"], "todo")
+                t["ac_states"] = {a: status.get("%s:%s" % (t.get("spec", ""), a), "todo") for a in t.get("acs", [])}
+        print(json.dumps({"manifest": man["id"], "version": man["version"], "tasks": tasks}, indent=2))
+        return 0
+    if flags["markdown"]:
+        sys.stdout.write(emit_markdown(tasks))
+        return 0
+    emit_board(man, tasks, status, warnings)
+    return 0
+
+
+if __name__ == "__main__":
+    sys.exit(main(sys.argv))

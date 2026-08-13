@@ -319,6 +319,7 @@ scripts/package-installer      # build the pass-around snapshot installer into d
 scripts/sync-status            # provenance/staleness sweep over product-context
 scripts/sync-traceability      # research → requirement → spec → code chain integrity
 scripts/parity-diff a.png b.png  # frame-vs-screen pixel diff (implement-screen evidence; stdlib-only)
+scripts/plan-tasks 0 --status  # sprint build-order board: --markdown seeds the freeze, --delta names a revision's changes
 scripts/graph-compile          # compile the typed knowledge-graph index (+ ClawVault projection)
 scripts/graph-compile --check  # graph health: dangling refs, FK/wikilink drift (non-zero on errors)
 scripts/graph-gate             # staged strictness: advisory < 100 notes, FAILING at ≥ 100 (stage 1)

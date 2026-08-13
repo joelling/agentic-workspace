@@ -78,6 +78,13 @@ the richer SSOT, and live-query what a tool already owns.
 ### Branch, scope, and test
 
 - Branch per spec: `spec/SPEC-<area>-<n>`. Reference the spec ID in commits.
+- Sprint work starts from the manifest's frozen build order: `scripts/plan-tasks <slice> --status`
+  shows the frontier, meaning the first tasks whose prerequisites are all evidenced. Reference the
+  driving task key, `SPEC-<area>-<n>:AC-NN`, in each commit body beside the spec ID. Status is
+  derived from that evidence, so a commit without its key is invisible to the board.
+- On a revised manifest (`version:` above 1), start from `plan-tasks <slice> --delta`: implement
+  what it names **added**, re-verify what it names **invalidated** (the existing test proves the
+  old wording), and clean up after what it names **removed**.
 - Implement only what the spec sanctions, and cover its acceptance criteria with tests.
 - Test fixtures assign **disjoint ID ranges per entity type**, described in chapter 21. A
   mis-joined key must fail red, never match by coincidence.

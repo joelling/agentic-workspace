@@ -132,16 +132,21 @@ see_also: []             # ClawVault wikilinks only, e.g. [[PER-001]], [[DS-011]
 ## Acceptance criteria
 
 <!-- Each objectively checkable — a reviewer or test can say pass/fail.
+     AC KEYS: every criterion leads with a stable local key AC-NN (GRAPH-SCHEMA's artefact-local
+     counter — not a graph node). NEVER renumber: retire a criterion by striking it through and
+     keep its number; append new ones. scripts/plan-tasks keys build tasks on them
+     (SPEC-<area>-<n>:AC-NN), and Develop references that key in commits and tests — a renumber
+     silently orphans the evidence trail.
      AC TAG VOCABULARY (shared with Definition). Story-origin bullets carried from the story map stay
      UNTAGGED. Bullets you add or enrich here APPEND an origin tag:
        from Definition:  [BR-NN]  [EXC-NN]  [NOTIF-NNN]
        from Design here: [STATE]  [BEHAVIOR]  [A11Y]  [SPEC] (gap surfaced in synthesis)  [CANVAS]
      Tags are in-line references resolved by reading the owning file — never copies of its text. -->
 
-- [ ] [criterion aggregated from the served stories + validation checklist]
-- [ ] [state-coverage criterion] `[STATE]`
-- [ ] [accessibility criterion — e.g. reachable and operable by keyboard alone] `[A11Y]`
-- [ ] [behavioural criterion] `[BEHAVIOR]`
+- [ ] AC-01 — [criterion aggregated from the served stories + validation checklist]
+- [ ] AC-02 — [state-coverage criterion] `[STATE]`
+- [ ] AC-03 — [accessibility criterion — e.g. reachable and operable by keyboard alone] `[A11Y]`
+- [ ] AC-04 — [behavioural criterion] `[BEHAVIOR]`
 
 ## Notes for implementation
 

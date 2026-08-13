@@ -51,6 +51,13 @@ The day-to-day workflow (branch per spec, cover acceptance criteria with tests, 
 spec) is orchestrated by the **`/implement-spec`** command, which is now **Figma-first**: for every
 screen a spec builds it resolves + screenshots the frame, confirms the library covers it (growing it
 first if not), runs `implement-screen` to compose, and produces a frame-vs-running-screen parity diff.
+For a `SPRINT-<slice>` manifest it consumes the manifest's frozen **`## Build order`** through
+`scripts/plan-tasks <slice> --status` and works the **frontier** — the first tasks whose prerequisites
+are all evidenced — instead of re-deriving the sequence each session. Commits reference the driving
+**task key** (`SPEC-<area>-<n>:AC-NN`) beside the spec id; the status board is derived from exactly
+that evidence plus the parity ledger, never stored in the manifest. On a revised manifest
+(`version:` > 1), `plan-tasks <slice> --delta` names the added / removed / **invalidated** work — an
+invalidated task's test proves the old AC wording, so it is re-verified, not trusted.
 The `code-reviewer` / `test-author` sub-agents assist. Cross-cutting modes (`design-lint`,
 `design-conformance`, `design-query`, `grilling`, `quality-loop`, `workflow-update`, plus the `handoff`
 queue) ride above the role split — see

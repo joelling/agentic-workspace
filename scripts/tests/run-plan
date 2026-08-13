@@ -1,0 +1,202 @@
+#!/bin/sh
+# tests/run-plan — fixture tests for scripts/plan-tasks (compute-only build-order compiler).
+#
+# Builds a synthetic vault in a temp git repo (fixtures may git-init; the "never git init"
+# house rule guards the workspace, not fixtures) with a frozen v1 manifest + two leaf specs,
+# then a v2 working tree that rewords one AC, adds a spec, and drops one AC. A fake codebase
+# carries a parity-ledger row and a commit referencing one task key. Asserts:
+#   1. ordering — dependent screen sorts after its prerequisite; independent row marked ∥
+#   2. library phase — a "needs creation" component becomes a phase-1 lib task
+#   3. --markdown emits the Build order section with stable task keys
+#   4. --status reads evidence: ledger row → screen ✓; task key in a commit → AC ✓
+#   5. --delta vs the frozen v1 classifies added / removed / invalidated correctly
+# Exits 0 when all pass.
+set -u
+
+script_dir="$(cd "$(dirname "$0")" && pwd)"
+root="$(cd "$script_dir/../.." && pwd)"
+plan="$root/scripts/plan-tasks"
+
+tmp="$(mktemp -d)"
+trap 'rm -rf "$tmp"' EXIT
+vault="$tmp/vault"
+code="$tmp/codebase"
+mkdir -p "$vault/specs" "$code/src/screens"
+
+fail=0
+ok()  { printf '  ok    %s\n' "$1"; }
+bad() { printf '  FAIL  %s\n' "$1"; fail=1; }
+
+# --- fixture: v1 vault -------------------------------------------------------
+cat > "$vault/specs/SPEC-APP-1.md" <<'EOF'
+---
+spec_id: SPEC-APP-1
+status: approved
+figma_frame: SCR-001 · Home
+---
+# SPEC-APP-1 — Home
+
+## Behaviour & accessibility (the contract)
+
+- **Components needed** — **date-picker** — needs creation
+
+## Acceptance criteria
+
+- [ ] AC-01 — the habit list renders for the signed-in user
+- [ ] AC-02 — marking a habit done queues offline `[STATE]`
+EOF
+
+cat > "$vault/specs/SPEC-APP-2.md" <<'EOF'
+---
+spec_id: SPEC-APP-2
+status: approved
+figma_frame: SCR-002 · Detail
+---
+# SPEC-APP-2 — Detail
+
+## Acceptance criteria
+
+- [ ] AC-01 — detail opens from the list entry
+- [ ] AC-02 — history chart renders last 30 days
+EOF
+
+cat > "$vault/specs/SPRINT-0.md" <<'EOF'
+---
+manifest_id: SPRINT-0
+slice: 0
+status: frozen
+version: 1
+---
+# SPRINT-0 — Walking skeleton
+
+## Selected leaf specs
+
+| Leaf spec | Screen | Serves stories | Spec status |
+|-----------|--------|----------------|-------------|
+| SPEC-APP-1 [[SPEC-APP-1]] | SCR-001 | DS-001 | approved |
+| SPEC-APP-2 [[SPEC-APP-2]] | SCR-002 | DS-002 | approved |
+
+## Transitive closure
+
+| Story | Link | Business rules `[BR]` | Exceptions `[EXC]` | Integrations | Data flows | Screens `renders-on(SCR)` | Story deps `depends-on(DS)` |
+|-------|------|---|---|---|---|---------------------------|-----------------------------|
+| DS-001 | [[DS-001]] | BR-01 | — | — | — | SCR-001 | — |
+| DS-002 | [[DS-002]] | — | — | — | — | SCR-002 | DS-001 |
+EOF
+
+git -C "$vault" init -q
+git -C "$vault" -c user.email=t@t -c user.name=t add -A
+git -C "$vault" -c user.email=t@t -c user.name=t commit -qm "freeze SPRINT-0 v1"
+
+# --- fixture: v2 working tree (reword AC-02 of APP-1, drop AC-02 of APP-2, add APP-3) ---
+sed 's/marking a habit done queues offline/marking a habit done queues offline and replays idempotently/' \
+  "$vault/specs/SPEC-APP-1.md" > "$vault/specs/SPEC-APP-1.md.new"
+mv "$vault/specs/SPEC-APP-1.md.new" "$vault/specs/SPEC-APP-1.md"
+sed '/AC-02 — history chart/d' "$vault/specs/SPEC-APP-2.md" > "$vault/specs/SPEC-APP-2.md.new"
+mv "$vault/specs/SPEC-APP-2.md.new" "$vault/specs/SPEC-APP-2.md"
+
+cat > "$vault/specs/SPEC-APP-3.md" <<'EOF'
+---
+spec_id: SPEC-APP-3
+status: draft
+figma_frame: SCR-003 · Settings
+---
+# SPEC-APP-3 — Settings
+
+## Acceptance criteria
+
+- [ ] AC-01 — reminder time persists across restarts
+EOF
+
+cat > "$vault/specs/SPRINT-0.md" <<'EOF'
+---
+manifest_id: SPRINT-0
+slice: 0
+status: draft
+version: 2
+---
+# SPRINT-0 — Walking skeleton (revision 2)
+
+## Selected leaf specs
+
+| Leaf spec | Screen | Serves stories | Spec status |
+|-----------|--------|----------------|-------------|
+| SPEC-APP-1 [[SPEC-APP-1]] | SCR-001 | DS-001 | approved |
+| SPEC-APP-2 [[SPEC-APP-2]] | SCR-002 | DS-002 | approved |
+| SPEC-APP-3 [[SPEC-APP-3]] | SCR-003 | DS-003 | draft |
+
+## Transitive closure
+
+| Story | Link | Business rules `[BR]` | Exceptions `[EXC]` | Integrations | Data flows | Screens `renders-on(SCR)` | Story deps `depends-on(DS)` |
+|-------|------|---|---|---|---|---------------------------|-----------------------------|
+| DS-001 | [[DS-001]] | BR-01 | — | — | — | SCR-001 | — |
+| DS-002 | [[DS-002]] | — | — | — | — | SCR-002 | DS-001 |
+| DS-003 | [[DS-003]] | — | — | — | — | SCR-003 | — |
+EOF
+
+# --- fixture: codebase with evidence ----------------------------------------
+printf '| SCR-001 | pass | 0.4%%25 drift |\n' > "$code/src/screens/parity-ledger.md"
+git -C "$code" init -q
+git -C "$code" -c user.email=t@t -c user.name=t add -A
+git -C "$code" -c user.email=t@t -c user.name=t commit -qm "feat(app): habit list renders
+
+SPEC-APP-1:AC-01 red-green
+Refs SPEC-APP-1"
+
+# --- 1+2. ordering, ∥ marker, lib phase --------------------------------------
+board="$("$plan" 0 --vault "$vault" --codebase "$code")" || bad "plan-tasks exited non-zero"
+one="$(printf '%s\n' "$board" | grep -n 'SPEC-APP-1:screen' | cut -d: -f1 | head -1)"
+two="$(printf '%s\n' "$board" | grep -n 'SPEC-APP-2:screen' | cut -d: -f1 | head -1)"
+if [ -n "$one" ] && [ -n "$two" ] && [ "$one" -lt "$two" ]; then
+  ok "dependent screen (APP-2, via DS-002→DS-001) sorts after its prerequisite"
+else bad "ordering: APP-1 must precede APP-2 (got lines $one vs $two)"; fi
+if printf '%s\n' "$board" | grep 'SPEC-APP-3:screen' | grep -q '∥'; then
+  ok "independent screen (APP-3) carries the ∥ marker"
+else bad "APP-3 should be marked ∥ (no story-dependency on any earlier screen)"; fi
+if printf '%s\n' "$board" | grep 'SPEC-APP-2:screen' | grep -q '∥'; then
+  bad "APP-2 must NOT be ∥ — it depends on APP-1 via the story DAG"
+else ok "dependent screen (APP-2) is not marked ∥"; fi
+if printf '%s\n' "$board" | grep -q 'lib:date-picker'; then
+  ok "needs-creation component became a phase-1 library task"
+else bad "missing lib:date-picker phase-1 task"; fi
+
+# --- 3. markdown emission -----------------------------------------------------
+md="$("$plan" 0 --vault "$vault" --markdown)"
+if printf '%s\n' "$md" | grep -q '^## Build order' \
+   && printf '%s\n' "$md" | grep -q 'SPEC-APP-1:screen' \
+   && printf '%s\n' "$md" | grep -q 'lib:date-picker'; then
+  ok "--markdown emits the Build order section with stable task keys"
+else bad "--markdown output malformed"; fi
+
+# --- 4. status evidence -------------------------------------------------------
+status="$("$plan" 0 --vault "$vault" --codebase "$code" --status)"
+if printf '%s\n' "$status" | grep 'SPEC-APP-1:screen' | grep -q '✓'; then
+  ok "--status: parity-ledger row evidences the screen task"
+else bad "--status: SCR-001 ledger row should mark SPEC-APP-1:screen ✓"; fi
+if printf '%s\n' "$status" | grep 'SPEC-APP-1:AC-01' | grep -q '✓'; then
+  ok "--status: task key in a commit body evidences the AC task"
+else bad "--status: commit referencing SPEC-APP-1:AC-01 should mark it ✓"; fi
+if printf '%s\n' "$status" | grep 'SPEC-APP-3:screen' | grep -q '·'; then
+  ok "--status: unevidenced screen stays · todo"
+else bad "--status: SPEC-APP-3:screen should be · todo"; fi
+
+# --- 5. delta vs the frozen v1 ------------------------------------------------
+delta="$("$plan" 0 --vault "$vault" --delta --json)"
+if printf '%s\n' "$delta" | grep -q '"SPEC-APP-3:screen"'; then
+  ok "--delta: new spec's tasks classified added"
+else bad "--delta: SPEC-APP-3:screen should be added"; fi
+if printf '%s\n' "$delta" | python3 -c '
+import json,sys
+d = json.load(sys.stdin)["delta"]
+sys.exit(0 if "SPEC-APP-1:AC-02" in d["invalidated"] else 1)'; then
+  ok "--delta: reworded AC classified invalidated (was built against the old wording)"
+else bad "--delta: SPEC-APP-1:AC-02 should be invalidated"; fi
+if printf '%s\n' "$delta" | python3 -c '
+import json,sys
+d = json.load(sys.stdin)["delta"]
+sys.exit(0 if "SPEC-APP-2:AC-02" in d["removed"] else 1)'; then
+  ok "--delta: dropped AC classified removed"
+else bad "--delta: SPEC-APP-2:AC-02 should be removed"; fi
+
+[ "$fail" -eq 0 ] && echo "run-plan: all pass" || echo "run-plan: FAILURES"
+exit "$fail"
