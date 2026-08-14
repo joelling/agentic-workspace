@@ -1,5 +1,5 @@
 {
-  "schema_version": 9,
+  "schema_version": 10,
   "comment": "Machine twin of harnesses/base/GRAPH-SCHEMA.md. Loaded by scripts/graph-compile — the ONLY consumer of these regexes. Evolve by aliasing, never by removing; bump schema_version on any shape change.",
   "node_kinds": {
     "DS": {
@@ -120,6 +120,14 @@
     "US",
     "HANDOFF"
   ],
+  "spec_attrs": {
+    "comment": "Spec-node build ATTRIBUTES, captured so consumers (scripts/plan-tasks) read the compiled graph instead of re-parsing specs — the same contract screen nodes have with figma_readiness. AC-NN stays in ignore_prefixes and is NOT promoted to a node kind: it is an artefact-local counter, unique only inside its own spec, whereas every node kind here has a globally unique id.",
+    "frame_field": "^figma_frame:\\s*(\\S.*?)\\s*$",
+    "ac_section": "^##\\s+Acceptance criteria",
+    "ac_bullet": "^\\s*-\\s*\\[[ xX]\\]\\s*(.*)$",
+    "ac_key": "^[*_~`\\[\\s]*(AC-\\d+)\\b",
+    "needs_creation": "needs[- ]creation"
+  },
   "edge_labels": {
     "depends on": "depends-on",
     "moves data": "moves-data",

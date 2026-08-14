@@ -1,9 +1,9 @@
 {
-  "schema_version": 9,
+  "schema_version": 10,
   "generated_at": "fixture",
   "source_commit": {
     "context": null,
-    "codebase": "7e69fb6"
+    "codebase": null
   },
   "nodes": [
     {
@@ -180,14 +180,45 @@
       "kind": "spec",
       "title": "SPEC-auth-1 — Sign-in screen brief",
       "path": "specs/SPEC-auth-1.md",
-      "anchor": "specs/SPEC-auth-1.md#L3",
+      "anchor": "specs/SPEC-auth-1.md#L8",
       "status": "active",
       "updated": "2026-06-10",
       "provenance": {
         "artifact": "spec",
         "mode": "design-canvas"
       },
-      "attrs": {}
+      "attrs": {
+        "figma_frame": "SCR-001 · Sign-in",
+        "acceptance_criteria": [
+          {
+            "key": "AC-01",
+            "text": "AC-01 — a returning user reaches the signed-in state from this screen",
+            "explicit": true,
+            "status": "active"
+          },
+          {
+            "key": "AC-02",
+            "text": "AC-02 — the screen is operable by keyboard alone `[A11Y]`",
+            "explicit": true,
+            "status": "active"
+          },
+          {
+            "key": "AC-03",
+            "text": "~~AC-03~~ — *(retired)* superseded by the shared session banner",
+            "explicit": true,
+            "status": "retired"
+          },
+          {
+            "key": "AC-04",
+            "text": "an unnumbered criterion keeps a positional fallback key",
+            "explicit": false,
+            "status": "active"
+          }
+        ],
+        "components_needed": [
+          "otp-field"
+        ]
+      }
     },
     {
       "id": "STU-001",
@@ -586,6 +617,16 @@
       "rep": "both",
       "origin": {
         "file": "specs/SPEC-auth-1.md",
+        "line": 10
+      }
+    },
+    {
+      "source": "SPEC-auth-1",
+      "target": "SCR-001",
+      "kind": "mentions",
+      "rep": "fk",
+      "origin": {
+        "file": "specs/SPEC-auth-1.md",
         "line": 5
       }
     },
@@ -596,7 +637,7 @@
       "rep": "both",
       "origin": {
         "file": "specs/SPEC-auth-1.md",
-        "line": 5
+        "line": 10
       }
     },
     {
@@ -606,7 +647,7 @@
       "rep": "wikilink",
       "origin": {
         "file": "specs/SPEC-auth-1.md",
-        "line": 7
+        "line": 12
       }
     },
     {

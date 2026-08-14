@@ -54,7 +54,7 @@ copying its text.
 | `graph-schema.json` | schema | Machine twin of `GRAPH-SCHEMA.md` (loaded by `graph-compile`) |
 | `clawvault-index` | shim | Retired — calls `graph-compile --projection-only` |
 | `snapshot-slice` | compute | FK-closure walker feeding `/spec-now` — consumes the compiled graph, sprint policy over typed edges (computes, never writes) |
-| `plan-tasks` | compute | Build-order compiler over a sprint manifest — `--markdown` seeds the frozen `## Build order`, `--status` derives the live board from codebase evidence, `--delta` classifies a revision's added/removed/invalidated tasks (computes, never writes) |
+| `plan-tasks` | compute | Build-order compiler over a sprint manifest — consumes the compiled graph for spec inputs (acceptance criteria, needs-creation flags, frame pointer as spec-node attrs); only the frozen manifest is read as a file. `--markdown` seeds the frozen `## Build order`, `--status` derives the live board from codebase evidence, `--delta` classifies a revision's added/removed/invalidated tasks (computes, never writes) |
 | `install-git-hooks` | setup | (Re)wire the write-scope pre-commit guard into both content repos (idempotent; run by `bootstrap`) |
 | `parity-diff` | evidence | Frame-vs-screen pixel diff for `implement-screen` — diff image + numeric drift + ledger row; verdict stays human/advisory |
 | `tests/run` | test | Fixture-vault regression tests for `graph-compile` |

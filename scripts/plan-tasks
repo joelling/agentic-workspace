@@ -8,11 +8,14 @@ rows marked. It computes and never writes — `/spec-now` pastes the `--markdown
 the manifest's `## Build order` section at freeze time, a human adjusts and approves it, and
 from then on the committed section is the decision of record.
 
-Doctrine (why this parser is allowed to exist):
-  * `graph-compile` is the only tool that parses graph structure out of the CORPUS. This
-    script parses only the SPRINT manifest and its leaf specs' AC/needs lines. `SPRINT` and
-    `AC` are ignore-prefixes in GRAPH-SCHEMA.md — the manifest is a pinned freeze artefact,
-    a decision record outside the graph, so reading its own tables re-derives nothing.
+Doctrine:
+  * **It consumes the compiled graph for everything in the corpus.** `graph-compile` is the
+    only tool allowed to parse structure out of the corpus; this script loads it as a module
+    (the `snapshot-slice` pattern) and reads each leaf spec's `attrs.acceptance_criteria`,
+    `attrs.components_needed` and `attrs.figma_frame` — it re-parses no spec.
+  * The one file it reads directly is the **SPRINT manifest**, and deliberately so: a frozen
+    manifest is a pinned decision record, outside the graph (`SPRINT` is an ignore-prefix).
+    Reading its closure from the live graph would defeat the freeze it exists to hold.
   * Status is DERIVED, never stored. Evidence comes from the codebase: commits and files
     referencing a task key, and the parity ledger. The manifest carries no checkboxes to
     rot. The verdict stays advisory — the gate remains the test suite and human PR review.
@@ -32,18 +35,21 @@ Usage:
                 commit where this manifest was frozen at a lower version)
   --vault DIR / --codebase DIR   default: ./product-context and ./product-codebase
 """
+import importlib.machinery
+import importlib.util
 import json
 import os
 import re
+import shutil
 import subprocess
 import sys
+import tempfile
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 
 SPEC_RE = re.compile(r"\bSPEC-[A-Za-z0-9]+-\d+\b")
 SCR_RE = re.compile(r"\bSCR-\d+\b")
 DS_RE = re.compile(r"\bDS-\d+\b")
-AC_RE = re.compile(r"\bAC-\d+\b")
 
 
 def fail(msg):
@@ -144,41 +150,48 @@ def parse_manifest(text):
     return man
 
 
-def parse_spec(spec_id, text, warnings):
-    """AC list + components flagged `needs creation` from one leaf spec."""
-    info = {"id": spec_id, "acs": [], "needs": [], "frame": ""}
-    if text is None:
-        warnings.append("leaf spec missing: specs/%s.md" % spec_id)
-        return info
-    info["frame"] = frontmatter(text).get("figma_frame", "")
-    ordinal = 0
-    for line in section(text, "Acceptance criteria").splitlines():
-        m = re.match(r"\s*-\s*\[[ xX]\]\s*(.*)", line)
-        if not m:
+def load_compiler(vault):
+    """graph-compile as a module — the single parser, reused in-process (the snapshot-slice
+    pattern). Explicit SourceFileLoader: the script has no .py extension."""
+    path = os.path.join(ROOT, "scripts", "graph-compile")
+    loader = importlib.machinery.SourceFileLoader("graph_compile", path)
+    spec = importlib.util.spec_from_loader("graph_compile", loader)
+    mod = importlib.util.module_from_spec(spec)
+    loader.exec_module(mod)
+    compiler = mod.Compiler(vault, mod.load_schema())
+    compiler.run()
+    return compiler
+
+
+def spec_info(compiler, spec_ids, warnings):
+    """Per-spec build inputs, read from the compiler's spec-node attrs — never re-parsed.
+
+    Retired criteria are dropped from the task set: retire-don't-delete keeps the number in
+    the spec, and the delta then reports the task as removed, which is what a descope is."""
+    info = {}
+    for sid in spec_ids:
+        node = compiler.nodes.get(sid)
+        if node is None or node.get("kind") != "spec":
+            warnings.append("leaf spec not in the corpus: specs/%s.md" % sid)
+            info[sid] = {"id": sid, "acs": [], "needs": [], "frame": ""}
             continue
-        ordinal += 1
-        body = m.group(1).strip()
-        key = AC_RE.search(body)
-        if key:
-            key = key.group(0)
-        else:
-            key = "AC-%02d" % ordinal
-            warnings.append(
-                "%s: unnumbered acceptance criterion — positional key %s is "
-                "unstable across edits; label it in the spec" % (spec_id, key)
-            )
-        info["acs"].append({"key": key, "text": re.sub(r"\s+", " ", body)})
-    for line in text.splitlines():
-        if re.search(r"needs[- ]creation", line, re.I):
-            # the component name is the bold nearest the flag — never the section label
-            bolds = [
-                b for b in re.findall(r"\*\*([^*]+)\*\*", line)
-                if not re.search(r"components?\s+needed", b, re.I)
-            ]
-            name = bolds[-1] if bolds else re.split(r"[—:]", line.strip("-* \t"))[0]
-            slug = re.sub(r"[^a-z0-9]+", "-", name.strip().lower()).strip("-")
-            if slug and slug not in info["needs"]:
-                info["needs"].append(slug)
+        attrs = node.get("attrs", {})
+        acs = []
+        for ac in attrs.get("acceptance_criteria", []):
+            if ac.get("status") == "retired":
+                continue
+            if not ac.get("explicit"):
+                warnings.append(
+                    "%s: unnumbered acceptance criterion — positional key %s is unstable "
+                    "across edits; label it in the spec" % (sid, ac["key"])
+                )
+            acs.append({"key": ac["key"], "text": ac["text"]})
+        info[sid] = {
+            "id": sid,
+            "acs": acs,
+            "needs": list(attrs.get("components_needed", [])),
+            "frame": attrs.get("figma_frame", ""),
+        }
     return info
 
 
@@ -315,15 +328,33 @@ def resolve_previous(vault, rel, version):
     return None, None
 
 
+def materialise(vault, sha, dest):
+    """Extract the vault at sha into dest. The graph compiles from a TREE, so comparing against
+    an earlier revision means handing the compiler that revision — there is no way to ask it
+    about a single historical file."""
+    archive = subprocess.run(
+        ["git", "-C", vault, "archive", "--format=tar", sha],
+        capture_output=True, check=False,
+    )
+    if archive.returncode != 0:
+        return False
+    untar = subprocess.run(["tar", "-x", "-C", dest], input=archive.stdout, check=False)
+    return untar.returncode == 0
+
+
 def snapshot_at(vault, sha, manifest_text):
-    """(manifest, spec_info) parsed from the tree at sha."""
+    """(manifest, spec_info) as of sha: the manifest read directly, since a freeze artefact is
+    outside the graph; the leaf specs read from a compile of that revision's tree."""
     warnings = []
     man = parse_manifest(manifest_text)
-    info = {}
-    for sp in man["specs"]:
-        text = git(["show", "%s:specs/%s.md" % (sha, sp["id"])], vault)
-        info[sp["id"]] = parse_spec(sp["id"], text, warnings)
-    return man, info
+    ids = [sp["id"] for sp in man["specs"]]
+    tmp = tempfile.mkdtemp(prefix="plan-tasks-")
+    try:
+        if not materialise(vault, sha, tmp):
+            fail("cannot materialise the vault at %s (needs git archive and tar)" % sha)
+        return man, spec_info(load_compiler(tmp), ids, warnings)
+    finally:
+        shutil.rmtree(tmp, ignore_errors=True)
 
 
 def compute_delta(new_tasks, new_info, old_tasks, old_info):
@@ -503,24 +534,21 @@ def main(argv):
 
     warnings = []
     man = parse_manifest(text)
-    spec_info = {
-        sp["id"]: parse_spec(
-            sp["id"], read_file(os.path.join(opts["vault"], "specs", sp["id"] + ".md")), warnings
-        )
-        for sp in man["specs"]
-    }
-    tasks = compile_tasks(man, spec_info, warnings)
+    info = spec_info(
+        load_compiler(opts["vault"]), [sp["id"] for sp in man["specs"]], warnings
+    )
+    tasks = compile_tasks(man, info, warnings)
 
     if opts["delta"]:
-        run_delta(opts, rel, man, spec_info, tasks)
+        run_delta(opts, rel, man, info, tasks)
         return 0
 
-    flags = opts
     status = (
         derive_status(tasks, [sp["id"] for sp in man["specs"]], opts["codebase"])
-        if flags["status"]
+        if opts["status"]
         else {}
     )
+    flags = opts
     if flags["json"]:
         for t in tasks:
             if flags["status"]:

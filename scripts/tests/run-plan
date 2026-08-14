@@ -4,12 +4,20 @@
 # Builds a synthetic vault in a temp git repo (fixtures may git-init; the "never git init"
 # house rule guards the workspace, not fixtures) with a frozen v1 manifest + two leaf specs,
 # then a v2 working tree that rewords one AC, adds a spec, and drops one AC. A fake codebase
-# carries a parity-ledger row and a commit referencing one task key. Asserts:
+# carries a parity-ledger row and a commit referencing one task key.
+#
+# plan-tasks reads leaf specs through graph-compile (spec-node attrs), so the fixture specs
+# carry provenance headers and paired FK+wikilink references — a vault the compiler accepts.
+# Only the SPRINT manifest is read as a file, which is the freeze artefact by design.
+#
+# Asserts:
 #   1. ordering — dependent screen sorts after its prerequisite; independent row marked ∥
 #   2. library phase — a "needs creation" component becomes a phase-1 lib task
 #   3. --markdown emits the Build order section with stable task keys
 #   4. --status reads evidence: ledger row → screen ✓; task key in a commit → AC ✓
 #   5. --delta vs the frozen v1 classifies added / removed / invalidated correctly
+#   6. retired ACs (struck through, number kept) generate no task
+#   7. attrs come from the compiler: an unnumbered AC is flagged, not silently keyed
 # Exits 0 when all pass.
 set -u
 
@@ -29,12 +37,16 @@ bad() { printf '  FAIL  %s\n' "$1"; fail=1; }
 
 # --- fixture: v1 vault -------------------------------------------------------
 cat > "$vault/specs/SPEC-APP-1.md" <<'EOF'
+<!-- artifact: spec | mode: design-canvas | updated: 2026-08-01 | evidence: DS-001@v1 -->
+
 ---
 spec_id: SPEC-APP-1
 status: approved
 figma_frame: SCR-001 · Home
 ---
 # SPEC-APP-1 — Home
+
+Serves DS-001 [[DS-001]] on SCR-001 [[SCR-001]].
 
 ## Behaviour & accessibility (the contract)
 
@@ -44,15 +56,20 @@ figma_frame: SCR-001 · Home
 
 - [ ] AC-01 — the habit list renders for the signed-in user
 - [ ] AC-02 — marking a habit done queues offline `[STATE]`
+- [ ] ~~AC-03~~ — *(retired)* descoped before the freeze
 EOF
 
 cat > "$vault/specs/SPEC-APP-2.md" <<'EOF'
+<!-- artifact: spec | mode: design-canvas | updated: 2026-08-01 | evidence: DS-002@v1 -->
+
 ---
 spec_id: SPEC-APP-2
 status: approved
 figma_frame: SCR-002 · Detail
 ---
 # SPEC-APP-2 — Detail
+
+Serves DS-002 [[DS-002]] on SCR-002 [[SCR-002]].
 
 ## Acceptance criteria
 
@@ -96,6 +113,8 @@ sed '/AC-02 — history chart/d' "$vault/specs/SPEC-APP-2.md" > "$vault/specs/SP
 mv "$vault/specs/SPEC-APP-2.md.new" "$vault/specs/SPEC-APP-2.md"
 
 cat > "$vault/specs/SPEC-APP-3.md" <<'EOF'
+<!-- artifact: spec | mode: design-canvas | updated: 2026-08-14 | evidence: DS-003@v1 -->
+
 ---
 spec_id: SPEC-APP-3
 status: draft
@@ -103,9 +122,12 @@ figma_frame: SCR-003 · Settings
 ---
 # SPEC-APP-3 — Settings
 
+Serves DS-003 [[DS-003]] on SCR-003 [[SCR-003]].
+
 ## Acceptance criteria
 
 - [ ] AC-01 — reminder time persists across restarts
+- [ ] an unnumbered criterion, to prove the compiler flags it
 EOF
 
 cat > "$vault/specs/SPRINT-0.md" <<'EOF'
@@ -159,6 +181,17 @@ else ok "dependent screen (APP-2) is not marked ∥"; fi
 if printf '%s\n' "$board" | grep -q 'lib:date-picker'; then
   ok "needs-creation component became a phase-1 library task"
 else bad "missing lib:date-picker phase-1 task"; fi
+
+# --- 6+7. graph-sourced attrs: retired ACs skipped, unnumbered ones flagged ---
+if printf '%s\n' "$board" | grep -q 'SPEC-APP-1:AC-03'; then
+  bad "retired AC-03 must not generate a task (retire-don't-delete keeps the number only)"
+else ok "retired AC generates no task"; fi
+if printf '%s\n' "$board" | grep -q 'SPEC-APP-1:AC-02'; then
+  ok "active ACs still generate tasks alongside the retired one"
+else bad "SPEC-APP-1:AC-02 task missing"; fi
+if printf '%s\n' "$board" | grep -q 'unnumbered acceptance criterion'; then
+  ok "compiler-flagged unnumbered AC surfaces as a note"
+else bad "unnumbered AC in SPEC-APP-3 should raise a note"; fi
 
 # --- 3. markdown emission -----------------------------------------------------
 md="$("$plan" 0 --vault "$vault" --markdown)"
