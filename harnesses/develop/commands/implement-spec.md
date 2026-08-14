@@ -11,7 +11,15 @@ imagination. Building UI from the spec markdown alone is the exact mistake this 
 
 1. **Read the intent.** The spec `product-context/specs/$ARGUMENTS.md` (**read-only**), plus
    `product-codebase/CLAUDE.md` and the relevant existing code. For a `SPRINT-<slice>` manifest,
-   enumerate the screens/leaf specs it freezes and process them in walking-skeleton order.
+   run **`scripts/plan-tasks <slice> --status`** and work the **frontier** — the first tasks whose
+   `After` entries are all evidenced: library tasks first, then screens in the manifest's frozen
+   `## Build order`. A contiguous run of `∥` rows is safe to parallelise (separate worktrees).
+   **Reference the driving task key** (`SPEC-<area>-<n>:AC-NN`) in each commit body beside the spec
+   id — status derivation reads those references; a commit without its key is invisible to the
+   board. On a **revised** manifest (`version:` > 1), start from `scripts/plan-tasks <slice>
+   --delta`: implement **added**, re-verify **invalidated** (the existing test proves the old
+   wording), and clean up after **removed**. A manifest without a `## Build order` section
+   (pre-revision vintage) falls back to walking-skeleton order as before.
 2. **Branch:** `git -C product-codebase switch -c spec/$ARGUMENTS`.
 3. **For every screen the spec builds, run `implement-screen`** (chapter
    [`process/19-implement-screen.md`](../process/19-implement-screen.md)) — **do not** hand-write

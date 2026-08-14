@@ -191,6 +191,7 @@ Port dispositions per surface are recorded in `harnesses/CODEX-PORT.md`.
 | **When graph and markdown disagree, the markdown wins** | the graph might be stale; the source can't be |
 | One compiler, one schema file pair | convention changes touch one parser, not five |
 | `snapshot-slice` **consumes** the compiled graph | sprint policy (what a build manifest pulls) runs over the compiler's typed edges — the last second parser retired; two closure walkers can no longer disagree at the freeze gate |
+| `plan-tasks` consumes it too; only the **frozen manifest** is read as a file | build-order inputs (acceptance criteria, needs-creation flags, frame pointer) are spec-node attrs from the compiler, so no second spec parser exists. The manifest is the deliberate exception: a freeze is a pinned decision record, and reading its closure from the live graph would defeat the freeze |
 | `mentions` fallback edge type | unmodeled prose degrades to an untyped edge, never to an invisible one |
 | Dual representation (`DS-017` + `[[DS-017]]`) is now machine-checked | plain ID feeds scripts, wikilink feeds Obsidian; drift between them was previously undetectable |
 | Strictness only in `requirements/` and `specs/`, only at gates | drafting must stay cheap; correctness is enforced where artefacts become canonical |

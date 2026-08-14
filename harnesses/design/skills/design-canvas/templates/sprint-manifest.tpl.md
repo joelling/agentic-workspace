@@ -9,9 +9,15 @@
   │ (register row, inline flow exception table, data-dictionary, or a declared   │
   │ INT: none) is flagged not build-ready — absence must be DECLARED, not missing.│
   │                                                                            │
-  │ Tooling: scripts/snapshot-slice (forthcoming) walks the closure. Until it   │
-  │ lands, produce it BY HAND per the procedure in design-canvas / 13-canvas.   │
-  │ Copy this to  product-context/specs/SPRINT-<slice>.md .                     │
+  │ Tooling: scripts/snapshot-slice walks the closure; scripts/plan-tasks       │
+  │ compiles the ## Build order. Copy this to                                   │
+  │   product-context/specs/SPRINT-<slice>.md .                                 │
+  │                                                                            │
+  │ REVISING A FROZEN SPRINT: never edit a frozen manifest in place, and never  │
+  │ hand-append to it — a hand-extended closure is an inventory, and in-place   │
+  │ edits erase the drift baseline. Amend upstream, RE-WALK, bump `version:`,   │
+  │ add a Revision log row, and re-freeze (13-canvas › Revising a frozen        │
+  │ sprint). The change set is derived on demand: scripts/plan-tasks --delta.   │
   └────────────────────────────────────────────────────────────────────────────┘
 -->
 
@@ -19,6 +25,7 @@
 manifest_id: SPRINT-<slice>
 slice: [release slice id, e.g. 0 — the walking skeleton]
 status: draft            # [GATE] draft → frozen only when a HUMAN approves the closure.
+version: 1               # bumped on every re-freeze; the id stays SPRINT-<slice> (never reused)
 frozen_at: [DATE the register versions below were closed over]
 ---
 
@@ -75,6 +82,26 @@ frozen_at: [DATE the register versions below were closed over]
 |-------|:---:|:---:|:---:|:---:|:---:|
 | DS-NNN | ✓ reg\|inline · ✗ | ✓ reg\|`none` · ✗ | ✓ reg\|dict · ✗ | ✓ all `ready` · ✗ SCR-NNN | **yes / NO — reason** |
 
+## Build order
+
+<!-- [GATE] Seeded by  scripts/plan-tasks <slice> --markdown  from the frozen closure; a human
+     may reorder before freezing — the frozen section is then the decision of record. It carries
+     NO status (run  scripts/plan-tasks <slice> --status  for the live board — evidence is
+     derived from codebase commits and the parity ledger, never stored here). Task keys are
+     stable and content-keyed: lib:<slug> · SPEC-<area>-<n>:screen · SPEC-<area>-<n>:AC-NN.
+     AC text stays in the leaf spec — referenced by key, never copied. -->
+
+[paste the plan-tasks --markdown output here, adjust, then freeze with the manifest]
+
+## Revision log
+
+<!-- One row per freeze. The row records the DECISION (what drove the revision, who approved);
+     the change set is never stored — derive it:  scripts/plan-tasks <slice> --delta . -->
+
+| Version | Date | Driver (what changed upstream) | Approved by |
+|---------|------|--------------------------------|-------------|
+| v1 | [DATE] | initial freeze | [name] |
+
 ## Excluded (left out on purpose)
 
 <!-- Pull architecture patches BY SLICE. A fix gated to a LATER slice is left out — e.g. an
@@ -95,4 +122,9 @@ frozen_at: [DATE the register versions below were closed over]
     `figma-readiness: ready` (prep it in Figma + run the design-canvas readiness handshake).
   • status: draft → frozen only on human approval. design-screen-compose consumes the frozen manifest
     as its per-sprint unit of work (one Figma file per sprint, pages per requirement area).
+  • Mid-sprint requirement change → the REVISION protocol (13-canvas › Revising a frozen sprint):
+    triage (this slice or the next?), amend upstream first (amended leaf specs drop to draft and are
+    re-approved; descoped specs are retired, never deleted), re-walk the closure, re-seed the build
+    order, bump `version:`, add the Revision log row, human re-freezes. Then Develop works the delta:
+    scripts/plan-tasks <slice> --delta names added / removed / invalidated tasks.
 -->

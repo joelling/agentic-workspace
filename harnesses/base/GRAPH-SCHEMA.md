@@ -44,7 +44,10 @@ An ID defined by its own file collapses to one node (the entity ID, carrying the
 `CVE`, `EN`, `SPRINT`, `SLICE`, the artefact-local counters `AP` open-parameter, `OH`
 open-obligation, and `AC` acceptance-criterion, plus `US` — the PRD's legacy user-story scheme,
 superseded by `DS` stories and kept only as narrative `origin:` provenance, so it is out of the
-graph — and `HANDOFF`: a handoff is a queue entry, never a home, so build-obligation references
+graph — `AC` stays here deliberately: an acceptance criterion is unique only inside its own
+spec, whereas every node kind above has a globally unique id, so a spec's criteria are captured
+as **node attributes** on that spec instead (see *Node attributes*) — and `HANDOFF`: a handoff
+is a queue entry, never a home, so build-obligation references
 from specs to `handoffs/HANDOFF-*.md` are plain links, not graph nodes; the generic tokenizer
 could anyway only capture the date fragment of the full id) look like IDs but are not graph nodes;
 anything else ID-shaped and unknown raises an `unknown-token` diagnostic instead of silently
@@ -55,6 +58,20 @@ either canonical form: the inline `figma-readiness: <state>` field inside the sc
 the readiness-index **table row** (`| SCR-NNN | <frame> | ready — … |` — cell 3's first word,
 lowercased; the inline field wins when both exist). Consumers (`snapshot-slice`, the `/spec-now`
 gate) read the attr — they never re-parse the inventory.
+
+**Spec nodes** carry three build attributes on the same contract, extracted by the
+`spec_attrs` regexes: `attrs.figma_frame` (the `figma_frame:` frontmatter field),
+`attrs.components_needed` (slugs of components a line flags `needs creation` — the bold nearest
+the flag, never the `**Components needed**` label), and `attrs.acceptance_criteria`, a list of
+`{key, text, explicit, status}`. `scripts/plan-tasks` is the consumer: it keys build tasks on
+that list and derives library work from the flags, and re-parses no spec.
+
+Two rules the AC list follows. A struck-through criterion is `status: retired` and **keeps its
+number** — retire-don't-delete applies inside a file too, and a renumber would orphan the
+`SPEC-<area>-<n>:AC-NN` task keys that commits reference. An unnumbered criterion gets a
+positional fallback key with `explicit: false`, and **no diagnostic**: arming a new error in the
+strict `specs/` directory would fail every corpus whose specs predate the `AC-NN` convention.
+Consumers surface it as a note instead.
 
 **A defining heading/row may emphasise its ID.** The registers' house style wraps the defining
 ID in inline markdown — `| **BR-01** [[BR-01]] |`, `### **SCR-012**` — and strikes it through

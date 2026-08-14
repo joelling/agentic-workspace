@@ -71,8 +71,8 @@ composed into **every** role, the rest are role-specific:
 | `/triage-inbox` | Discovery | File human quick-captures from `inbox/` into `research/` |
 | `/draft-requirement` | Definition | Draft a requirement from upstream research |
 | `/draft-spec` | Design | Draft a `SPEC-<area>-<n>` from requirements |
-| `/spec-now` | Design | Snapshot the next release slice into a frozen `SPRINT-<slice>` (readiness-gated) |
-| `/implement-spec` | Develop | Branch per spec, cover AC with tests, open a PR linking the spec |
+| `/spec-now` | Design | Snapshot the next release slice into a frozen `SPRINT-<slice>` (readiness-gated), or **revise** a frozen one: re-walk, bump `version:`, human re-freezes — never an in-place edit |
+| `/implement-spec` | Develop | Branch per spec, cover AC with tests, open a PR linking the spec; for a sprint, work the frozen `## Build order` frontier via `scripts/plan-tasks --status`, and start a revision from `--delta` |
 
 > **Tip — the handoff habit:** the moment a session says "this really belongs to Definition/Design/…",
 > that's a `/handoff file --what "…" --ref <id>` — not a role switch. The owning role sees the queue
@@ -174,6 +174,7 @@ time, including on an empty or partial corpus ([`README.md`](../../README.md):11
 | `scripts/harness use <role> [--agent <a>]` | Recompose the root for a role/agent (base ∪ role union; replaces `sync-base`) |
 | `scripts/scaffold-context` | (Optional) lay the destination taxonomy into content repos — folders, starter entry files, and each plane's `.gitignore` (what makes `.graph/` / `.clawvault/` actually ignored) |
 | `scripts/snapshot-slice` | FK-closure walker feeding `/spec-now` — **consumes the compiled graph** (sprint policy over typed edges; computes, never writes a manifest) |
+| `scripts/plan-tasks` | Build-order compiler over a sprint manifest — **consumes the compiled graph** for spec inputs (only the frozen manifest is read as a file). `--markdown` seeds the `## Build order` at freeze, `--status` derives the live board from codebase evidence (commits referencing task keys + the parity ledger; never stored), `--delta` names added/removed/**invalidated** tasks after a revision (computes, never writes) |
 | `scripts/install-git-hooks` | (Re)wire the write-scope pre-commit hook into both content repos — idempotent; `bootstrap` runs it for you |
 | `scripts/parity-diff` | Frame-vs-running-screen pixel diff for `implement-screen` — diff image + numeric drift, OS-chrome bands excluded visibly, `--ledger` appends the evidence row (stdlib-only, no installs) |
 | `scripts/tests/run` | Fixture-vault regression tests for `graph-compile` |
@@ -184,6 +185,7 @@ time, including on an empty or partial corpus ([`README.md`](../../README.md):11
 | `scripts/tests/run-parity` | Fixture tests for `parity-diff` (synthetic PNGs, exact-count assertions) |
 | `scripts/tests/run-gate` | Fixture tests for the stage-1 strictness ladder (arms, holds, fixes) |
 | `scripts/tests/run-slice` | Golden tests for `snapshot-slice` (legacy-equivalent output, policy-subset, readiness fallback) |
+| `scripts/tests/run-plan` | Fixture tests for `plan-tasks` (ordering + ∥ markers, markdown emission, status evidence, revision delta) |
 | `scripts/quality-gate` | The **ISO 5055 gate** over the framework's own sh+python surface — armed by default, exit 1 on any error-severity weakness; `--status` names the stage; `AW_QUALITY_STRICT=0` holds it advisory during a triage ([`docs/ISO-5055.md`](../ISO-5055.md)) |
 | `scripts/iso5055-scan` | The scanner underneath the gate — shellcheck (info severity) + stdlib-AST python checks, findings tagged CWE × quality characteristic; `--json` for tooling; reasoned waivers via `# iso5055: allow CWE-<n> <reason>` |
 | `scripts/tests/run-quality` | Fixture tests for the scanner + gate (seeded weak/clean files, waiver semantics, the live-tree regression) |

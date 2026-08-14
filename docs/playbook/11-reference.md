@@ -27,7 +27,7 @@ A quick-lookup chapter: ID grammar, scripts, skills-by-role, key files, anti-pat
 | `DF-` | Data-flow (data in motion) | Definition · `requirements/ia/data-flows.md` |
 | `FLD-` | Data field (data at rest) | Definition · `requirements/ia/data-dictionary.md` |
 | `SPEC-<area>-<n>` | Spec contract | Design · `specs/` |
-| `SPRINT-<slice>` | Frozen release-slice manifest | Design · `specs/` (human-frozen) |
+| `SPRINT-<slice>` | Frozen release-slice manifest — versioned (`version:` + Revision log; revised by re-walk, never edited in place), carrying the human-approved `## Build order` (no status stored) | Design · `specs/` (human-frozen) |
 | `ADR-<n>` | Architecture decision | human-gated proposal |
 
 **Cardinality (keeps the story spine tech/UI-agnostic):** an exception → a story AC (`[EXC-NN]`); an
@@ -54,6 +54,7 @@ copying its text.
 | `graph-schema.json` | schema | Machine twin of `GRAPH-SCHEMA.md` (loaded by `graph-compile`) |
 | `clawvault-index` | shim | Retired — calls `graph-compile --projection-only` |
 | `snapshot-slice` | compute | FK-closure walker feeding `/spec-now` — consumes the compiled graph, sprint policy over typed edges (computes, never writes) |
+| `plan-tasks` | compute | Build-order compiler over a sprint manifest — consumes the compiled graph for spec inputs (acceptance criteria, needs-creation flags, frame pointer as spec-node attrs); only the frozen manifest is read as a file. `--markdown` seeds the frozen `## Build order`, `--status` derives the live board from codebase evidence, `--delta` classifies a revision's added/removed/invalidated tasks (computes, never writes) |
 | `install-git-hooks` | setup | (Re)wire the write-scope pre-commit guard into both content repos (idempotent; run by `bootstrap`) |
 | `parity-diff` | evidence | Frame-vs-screen pixel diff for `implement-screen` — diff image + numeric drift + ledger row; verdict stays human/advisory |
 | `tests/run` | test | Fixture-vault regression tests for `graph-compile` |
@@ -64,6 +65,7 @@ copying its text.
 | `tests/run-parity` | test | Fixture tests for `parity-diff` (synthetic PNGs, all decoder paths, exact counts) |
 | `tests/run-gate` | test | Fixture tests for `graph-gate` (stage 0/1, auto-arm threshold, overrides) |
 | `tests/run-slice` | test | Golden tests for `snapshot-slice` (legacy-equivalent goldens, seed agreement, readiness fallback) |
+| `tests/run-plan` | test | Fixture tests for `plan-tasks` (ordering + ∥ markers, markdown emission, status evidence, revision delta) |
 | `iso5055-scan` | check | ISO 5055 weakness scan over the framework's sh+python surface — shellcheck (info) + stdlib-AST checks, CWE × characteristic tagging, reasoned waivers ([`docs/ISO-5055.md`](../ISO-5055.md)) |
 | `quality-gate` | gate | Armed wrapper over `iso5055-scan` — exit 1 on any error-severity weakness; `--status`; `AW_QUALITY_STRICT=0` holds advisory (CI runs it blocking) |
 | `tests/run-quality` | test | Fixture tests for `iso5055-scan` + `quality-gate` (seeded weak/clean specimens, waiver semantics, live-tree regression) |

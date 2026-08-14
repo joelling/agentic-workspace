@@ -15,6 +15,9 @@ over screens or verticals that aren't ready. Method SSOT: `harnesses/design/proc
   **lowest slice in `product-context/requirements/stories/release-slices.md` that has no *frozen* `SPRINT-<slice>.md`**
   in `product-context/specs/` (a manifest with `status: frozen`). A `draft` snapshot means the slice
   is mid-assessment — resume it, don't start a new one.
+- **A named slice that is already frozen is a revision request** — the human wants the sprint's
+  scope changed mid-flight. Jump to step 6; do not write a second manifest for the slice, and do
+  not edit the frozen one in place.
 - Read the slice's stories from `release-slices.md`.
 
 ## 2. Walk the closure (deterministic, not hand-picked)
@@ -64,6 +67,12 @@ spine screens as not yet `ready`.)
 - **Selected leaf specs** — the per-screen `SPEC-<area>-<n>` files this sprint builds.
 - **Transitive closure** — one row per pulled story with the edges it dragged in.
 - **Build-readiness audit** — per story: EXC/INT/DF resolved + all screens `ready` → build-ready yes/NO.
+- **Build order** — run **`scripts/plan-tasks <slice> --markdown`** and paste the output into the
+  `## Build order` section: library tasks first, screens in walking-skeleton order, `∥` rows safe to
+  parallelise. The human may reorder before freezing — the frozen section is then the decision of
+  record. It stores **no status**; `plan-tasks --status` derives the live board from codebase
+  evidence. Method SSOT: `process/13-canvas.md` (*The build order*).
+- **Revision log** — add the `v1` row (date · driver "initial freeze" · approver).
 - **Excluded** — later-slice patches/stories left out on purpose (pull architecture patches *by slice*).
 
 Leave `status: draft`. **A human freezes it** (`draft → frozen`); the agent never self-ratifies.
@@ -71,6 +80,27 @@ Leave `status: draft`. **A human freezes it** (`draft → frozen`); the agent ne
 ## 5. Commit
 
 Commit to the product-context repo (`git -C product-context ...`) referencing `SPRINT-<slice>`.
+
+## 6. Revising a frozen sprint (mid-sprint scope change)
+
+Method SSOT: `process/13-canvas.md` (*Revising a frozen sprint*). Never edit a frozen manifest in
+place, and never hand-append to it — re-walk instead:
+
+1. **Triage: this slice, or the next?** Work that can wait goes into `release-slices.md` under the
+   next slice — no revision at all, and the freeze stays meaningful. Recommend a routing; the human
+   decides.
+2. **Land the upstream change first.** Requirements are Definition's (`/handoff` if the change starts
+   there). Amend or author the affected leaf specs here: an amended spec drops to `status: draft` and
+   is **re-approved by a human**; a descoped spec is **retired, never deleted**.
+3. **Re-run steps 2–3 in full** — re-walk the closure with `scripts/snapshot-slice`, re-apply the
+   readiness gate and `scripts/graph-gate`. The revision earns its freeze the same way the original
+   did; a change that fails the gate blocks the revision, not the report.
+4. **Re-seed the build order** (`plan-tasks <slice> --markdown`), bump `version:` in the frontmatter,
+   and add the Revision log row (date · driver · approver). The change set is **not** written into
+   the manifest — `scripts/plan-tasks <slice> --delta` derives it on demand, naming **added**,
+   **removed**, and **invalidated** tasks (built against wording that has since changed).
+5. `status: draft` → **a human re-freezes**. Commit referencing `SPRINT-<slice>`; Develop picks up
+   the delta from `plan-tasks --delta` / `--status`.
 
 > **Path A (now):** gate + report + write the manifest. **Path B (later, not yet):** when a slice is
 > ready but its leaf specs are missing, offer to auto-draft the thin Figma-referencing specs via

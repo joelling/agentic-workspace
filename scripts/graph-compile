@@ -119,6 +119,8 @@ class Compiler:
                           for p, s in schema["node_kinds"].items()}
         self.known_prefixes = set(schema["node_kinds"])
         self.ignore_prefixes = set(schema["ignore_prefixes"])
+        self.spec_re = {k: re.compile(v) for k, v in schema["spec_attrs"].items()
+                        if k != "comment"}
         self.files = md_files(vault)
         self.nodes = {}        # id -> node dict
         self.edges = []
@@ -198,6 +200,8 @@ class Compiler:
         lines = text.splitlines()
         node, owner, file_entity = self._file_node(rel)
         self._file_metadata(rel, node, text, lines, file_entity)
+        if self.nodes.get(owner, {}).get("kind") == "spec":
+            self._spec_attrs(self.nodes[owner], lines)
 
         # Block scoping: in an entity's home register, a heading or table row that opens with
         # its ID (e.g. "### SCR-012 — Sign-in", "| BR-03 | ...") defines it and makes it the
@@ -273,6 +277,61 @@ class Compiler:
             if h.startswith("# ") and node["title"] is None:
                 node["title"] = h.lstrip("# ").strip()
                 break
+
+    def _spec_attrs(self, node, lines):
+        """Spec-node build attributes: figma_frame, acceptance_criteria, components_needed.
+
+        Captured here for the same reason screen nodes carry figma_readiness — so consumers
+        read the compiled graph rather than re-parsing the artefact. scripts/plan-tasks is the
+        consumer: it keys build tasks on the AC list and derives library work from the
+        needs-creation flags.
+
+        AC-NN stays a NON-node (ignore_prefixes): it is an artefact-local counter, unique only
+        inside its own spec, so it hangs off the spec node as an attribute instead. An
+        unnumbered criterion gets a positional fallback key and `explicit: false` rather than a
+        diagnostic — arming a new error in the strict specs/ dir would fail existing corpora
+        whose specs predate the AC-NN convention.
+        """
+        sr = self.spec_re
+        acs, needs, in_ac, in_comment = [], [], False, False
+        for raw in lines:
+            line, in_comment = strip_comments(raw, in_comment)
+            if not line.strip():
+                continue
+            fm = sr["frame_field"].match(line)
+            if fm and "figma_frame" not in node["attrs"]:
+                node["attrs"]["figma_frame"] = fm.group(1)
+            if line.startswith("##"):
+                in_ac = bool(sr["ac_section"].match(line))
+            if in_ac:
+                bullet = sr["ac_bullet"].match(line)
+                if bullet:
+                    body = re.sub(r"\s+", " ", bullet.group(1).strip())
+                    key = sr["ac_key"].match(body)
+                    acs.append({
+                        "key": key.group(1) if key else "AC-%02d" % (len(acs) + 1),
+                        "text": body,
+                        "explicit": bool(key),
+                        # retire-don't-delete: a struck-through criterion keeps its number
+                        "status": "retired" if body.startswith("~~") else "active",
+                    })
+            if sr["needs_creation"].search(line):
+                slug = self._needs_slug(line)
+                if slug and slug not in needs:
+                    needs.append(slug)
+        if acs:
+            node["attrs"]["acceptance_criteria"] = acs
+        if needs:
+            node["attrs"]["components_needed"] = needs
+
+    @staticmethod
+    def _needs_slug(line):
+        """Slug of the component a needs-creation flag names: the bold nearest the flag, never
+        the `**Components needed**` label that heads the line."""
+        bolds = [b for b in re.findall(r"\*\*([^*]+)\*\*", line)
+                 if not re.search(r"components?\s+needed", b, re.I)]
+        name = bolds[-1] if bolds else re.split(r"[—:]", line.strip("-* \t"))[0]
+        return re.sub(r"[^a-z0-9]+", "-", name.strip().lower()).strip("-")
 
     def _defining_block(self, rel, line):
         """The entity a heading/table-row line defines in its home register, or None.

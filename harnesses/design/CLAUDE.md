@@ -121,7 +121,18 @@ Once stage-1 strictness is armed, it also **refuses to freeze over broken refere
 `scripts/graph-gate` is advisory below 100 notes and fails at or above that count.
 `AW_GRAPH_STRICT` overrides the stage, and says so visibly when it does.
 
-Run **`/spec-now`** to snapshot the next slice.
+The manifest also carries the **build order**: the sequence the sprint builds in, seeded by
+`scripts/plan-tasks --markdown`, adjusted by the human, and frozen with the manifest. It stores
+no status; `plan-tasks --status` derives the live board from codebase evidence. The method is in
+`process/13-canvas.md`, under *The build order*.
+
+**A frozen sprint is revised, never edited in place or hand-extended.** A mid-sprint change is
+triaged (this slice, or the next?), landed upstream first, then re-walked and re-frozen with a
+bumped `version:` and a Revision log row. The change set is derived on demand by
+`plan-tasks --delta`, which names added, removed and invalidated tasks. See
+`process/13-canvas.md`, under *Revising a frozen sprint*.
+
+Run **`/spec-now`** to snapshot the next slice, or to revise a frozen one.
 
 ### Working practice
 

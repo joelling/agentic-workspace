@@ -321,8 +321,8 @@ There are two spec granularities and they reconcile cleanly.
 
 **Producing the closure.** `/spec-now` produces this snapshot. Start from the co-located scaffold
 `templates/sprint-manifest.tpl.md` and write to `product-context/specs/SPRINT-<slice>.md`.
-`scripts/snapshot-slice` is forthcoming and will walk the closure automatically. Until it lands, fill
-the scaffold by hand using these steps.
+`scripts/snapshot-slice` walks the closure deterministically; fill the scaffold by hand only when
+the tool is unavailable, using these steps.
 
 1. Start from the **release slice**, at `requirements/stories/release-slices.md`.
 2. Walk each story file's foreign keys out to their transitive closure. The keys are `[BR-NN]` and
@@ -344,6 +344,19 @@ the scaffold by hand using these steps.
    inline exception table, data-dictionary coverage, or a declared `INT: none`. Or a screen it renders
    on is not `figma-readiness: ready`. Absence must be declared, not merely missing. The manifest is a
    readiness gate, not just an inventory.
+6. **Seed the build order.** Run `scripts/plan-tasks <slice> --markdown` and paste the output into
+   the manifest's `## Build order` section: library tasks first, then screens in walking-skeleton
+   order, with parallel-safe rows marked. The human may reorder before freezing; the frozen section
+   is then the decision of record. It stores no status — `plan-tasks --status` derives the live
+   board from codebase evidence. Add the Revision log row for this freeze.
+
+**Revising a frozen sprint.** A frozen manifest is never edited in place and never hand-extended.
+A mid-sprint change is triaged first (this slice, or the next?), landed upstream in role (amended
+leaf specs drop to `status: draft` and are re-approved; descoped specs are retired), then the
+closure is re-walked and re-gated exactly as at the first freeze. Bump `version:`, keep the
+`SPRINT-<slice>` id, add the Revision log row, and let a human re-freeze. The change set is never
+stored: `plan-tasks --delta` derives it, naming added, removed and invalidated tasks. The method
+SSOT is `process/13-canvas.md`, under *Revising a frozen sprint*.
 
 ## Offline-write policy — a spec principle carried into every spec
 
@@ -389,6 +402,7 @@ it.
 - [ ] Spec is self-contained **for the contract** (visual referenced to Figma); `status: draft` pending human approval
 - [ ] Every mutating operation classified unconditional (queue) / refusable (block); idempotency mechanism named (status-gate or client key)
 - [ ] (Sprint manifest only) closure frozen from a release slice, register/artefact versions + `figma-readiness` states recorded, later-slice fixes excluded, and any story whose EXC/INT/DF cannot be resolved or whose screens aren't `figma-readiness: ready` flagged not build-ready
+- [ ] (Sprint manifest only) `## Build order` seeded by `plan-tasks --markdown` and approved with the freeze (no status stored); `version:` + Revision log row present; a revision re-walks — never an in-place edit
 
 ## Rules
 

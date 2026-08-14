@@ -221,6 +221,59 @@ are recorded in the manifest's build-readiness audit as advisory blockers — vi
 the growth ladder's first ratchet ([`ARCHITECTURE.md`](../../../ARCHITECTURE.md) §6) arriving exactly where
 the ladder said it would: at the freeze gate, where artefacts become canonical.
 
+## The build order
+
+The manifest freezes *what* a sprint builds. The **build order** is the manifest's other half: the
+sequence the sprint builds it in. It lives in the manifest's `## Build order` section.
+
+`scripts/plan-tasks <slice> --markdown` compiles it from the frozen closure: library tasks first
+(every component a leaf spec flags "needs creation"), then screens in walking-skeleton order,
+derived from the story `depends-on` edges projected onto screens through `renders-on`. A `∥` mark
+on a screen row means it depends on no screen above it, so a contiguous `∥` run may be built in
+parallel. The human may reorder the seeded table before freezing. The frozen section is then the
+decision of record, which is why it is committed at all: the *default* order is derivable, but the
+*approved* order is a decision.
+
+A **task key** is the stable name of one unit of build work: `lib:<slug>` for a library component,
+`SPEC-<area>-<n>:screen` for a screen build, `SPEC-<area>-<n>:AC-NN` for one acceptance
+criterion's red→green slice. Keys are content-keyed, never sequential, so a re-walk cannot
+renumber them. AC text stays in the leaf spec; the build order references keys and never copies
+the wording.
+
+**The build order stores no status.** Progress is derived, never recorded in the manifest:
+`plan-tasks <slice> --status` reads codebase evidence — commits referencing a task key, and the
+parity ledger — and prints the live board. The verdict is advisory; the gate remains the test
+suite and human PR review. Storing checkboxes in the manifest would create a second copy of a
+truth git already owns, and Develop cannot write `product-context` anyway. Deriving status is what
+keeps the plan inside Design's write-scope without ever needing Develop to touch it.
+
+## Revising a frozen sprint
+
+Mid-sprint change is normal; editing a frozen manifest in place is not. An in-place edit erases
+the drift baseline, and a hand-appended story set is a hand-picked inventory, which the closure
+rule already forbids. The revision protocol keeps "frozen means frozen" true across change:
+
+1. **Triage first: this slice, or the next?** Work that can wait is recorded in
+   `release-slices.md` under the next slice, and no revision happens. Only work the current
+   sprint genuinely needs earns one.
+2. **Land the change upstream, in role.** Definition amends requirements. Design amends or
+   authors the affected leaf specs: an amended spec drops back to `status: draft` and is
+   re-approved by a human before the re-freeze pins it; a descoped spec is retired, never
+   deleted.
+3. **Re-walk, re-gate.** The revision runs the same closure walk, readiness gate and
+   `graph-gate` check as the original freeze. It earns ratification the same way.
+4. **Bump `version:`, keep the ID.** The manifest stays `SPRINT-<slice>`, because IDs are never
+   reused; the version field and a Revision log row (date, driver, approver) record the
+   decision. The *change set* is never stored — `plan-tasks <slice> --delta` derives it from git
+   history on demand.
+5. **A human re-freezes**, exactly as at v1.
+
+The delta names three kinds of work. **Added** tasks are new. **Removed** tasks are descope, and
+carry a cleanup obligation in code. **Invalidated** tasks were built, but their acceptance
+criterion's wording has changed since, so the existing test now proves the old contract; they are
+re-verified, not trusted. Invalidated work is the class the delta exists to surface: without it, a
+mid-sprint change silently leaves green tests testing yesterday's spec.
+
 ## Offline-write policy — a spec principle Design carries
 
 Every **mutating operation** a spec sanctions is classified for offline behaviour, and the choice is
@@ -243,7 +296,7 @@ patch, not in the story AC.
 | File | Contains |
 |---|---|
 | `product-context/specs/SPEC-<area>-<n>.md` | one complete spec per screen, following `design-canvas/templates/spec.tpl.md`; states/frames as sections; visual referenced to Figma — the **leaf** |
-| `product-context/specs/SPRINT-<slice>.md` | the **frozen transitive closure** over the requirement FK graph for a slice — from `design-canvas/templates/sprint-manifest.tpl.md`; selects the leaf specs, records the register/artefact versions + `figma-readiness` states closed over, and flags stories whose EXC/INT/DF analysis cannot be resolved, or whose screens are not `figma-readiness: ready`, as not build-ready (produced by `/spec-now`, walked by `scripts/snapshot-slice`, reference-integrity-gated by `scripts/graph-gate`) |
+| `product-context/specs/SPRINT-<slice>.md` | the **frozen transitive closure** over the requirement FK graph for a slice — from `design-canvas/templates/sprint-manifest.tpl.md`; selects the leaf specs, records the register/artefact versions + `figma-readiness` states closed over, carries the human-approved `## Build order` (seeded by `scripts/plan-tasks --markdown`; no status stored) + the `version:`/Revision-log freeze history, and flags stories whose EXC/INT/DF analysis cannot be resolved, or whose screens are not `figma-readiness: ready`, as not build-ready (produced by `/spec-now`, walked by `scripts/snapshot-slice`, reference-integrity-gated by `scripts/graph-gate`) |
 | `figma-readiness` field on `screen-inventory.md` rows | the live readiness index (shared-write) — set by the handshake, gated on by `/spec-now` |
 
 ## ClawVault overlay
@@ -281,6 +334,13 @@ cites it.
 - **Classify every mutating operation for offline** (unconditional → queue / refusable → block) and record it
   in the spec; idempotency of side-effecting writes is required regardless (status-gate else client key).
   Name the class; keep the mechanics in the register/patch, not the story AC.
+- **The build order is frozen with the manifest and stores no status.** Seed it with `plan-tasks
+  --markdown`, let the human adjust, freeze; status is derived from codebase evidence
+  (`plan-tasks --status`), never written into the manifest. AC keys (`AC-NN`) are never renumbered —
+  retire a criterion by striking it, keep its number.
+- **A frozen sprint is revised, never edited or hand-extended.** Triage (this slice or next?), amend
+  upstream in role, re-walk, re-gate, bump `version:`, log the revision, human re-freezes. The change
+  set is derived on demand (`plan-tasks --delta`: added / removed / invalidated), never stored.
 
 ## Feeds into
 
