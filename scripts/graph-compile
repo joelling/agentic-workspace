@@ -46,7 +46,11 @@ HEADING_ID = re.compile(r"^#{1,6}\s+" + _DEF_EMPH + r"([A-Z][A-Za-z0-9]*-(?:[A-Z
 ROW_ID = re.compile(r"^\|\s*" + _DEF_EMPH + r"([A-Z]{2,8}-\d+)\b")
 PROVENANCE = re.compile(r"<!--\s*artifact:\s*([^|]*?)\s*\|\s*mode:\s*([^|]*?)\s*(?:\|(.*?))?-->")
 UPDATED = re.compile(r"updated:\s*(\d{4}-\d{2}-\d{2})")
-LABEL_LINE = re.compile(r"\*\*([A-Za-z][A-Za-z ]+?):?\*\*")
+# Edge-label triggers such as `**Renders on:**`. Hyphen and underscore are accepted alongside the
+# space, because authors reach for the edge's own name (`**renders-on:**`) as often as its prose
+# form — the kinds are called `renders-on` and `depends-on` everywhere else. `_norm_label` below
+# folds the separators together, so both spellings resolve to one `edge_labels` key.
+LABEL_LINE = re.compile(r"\*\*([A-Za-z][A-Za-z _-]+?):?\*\*")
 RETIRED_MARK = re.compile(r"\[retired\]|\(retired\)", re.I)  # heading `[retired]` or row `*(retired)*`
 # A register row retiring itself in favour of a named successor, in the rolling-register
 # vocabulary: `**superseded** by RC-046`. Distinct from the `superseded_by:` frontmatter field
@@ -208,6 +212,7 @@ class Compiler:
         # source node for the lines that follow (until the next heading).
         current, current_is_block = owner, False
         in_comment = in_fence = False
+        self._readiness_col = None   # per-file; set by the header row of a readiness table
         for i, raw in enumerate(lines, start=1):
             if raw.lstrip().startswith(("```", "~~~")):
                 in_fence = not in_fence   # fenced code/diagram: contents are not references
@@ -215,6 +220,7 @@ class Compiler:
             if in_fence:
                 continue
             line, in_comment = strip_comments(raw, in_comment)
+            self._note_readiness_header(line)
             block_id, is_heading = self._defining_block(rel, line)
             if block_id:
                 self._define_block(block_id, rel, i, line, is_heading)
@@ -333,6 +339,21 @@ class Compiler:
         name = bolds[-1] if bolds else re.split(r"[—:]", line.strip("-* \t"))[0]
         return re.sub(r"[^a-z0-9]+", "-", name.strip().lower()).strip("-")
 
+    def _note_readiness_header(self, line):
+        """Record which column of the current table holds figma-readiness, by its header name.
+
+        A header row is any table row naming a readiness column — `| ID | … | figma-readiness |
+        … |` or the shorter `| Screen | Frame | Readiness |`. A later header overwrites an
+        earlier one, so two tables in one file each get their own answer.
+        """
+        stripped = line.strip()
+        if not stripped.startswith("|") or "readiness" not in stripped.lower():
+            return
+        for idx, cell in enumerate(line.split("|")):
+            if "readiness" in re.sub(r"[*`~]", "", cell).strip().lower():
+                self._readiness_col = idx
+                return
+
     def _defining_block(self, rel, line):
         """The entity a heading/table-row line defines in its home register, or None.
         -> (block_id | None, is_heading)."""
@@ -356,13 +377,21 @@ class Compiler:
         if sm and sm.group(1) != block_id:
             entity["status"] = "retired"
             entity["superseded_by"] = sm.group(1)
-        # readiness-index TABLE form: a `| SCR-NNN | <frame> | ready — … |` row in
-        # the screen home. Cell 3's first word is a readiness fallback, folded into
-        # attrs in finish() only when no inline `figma-readiness:` field set it.
+        # readiness-index TABLE form: a `| SCR-NNN | <frame> | ready — … |` row in the screen
+        # home. The readiness cell's first word is a fallback, folded into attrs in finish()
+        # only when no inline `figma-readiness:` field set it.
+        #
+        # The column is located by its HEADER NAME, recorded in _readiness_col while scanning
+        # the file, and never by a fixed index. A screen inventory grows columns — purpose, tab,
+        # stories served — and a positional read silently returns whatever moved into slot 3.
+        # That failure is quiet and reads as a genuine "not ready", so it blocks a sprint with a
+        # reason that is not true. Index 3 stays as the fallback for a table whose header names
+        # no readiness column.
         if not is_heading and self.kind_of(block_id) == "screen":
             cells = [c.strip() for c in line.split("|")]
-            if len(cells) >= 5 and cells[3]:
-                word = re.sub(r"[*`~]", "", cells[3]).split()
+            col = self._readiness_col if self._readiness_col is not None else 3
+            if len(cells) > col and cells[col]:
+                word = re.sub(r"[*`~]", "", cells[col]).split()
                 if word:
                     entity["_row_figma_readiness"] = word[0].lower()
 
@@ -445,10 +474,19 @@ class Compiler:
                                "rep": "wikilink",
                                "origin": {"file": rel, "line": lineno}})
 
+    @staticmethod
+    def _norm_label(raw):
+        """Fold a label to its `edge_labels` key: lowercase, separators to single spaces.
+
+        `**Renders on:**`, `**renders-on:**` and `**Renders_On:**` are one trigger. An unknown
+        label still resolves to nothing, so widening the accepted spelling never invents an edge.
+        """
+        return re.sub(r"[\s_-]+", " ", raw).strip().lower()
+
     def label_kind(self, line):
         m = LABEL_LINE.search(line)
         if m:
-            mapped = self.schema["edge_labels"].get(m.group(1).strip().lower())
+            mapped = self.schema["edge_labels"].get(self._norm_label(m.group(1)))
             if mapped:
                 return mapped
         if any(f in line for f in self.schema["retirement_fields"]):

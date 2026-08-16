@@ -55,9 +55,16 @@ minting a node kind.
 
 **Node attributes.** Screen nodes carry `attrs.figma_readiness`, captured by the compiler from
 either canonical form: the inline `figma-readiness: <state>` field inside the screen's block, or
-the readiness-index **table row** (`| SCR-NNN | <frame> | ready — … |` — cell 3's first word,
-lowercased; the inline field wins when both exist). Consumers (`snapshot-slice`, the `/spec-now`
-gate) read the attr — they never re-parse the inventory.
+the readiness-index **table row** (`| SCR-NNN | <frame> | ready — … |` — the readiness cell's
+first word, lowercased; the inline field wins when both exist). Consumers (`snapshot-slice`, the
+`/spec-now` gate) read the attr — they never re-parse the inventory.
+
+**The readiness column is found by its header name, never by its position.** A header cell
+containing *readiness*, such as `figma-readiness` or plain `Readiness`, fixes the column for the
+rows beneath it. A screen inventory grows columns over its life, and a positional read returns
+whatever moved into that slot instead. The wrong value then reads as a genuine "not ready", so it
+blocks a sprint for a reason that is not true. Column 3 remains the fallback for a table whose
+header names no readiness column.
 
 **Spec nodes** carry three build attributes on the same contract, extracted by the
 `spec_attrs` regexes: `attrs.figma_frame` (the `figma_frame:` frontmatter field),
@@ -102,6 +109,12 @@ diagnostics from inside a fence.
 | `blocks` | a `Blocked by` cell on an `RC-NNN` row, or a `Blocks` cell on an `OQ-NNN` row | open-question → requirement-candidate |
 | `supersedes` | `superseded_by` / `merged_into` / `supersedes` retirement pointers | successor → retired |
 | `mentions` | **fallback** — any other ID reference | anything → anything |
+
+**A label's separators are folded before it is matched.** `**Renders on:**`, `**renders-on:**`
+and `**Renders_On:**` are one anchor, because authors reach for the edge's own name as readily as
+its prose form, and the kinds are called `renders-on` and `depends-on` everywhere else. Case and
+separator are the only freedom: an unrecognised label still yields no edge, so accepting a second
+spelling never invents one.
 
 `mentions` is deliberate: prose the schema doesn't model degrades to an *untyped* edge, never to
 an invisible one. New conventions can be promoted from `mentions` to a typed kind later without
