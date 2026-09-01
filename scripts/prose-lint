@@ -87,6 +87,9 @@ def measure(path):
     body = "\n".join(lines)
     words = len(body.split())
     per100 = 100.0 / words if words else 0.0
+    # Quoted spans are mentions, not uses: a rule quoting the pattern it forbids, or a
+    # skill description quoting a trigger phrase, does not count against the register.
+    unquoted = re.sub(r'"[^"\n]{1,80}"', "", body)
 
     sentences = [s for s in re.split(r"[.!?]+\s", re.sub(r"^#{1,6} .*$", "", body, flags=re.M)) if s.split()]
     sentlen = sum(len(s.split()) for s in sentences) / len(sentences) if sentences else 0.0
@@ -95,10 +98,10 @@ def measure(path):
         "words": words,
         "em100": round(body.count("—") * per100, 2),
         "gloss": sum(1 for ln in lines if GLOSS_HEADING.match(ln)),
-        "negpar100": round(len(NEG_PARALLEL.findall(body)) * per100, 2),
-        "copula": len(COPULA_AVOID.findall(body)),
-        "vocab": len(VOCAB.findall(body)),
-        "candour": len(CANDOUR.findall(body)),
+        "negpar100": round(len(NEG_PARALLEL.findall(unquoted)) * per100, 2),
+        "copula": len(COPULA_AVOID.findall(unquoted)),
+        "vocab": len(VOCAB.findall(unquoted)),
+        "candour": len(CANDOUR.findall(unquoted)),
         "sentlen": round(sentlen, 1),
         "bold100": round(len(BOLD_SPAN.findall(body)) * per100, 2),
     }
