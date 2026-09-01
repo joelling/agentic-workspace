@@ -10,6 +10,7 @@ neither can mask the other: code can follow every standard yet implement the wro
 (Standards pass, Spec fail), or do exactly what the spec asked while breaking the project's
 conventions (Spec pass, Standards fail). Run the two passes independently — do not merge or
 rerank findings across them. The spec source is the driving `SPEC-<area>-<n>`.
+Write to the standard in `harnesses/base/output-styles/plain.md`; read it before producing any prose.
 
 ## Axis 1 — Spec review
 

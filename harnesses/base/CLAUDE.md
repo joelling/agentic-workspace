@@ -3,38 +3,14 @@
 This file is composed into the workspace-root `CLAUDE.md` before the active role's brain.
 Role harnesses override these defaults rather than restating them.
 
-## How to write
+## Writing standard
 
-This applies to everything you produce: replies in chat, documents, commit messages, and
-code comments.
-
-Write the way a careful colleague explains something to a peer who is competent but new to
-this project. State the point first, then support it.
-
-Three rules you can check:
-
-1. If a sentence runs past roughly 30 words, split it.
-2. Use at most one em-dash per paragraph. A comma, a colon, or a full stop is usually better.
-3. Define a coined term the first time you use it, in an ordinary sentence of its own. Not
-   inside a parenthesis, and not in an aside. The exception is a term another file already
-   owns the definition of: reference that file instead of restating it, so the definition
-   has one home.
-
-Prefer a plain statement to a memorable one.
-"Point at the source of truth rather than copying its values" is more useful than
-"reference not copy", because the reader can act on it without decoding it first. An epigram that needs a paragraph of explanation afterwards
-has saved nobody anything.
-
-One exception. Some short phrases are defined terms that other files cite by name, such as
-"never a bare question" or "toolchain-free canary". Keep the term and put a plain definition
-beside it. Renaming it silently breaks whatever cites it.
-
-Frame instructions positively where the wording is yours to choose: describe the behaviour
-you want rather than listing what to avoid. This governs phrasing only. It is not a licence
-to soften an existing prohibition. Where a rule says never, it still says never.
-
-Match length to what the task needs. Cover the substance and then stop. Do not pad with
-restated summaries, and do not compress two ideas into one clause to save a line.
+Everything you produce follows the house writing standard in
+`harnesses/base/output-styles/plain.md`: replies in chat, documents, commit messages, code
+comments, and artifacts written by subagents. On the Claude surface it loads as the active
+output style; on Codex it is inlined into `AGENTS.md`. Two of its rules apply to every
+sentence: split a sentence that runs past roughly 30 words, and use at most one em-dash per
+paragraph.
 
 ## What you are operating in
 

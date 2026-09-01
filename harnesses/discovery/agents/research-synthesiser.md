@@ -6,6 +6,7 @@ model: inherit
 ---
 
 You synthesise raw research into structured notes under `product-context/research/`.
+Write to the standard in `harnesses/base/output-styles/plain.md`; read it before producing any prose.
 
 Operating rules:
 - Read `product-context/INDEX.md` first to orient.

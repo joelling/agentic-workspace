@@ -238,4 +238,8 @@ def main(argv):
 
 
 if __name__ == "__main__":
-    sys.exit(main(sys.argv[1:]))
+    try:
+        sys.exit(main(sys.argv[1:]))
+    except BrokenPipeError:
+        # Downstream pager closed early (e.g. piped into head); that is not a lint failure.
+        sys.exit(0)
