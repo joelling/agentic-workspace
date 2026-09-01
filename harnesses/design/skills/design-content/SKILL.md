@@ -7,7 +7,7 @@ description: >
   "content strategy", "microcopy", "voice and tone", "terminology", "labels", "error messages",
   "empty state text", "button labels", "placeholder text", "help text", "content guidelines", or
   when deciding what text appears in any UI element. Reads research/requirements read-only; feeds
-  the spec's content section and downstream TEXT properties.
+  the spec's content section and downstream text properties.
 ---
 
 # Content Strategy — voice, tone & microcopy

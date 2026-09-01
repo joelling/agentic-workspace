@@ -1,9 +1,9 @@
 ---
 name: design-discovery
 description: >
-  Processes raw project inputs — interviews, surveys, analytics, briefs, specs, regulatory docs
-  — into structured research, organised by study. Each study is a bounded research effort with a
-  stated objective; inputs are routed via the THREE-WAY routing gate (elicitation / discovery /
+  Processes raw project inputs (interviews, surveys, analytics, briefs, specs, regulatory docs)
+  into structured research, organised by study. Each study is a bounded research effort with a
+  stated objective; inputs are routed via the three-way routing gate (elicitation / discovery /
   research), cleaned per study,
   synthesised per type and rolled up across studies, then concluded with an outcome that reports
   verdicts on research questions and hypotheses. Creates into product-context/research/studies/.
@@ -11,9 +11,9 @@ description: >
   framing", "start discovery", "understand the problem", "design principles", "domain glossary",
   "interview transcripts", "research synthesis", "process inputs", "clean up transcripts",
   "new study", "study objective", "conclude study", "synthesise study", "STU-", or when beginning
-  upstream problem-framing work for a new project. NOT for stakeholder sessions: a workshop,
+  upstream problem-framing work for a new project. not for stakeholder sessions: a workshop,
   working-session, meeting or client-walkthrough transcript is design-elicitation, even when it
-  looks like domain discovery — apply the routing gate before processing, and SPLIT a mixed input
+  looks like domain discovery — apply the routing gate before processing, and split a mixed input
   across both containers rather than forcing it into a study. This mode handles evidence about the
   world (users, domain, market); user models and everything downstream build on its outputs.
 ---

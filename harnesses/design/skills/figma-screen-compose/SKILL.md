@@ -7,8 +7,8 @@ description: >
   section-by-section with per-section screenshot review. Use whenever a spec and a set-up page exist
   and the screen needs filling. Triggers on: "compose <screen>", "build the screen", "place
   components", "fill the page", "render the spec in figma", "execute the spec", "assemble <screen>",
-  "wire up <screen> in figma", or whenever a spec exists and the artboards are empty. Run AFTER
-  figma-page-setup and AFTER the required components exist in the published Components DLS. Do NOT
+  "wire up <screen> in figma", or whenever a spec exists and the artboards are empty. Run after
+  figma-page-setup and after the required components exist in the published Components DLS. Do not
   use raw figma_execute for this — that bypasses composition logging, screenshot review, and
   back-pressure to upstream. Core sub-skill of the design-screen-compose umbrella (one-screen
   mechanics; the umbrella owns per-sprint orchestration).

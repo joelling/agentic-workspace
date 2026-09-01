@@ -1,8 +1,8 @@
 ---
 name: design-architecture
 description: >
-  Owns the product's concrete technical layer — product-context/specs/architecture/, sharded by
-  CONCERN from day 0 (INDEX + stack, data, runtime, security, operations, quality) and grown file
+  Owns the product's concrete technical layer, product-context/specs/architecture/, sharded by
+  concern from day 0 (INDEX + stack, data, runtime, security, operations, quality) and grown file
   by file, never a single doc that must later be split. Author/maintain (the normal mode): route
   each fact by the question it answers, recording concrete provider bindings the integration
   register points at, concurrency/idempotency/offline contracts with no richer home, security

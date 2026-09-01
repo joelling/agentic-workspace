@@ -4,7 +4,7 @@ description: >
   Records recurring requirement-elicitation sessions — workshops, working sessions, stakeholder
   walkthroughs — where the room decides what to build. Produces a per-session record plus two
   rolling registers: requirement candidates (RC-NNN, typed to their Definition destination) and
-  open questions (OQ-NNN, each with an owner). Deliberately carries NO research apparatus: no
+  open questions (OQ-NNN, each with an owner). Deliberately carries no research apparatus: no
   research questions, no hypotheses, no verdicts and nothing to conclude — a one-line purpose is the
   whole ceremony. Classifies every disagreement, so an objection that was reframed rather than answered
   stays visible. Creates into product-context/research/elicitation/. Triggers on: "process this

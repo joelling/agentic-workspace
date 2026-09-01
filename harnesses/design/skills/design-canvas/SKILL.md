@@ -1,11 +1,11 @@
 ---
 name: design-canvas
 description: >
-  The synthesis mode that turns requirements + realised design into a thin, Figma-REFERENCING
-  per-screen SPEC — the contract that drives the Develop loop (behaviour, states, accessibility,
+  The synthesis mode that turns requirements + realised design into a thin, Figma-referencing
+  per-screen SPEC: the contract that drives the Develop loop (behaviour, states, accessibility,
   offline-write, acceptance criteria; the visual points to a Figma frame, never transcribed). Also
   maintains the figma-readiness index (verify a screen in Figma via the bridge, set figma-readiness
-  on its screen-inventory row) and owns the per-slice sprint manifest — a frozen transitive closure
+  on its screen-inventory row) and owns the per-slice sprint manifest, a frozen transitive closure
   over the requirement FK graph. Figma-first (a human designs the frame) and AI-compose
   (design-screen-compose) are peer paths; this mode never blocks on which was used. Creates specs
   into product-context/specs/; carries the offline-write policy (unconditional→queue /
@@ -13,7 +13,7 @@ description: >
   "prepare for figma", "sprint spec", "sprint manifest", "snapshot the slice", "freeze the slice",
   "release slice closure", "build-ready", "screen readiness", "mark screen ready", "figma-readiness",
   "offline write", "queue or block offline", or when turning design decisions into an executable
-  contract. Dependencies are soft — only the upstream requirement citation is required.
+  contract. Dependencies are soft; only the upstream requirement citation is required.
 ---
 
 # Design-to-Spec Synthesis — the bridge to Develop

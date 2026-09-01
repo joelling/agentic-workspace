@@ -2,7 +2,7 @@
 name: diagnosing-bugs
 description: >
   Diagnosis loop for hard bugs and performance regressions: build a tight red-capable
-  feedback loop FIRST, reproduce and minimise, rank 3-5 falsifiable hypotheses, instrument
+  feedback loop first, reproduce and minimise, rank 3-5 falsifiable hypotheses, instrument
   one variable at a time, regression-test before the fix at a correct seam, clean up and
   post-mortem. Triggers on: "diagnose", "debug this", "diagnosing bugs", "hard bug",
   "reproduce the bug", "build a feedback loop", "performance regression".

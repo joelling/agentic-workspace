@@ -1,11 +1,11 @@
 ---
 name: implement-screen
 description: >
-  Build a running screen in code 1:1 from its Figma frame — the code-side twin of the Design
+  Build a running screen in code 1:1 from its Figma frame: the code-side twin of the Design
   harness's design-screen-compose. The Figma frame is the visual source of truth; the spec is the
-  behavioural contract; you need both. Resolve and screenshot the frame FIRST (never build a screen
+  behavioural contract; you need both. Resolve and screenshot the frame first (never build a screen
   blind), confirm the code library already publishes every atom/molecule the frame uses (grow it via
-  design-component-library first if not — never fabricate a library part inline), compose the screen
+  design-component-library first if it does not; never fabricate a library part inline), compose the screen
   bottom-up from src/design-system/components, then prove the match with a screenshot-diff of the
   running screen against the frame (mandatory to produce; verdict advisory). Writes only under
   product-codebase/. Triggers on: "implement screen", "build the screen", "build the UI from figma",

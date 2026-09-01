@@ -2,8 +2,8 @@
 name: design-visual
 description: >
   Establishes the visual language and brand expression — colour, typography, spacing rationale,
-  iconography, visual hierarchy — the WHY behind every token value, as **value-free Foundation
-  guidance**. The visual truth lives in Figma; the token values in code. Creates the single
+  iconography, visual hierarchy: the why behind every token value, as value-free Foundation
+  guidance. The visual truth lives in Figma; the token values in code. Creates the single
   product-context/design/foundation-library/FOUNDATION.md. Triggers on: "visual design", "brand",
   "colour palette", "typography", "visual language", "moodboard", "look and feel", "aesthetic",
   "brand attributes", "colour rationale", "spacing philosophy", "density", "iconography". Reads
