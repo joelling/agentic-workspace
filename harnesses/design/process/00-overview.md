@@ -163,7 +163,8 @@ references resolved by reading the owning file — never copies of its text.
 > where one exists**, else the **inline carrier** (`[EXC]` → the process-flow *Decision nodes &
 > exception paths* table; `moves-data(DF)` → the data-dictionary `FLD-` rows + `architecture/data.md`),
 > else an explicit **`INT: none`** where the product has no external edge. The readiness gate is on
-> the *analysis*, not on a file of a given name; a declared `N/A` is a resolution, a silent absence is not.
+> the *analysis*, not on a file of a given name; a declared `N/A` is a resolution, a silent absence
+> is not. A declaration is exactly one line, `N/A — <reason>`.
 
 ## Where outputs land
 

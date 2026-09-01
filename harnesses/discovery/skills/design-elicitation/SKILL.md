@@ -176,7 +176,9 @@ Check `product-context/inbox/`. Then ask what the session is for.
 5. **Extract into the registers.** Add new `RC-NNN` rows, each with type, attribution, status,
    confidence and blocked-by. Add new `OQ-NNN` rows, each with owner, tag and blocks.
    **Nothing lives in prose only.**
-6. **Write `session-reading.md`** if the session warrants an analytical layer.
+6. **Write `session-reading.md`** if the session warrants an analytical layer. Start from
+   `templates/session-reading.md`: one page at most, one line per theme, tension and delta,
+   with your own interpretations labelled as yours.
 7. **Add the session to `_register.md`.**
 
 > **Two session shapes.** A **capture** session processes a workshop or walkthrough into new `RC` and

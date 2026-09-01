@@ -95,8 +95,9 @@ provenance header first, containing:
   the System, External, and Admin lanes are invisible to the user, and must still be designed for.
   They generate states, delays, and failure modes.
 - **2d — Decision nodes.** For every branch, write the decision question, which is either yes/no or
-  enumerated. List **all** branches, and name the condition for each. Do not collapse or simplify.
-  Every branch in the real process must be mapped, including the ones nobody wants to talk about.
+  enumerated. List **all** branches, and name the condition for each in one line. Do not collapse or
+  simplify the branch set: every branch in the real process must be mapped, including the ones
+  nobody wants to talk about. That completeness rule governs coverage; it is no licence for prose.
 - **2e — Exception paths.** For every decision node, map every non-happy-path branch. Exception
   paths reveal missing screens, states, error/recovery flows, and scope decisions downstream.
 - **2f — Mermaid swimlane** (see Diagram format).
@@ -209,7 +210,7 @@ flowchart TD
 
 | Output | Create-path (inside Definition write-scope) |
 |---|---|
-| Per-flow diagram + narrative | `requirements/process-flows/<flow-slug>.md` |
+| Per-flow diagram + narrative (the diagram is the artifact; the narrative carries only what the notation cannot: the reason behind each branch condition and the exception behaviour, one line per branch, never re-describing a drawn step) | `requirements/process-flows/<flow-slug>.md` |
 | Business-rules register (single canonical file) | `requirements/process-flows/business-rules-register.md` |
 | Exception register (single canonical file — `EXC-NN`) | `requirements/process-flows/exception-register.md` |
 | Flow index | `requirements/process-flows/index.md` |

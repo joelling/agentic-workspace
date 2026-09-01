@@ -116,7 +116,7 @@ A **session** has:
 - Three files:
   - `session-record.md` — the cleaned capture: purpose, participants, key moments, verbatim quotes, decisions, disagreements, signals.
   - `raw-transcript.md` — the preserved source, **when the workspace holds the only copy**. Skip it when the source is a durable file elsewhere; reference that instead.
-  - `session-reading.md` — the analytical layer: themes across the session, tensions, cross-session deltas. Optional for short sessions.
+  - `session-reading.md` — the analytical layer: themes across the session, tensions, cross-session deltas. One page at most, one line per entry, from the skill's `templates/session-reading.md`. Optional for short sessions.
 
 Sessions have **no lifecycle states**. They happened; they are recorded. The things that carry state are
 the candidates and the open questions.
@@ -249,7 +249,7 @@ captures. Then ask what the session is for.
    magnitudes → actions.
 5. Extract into the two registers: new `RC-NNN` rows (typed, attributed, statused) and new `OQ-NNN`
    rows (owned, tagged). **Nothing is captured only in prose** — if it is a requirement, it is a row.
-6. Write `session-reading.md` if the session warrants an analytical layer (themes, cross-session deltas).
+6. Write `session-reading.md` if the session warrants an analytical layer (themes, cross-session deltas; one page at most, from the skill's template).
 7. Add the session to `elicitation/_register.md`.
 
 ### Stage B — cross-session reconciliation
