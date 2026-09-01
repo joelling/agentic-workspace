@@ -12,7 +12,7 @@ description: >
   principles — that is governance's job.
 ---
 
-# Design Research — planning + synthesis
+# Design Research: planning + synthesis
 
 > **Quick reference**
 > - **Phase A** writes the research instruments: scenario scripts and a test plan, derived from personas and stories. It runs once, before build.
@@ -57,7 +57,7 @@ Discovery role rather than deciding here.
 
 ## Dependency check
 
-### Phase A — warn if missing, and continue
+### Phase A: warn if missing, and continue
 
 This mode reads all of these and writes none of them. Note any that are absent, then proceed. A
 missing artefact here never blocks the run.
@@ -70,7 +70,7 @@ missing artefact here never blocks the run.
 | `research/design-brief.md` | success metrics for test thresholds |
 | `product-context/design/interaction/state-inventory.md` | error and edge-case coverage |
 
-### Phase B — exit if absent
+### Phase B: exit if absent
 
 Each of these must be present. If one is missing, exit.
 
@@ -81,7 +81,7 @@ Each of these must be present. If one is missing, exit.
 | `research/user-models/personas/` | the baseline for assessing confidence change |
 | `requirements/stories/story-map.md` | the basis for identifying story gaps |
 
-## Step 0 — ground & check staleness
+## Step 0: ground & check staleness
 
 **Phase A, on a first run.** Note which artefacts are available and proceed regardless. Then run
 the value-alignment check. If `research/value-framework.md` exists, verify that your scenarios
@@ -94,9 +94,9 @@ Otherwise report the accumulation scope, which is what has built up since the la
 **Either phase.** Run `scripts/sync-status` to check staleness, then bump provenance on any output
 you changed.
 
-## Workflow — Phase A: init
+## Phase A workflow (init)
 
-### Step 1 — copy the test-plan template
+### Step 1: copy the test-plan template
 
 Copy `templates/test-plan.tpl.md` to `product-context/design/research/test-plan.md`, if that file
 does not already exist. The template pre-seeds the methodology, the metric frameworks, and the
@@ -110,7 +110,7 @@ Then fill the PROJECT-SPECIFIC sections. Each draws on a different source:
 | Task list | the `SCN-NNN` ids in the scenario scripts |
 | Success thresholds | `design-brief.md` |
 
-### Step 2 — write scenario scripts
+### Step 2: write scenario scripts
 
 Write task-based scenarios grounded in persona context. Phrase them in **user language**, the
 words a participant would use, rather than in system or UI language. Use this shape:
@@ -135,19 +135,19 @@ Meet these coverage minimums:
 
 Create `product-context/design/research/scenario-scripts.md`.
 
-## Workflow — Phase B: synthesis
+## Phase B workflow (synthesis)
 
-### Step 0 — confirm accumulation
+### Step 0: confirm accumulation
 
 Check `_research-log.md`. If no new output has arrived since the last run, exit. Otherwise report
 the sessions, the participants, and the scenarios covered.
 
-### Step 1 — read all research output
+### Step 1: read all research output
 
 Cross-reference it against the scenario scripts. Establish which tasks succeeded, which failed,
 and which produced unexpected behaviour.
 
-### Step 2 — document findings (RF-NNN)
+### Step 2: document findings (RF-NNN)
 
 Record each finding in `product-context/design/research/research-findings.md`, using this shape:
 
@@ -161,7 +161,7 @@ Record each finding in `product-context/design/research/research-findings.md`, u
 **Implication:** [what it means for the design or user model]
 ```
 
-### Step 3 — write persona increment flags
+### Step 3: write persona increment flags
 
 An **increment flag** is a record of a change another role should consider making. You write the
 flag; the owning role decides whether to act on it.
@@ -175,13 +175,13 @@ to Discovery. Each one records four things:
 - the recommended action
 - `Status: pending`
 
-### Step 4 — write story increment flags
+### Step 4: write story increment flags
 
 Story increment flags go to
 `product-context/design/research/_increment-flags/stories-<YYYYMMDD>.md`. They are a hand-off to
 Definition. Type each one as gap, assumption-change, or deprioritize-candidate.
 
-### Step 5 — write the governance input
+### Step 5: write the governance input
 
 Write `product-context/design/research/governance-input-<YYYYMMDD>.md`. This file is the
 behavioural evidence stream that governance reads. It carries behavioural patterns seen in three
@@ -191,13 +191,13 @@ Governance decides whether any of that qualifies as a design principle. This mod
 that call.
 
 Produce this file on every Phase B run, even when it holds no codifiable patterns. An empty file
-is itself evidence: it records that nothing reached the threshold this round.
+records that nothing reached the threshold this round.
 
-### Step 6 — update the research log
+### Step 6: update the research log
 
 Append a run record to `_research-log.md`.
 
-## Create — paths, provenance, traceability
+## Create: paths, provenance, traceability
 
 A provenance header records what an artefact was derived from, and when. Stamp one on first
 write, then bump the delta each time you re-process:

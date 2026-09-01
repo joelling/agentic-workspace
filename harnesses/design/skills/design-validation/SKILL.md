@@ -9,13 +9,13 @@ description: >
   "design critique", "expert review". Routes found issues back to the owning upstream mode.
 ---
 
-# Design Validation — evaluation & testing
+# Design validation
 
 > **Quick reference**
 > - **Purpose:** validate design decisions through structured evaluation, both pre-build and post-build.
 > - **Inputs:** whatever design artefacts exist. The more artefacts there are, the more thorough the evaluation.
 > - **Outputs:** heuristic evaluation, test plan, scenario scripts, and review checklist, all written into `product-context/design/research/`.
-> - **Hard rules:** be honest, and flag real issues. Test scenarios use persona context and mock data. Never skip error/edge-case scenarios.
+> - **Hard rules:** flag the real issues. Test scenarios use persona context and mock data. Never skip error/edge-case scenarios.
 > - **Common mistake:** running only post-build validation. Pre-build catches structural issues before they get expensive.
 
 > **Write-scope.** This mode writes only to `product-context/design/research/`. Validation outputs
@@ -34,15 +34,15 @@ Dependencies here are flexible. This mode uses whatever artefacts exist, and the
 are, the more thorough the evaluation. It reads the following, treating anything under `research/`
 or `requirements/` as read-only:
 
-- `research/design-brief.md` — success metrics to evaluate against
-- `research/user-models/personas/`, `.../archetypes/` — scenario grounding
-- `requirements/journeys/` — task flows for cognitive walkthroughs
-- `product-context/design/interaction/` — behavioural specs to verify
-- `product-context/design/content/` — content patterns to check
-- `product-context/design/accessibility/` — accessibility requirements to verify
+- `research/design-brief.md`: success metrics to evaluate against
+- `research/user-models/personas/`, `.../archetypes/`: scenario grounding
+- `requirements/journeys/`: task flows for cognitive walkthroughs
+- `product-context/design/interaction/`: behavioural specs to verify
+- `product-context/design/content/`: content patterns to check
+- `product-context/design/accessibility/`: accessibility requirements to verify
 - designer-provided or project-generated test data
 
-## Step 0 — ground & check staleness
+## Step 0: ground & check staleness
 
 1. **Traceability check.** Each evaluation criterion traces to a brief metric, a principle, or a
    requirement. Flag any criterion that has no such grounding.
@@ -50,21 +50,23 @@ or `requirements/` as read-only:
 
 ## Workflow
 
-### Step 1 — heuristic evaluation (pre- or post-build)
+### Step 1: heuristic evaluation (pre- or post-build)
 
-Evaluate the design against the 10 classic usability heuristics, or an equivalent set. Record three
-things for each heuristic:
+Evaluate the design against the 10 classic usability heuristics, or an equivalent set. Record
+findings in the Nielsen heuristic-evaluation finding format with the 0–4 severity scale: one
+finding per item, no essay between findings, each carrying four fields:
 
 | Field | What it holds |
 |---|---|
-| Rating | Good, Needs attention, or Violation |
-| Evidence | specific examples |
-| Recommendation | included where the rating calls for one |
+| Location | the screen, flow, or artefact section where the issue appears |
+| Heuristic | the violated heuristic or principle |
+| Severity | 0–4 (0 no issue · 1 cosmetic · 2 minor · 3 major · 4 catastrophic) |
+| Recommendation | the fix |
 
-Then summarise how many heuristics passed, how many need attention, and how many were violations,
+Then summarise how many heuristics passed, how many need attention, and how many were violated,
 along with the top 3 issues. Create `product-context/design/research/heuristic-evaluation.md`.
 
-### Step 2 — usability test plan
+### Step 2: usability test plan
 
 The plan covers objectives, participants (5–8), method, metrics, tasks, and an analysis plan.
 
@@ -75,13 +77,13 @@ is the result level at which the design gets reworked rather than accepted.
 Create `product-context/design/research/validation-test-plan.md`. That filename is deliberately
 distinct from the Phase-A research `test-plan.md`, so the two do not collide.
 
-### Step 3 — scenario scripts
+### Step 3: scenario scripts
 
 Write task-based scenarios that use personas and mock data. Include the edge cases: error recovery,
 permission boundary, and empty state. Create
 `product-context/design/research/validation-scenarios.md`.
 
-### Step 4 — design review checklist (post-build)
+### Step 4: design review checklist (post-build)
 
 Build a per-screen checklist covering six areas:
 
@@ -94,7 +96,7 @@ Build a per-screen checklist covering six areas:
 
 Create `product-context/design/research/review-checklist.md`.
 
-## Create — paths & provenance
+## Create: paths & provenance
 
 Stamp a provenance header on first write. Bump the delta each time the artefact is re-processed:
 
@@ -104,9 +106,9 @@ Stamp a provenance header on first write. Bump the delta each time the artefact 
 
 Create parent directories on first write. Never write outside `product-context/design/research/**`.
 
-## Handoff triggers — route issues to the owning mode
+## Handoff triggers
 
-When validation reveals an issue, update the **upstream artefact first**. Then let the fix propagate
+When validation reveals an issue, update the upstream artefact first. Then let the fix propagate
 down through the normal chain.
 
 | Finding | Route to | Example |
@@ -132,15 +134,14 @@ evidence when it evaluates principle candidates.
 
 ## Output checklist
 
-- [ ] `product-context/design/research/heuristic-evaluation.md` — 10-heuristic evaluation with ratings
-- [ ] `product-context/design/research/validation-test-plan.md` — test structure, metrics, analysis plan
-- [ ] `product-context/design/research/validation-scenarios.md` — task scenarios using personas + mock data
-- [ ] `product-context/design/research/review-checklist.md` — per-screen post-build review checklist
+- [ ] `product-context/design/research/heuristic-evaluation.md`: 10-heuristic evaluation with severity-rated findings
+- [ ] `product-context/design/research/validation-test-plan.md`: test structure, metrics, analysis plan
+- [ ] `product-context/design/research/validation-scenarios.md`: task scenarios using personas + mock data
+- [ ] `product-context/design/research/review-checklist.md`: per-screen post-build review checklist
 
 ## Rules
 
-- Heuristic evaluation is honest. Flag the real issues rather than only confirming that the design
-  is good.
+- Flag the real issues rather than only confirming that the design is good.
 - Test scenarios use persona context and mock data, rather than abstract instructions.
 - The review checklist extends `figma-audit`, which covers tokens and auto-layout, with UX checks:
   hierarchy, content, and accessibility. Run both.

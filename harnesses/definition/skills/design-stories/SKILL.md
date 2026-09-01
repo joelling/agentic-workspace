@@ -25,12 +25,12 @@ description: >
 >   register.
 > - **Outputs:** in `requirements/stories/`, one `<DS-NNN>.md` per story, plus `story-map.md`,
 >   `walking-skeleton.md` and `release-slices.md`. Each `<DS-NNN>.md` is the SSOT for its
->   story, meaning the single source of truth for it; `story-map.md` indexes them.
-> - **Hard rules:** TECH- AND UI-AGNOSTIC. The walking skeleton must touch EVERY backbone
+>   story; `story-map.md` indexes them.
+> - **Hard rules:** TECH- AND UI-AGNOSTIC. The walking skeleton must touch every backbone
 >   activity. Story format: "As a [persona], I want to [goal] so that [outcome]." Every story file
 >   carries an **INVEST audit**, which is a required quality gate.
-> - **Common mistake:** a too-thick walking skeleton. The skeleton is the thinnest possible
->   end-to-end slice, not an MVP.
+> - **Common mistake:** sizing the walking skeleton like an MVP. The skeleton is the thinnest
+>   possible end-to-end slice.
 
 ## Purpose
 
@@ -47,10 +47,10 @@ The classic story-mapping method. Picture a wall of sticky notes:
 - **Horizontal lines** across the wall = release slices, each delivering incremental end-to-end value
 - **Walking skeleton** = the thinnest line that touches every backbone activity
 
-The discipline: stories describe **what users want to accomplish**, never how the interface works.
-"I want to review the patient's status", not "I want to see the patient dashboard."
+The discipline: stories describe what users want to accomplish, never how the interface works.
+Write "I want to review the patient's status" rather than "I want to see the patient dashboard."
 
-## Agnostic language rules — non-negotiable
+## Agnostic language rules (non-negotiable)
 
 Same family as `design-journeys`:
 
@@ -61,32 +61,32 @@ Same family as `design-journeys`:
 | "use the filter" | "narrow down results" |
 | "the page loads" | "the information is available" |
 
-## Dependency check (soft — warn, don't block)
+## Dependency check (soft: warn, don't block)
 
 Read-only under `product-context/`:
 
-- `requirements/journeys/*` — journeys provide the raw material for stories
-- `research/user-models/personas/*` — stories reference personas
-- `research/user-models/jtbd.md` — the job a story serves. A job's **emotional** dimension
-  becomes non-functional acceptance criteria, written AC throughout this file. Its **social**
+- `requirements/journeys/*`: journeys provide the raw material for stories
+- `research/user-models/personas/*`: stories reference personas
+- `research/user-models/jtbd.md`: the job a story serves. A job's emotional dimension
+  becomes non-functional acceptance criteria, written AC throughout this file. Its social
   dimension becomes a constraint (00-overview, *Routing a job*)
-- `requirements/process-flows/business-rules-register.md` — rules reveal hidden activities and
+- `requirements/process-flows/business-rules-register.md`: rules reveal hidden activities and
   scope constraints. AC bullets cite `[BR-NN]` from here
-- `requirements/process-flows/exception-register.md` — a user-visible exception's outcome becomes an
+- `requirements/process-flows/exception-register.md`: a user-visible exception's outcome becomes an
   AC bullet `[EXC-NN]` (mechanics stay in the register)
 
 ## Workflow
 
-### Step 0 — alignment & staleness
+### Step 0: alignment & staleness
 
 1. **Value alignment.** If `research/value-framework.md` exists, verify each story (or epic) traces
    to a vision element, driver, or value lever. Flag outputs whose purpose is unclear.
 2. **Staleness.** Run `scripts/sync-status`. If journeys or models changed, report the change class
    and ask: re-process the delta, or proceed? Re-process incrementally.
 
-### Step 1 — Backbone (top of `story-map.md`)
+### Step 1: Backbone (top of `story-map.md`)
 
-The backbone is the horizontal top row. It holds the major **user activities** in workflow
+The backbone is the horizontal top row. It holds the major user activities in workflow
 order, drawn from journey stages. Open `product-context/requirements/stories/story-map.md`
 (provenance header first) with:
 
@@ -97,15 +97,15 @@ order, drawn from journey stages. Open `product-context/requirements/stories/sto
 2. <Activity 2> — <…>
 ```
 
-### Step 2 — Decompose into user tasks
+### Step 2: Decompose into user tasks
 
 Under each backbone activity, list the user tasks that make it up. Tasks are more granular than
 activities and still high-level. Keep this in the same `story-map.md`.
 
-### Step 3 — Index the stories in `story-map.md`
+### Step 3: Index the stories in `story-map.md`
 
-Under each task, list the stories arranged **vertically by priority**, most important at the
-top. In `story-map.md` this is now an **index**: one row per story, with no per-story detail.
+Under each task, list the stories arranged vertically by priority, most important at the
+top. In `story-map.md` this is now an index: one row per story, with no per-story detail.
 That detail lives in the story file, described in Step 3b.
 
 ```markdown
@@ -117,12 +117,12 @@ That detail lives in the story file, described in Step 3b.
 - **DS-002** [[DS-002]] — <one-line title> · slice 1 · status `blocked` → [DS-002.md](DS-002.md)
 ```
 
-`story-map.md` is the **index/inventory**; the per-story file is the SSOT (Step 3b).
+`story-map.md` is the index/inventory; the per-story file is the SSOT (Step 3b).
 
-### Step 3b — Author each story file (the SSOT)
+### Step 3b: Author each story file (the SSOT)
 
 Write one rich file per story at `product-context/requirements/stories/<DS-NNN>.md` (provenance
-header first). This file, rather than `story-map.md`, is the **SSOT for the story**:
+header first). This file, rather than `story-map.md`, is the SSOT for the story:
 
 ```markdown
 # DS-001 — <title>
@@ -158,8 +158,8 @@ header first). This file, rather than `story-map.md`, is the **SSOT for the stor
 ```
 
 **Cardinality.** These three mappings are what keep the story spine tech-agnostic. An
-**exception → an AC** (`[EXC-NN]`). An **integration → a `depends-on` edge** (`[INT-NN]`),
-never AC. A **data-flow → a `moves-data` edge** (`[DF-NN]`), never AC. Only rules and
+exception → an AC (`[EXC-NN]`). An integration → a `depends-on` edge (`[INT-NN]`),
+never AC. A data-flow → a `moves-data` edge (`[DF-NN]`), never AC. Only rules and
 exceptions land as AC.
 
 **Per-story status can differ within one flow.** Two stories in one JTBD may be `ready` and
@@ -190,7 +190,7 @@ The audit outcome must agree with the story's slice and with the snapshot covera
 `ready` means all six verdicts are ✓. `partial` means Independent or Small is `⚠` yet the story
 is shippable in its slice. `blocked` means Estimable or Testable fails.
 
-### Step 4 — Walking skeleton
+### Step 4: Walking skeleton
 
 The walking skeleton is the thinnest possible end-to-end slice. It takes one story from each
 backbone activity, and together those stories form a complete (if minimal) journey. Write to
@@ -213,7 +213,7 @@ end-to-end experience.
 <Important functionality intentionally left out of the skeleton>
 ```
 
-### Step 5 — Release slices + MVP boundary
+### Step 5: Release slices + MVP boundary
 
 Draw horizontal lines across the map. Each slice adds incremental value on top of the previous.
 Write to `product-context/requirements/stories/release-slices.md` (provenance header first). The
@@ -239,7 +239,7 @@ Write to `product-context/requirements/stories/release-slices.md` (provenance he
 - [ ] <end-to-end criterion>
 ```
 
-### Step 6 — close out
+### Step 6: close out
 
 1. Stamp/refresh provenance headers on every changed file.
 2. Run `scripts/sync-traceability`. It confirms that every story cites a journey or persona,
@@ -248,14 +248,14 @@ Write to `product-context/requirements/stories/release-slices.md` (provenance he
 3. Confirm every story file carries an INVEST audit; flag any not-build-ready story.
 4. Apply the ClawVault `[[wikilink]]` overlay; `scripts/clawvault-index` indexes the new edges.
 
-## Acceptance criteria — language + foreign keys (no BRD)
+## Acceptance criteria: language + foreign keys (no BRD)
 
-There is **no generated BRD spreadsheet** in this workspace. BRD stands for business
+There is no generated BRD spreadsheet in this workspace. BRD stands for business
 requirements document. The per-story files are the aggregated, UI-agnostic requirements view.
 Read them directly rather than rendering them into a spreadsheet. `story-map.md` indexes them.
 
-**AC language must be UI-agnostic.** Describe what the system enables, not how the interface
-implements it:
+**AC language must be UI-agnostic.** Describe what the system enables rather than how the
+interface implements it:
 
 | Instead of | Write |
 |---|---|
@@ -266,6 +266,11 @@ implements it:
 
 Include specific business-logic values where known, for example
 "If country is the local jurisdiction, validate the national-ID format".
+
+Each criterion is one testable EARS statement (Easy Approach to Requirements Syntax): an
+optional trigger or precondition clause, then one system response; any `[BR-NN]`/`[EXC-NN]`
+tag closes the bullet. Story statements keep the map's existing form, with INVEST as the
+audit.
 
 **Foreign-key tags** let downstream modes enrich AC by appending bullets with an inline source
 tag at the end of the bullet. Story-origin bullets carry no tag. A tag is a reference rather
@@ -309,13 +314,13 @@ Create parent dirs on first write. Never write outside `product-context/requirem
 
 ## Output checklist
 
-- [ ] One `requirements/stories/<DS-NNN>.md` per story — statement, AC (with `[BR-NN]`/`[EXC-NN]`),
+- [ ] One `requirements/stories/<DS-NNN>.md` per story: statement, AC (with `[BR-NN]`/`[EXC-NN]`),
       edges (`depends-on`/`moves-data`/`renders-on`), INVEST audit, provenance
-- [ ] `requirements/stories/story-map.md` — backbone, task decomposition, one index row per story
+- [ ] `requirements/stories/story-map.md`: backbone, task decomposition, one index row per story
       (ID, title, epic, slice, status, link)
-- [ ] `requirements/stories/walking-skeleton.md` — thinnest end-to-end slice
-- [ ] `requirements/stories/release-slices.md` — incremental slices + MVP boundary
-- [ ] All stories tech/UI-agnostic — no implementation language
+- [ ] `requirements/stories/walking-skeleton.md`: thinnest end-to-end slice
+- [ ] `requirements/stories/release-slices.md`: incremental slices + MVP boundary
+- [ ] All stories tech/UI-agnostic, with no implementation language
 - [ ] Every story has an INVEST audit; any failing Estimable/Testable is flagged not-build-ready
 - [ ] Every `[BR-NN]`/`[EXC-NN]`/`[NOTIF-NNN]` is a reference resolving to its owning file (no copied
       text); `[INT-NN]`/`[DF-NN]` appear only as edges, never AC
@@ -323,11 +328,11 @@ Create parent dirs on first write. Never write outside `product-context/requirem
 
 ## Rules
 
-- **TECH- AND UI-AGNOSTIC.** Stories describe goals and outcomes, not screens or interactions.
+- **TECH- AND UI-AGNOSTIC.** Stories describe goals and outcomes, never screens or interactions.
 - Stories use "As a [persona], I want to [goal] so that [outcome]."
 - Acceptance criteria are UX-focused. "information is available within 2 seconds" and
   "the user can complete the task without training" are AC; "API returns 200" is not.
-- The walking skeleton must touch EVERY backbone activity. If it does not, it is a slice rather
+- The walking skeleton must touch every backbone activity. If it does not, it is a slice rather
   than a skeleton.
 - Prioritisation is vertical within each task column, with the most important at the top.
 - If upstream spec-style user stories exist, decompose them into finer-grained design stories
@@ -343,7 +348,7 @@ Create parent dirs on first write. Never write outside `product-context/requirem
   rather than passed through.
 - **Per-story status can differ within one flow.** Status is a per-story judgement.
 - **`[BR-NN]`/`[EXC-NN]`/`[NOTIF-NNN]` are foreign keys, not copies.** Reference them by ID; the
-  text lives only in its owning file. `[INT-NN]`/`[DF-NN]` are **edges, not AC**.
+  text lives only in its owning file. `[INT-NN]`/`[DF-NN]` are edges, never AC.
 - **Retire, don't delete.** A superseded story keeps its ID, carrying a `retired — see DS-NNN`
   note on its index row and file heading. The ID is never reused.
 - **ClawVault overlay.** Every `DS-NNN`/`BR-NN`/`EXC-NN`/`INT-NN`/`DF-NN`/`SCR-NNN`/`PER-NNN`/

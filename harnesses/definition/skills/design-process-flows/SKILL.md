@@ -14,7 +14,7 @@ description: >
   captured before IA or interaction design begins.
 ---
 
-# Process Flows — the business-logic layer
+# Process flows
 
 > **Definition role · write-scope `product-context/requirements/**` only.** Surfaces constraints in
 > the Definition phase, before any screen structure is committed.
@@ -56,57 +56,57 @@ Each flow has three layers of its own:
 
 All inputs read-only under `product-context/`:
 
-- [ ] `requirements/journeys/` — journey outputs exist (the happy-path spine)
-- [ ] `research/user-models/jtbd.md` — a job's **functional** dimension scopes a flow. Its emotional
+- [ ] `requirements/journeys/`: journey outputs exist (the happy-path spine)
+- [ ] `research/user-models/jtbd.md`: a job's functional dimension scopes a flow. Its emotional
       and social dimensions route elsewhere, per 00-overview, *Routing a job*.
-- [ ] `research/domain-glossary.md` — canonical terms for entities and states
+- [ ] `research/domain-glossary.md`: canonical terms for entities and states
 
 ## Workflow
 
-### Step 0 — alignment and staleness
+### Step 0: alignment and staleness
 
 1. **Value alignment.** If `research/value-framework.md` exists, verify each flow traces to a
    vision element, driver, or value lever. Flag any output whose purpose is unclear.
 2. **Staleness.** Run `scripts/sync-status`. If journeys or user models changed since the last
    run, report the change class and ask: re-process the delta, or continue?
 
-### Step 1 — Identify flows
+### Step 1: Identify flows
 
 From the journeys and their task flows, identify distinct end-to-end processes.
 
-Scope each flow to **one activity serving one job's functional dimension**. Declare that scope with
+Scope each flow to one activity serving one job's functional dimension. Declare that scope with
 a `**Serves job:** JOB-NNN [[JOB-NNN]]` line. One job may need several flows. One flow never spans
 two jobs.
 
 Name flows `[Actor] [verb]`, as in "User submits request" or "Admin reviews application". Present
 the confirmed list before mapping.
 
-### Step 2 — Map each flow
+### Step 2: Map each flow
 
 Produce one file per flow at `product-context/requirements/process-flows/<flow-slug>.md`, with the
 provenance header first, containing:
 
-- **2a — Serves job.** A `**Serves job:** JOB-NNN [[JOB-NNN]]` line sits directly under the
+- **2a: Serves job.** A `**Serves job:** JOB-NNN [[JOB-NNN]]` line sits directly under the
   provenance header. It is the `serves-job` edge that `graph-compile` indexes and the coverage gate
   resolves against.
-- **2b — Happy path.** Trace the linear happy-path steps from the journey's task flow. Keep steps
+- **2b: Happy path.** Trace the linear happy-path steps from the journey's task flow. Keep steps
   UI/tech-agnostic.
-- **2c — Actor lanes.** Assign each step to **User | System | External | Admin/Operator**. Steps in
+- **2c: Actor lanes.** Assign each step to User | System | External | Admin/Operator. Steps in
   the System, External, and Admin lanes are invisible to the user, and must still be designed for.
   They generate states, delays, and failure modes.
-- **2d — Decision nodes.** For every branch, write the decision question, which is either yes/no or
+- **2d: Decision nodes.** For every branch, write the decision question, which is either yes/no or
   enumerated. List **all** branches, and name the condition for each in one line. Do not collapse or
   simplify the branch set: every branch in the real process must be mapped, including the ones
   nobody wants to talk about. That completeness rule governs coverage; it is no licence for prose.
-- **2e — Exception paths.** For every decision node, map every non-happy-path branch. Exception
+- **2e: Exception paths.** For every decision node, map every non-happy-path branch. Exception
   paths reveal missing screens, states, error/recovery flows, and scope decisions downstream.
-- **2f — Mermaid swimlane** (see Diagram format).
+- **2f: Mermaid swimlane** (see Diagram format).
 
-### Step 3 — Business-rules register (canonical, SSOT)
+### Step 3: Business-rules register (canonical, SSOT)
 
 Append every decision node's rules to the single canonical register at
 `product-context/requirements/process-flows/business-rules-register.md`, provenance header first.
-This file is the **source of truth** for business rules across the whole `requirements/` view.
+This file is the source of truth for business rules across the whole `requirements/` view.
 Stories and IA cite it by ID, and nothing copies its text.
 
 ```markdown
@@ -118,12 +118,12 @@ BR-14 [[BR-14]] · Flow: <flow> · Step: <step>
 - **Cited by:** DS-017 [[DS-017]]
 ```
 
-Rules **without a Source** are flagged as assumptions and must be validated before IA begins.
+Rules without a Source are flagged as assumptions and must be validated before IA begins.
 
-### Step 3b — Exception register (canonical, SSOT, twin of the rules register)
+### Step 3b: Exception register (canonical, SSOT, twin of the rules register)
 
 The business-rules register says what happens on a *decision*. The **exception register** says what
-happens when a step **fails, is refused, or cannot complete**. That is the non-happy-path behaviour
+happens when a step fails, is refused, or cannot complete. That is the non-happy-path behaviour
 Step 2e surfaced.
 
 It is one flat, foreign-keyed register, held to the same discipline as the rules register, at
@@ -137,37 +137,37 @@ row per exception:
 | **Trigger** | the condition (domain-glossary terms) |
 | **Kind** | `business` \| `security` \| `integration` (an `[INT-NN]` fails) \| `system` |
 | **User-visible outcome → AC** | the outcome the user sees → a story AC `[EXC-NN]` |
-| **Recovery / mechanics** | retry, idempotency, locks — stay **here**, never in the story |
+| **Recovery / mechanics** | retry, idempotency, locks: stay here, never in the story |
 | **Governs / raised-by** | the flow node and/or `[INT-NN]` |
 | **Renders-on** | `SCR-NNN`, or a `gap:screen` flag |
 | **Cited by** | the stories (`DS-NNN`) owning the outcome |
 | **Status** | `handled` \| `gap:screen` \| `gap:spec` |
 
 **Cardinality rule.** This is the rule that keeps the story spine independent of technology. An
-exception's **user-visible outcome** becomes **a story acceptance criterion**, foreign-keyed
+exception's user-visible outcome becomes a story acceptance criterion, foreign-keyed
 `[EXC-NN]` and written `when <exception> → <outcome> [EXC-NN]`. Its
-**mechanics stay in the register**.
+mechanics stay in the register.
 
 An integration is a *dependency edge*, and a data-flow is an *entity reference*. Those two are
 never AC. Only an exception lands as AC.
 
 **Open items.** An open item is an exception whose handling is not yet specified. An exception with
 `gap:spec` handling is logged as an open item `OH-N`, and
-**routed to the SSOT that must resolve it**: an `architecture/<concern>.md §`, `design-content`,
+routed to the SSOT that must resolve it: an `architecture/<concern>.md §`, `design-content`,
 `design-interaction`, and so on. Give each
 one a recommended default. Flag the gap rather than inventing an answer.
 
 `EXC-NN` IDs are stable. They are retired in place and never reused, the same as `BR-NN`.
 
 A per-flow vertical is one job carried all the way through: process flows, then stories, then
-information architecture. **Per-flow verticals extend the one shared register**, and never fork it.
+information architecture. Per-flow verticals extend the one shared register, and never fork it.
 
-### Step 4 — Flow index
+### Step 4: Flow index
 
 Create `product-context/requirements/process-flows/index.md`, provenance header first. List every
 flow with a brief description, its primary actor, its JTBD reference, and its rule count.
 
-### Step 5 — Validate upstream coverage
+### Step 5: Validate upstream coverage
 
 Cross-reference before closing out:
 
@@ -178,9 +178,9 @@ Cross-reference before closing out:
 - Is every entity and state name present in the domain glossary?
 - Are the exception paths requiring user action flagged for IA?
 
-Flag gaps and route them back to the upstream mode. **Do not resolve them here.**
+Flag gaps and route them back to the upstream mode. Do not resolve them here.
 
-### Step 6 — close out
+### Step 6: close out
 
 1. Stamp or refresh provenance headers on every changed file.
 2. Run `scripts/sync-traceability` to check chain integrity, then report downstream staleness in
@@ -219,11 +219,11 @@ Create parent dirs on first write. Never write outside `product-context/requirem
 
 ## Acceptance-criteria enrichment (downstream, no BRD)
 
-There is **no generated BRD spreadsheet** in this workspace. The aggregated, UI-agnostic
+There is no generated BRD spreadsheet in this workspace. The aggregated, UI-agnostic
 requirements view lives natively in `product-context/requirements/`. The story files, this register,
 the exception register, and the IA files together are the SSOT.
 
-So instead of enriching a spreadsheet, the **`design-stories`** mode enriches the acceptance
+So instead of enriching a spreadsheet, the `design-stories` mode enriches the acceptance
 criteria in place:
 
 - For each story affected by a business rule, it appends one AC bullet of the form
@@ -237,15 +237,15 @@ reference each entry, so the link is walkable in both directions.
 
 ## Output checklist
 
-- [ ] `requirements/process-flows/index.md` — flow inventory with JTBD references
+- [ ] `requirements/process-flows/index.md`: flow inventory with JTBD references
 - [ ] One `requirements/process-flows/<flow-slug>.md` per flow, each with:
   - [ ] Mermaid flowchart with actor swimlanes
   - [ ] All decision nodes with explicit branch conditions
   - [ ] Exception paths at the same fidelity as the happy path
-- [ ] `requirements/process-flows/business-rules-register.md` — all rules, each carrying BR-NN,
+- [ ] `requirements/process-flows/business-rules-register.md`: all rules, each carrying BR-NN,
       condition, outcome, source, and cited-by
   - [ ] assumptions, meaning rules with no source, flagged
-- [ ] `requirements/process-flows/exception-register.md` — every non-happy-path behaviour, one
+- [ ] `requirements/process-flows/exception-register.md`: every non-happy-path behaviour, one
       EXC-NN row each, carrying trigger, kind, user-visible-outcome→AC, mechanics, raised-by,
       renders-on, cited-by, and status
   - [ ] `gap:spec` items logged as `OH-N` and routed to an SSOT
@@ -255,7 +255,6 @@ reference each entry, so the link is walkable in both directions.
 ## Rules
 
 - **UI- and tech-agnostic.** No button names, no screen names, and no implementation patterns.
-  Describe what happens, not how a screen does it.
 - **Every decision node is exhaustive.** All branches are documented. An undocumented branch is a
   design gap, not a scope decision.
 - **Business rules have sources.** Every rule traces to a stakeholder input, a document, or a known
@@ -274,7 +273,7 @@ reference each entry, so the link is walkable in both directions.
   - Unspecified handling becomes an `OH-N` open item, routed to its SSOT with a recommended
     default.
 
-  Per-flow verticals **extend the one shared register**, never fork it.
+  Per-flow verticals extend the one shared register, never fork it.
 - **BR-NN / EXC-NN IDs are stable.** Once assigned, an ID is permanent.
   - On a split, retire the original with a note pointing to its successors.
   - On a merge, keep the surviving ID and note the retired one.
