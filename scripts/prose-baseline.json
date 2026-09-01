@@ -1,14 +1,14 @@
 {
  "aggregate": {
-  "bold100": 2.43,
+  "bold100": 2.26,
   "candour": 4,
   "copula": 1,
-  "em100": 1.71,
-  "files": 160,
-  "gloss": 443,
-  "negpar100": 0.23,
-  "vocab": 14,
-  "words": 145929
+  "em100": 1.52,
+  "files": 161,
+  "gloss": 360,
+  "negpar100": 0.19,
+  "vocab": 12,
+  "words": 145581
  },
  "files": {
   "docs/INSTALL.md": {
@@ -45,26 +45,26 @@
    "words": 569
   },
   "docs/playbook/01-what-it-is.md": {
-   "bold100": 2.54,
+   "bold100": 2.56,
    "candour": 0,
    "copula": 0,
-   "em100": 2.68,
+   "em100": 2.7,
    "gloss": 0,
-   "negpar100": 0.42,
-   "sentlen": 20.7,
+   "negpar100": 0.28,
+   "sentlen": 20.6,
    "vocab": 0,
-   "words": 708
+   "words": 704
   },
   "docs/playbook/02-why-it-exists.md": {
    "bold100": 1.5,
    "candour": 0,
    "copula": 0,
-   "em100": 2.09,
+   "em100": 2.08,
    "gloss": 7,
    "negpar100": 0.26,
-   "sentlen": 25.8,
+   "sentlen": 26.4,
    "vocab": 0,
-   "words": 1529
+   "words": 1535
   },
   "docs/playbook/03-architecture.md": {
    "bold100": 2.01,
@@ -144,15 +144,15 @@
    "words": 1362
   },
   "docs/playbook/10-contributing-and-extending.md": {
-   "bold100": 1.7,
+   "bold100": 1.64,
    "candour": 0,
    "copula": 0,
-   "em100": 1.77,
+   "em100": 1.89,
    "gloss": 0,
-   "negpar100": 0.2,
-   "sentlen": 19.2,
+   "negpar100": 0.13,
+   "sentlen": 19.7,
    "vocab": 0,
-   "words": 1527
+   "words": 1586
   },
   "docs/playbook/11-reference.md": {
    "bold100": 3.59,
@@ -199,15 +199,15 @@
    "words": 168
   },
   "harnesses/base/CLAUDE.md": {
-   "bold100": 0.79,
+   "bold100": 0.85,
    "candour": 0,
    "copula": 0,
    "em100": 0.22,
-   "gloss": 1,
-   "negpar100": 0.07,
-   "sentlen": 12.0,
+   "gloss": 0,
+   "negpar100": 0.04,
+   "sentlen": 12.4,
    "vocab": 0,
-   "words": 2668
+   "words": 2236
   },
   "harnesses/base/GRAPH-SCHEMA.md": {
    "bold100": 2.41,
@@ -292,10 +292,10 @@
    "copula": 0,
    "em100": 0.0,
    "gloss": 0,
-   "negpar100": 0.34,
-   "sentlen": 12.4,
+   "negpar100": 0.0,
+   "sentlen": 11.4,
    "vocab": 0,
-   "words": 582
+   "words": 581
   },
   "harnesses/base/process/00-cross-cutting.md": {
    "bold100": 2.93,
@@ -323,12 +323,12 @@
    "bold100": 0.75,
    "candour": 0,
    "copula": 0,
-   "em100": 0.62,
+   "em100": 0.25,
    "gloss": 2,
    "negpar100": 0.0,
-   "sentlen": 11.0,
+   "sentlen": 10.9,
    "vocab": 0,
-   "words": 801
+   "words": 799
   },
   "harnesses/base/skills/design-lint/SKILL.md": {
    "bold100": 0.99,
@@ -378,12 +378,12 @@
    "bold100": 1.92,
    "candour": 0,
    "copula": 0,
-   "em100": 0.64,
+   "em100": 0.6,
    "gloss": 1,
-   "negpar100": 0.21,
-   "sentlen": 15.1,
+   "negpar100": 0.1,
+   "sentlen": 16.1,
    "vocab": 0,
-   "words": 936
+   "words": 992
   },
   "harnesses/definition/.port-ledger.md": {
    "bold100": 0.0,
@@ -397,15 +397,15 @@
    "words": 201
   },
   "harnesses/definition/CLAUDE.md": {
-   "bold100": 2.66,
+   "bold100": 2.14,
    "candour": 0,
    "copula": 0,
-   "em100": 0.66,
-   "gloss": 1,
-   "negpar100": 0.53,
-   "sentlen": 13.2,
+   "em100": 0.53,
+   "gloss": 0,
+   "negpar100": 0.0,
+   "sentlen": 13.0,
    "vocab": 0,
-   "words": 752
+   "words": 748
   },
   "harnesses/definition/README.md": {
    "bold100": 3.73,
@@ -430,15 +430,15 @@
    "words": 201
   },
   "harnesses/definition/agents/requirement-mapper.md": {
-   "bold100": 1.59,
+   "bold100": 0.0,
    "candour": 0,
    "copula": 0,
-   "em100": 0.79,
+   "em100": 0.0,
    "gloss": 0,
-   "negpar100": 0.79,
-   "sentlen": 11.5,
+   "negpar100": 0.0,
+   "sentlen": 11.2,
    "vocab": 0,
-   "words": 126
+   "words": 134
   },
   "harnesses/definition/commands/draft-requirement.md": {
    "bold100": 2.02,
@@ -529,26 +529,26 @@
    "words": 1171
   },
   "harnesses/definition/skills/design-process-flows/SKILL.md": {
-   "bold100": 2.51,
+   "bold100": 1.71,
    "candour": 0,
    "copula": 0,
-   "em100": 1.36,
-   "gloss": 9,
-   "negpar100": 0.16,
+   "em100": 0.22,
+   "gloss": 0,
+   "negpar100": 0.11,
    "sentlen": 13.6,
    "vocab": 0,
-   "words": 1833
+   "words": 1817
   },
   "harnesses/definition/skills/design-stories/SKILL.md": {
-   "bold100": 2.51,
+   "bold100": 1.77,
    "candour": 0,
    "copula": 0,
-   "em100": 1.39,
-   "gloss": 11,
-   "negpar100": 0.39,
-   "sentlen": 15.2,
+   "em100": 0.22,
+   "gloss": 0,
+   "negpar100": 0.11,
+   "sentlen": 15.1,
    "vocab": 0,
-   "words": 1794
+   "words": 1809
   },
   "harnesses/design/.port-ledger-craft.md": {
    "bold100": 2.77,
@@ -573,15 +573,15 @@
    "words": 695
   },
   "harnesses/design/CLAUDE.md": {
-   "bold100": 2.63,
+   "bold100": 2.1,
    "candour": 0,
    "copula": 0,
-   "em100": 0.08,
-   "gloss": 1,
+   "em100": 0.0,
+   "gloss": 0,
    "negpar100": 0.0,
-   "sentlen": 13.7,
+   "sentlen": 13.6,
    "vocab": 0,
-   "words": 1294
+   "words": 1283
   },
   "harnesses/design/README.md": {
    "bold100": 3.58,
@@ -606,26 +606,26 @@
    "words": 278
   },
   "harnesses/design/agents/design-critic.md": {
-   "bold100": 3.4,
+   "bold100": 0.0,
    "candour": 0,
    "copula": 0,
-   "em100": 3.4,
-   "gloss": 0,
-   "negpar100": 1.36,
-   "sentlen": 8.6,
-   "vocab": 0,
-   "words": 147
-  },
-  "harnesses/design/agents/spec-writer.md": {
-   "bold100": 2.82,
-   "candour": 0,
-   "copula": 0,
-   "em100": 1.69,
+   "em100": 0.0,
    "gloss": 0,
    "negpar100": 0.0,
-   "sentlen": 14.8,
+   "sentlen": 8.4,
    "vocab": 0,
-   "words": 177
+   "words": 152
+  },
+  "harnesses/design/agents/spec-writer.md": {
+   "bold100": 0.0,
+   "candour": 0,
+   "copula": 0,
+   "em100": 0.0,
+   "gloss": 0,
+   "negpar100": 0.0,
+   "sentlen": 14.3,
+   "vocab": 0,
+   "words": 186
   },
   "harnesses/design/commands/draft-spec.md": {
    "bold100": 3.29,
@@ -650,15 +650,15 @@
    "words": 1032
   },
   "harnesses/design/process/00-overview.md": {
-   "bold100": 4.6,
+   "bold100": 4.57,
    "candour": 0,
    "copula": 0,
-   "em100": 2.05,
+   "em100": 2.11,
    "gloss": 2,
    "negpar100": 0.07,
-   "sentlen": 19.0,
+   "sentlen": 18.8,
    "vocab": 1,
-   "words": 1413
+   "words": 1423
   },
   "harnesses/design/process/07-interaction.md": {
    "bold100": 2.79,
@@ -727,15 +727,15 @@
    "words": 627
   },
   "harnesses/design/process/13-canvas.md": {
-   "bold100": 3.78,
+   "bold100": 3.77,
    "candour": 0,
    "copula": 0,
    "em100": 2.38,
    "gloss": 5,
-   "negpar100": 0.54,
+   "negpar100": 0.51,
    "sentlen": 19.9,
    "vocab": 0,
-   "words": 3150
+   "words": 3155
   },
   "harnesses/design/process/14-wireframe.md": {
    "bold100": 4.08,
@@ -829,34 +829,34 @@
    "bold100": 2.09,
    "candour": 0,
    "copula": 0,
-   "em100": 0.76,
+   "em100": 0.71,
    "gloss": 5,
    "negpar100": 0.2,
    "sentlen": 13.8,
    "vocab": 0,
-   "words": 1963
+   "words": 1962
   },
   "harnesses/design/skills/design-canvas/SKILL.md": {
-   "bold100": 1.64,
+   "bold100": 1.47,
    "candour": 0,
    "copula": 0,
-   "em100": 0.57,
-   "gloss": 11,
-   "negpar100": 0.22,
-   "sentlen": 14.4,
+   "em100": 0.0,
+   "gloss": 0,
+   "negpar100": 0.0,
+   "sentlen": 14.5,
    "vocab": 0,
-   "words": 3176
+   "words": 3122
   },
   "harnesses/design/skills/design-canvas/templates/spec.tpl.md": {
-   "bold100": 1.58,
+   "bold100": 1.59,
    "candour": 0,
    "copula": 0,
-   "em100": 3.72,
-   "gloss": 2,
-   "negpar100": 0.24,
-   "sentlen": 21.1,
+   "em100": 0.67,
+   "gloss": 1,
+   "negpar100": 0.0,
+   "sentlen": 22.3,
    "vocab": 0,
-   "words": 1262
+   "words": 1198
   },
   "harnesses/design/skills/design-canvas/templates/sprint-manifest.tpl.md": {
    "bold100": 0.23,
@@ -1046,15 +1046,15 @@
    "words": 93
   },
   "harnesses/design/skills/design-research/SKILL.md": {
-   "bold100": 0.94,
+   "bold100": 0.96,
    "candour": 0,
    "copula": 0,
-   "em100": 1.96,
-   "gloss": 16,
+   "em100": 0.81,
+   "gloss": 0,
    "negpar100": 0.0,
    "sentlen": 11.8,
    "vocab": 0,
-   "words": 1378
+   "words": 1358
   },
   "harnesses/design/skills/design-research/templates/test-plan.tpl.md": {
    "bold100": 2.15,
@@ -1079,26 +1079,26 @@
    "words": 1345
   },
   "harnesses/design/skills/design-validation/SKILL.md": {
-   "bold100": 1.31,
+   "bold100": 1.22,
    "candour": 0,
    "copula": 0,
-   "em100": 2.08,
-   "gloss": 8,
+   "em100": 0.11,
+   "gloss": 0,
    "negpar100": 0.0,
-   "sentlen": 12.2,
+   "sentlen": 12.4,
    "vocab": 0,
-   "words": 914
+   "words": 901
   },
   "harnesses/design/skills/design-visual/SKILL.md": {
    "bold100": 0.28,
    "candour": 0,
    "copula": 0,
-   "em100": 0.95,
+   "em100": 0.85,
    "gloss": 8,
    "negpar100": 0.09,
    "sentlen": 10.1,
    "vocab": 0,
-   "words": 1058
+   "words": 1057
   },
   "harnesses/design/skills/design-wireframe/SKILL.md": {
    "bold100": 1.67,
@@ -1277,15 +1277,15 @@
    "words": 264
   },
   "harnesses/develop/CLAUDE.md": {
-   "bold100": 2.13,
+   "bold100": 1.1,
    "candour": 0,
    "copula": 0,
-   "em100": 0.45,
-   "gloss": 1,
-   "negpar100": 0.13,
-   "sentlen": 13.2,
+   "em100": 0.39,
+   "gloss": 0,
+   "negpar100": 0.0,
+   "sentlen": 13.3,
    "vocab": 0,
-   "words": 1550
+   "words": 1545
   },
   "harnesses/develop/README.md": {
    "bold100": 4.9,
@@ -1310,26 +1310,26 @@
    "words": 475
   },
   "harnesses/develop/agents/code-reviewer.md": {
-   "bold100": 3.59,
+   "bold100": 3.27,
    "candour": 0,
    "copula": 0,
-   "em100": 4.14,
-   "gloss": 2,
-   "negpar100": 0.14,
-   "sentlen": 17.8,
+   "em100": 0.27,
+   "gloss": 0,
+   "negpar100": 0.0,
+   "sentlen": 17.2,
    "vocab": 0,
-   "words": 724
+   "words": 735
   },
   "harnesses/develop/agents/test-author.md": {
-   "bold100": 1.27,
+   "bold100": 0.0,
    "candour": 0,
    "copula": 0,
-   "em100": 0.64,
+   "em100": 0.0,
    "gloss": 0,
-   "negpar100": 0.64,
-   "sentlen": 14.3,
+   "negpar100": 0.0,
+   "sentlen": 13.7,
    "vocab": 0,
-   "words": 157
+   "words": 164
   },
   "harnesses/develop/commands/implement-spec.md": {
    "bold100": 4.85,
@@ -1511,7 +1511,7 @@
    "bold100": 2.16,
    "candour": 0,
    "copula": 0,
-   "em100": 0.29,
+   "em100": 0.18,
    "gloss": 3,
    "negpar100": 0.29,
    "sentlen": 13.9,
@@ -1596,15 +1596,15 @@
    "words": 416
   },
   "harnesses/discovery/CLAUDE.md": {
-   "bold100": 2.08,
+   "bold100": 1.52,
    "candour": 0,
    "copula": 0,
-   "em100": 0.38,
-   "gloss": 1,
-   "negpar100": 0.38,
-   "sentlen": 12.2,
+   "em100": 0.28,
+   "gloss": 0,
+   "negpar100": 0.0,
+   "sentlen": 12.3,
    "vocab": 0,
-   "words": 1058
+   "words": 1055
   },
   "harnesses/discovery/README.md": {
    "bold100": 3.72,
@@ -1629,37 +1629,37 @@
    "words": 249
   },
   "harnesses/discovery/agents/interview-coder.md": {
-   "bold100": 2.7,
+   "bold100": 0.8,
    "candour": 0,
    "copula": 0,
-   "em100": 0.81,
+   "em100": 0.0,
    "gloss": 0,
-   "negpar100": 0.54,
-   "sentlen": 17.7,
+   "negpar100": 0.0,
+   "sentlen": 15.7,
    "vocab": 0,
-   "words": 371
+   "words": 377
   },
   "harnesses/discovery/agents/research-synthesiser.md": {
-   "bold100": 0.66,
+   "bold100": 0.0,
    "candour": 0,
    "copula": 0,
-   "em100": 0.66,
+   "em100": 0.0,
    "gloss": 0,
    "negpar100": 0.0,
-   "sentlen": 11.7,
+   "sentlen": 10.9,
    "vocab": 0,
-   "words": 152
+   "words": 163
   },
   "harnesses/discovery/commands/synthesise-research.md": {
-   "bold100": 1.72,
+   "bold100": 1.28,
    "candour": 0,
    "copula": 0,
-   "em100": 0.86,
+   "em100": 0.64,
    "gloss": 0,
    "negpar100": 0.0,
-   "sentlen": 7.2,
+   "sentlen": 9.2,
    "vocab": 0,
-   "words": 116
+   "words": 156
   },
   "harnesses/discovery/commands/triage-inbox.md": {
    "bold100": 1.32,
@@ -1695,15 +1695,15 @@
    "words": 2729
   },
   "harnesses/discovery/process/01b-elicitation.md": {
-   "bold100": 3.58,
+   "bold100": 3.56,
    "candour": 0,
    "copula": 0,
-   "em100": 2.05,
+   "em100": 2.03,
    "gloss": 11,
-   "negpar100": 0.65,
+   "negpar100": 0.64,
    "sentlen": 15.1,
    "vocab": 0,
-   "words": 2933
+   "words": 2953
   },
   "harnesses/discovery/process/02-user-models.md": {
    "bold100": 2.91,
@@ -1717,48 +1717,59 @@
    "words": 2230
   },
   "harnesses/discovery/skills/design-discovery/SKILL.md": {
-   "bold100": 3.09,
+   "bold100": 0.57,
    "candour": 0,
    "copula": 0,
-   "em100": 1.58,
-   "gloss": 11,
-   "negpar100": 0.25,
-   "sentlen": 12.2,
-   "vocab": 1,
-   "words": 3238
+   "em100": 0.03,
+   "gloss": 0,
+   "negpar100": 0.03,
+   "sentlen": 11.4,
+   "vocab": 0,
+   "words": 3177
   },
   "harnesses/discovery/skills/design-discovery/templates/study-objective.md": {
-   "bold100": 0.51,
+   "bold100": 0.52,
    "candour": 0,
    "copula": 0,
-   "em100": 1.54,
-   "gloss": 1,
+   "em100": 0.26,
+   "gloss": 0,
    "negpar100": 0.0,
-   "sentlen": 50.1,
+   "sentlen": 49.6,
    "vocab": 0,
-   "words": 390
+   "words": 385
   },
   "harnesses/discovery/skills/design-discovery/templates/study-outcome.md": {
    "bold100": 0.0,
    "candour": 0,
    "copula": 0,
-   "em100": 1.74,
-   "gloss": 1,
+   "em100": 0.0,
+   "gloss": 0,
    "negpar100": 0.0,
-   "sentlen": 28.2,
+   "sentlen": 31.2,
    "vocab": 0,
-   "words": 287
+   "words": 282
   },
   "harnesses/discovery/skills/design-elicitation/SKILL.md": {
-   "bold100": 4.51,
+   "bold100": 0.96,
    "candour": 0,
    "copula": 0,
-   "em100": 1.37,
-   "gloss": 8,
-   "negpar100": 0.34,
-   "sentlen": 13.2,
-   "vocab": 1,
-   "words": 2329
+   "em100": 0.18,
+   "gloss": 0,
+   "negpar100": 0.0,
+   "sentlen": 12.0,
+   "vocab": 0,
+   "words": 2284
+  },
+  "harnesses/discovery/skills/design-elicitation/templates/session-reading.md": {
+   "bold100": 0.0,
+   "candour": 0,
+   "copula": 0,
+   "em100": 0.76,
+   "gloss": 1,
+   "negpar100": 0.0,
+   "sentlen": 23.2,
+   "vocab": 0,
+   "words": 131
   },
   "harnesses/discovery/skills/design-user-models/SKILL.md": {
    "bold100": 0.9,
