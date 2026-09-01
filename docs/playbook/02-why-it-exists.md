@@ -71,7 +71,8 @@ source of truth a more capable tool already owns:
 > UI definition lives in Figma: layout, visual language, and component structure. Markdown in
 > `product-context/` should name that source and stop there. … Keep in markdown only what those
 > tools cannot hold: intent, rationale, behaviour, acceptance criteria, and traceability. …
-> A copied value drifts away from its original. A reference does not." —
+> A copied value goes stale as its original moves; a reference always resolves to the current
+> value." —
 > [`harnesses/base/CLAUDE.md`](../../harnesses/base/CLAUDE.md)
 
 This is why specs are **thin, Figma-referencing contracts**: the spec names the frame and file id,
