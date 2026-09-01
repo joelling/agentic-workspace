@@ -1,4 +1,4 @@
-# Definition harness — role brain
+# Definition role brain
 
 > Composed after `harnesses/base/CLAUDE.md`. Base house rules apply; this is the delta.
 
@@ -28,7 +28,7 @@ any solution.
 
 - Lead with user, customer or citizen outcomes rather than feature lists.
 - Every requirement cites the research it derives from. A requirement with no upstream
-  research is a **gap to flag**, not a blank to fill.
+  research is a gap to flag; never invent grounding to fill it.
 - Keep requirements atomic and testable, so Design can turn each one into a spec.
 
 ### Work per-flow verticals
@@ -39,7 +39,7 @@ stories, then information architecture. Work one at a time.
 Each vertical **extends** the shared registers (`BR-`, `EXC-`, `INT-` and `DF-NN`) and never
 forks them. Each produces the story file or files, plus any architecture feedback.
 
-### Route a job by dimension, not wholesale
+### Route a job dimension by dimension
 
 A job has three dimensions, and each one routes differently:
 
@@ -64,19 +64,19 @@ These three mappings are what keep the story spine independent of technology:
 
 Integrations and data-flows are never acceptance criteria.
 
-### INVEST and story mapping are one ruleset, not two
+### INVEST and story mapping are one ruleset
 
 INVEST is not a second checklist bolted onto the map. Each INVEST letter is a read-out of a
 rule the mapping method already imposes. Two letters look as though they conflict with
 mapping, and do not:
 
-**Independent does not mean zero-dependency.** A **walking skeleton** is the thinnest set of
+Independent does not mean zero-dependency. A **walking skeleton** is the thinnest set of
 stories that exercises the whole system end to end, built early to prove the path works. It,
-the backbone, and the release slices all deliberately create ordering and dependency. That is the method working, not a
-defect. A story is Independent when its dependencies are explicit, declared as `depends-on`
-edges, and acyclic, and when it adds a distinct increment.
+the backbone, and the release slices all deliberately create ordering and dependency; that
+ordering is the method working as designed. A story is Independent when its dependencies are
+explicit, declared as `depends-on` edges, and acyclic, and when it adds a distinct increment.
 
-**Estimable is the bridge to the per-flow vertical.** A story is Estimable exactly when its
+Estimable is the bridge to the per-flow vertical. A story is Estimable exactly when its
 vertical has been walked and its `[EXC]`, `INT` and `DF` edges are complete. This is the same
 judgement the sprint-snapshot coverage audit makes at slice level; INVEST-Estimable applies
 that check to a single story.
@@ -101,7 +101,7 @@ Skills, invoked by natural language:
 
   Technology- and UI-agnostic. Owns three of the four shapes: the journey map, the service
   blueprint, and the task flow. The fourth shape, the process flow, belongs to
-  `design-process-flows`. A task flow carries the happy path and **points at** forks and
+  `design-process-flows`. A task flow carries the happy path and points at forks and
   failures; it never enumerates them.
 
 - **`design-process-flows`** — "process flow", "business rules", "exception paths",

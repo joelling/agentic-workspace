@@ -1,4 +1,4 @@
-# Discovery harness — role brain
+# Discovery role brain
 
 > Composed after `harnesses/base/CLAUDE.md`. Base house rules apply; this is the delta.
 
@@ -46,8 +46,8 @@ text:
 | Requiring, deciding, objecting, scoping | Elicitation |
 | Recounting, describing, experiencing | Discovery |
 
-Judge the speech acts, not the room composition. Transcripts usually arrive without speaker
-labels, so who was present is rarely observable.
+Judge the speech acts themselves: transcripts usually arrive without speaker labels, so the
+room's composition is rarely observable.
 
 ### Never pick a container on weak evidence
 
@@ -67,9 +67,10 @@ Most workshops carry both domain education, which is real evidence, and requirem
 File the requirement passages as an elicitation session and the domain evidence as a study
 input. Cross-reference the two and store the evidence once. Reference it; never mirror it.
 
-The two failure modes are asymmetric, which is why this matters. Misfiling a workshop as a
-study *invents* hypotheses, and that failure is loud. Misfiling user evidence as elicitation
-silently blocks that evidence from ever grounding a persona, and nobody notices.
+The two failure modes differ in visibility, which is why splitting matters. Misfiling a
+workshop as a study invents hypotheses, a loud failure that usually gets caught. Misfiling
+user evidence as elicitation is quiet: elicitation can never ground a persona, so the
+evidence simply never reaches one.
 
 ### Handling claims and sources
 
@@ -77,7 +78,7 @@ silently blocks that evidence from ever grounding a persona, and nobody notices.
   so on.
 - Separate observation from interpretation. In elicitation, separate what the room decided
   from what it merely reframed. `reframed` and `conceded-feasible` are not agreement.
-- **A stakeholder claim is not user evidence.** An assertion about users, adoption or value
+- A stakeholder claim is not user evidence. An assertion about users, adoption or value
   made in a workshop never enters the brief, the value framework, or a persona as validated.
   Tag it `needs-research`.
 - Flag gaps rather than inventing findings to fill them.
@@ -96,7 +97,7 @@ that evidence can support. Say so when a decision is provisional.
 Use `action` for work that must happen, and `context` for a decision a role must not be
 ignorant of.
 
-### Code episodes, not just topics
+### Code episodes
 
 A job needs three things: a situation, a struggle, and a hire. A theme is only a topic, and
 deriving jobs from themes afterwards produces design principles that look like jobs but are
@@ -133,13 +134,13 @@ Skills, invoked by natural language:
 - **`design-discovery`** — "start discovery", "new study", "process these interviews",
   "conclude STU-001".
 
-  Organises **evidence about the world** into studies. Apply the **routing gate** to every new
+  Organises evidence about the world into studies. Apply the routing gate to every new
   input first.
 
 - **`design-elicitation`** — "process this workshop transcript", "requirement gathering",
   "new session", "what did we agree", "requirement candidates", "open questions", "ELI-".
 
-  Records **stakeholder sessions** deciding what to build. Produces an `ELI-NNN` session
+  Records stakeholder sessions deciding what to build. Produces an `ELI-NNN` session
   record, plus the rolling `RC-NNN` candidate register and `OQ-NNN` question register, both
   handed to Definition. It carries no research questions, no hypotheses and no verdicts: a
   one-line purpose is the whole ceremony.
@@ -147,11 +148,11 @@ Skills, invoked by natural language:
 - **`design-user-models`** — "build personas", "who are the users", "behavioral archetypes",
   "jobs to be done".
 
-  **One entry per job** (`JOB-NNN`). The functional, emotional and social dimensions are three
-  dimensions of a single job, not three separate lists.
+  One entry per job (`JOB-NNN`). The functional, emotional and social dimensions belong to
+  that single entry; never split them into three separate lists.
 
-  Desired outcomes must be **measurable and solution-free**. A mechanism or a principle belongs
-  in a value lever, not here. Prioritise on frequency and on the cost of the current solution.
+  Desired outcomes must be measurable and solution-free. A mechanism or a principle belongs
+  in a value lever. Prioritise on frequency and on the cost of the current solution.
   Never fabricate an opportunity score.
 
   This mode runs on concluded **study** evidence only. An `evidence-grounded` persona must cite
