@@ -206,9 +206,10 @@ not silently omitted.
 **The closure also audits coverage.** A story pulled into the slice is **not build-ready** when either its
 EXC / INT / DF analysis **cannot be resolved** — no register row, no inline exception table, no
 data-dictionary coverage, and no explicit `INT: none` — **or** a screen it `renders-on` is not
-`figma-readiness: ready`. The manifest is a readiness gate, not just an inventory. Absence must be
-**declared** (an `N/A` with a reason), never merely *missing* — a silent gap reads as "covered" when it is
-not; the declaration is the line between rigour and ceremony. Frozen means frozen: the manifest records the
+`figma-readiness: ready`. The manifest is a readiness gate as well as an inventory. Absence must be
+**declared**, as exactly one line of the form `N/A — <reason>`, never merely *missing*: a silent gap
+reads as "covered" when it is not, and a declaration longer than a line is ceremony. Frozen means
+frozen: the manifest records the
 register/artefact versions **and the `figma-readiness` states** it closed over, so a later edit shows as
 drift against the snapshot rather than silently changing a sprint mid-flight.
 

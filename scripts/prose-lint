@@ -1,0 +1,245 @@
+#!/usr/bin/env python3
+"""
+prose-lint — measure the writing register of the instruction corpus.
+
+The agent writes in the voice its instructions model, so the corpus's own register is an
+input to output quality. This script makes that register measurable. The metrics encode the
+documented signs of machine prose (Wikipedia "Signs of AI writing") that the house standard
+in harnesses/base/output-styles/plain.md forbids:
+
+  em100       em-dashes per 100 words (standard: at most one per paragraph)
+  gloss       label-gloss headings: "## Label — gloss about the label"
+  negpar100   negative parallelism per 100 words (", not X" / "not just" / "not only ... but")
+  copula      copulative avoidance ("serves as", "functions as" where "is" belongs)
+  vocab       puffery and stock AI vocabulary ("pivotal", "delve", "tapestry", ...)
+  candour     commentary on one's own candour ("honestly", "it is important to", ...)
+  sentlen     average sentence length in words (standard: split past ~30)
+  bold100     bold spans per 100 words (standard: bold only first definitions)
+  words       prose word count, with delta against the committed baseline
+
+Modes:
+  prose-lint                 report corpus aggregates and worst offenders; always exits 0
+  prose-lint <paths...>      report on specific files (any text file, e.g. a generated artifact)
+  prose-lint --check         exit 1 when a tier-1 file (the always-loaded brains and the
+                             output style) exceeds thresholds or grew past its baseline words
+  prose-lint --baseline      rewrite scripts/prose-baseline.json from the current tree
+
+The baseline records per-file words and metrics so drift shows up as a delta, and so the
+before/after of a register cleanup is a committed measurement rather than a one-off number.
+"""
+import json
+import os
+import re
+import subprocess
+import sys
+
+ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+BASELINE_PATH = os.path.join(ROOT, "scripts", "prose-baseline.json")
+
+# The always-loaded instruction surface: what every session reads before any task.
+TIER1 = [
+    "harnesses/base/CLAUDE.md",
+    "harnesses/base/output-styles/plain.md",
+    "harnesses/discovery/CLAUDE.md",
+    "harnesses/definition/CLAUDE.md",
+    "harnesses/design/CLAUDE.md",
+    "harnesses/develop/CLAUDE.md",
+]
+
+THRESHOLDS = {"em100": 1.0, "gloss": 0, "negpar100": 0.15}
+
+GLOSS_HEADING = re.compile(r"^#{1,6} .+( — | -- ).+$")
+NEG_PARALLEL = re.compile(r"(, not |\bnot just\b|\bnot only\b.{0,60}\bbut\b)", re.IGNORECASE)
+COPULA_AVOID = re.compile(
+    r"\b(serves as|stands as|functions as|operates as|acts as|boasts)\b", re.IGNORECASE
+)
+VOCAB = re.compile(
+    r"\b(delve|delving|tapestry|intricate|pivotal|testament|seamless(?:ly)?|additionally|"
+    r"realm|holistic|foster(?:ing)?|elevate[sd]?|multifaceted|underscor(?:es|ing))\b",
+    re.IGNORECASE,
+)
+CANDOUR = re.compile(
+    r"\b(honestly|candidly|frankly|to be blunt|it is important to|it's important to)\b",
+    re.IGNORECASE,
+)
+BOLD_SPAN = re.compile(r"\*\*[^*\n]+\*\*")
+FENCE = re.compile(r"^(```|~~~)")
+
+
+def prose_lines(text):
+    """Yield the lines that count as prose: code fences and table rows stripped."""
+    in_fence = False
+    for line in text.splitlines():
+        if FENCE.match(line.strip()):
+            in_fence = not in_fence
+            continue
+        if in_fence:
+            continue
+        if line.lstrip().startswith("|"):
+            continue
+        yield line
+
+
+def measure(path):
+    with open(path, encoding="utf-8", errors="replace") as fh:
+        text = fh.read()
+    lines = list(prose_lines(text))
+    body = "\n".join(lines)
+    words = len(body.split())
+    per100 = 100.0 / words if words else 0.0
+    # Quoted spans are mentions, not uses: a rule quoting the pattern it forbids, or a
+    # skill description quoting a trigger phrase, does not count against the register.
+    unquoted = re.sub(r'"[^"\n]{1,80}"', "", body)
+
+    sentences = [s for s in re.split(r"[.!?]+\s", re.sub(r"^#{1,6} .*$", "", body, flags=re.M)) if s.split()]
+    sentlen = sum(len(s.split()) for s in sentences) / len(sentences) if sentences else 0.0
+
+    return {
+        "words": words,
+        "em100": round(body.count("—") * per100, 2),
+        "gloss": sum(1 for ln in lines if GLOSS_HEADING.match(ln)),
+        "negpar100": round(len(NEG_PARALLEL.findall(unquoted)) * per100, 2),
+        "copula": len(COPULA_AVOID.findall(unquoted)),
+        "vocab": len(VOCAB.findall(unquoted)),
+        "candour": len(CANDOUR.findall(unquoted)),
+        "sentlen": round(sentlen, 1),
+        "bold100": round(len(BOLD_SPAN.findall(body)) * per100, 2),
+    }
+
+
+def corpus_files():
+    out = subprocess.run(
+        ["git", "ls-files", "harnesses/**/*.md", "harnesses/*.md", "docs/**/*.md", "docs/*.md"],
+        cwd=ROOT, capture_output=True, text=True, check=True,
+    )
+    return sorted(set(p for p in out.stdout.splitlines() if p))
+
+
+def load_baseline():
+    if not os.path.exists(BASELINE_PATH):
+        return {}
+    with open(BASELINE_PATH, encoding="utf-8") as fh:
+        return json.load(fh).get("files", {})
+
+
+def aggregate(results):
+    total_words = sum(r["words"] for r in results.values()) or 1
+    per100 = 100.0 / total_words
+
+    def total(key):
+        return sum(r[key] * r["words"] / 100.0 for r in results.values())
+
+    return {
+        "files": len(results),
+        "words": total_words,
+        "em100": round(total("em100") * per100, 2),
+        "negpar100": round(total("negpar100") * per100, 2),
+        "bold100": round(total("bold100") * per100, 2),
+        "gloss": sum(r["gloss"] for r in results.values()),
+        "copula": sum(r["copula"] for r in results.values()),
+        "vocab": sum(r["vocab"] for r in results.values()),
+        "candour": sum(r["candour"] for r in results.values()),
+    }
+
+
+def report(results, baseline):
+    agg = aggregate(results)
+    print("prose-lint: {files} files, {words} words".format(**agg))
+    print(
+        "  corpus: {em100} em-dash/100w | {gloss} gloss headings | {negpar100} negpar/100w"
+        " | {bold100} bold/100w | {copula} copula-avoid | {vocab} AI-vocab | {candour} candour".format(**agg)
+    )
+    grew = []
+    for path, r in results.items():
+        base = baseline.get(path)
+        if base and r["words"] > base.get("words", r["words"]):
+            grew.append((r["words"] - base["words"], path, base["words"], r["words"]))
+    if grew:
+        print("  files grown past baseline ({}):".format(len(grew)))
+        for delta, path, was, now in sorted(grew, reverse=True)[:15]:
+            print("    +{:<5} {} ({} -> {})".format(delta, path, was, now))
+
+    for key, label in (("em100", "em-dash/100w"), ("gloss", "gloss headings"), ("negpar100", "negpar/100w")):
+        worst = sorted(results.items(), key=lambda kv: kv[1][key], reverse=True)[:5]
+        worst = [(p, r[key]) for p, r in worst if r[key]]
+        if worst:
+            print("  worst {}: ".format(label) + ", ".join("{} ({})".format(p, v) for p, v in worst))
+
+
+def check(results, baseline):
+    failures = []
+    for path in TIER1:
+        r = results.get(path)
+        if r is None:
+            failures.append("{}: missing (tier-1 file expected)".format(path))
+            continue
+        for key, limit in THRESHOLDS.items():
+            if r[key] > limit:
+                failures.append("{}: {} {} exceeds limit {}".format(path, key, r[key], limit))
+        base = baseline.get(path)
+        if base and r["words"] > base.get("words", r["words"]):
+            failures.append(
+                "{}: grew {} -> {} words past baseline (re-run --baseline if deliberate)".format(
+                    path, base["words"], r["words"]
+                )
+            )
+    for line in failures:
+        print("FAIL " + line)
+    if not failures:
+        print("prose-lint --check: tier-1 clean ({} files)".format(len(TIER1)))
+    return 1 if failures else 0
+
+
+def main(argv):
+    mode = "report"
+    paths = []
+    for arg in argv:
+        if arg == "--check":
+            mode = "check"
+        elif arg == "--baseline":
+            mode = "baseline"
+        else:
+            paths.append(arg)
+
+    if paths:
+        targets = paths
+    else:
+        targets = corpus_files()
+
+    results = {}
+    for path in targets:
+        full = path if os.path.isabs(path) else os.path.join(ROOT, path)
+        if not os.path.isfile(full):
+            print("prose-lint: skipping missing file {}".format(path), file=sys.stderr)
+            continue
+        key = os.path.relpath(full, ROOT)
+        results[key] = measure(full)
+
+    if not results:
+        print("prose-lint: nothing to measure")
+        return 0
+
+    baseline = load_baseline()
+
+    if mode == "baseline":
+        payload = {"tool": "scripts/prose-lint", "aggregate": aggregate(results), "files": results}
+        with open(BASELINE_PATH, "w", encoding="utf-8") as fh:
+            json.dump(payload, fh, indent=1, sort_keys=True)
+            fh.write("\n")
+        print("prose-lint: baseline written to {} ({} files)".format(
+            os.path.relpath(BASELINE_PATH, ROOT), len(results)))
+        return 0
+
+    if mode == "check":
+        return check(results, baseline)
+
+    report(results, baseline)
+    return 0
+
+
+if __name__ == "__main__":
+    try:
+        sys.exit(main(sys.argv[1:]))
+    except BrokenPipeError:
+        # Downstream pager closed early (e.g. piped into head); that is not a lint failure.
+        sys.exit(0)

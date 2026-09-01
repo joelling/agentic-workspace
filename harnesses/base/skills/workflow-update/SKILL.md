@@ -88,13 +88,19 @@ Apply these when writing or propagating to any SKILL.md (fuller treatment:
   remember `scripts/evals/run` gates exactly this text, and a phrase claimed by two skills in
   one role menu is a collision.
 - **Chapter deep, SKILL.md narrow.** The process chapter carries the full method. The SKILL.md
-  covers the steps the agent actually runs, and it carries the reason for each one. Make it
-  shorter by covering less, never by compressing more. A step with its reasoning squeezed out is
-  a step the agent cannot apply to a case you did not foresee, and a terse skill file teaches a
-  terse register that then lands in the product context. Write in full sentences, following the
-  house writing standard in `harnesses/base/CLAUDE.md`. Steps end on *checkable* completion
-  criteria, because a vague criterion invites premature completion.
-- **Prune whole items, not words.** Every line is context load carried on every turn, so cut the
+  covers the steps the agent actually runs, and it carries the reason for each one. Plain is
+  distinct from terse: keep every step's reason, in ordinary sentences, and cut ornament
+  (glossed headings, contrast pairs, restatement), which is decoration rather than reasoning.
+  A step with its reasoning squeezed out is a step the agent cannot apply to a case you did not
+  foresee. The agent writes in the voice its instructions model, so every skill file follows the
+  house writing standard in `harnesses/base/output-styles/plain.md`, and
+  `scripts/prose-lint` measures the drift. Steps end on *checkable* completion criteria,
+  because a vague criterion invites premature completion.
+- **A skill that defines a deliverable names its genre standard.** One line in the SKILL.md or
+  its template saying which established practice the artifact's shape follows (BLUF for
+  decision-support notes, the EARS shall-statement for requirements, the Nielsen finding format
+  for evaluations, the ADR form for decisions), so the shape stays grounded as the corpus grows.
+- **Prune whole items.** Every line is context load carried on every turn, so cut the
   ones that earn nothing: no-ops the model already obeys by default, and stale layers left behind
-  by earlier edits. Do not buy that budget back by compressing the sentences that survive. One
-  clear sentence costs the agent less than a dense clause it has to decode first.
+  by earlier edits. One clear sentence costs the agent less than a dense clause it has to
+  decode first.

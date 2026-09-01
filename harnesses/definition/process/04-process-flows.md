@@ -156,7 +156,7 @@ upstream mode; do not resolve them here.
 
 | File | What it contains |
 |---|---|
-| `requirements/process-flows/<flow-slug>.md` | One per flow: a `**Serves job:** JOB-NNN [[JOB-NNN]]` line under the provenance header, then the Mermaid swimlane (actor lanes, decision nodes, exception paths) + narrative |
+| `requirements/process-flows/<flow-slug>.md` | One per flow: a `**Serves job:** JOB-NNN [[JOB-NNN]]` line under the provenance header, then the Mermaid swimlane (actor lanes, decision nodes, exception paths) + narrative. The diagram is the artifact; the narrative carries only what the notation cannot — branch rationale and exception behaviour, one line per branch — and never re-describes a drawn step |
 | `requirements/process-flows/business-rules-register.md` | Single canonical register — the SSOT for business rules |
 | `requirements/process-flows/exception-register.md` | Single canonical register — the SSOT for non-happy-path behaviour (`EXC-NN`); twin of the business-rules register |
 | `requirements/process-flows/index.md` | Flow inventory: description, primary actor, `JOB-NNN` served, rule count |

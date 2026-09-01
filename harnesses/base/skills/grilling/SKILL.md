@@ -2,7 +2,7 @@
 name: grilling
 description: >
   Recommendation-bearing interrogation of a plan, decision, or idea: walk the decision tree
-  dependency-ordered, ONE question per turn, every question paired with a recommended answer,
+  dependency-ordered, one question per turn, every question paired with a recommended answer,
   and act only after shared understanding is confirmed. Facts are looked up; decisions are put
   to the human. Triggers on: "grill me", "grill this plan", "grilling", "stress-test my
   thinking", "interrogate this decision", "one question at a time", "pressure-test the plan".

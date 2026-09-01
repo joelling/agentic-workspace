@@ -96,19 +96,25 @@ lives in the `workflow-update` skill):
   reason for each one. Bulky reference material moves out into sibling files reached by pointers,
   the way `codebase-design` carries `DEEPENING.md`.
 
-  Make a SKILL.md shorter by covering less, never by compressing more. A step with its reasoning
-  squeezed out is a step the agent cannot apply to a case you did not foresee. The compression
-  also spreads: the agent writes its documentation in whatever voice its instructions model, so a
-  terse skill file teaches a terse register that lands in the product context. Write in full
-  sentences and follow the house writing standard in
-  [`harnesses/base/CLAUDE.md`](../../harnesses/base/CLAUDE.md).
+  Plain is distinct from terse. Keep every step's reason, in ordinary sentences, and cut
+  ornament — glossed headings, contrast pairs, restatement — which is decoration rather than
+  reasoning. A step with its reasoning squeezed out is a step the agent cannot apply to a case
+  you did not foresee. Voice spreads both ways: the agent writes its documentation in whatever
+  voice its instructions model, so a skill file written in a dense or mannered register teaches
+  that register to every artifact downstream. Write in full sentences and follow the house
+  writing standard in
+  [`harnesses/base/output-styles/plain.md`](../../harnesses/base/output-styles/plain.md).
+
+  A skill that defines a deliverable also names its genre standard in one line — BLUF for
+  decision-support notes, the EARS shall-statement for requirements, the Nielsen finding format
+  for evaluations, the ADR form for decisions — so the artifact's shape stays grounded in an
+  established practice as the corpus grows.
 
   Steps end on *checkable* completion criteria. "Every AC has its legibly-named test" is
   checkable; "write good tests" is not, and a vague criterion invites premature completion.
-- **Prune whole items, not words.** Every line is context load, so cut the lines that earn
+- **Prune whole items.** Every line is context load, so cut the lines that earn
   nothing: no-ops the model already obeys by default, and stale layers left behind by earlier
-  edits. Do not buy that budget back by compressing the sentences that survive. One clear
-  sentence costs the agent less than a dense clause it has to decode first.
+  edits. One clear sentence costs the agent less than a dense clause it has to decode first.
 
 ## The playbook rides along
 
@@ -117,8 +123,9 @@ as remembered. So the house rule (also in [`harnesses/base/CLAUDE.md`](../../har
 **any change to user-facing behaviour — a script, a slash command, a hook, a gate, a flow — updates the affected playbook chapter(s) in the same commit/PR.** The usual suspects are
 [Chapter 7](07-using-it-daily.md) (daily reference: commands, scripts, what-you'll-see) and
 [Chapter 11](11-reference.md) (tables, FAQ, anti-patterns); onboarding-visible changes also touch
-[Chapter 4](04-onboarding.md) (steps, troubleshooting). No tool lints prose drift — this one is on
-the author. (`docs/playbook/playbook.html` is a styled snapshot of the playbook; regenerate it
+[Chapter 4](04-onboarding.md) (steps, troubleshooting). `scripts/prose-lint` reports register
+drift over the corpus; the content itself is still on the author.
+(`docs/playbook/playbook.html` is a styled snapshot of the playbook; regenerate it
 deliberately, or expect it to lag the markdown, which is the SSOT.)
 
 ## Evolving the graph schema

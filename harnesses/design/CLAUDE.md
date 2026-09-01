@@ -1,4 +1,4 @@
-# Design harness — role brain
+# Design role brain
 
 > Composed after `harnesses/base/CLAUDE.md`. Base house rules apply; this is the delta.
 
@@ -32,7 +32,7 @@ prototype status.
 ## The traceability rule (enforced)
 
 > **A spec must cite its upstream requirement(s).** If you cannot trace a spec to a
-> requirement, **flag the gap rather than inventing one.**
+> requirement, flag the gap rather than inventing one.
 
 An ungrounded spec creates **epistemic debt**: a decision the whole team relies on that
 nobody can trace back to a reason.
@@ -66,17 +66,16 @@ criteria, and traceability.
 **The readiness handshake** is how a screen becomes build-ready. Verify the frame in Figma
 through the bridge, then set `figma-readiness` on that screen's row in the screen inventory.
 
-Two routes reach Figma, and they are **peer paths**: neither is privileged, and either is a
-legitimate way in. A designer may build the frame directly, which is Figma-first. Or
-`design-screen-compose` may assemble it.
+Two routes reach Figma, and they are **peer paths**: either is a legitimate way in. A
+designer may build the frame directly, which is Figma-first, or `design-screen-compose` may
+assemble it.
 
 ### The architecture family
 
 `specs/architecture/` is the concrete technical layer, sharded by concern from day 0. It holds
 `INDEX.md` plus six concern files:
-**stack · data · runtime · security · operations · quality**. `scaffold-context` seeds the whole set
-at project birth. Grow it. Never let it
-start as one file that has to be split later.
+**stack · data · runtime · security · operations · quality**. `scaffold-context` seeds the
+whole set at project birth; grow it from there rather than splitting one file later.
 
 Route each fact by the question it answers:
 
@@ -126,7 +125,7 @@ The manifest also carries the **build order**: the sequence the sprint builds in
 no status; `plan-tasks --status` derives the live board from codebase evidence. The method is in
 `process/13-canvas.md`, under *The build order*.
 
-**A frozen sprint is revised, never edited in place or hand-extended.** A mid-sprint change is
+A frozen sprint is revised, never edited in place or hand-extended. A mid-sprint change is
 triaged (this slice, or the next?), landed upstream first, then re-walked and re-frozen with a
 bumped `version:` and a Revision log row. The change set is derived on demand by
 `plan-tasks --delta`, which names added, removed and invalidated tasks. See
@@ -137,8 +136,8 @@ Run **`/spec-now`** to snapshot the next slice, or to revise a frozen one.
 ### Working practice
 
 - Use `/draft-spec`. Sub-agents: `spec-writer`, `design-critic`.
-- **A human approves a new or changed spec before it becomes a contract.**
-- Prefer the **local** Figma MCP for sensitive client data. A remote server is data egress.
+- A human approves a new or changed spec before it becomes a contract.
+- Prefer the local Figma MCP for sensitive client data. A remote server is data egress.
 
 ## Pipeline & triggers
 
@@ -187,8 +186,8 @@ Cross-cutting, inherited from base by every role: `design-lint`, `design-conform
 adapters, `adapters/claude/mcp.json` and `adapters/codex/config.toml`, both of which launch
 `scripts/mcp/figma-console-mcp`.
 
-It provides the **write-capable** Plugin API that the `figma-*` execution skills require. It
-drives Figma **Desktop** over the Desktop Bridge plugin, on a WebSocket transport.
+It provides the write-capable Plugin API that the `figma-*` execution skills require. It
+drives Figma Desktop over the Desktop Bridge plugin, on a WebSocket transport.
 
 `FIGMA_TOKEN`, from `.env`, is optional. It is used only for the REST fallback; local
 Desktop-Bridge operations need no token.
@@ -196,5 +195,5 @@ Desktop-Bridge operations need no token.
 The **`figma-connect`** skill runs first in any Figma session. It confirms this connection,
 and which file is active, before any write.
 
-Prefer the **local** bridge for sensitive client data. A remote or cloud Figma server is data
+Prefer the local bridge for sensitive client data. A remote or cloud Figma server is data
 egress.

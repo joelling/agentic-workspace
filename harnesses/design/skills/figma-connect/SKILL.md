@@ -1,7 +1,7 @@
 ---
 name: figma-connect
 description: >
-  Manages the figma-console plugin MCP connection. Use at the START of every Figma work session
+  Manages the figma-console plugin MCP connection. Use at the start of every Figma work session
   to confirm the connection is live, and whenever it is stuck, stale, unresponsive, or needs a
   reset. Triggers on: "figma not responding", "connection stuck", "plugin not connecting",
   "restart figma", "figma MCP issue", "reconnect figma", "kill channels", "figma session", or

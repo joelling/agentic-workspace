@@ -1,11 +1,11 @@
 ---
 name: design-canvas
 description: >
-  The synthesis mode that turns requirements + realised design into a thin, Figma-REFERENCING
-  per-screen SPEC — the contract that drives the Develop loop (behaviour, states, accessibility,
+  The synthesis mode that turns requirements + realised design into a thin, Figma-referencing
+  per-screen SPEC: the contract that drives the Develop loop (behaviour, states, accessibility,
   offline-write, acceptance criteria; the visual points to a Figma frame, never transcribed). Also
   maintains the figma-readiness index (verify a screen in Figma via the bridge, set figma-readiness
-  on its screen-inventory row) and owns the per-slice sprint manifest — a frozen transitive closure
+  on its screen-inventory row) and owns the per-slice sprint manifest, a frozen transitive closure
   over the requirement FK graph. Figma-first (a human designs the frame) and AI-compose
   (design-screen-compose) are peer paths; this mode never blocks on which was used. Creates specs
   into product-context/specs/; carries the offline-write policy (unconditional→queue /
@@ -13,10 +13,10 @@ description: >
   "prepare for figma", "sprint spec", "sprint manifest", "snapshot the slice", "freeze the slice",
   "release slice closure", "build-ready", "screen readiness", "mark screen ready", "figma-readiness",
   "offline write", "queue or block offline", or when turning design decisions into an executable
-  contract. Dependencies are soft — only the upstream requirement citation is required.
+  contract. Dependencies are soft; only the upstream requirement citation is required.
 ---
 
-# Design-to-Spec Synthesis — the bridge to Develop
+# Design-to-spec synthesis
 
 > **A canvas brief is a spec.** It is the per-screen contract this mode produces, and it covers the
 > contract rather than the pixels. The spec is authored at
@@ -58,11 +58,11 @@ Spec (canvas brief) ◄──sync──► Figma Screens ◄──sync──► 
 The spec is authoritative for intent. Figma and the prototype align to it. The loop is bidirectional:
 improvements found during execution flow back into the spec, with approval.
 
-## Two paths to a ready screen — neither displaces the other
+## Two paths to a ready screen
 
-A screen becomes real in Figma by either path. The designer chooses per screen and may switch
-mid-flow. The principle at work is **workflow flexibility**: automate, or pause and hand-craft, as
-the work wants.
+A screen becomes real in Figma by either path, and neither displaces the other. The designer
+chooses per screen and may switch mid-flow. The principle is **workflow flexibility**: automate,
+or pause and hand-craft, per screen.
 
 | Path | Who builds the Figma frame | This mode's job |
 |---|---|---|
@@ -71,7 +71,7 @@ the work wants.
 
 Both feed the same spec and the same readiness index. This mode does not block on which path you took.
 
-## The readiness handshake — job 1
+## The readiness handshake (job 1)
 
 A designer may say a screen is ready, or you may need to confirm one for a snapshot. Either way,
 verify and record it without transcribing the Figma content.
@@ -91,7 +91,7 @@ That field and the Figma pointer beside it are **shared-write**, which means thi
 even though the row otherwise belongs to Definition. The catalogue, `Stories served`, and prototype
 status stay Definition's. Composition logs are evidence, never a readiness source.
 
-## Dependencies — soft, not a block
+## Soft dependencies
 
 The one non-negotiable input is the requirement(s) a spec serves. Cite upstream; never invent it.
 Everything else enriches the spec and is noted-if-thin.
@@ -121,13 +121,13 @@ synthesising the contract out of the design that already stands, so it is an out
 rather than a precondition for it.
 
 Honour the screen inventory's **variance log**, which records where the realised design varies from
-the original intent. Inherit the corrected intent, not the raw mistakes. A real gap is only a screen
+the original intent. Inherit the corrected intent rather than the raw mistakes. A real gap is only a screen
 that is genuinely un-realised *and* un-prototyped and has a thin input. Flag that one; do not
 fabricate it.
 
-## Step 0 — ground, traceability & staleness
+## Step 0: ground, traceability & staleness
 
-0. **Traceability governs everything here.** The spec must cite its upstream requirement(s) in the
+0. **Traceability.** The spec must cite its upstream requirement(s) in the
    `## Upstream` block. If you cannot trace the screen to a requirement, flag the gap rather than
    inventing one. An ungrounded spec is **epistemic debt**: a decision the whole team relies on that
    nobody can trace back to a reason.
@@ -141,14 +141,14 @@ fabricate it.
 
 ## Workflow
 
-### Step 1 — assign the spec id & select screen(s)
+### Step 1: assign the spec id & select screen(s)
 
 From `screen-inventory.md`, pick the screen or screens to spec. Assign a stable `SPEC-<area>-<n>` id,
 where the area is the functional area, for example `MNP`. Copy the co-located scaffold
 `templates/spec.tpl.md` to `product-context/specs/SPEC-<area>-<n>.md` as the starting shape. One spec
 per screen: states and frames are sections within the file.
 
-### Step 2 — compose the spec
+### Step 2: compose the spec
 
 Fill the template. Pull the contract content in, and point at Figma for the visual. The body:
 
@@ -164,7 +164,7 @@ figma_file: <Figma file id>
 
 # SPEC-<area>-<n> — <Screen Name>
 
-## Upstream (traceability — required)
+## Upstream (traceability, required)
 - **Requirement(s):** `requirements/<area>/<file>.md` — <what it asks for>
 - **Research:** `research/<topic>/<file>.md` — <the evidence>
 
@@ -176,7 +176,7 @@ figma_file: <Figma file id>
 ## Figma reference
 - **Frame:** `<SCR-NNN · descriptor>` — file `<figma_file>` · readiness: `<figma-readiness>`
 - Resolve by name via the figma-console MCP; open the Desktop Bridge if not connected. Visual SSOT —
-  do NOT re-describe layout/visual here. Frame name follows `SCR-NNN · <descriptor>` (+ trailing
+  do not re-describe layout/visual here. Frame name follows `SCR-NNN · <descriptor>` (+ trailing
   ` · <Breakpoint>` only when >1 breakpoint) — `process/15-screen-compose.md` › *Frame naming*.
 
 ## Frame inventory
@@ -229,7 +229,7 @@ The scaffold carries every hard gate as a fillable slot: traceability, Figma ref
 classification, AC-tag vocabulary, and `status: draft`. An empty `[GATE]` slot means the spec is not
 build-ready.
 
-### Step 3 — cross-reference check
+### Step 3: cross-reference check
 
 After writing, verify each of the following.
 
@@ -247,7 +247,7 @@ Warn if a story has no interaction-spec coverage. That is acceptable for simple 
 run `scripts/sync-traceability` to validate the `research → requirement → spec → code` chain
 bidirectionally.
 
-## Create — provenance & sync hash
+## Create: provenance & sync hash
 
 Stamp a provenance header, plus a sync hash for the Develop loop:
 
@@ -264,20 +264,19 @@ gates approval, so leave `status: draft` until then.
 Canvas-first is a first-class workflow rather than an exception. **Canvas-first** means a designer
 sketches with a client in real time, exploring a concept before the full upstream chain exists. Move
 fast on canvas and back-propagate afterwards. The spec captures the decisions, and backward
-propagation retroactively grounds them. The goal is not to block the sketch. It is to keep the sketch
-from becoming invisible to the chain.
+propagation retroactively grounds them, keeping the sketch visible to the chain without blocking it.
 
 The trigger is a traceability block that cannot be filled without fabricating story ids. Classify the
 gap with the **depth-of-reach matrix** below, which sets out how far back through the chain each kind
 of gap reaches, and land the change at the right plane.
 
-| Gap type | Depth of reach | Action — lands at |
+| Gap type | Depth of reach | Action (lands at) |
 |---|---|---|
-| Realised design exists, craft docs don't | design (craft) + spec | **Reverse-derive** — synthesise interaction/content/accessibility from the realised design (`figma-readiness: ready` + the variance log), then the spec. In-scope; not a block. |
-| AC gap only — behaviour exists in story map | spec only | **Auto** — add the acceptance criterion to the spec; no new story id |
-| Missing story — behaviour not story-mapped | requirements + spec | **Flag to Definition** — propose a new `DS-NNN`; Definition owns the write; designer approves |
-| Missing journey stage — behaviour not in journey | requirements (journey) + spec | **Flag to Definition** — propose a stage addition; designer approves |
-| New persona behaviour / entry path | research (user models) + requirements + spec | **Flag to Discovery + Definition** — modifies validated user-model findings; designer approves |
+| Realised design exists, craft docs don't | design (craft) + spec | **Reverse-derive**: synthesise interaction/content/accessibility from the realised design (`figma-readiness: ready` + the variance log), then the spec. In-scope; not a block. |
+| AC gap only (behaviour exists in story map) | spec only | **Auto**: add the acceptance criterion to the spec; no new story id |
+| Missing story (behaviour not story-mapped) | requirements + spec | **Flag to Definition**: propose a new `DS-NNN`; Definition owns the write; designer approves |
+| Missing journey stage (behaviour not in journey) | requirements (journey) + spec | **Flag to Definition**: propose a stage addition; designer approves |
+| New persona behaviour / entry path | research (user models) + requirements + spec | **Flag to Discovery + Definition**: modifies validated user-model findings; designer approves |
 | New persona entirely | **HARD BLOCK** | Discovery must run first; designer unblocks after discovery |
 
 The AC-gap and reverse-derive cases are in-scope writes: the spec itself, and the craft artefacts
@@ -293,11 +292,11 @@ auto-syncs trivial changes, and Figma→Spec always requires designer approval.
 
 | Incoming change | Behaviour |
 |---|---|
-| Content/label | **Auto-sync** — update the content specification |
-| State add/remove | **Auto-sync** — update the states section |
-| Visual tweak | no spec change — the visual lives in Figma; the pointer is unchanged |
-| Structural (new component, reordered layout) | **Flag drift** — designer approves, spec updated first, then propagate |
-| Interaction discovery (new flow / confirmation step) | **Flag drift** — logged, designer approves, spec updated |
+| Content/label | **Auto-sync**: update the content specification |
+| State add/remove | **Auto-sync**: update the states section |
+| Visual tweak | no spec change: the visual lives in Figma; the pointer is unchanged |
+| Structural (new component, reordered layout) | **Flag drift**: designer approves, spec updated first, then propagate |
+| Interaction discovery (new flow / confirmation step) | **Flag drift**: logged, designer approves, spec updated |
 | AC gap found during synthesis | add the acceptance criterion to the spec; note the expanded coverage |
 
 Composition logs at `product-context/design/figma/composition-logs/`, written by
@@ -306,14 +305,14 @@ source; readiness is the `figma-readiness` field. When composition surfaces a sp
 proposal is written as a commented-out block at the end of the spec, never auto-applied. Update the
 sync hash after every resolution.
 
-## The sprint snapshot — manifest selects, per-screen specs are leaves
+## The sprint snapshot
 
 There are two spec granularities and they reconcile cleanly.
 
 - A **per-screen spec** is the **leaf**, the lower of the two granularities. It is this mode's
   default output.
 - A **sprint spec** is a **frozen transitive closure** over the requirement foreign-key graph, cut
-  from a **release slice**. Transitive closure means following every foreign key outward until the
+  from a release slice. Transitive closure means following every foreign key outward until the
   set is complete. Freezing means recording that set, so a later edit reads as drift against it. The
   sprint spec is therefore a **manifest** that selects and freezes the leaf specs.
   `design-screen-compose` already works one sprint at a time, with one Figma file per sprint and
@@ -324,7 +323,7 @@ There are two spec granularities and they reconcile cleanly.
 `scripts/snapshot-slice` walks the closure deterministically; fill the scaffold by hand only when
 the tool is unavailable, using these steps.
 
-1. Start from the **release slice**, at `requirements/stories/release-slices.md`.
+1. Start from the release slice, at `requirements/stories/release-slices.md`.
 2. Walk each story file's foreign keys out to their transitive closure. The keys are `[BR-NN]` and
    `[EXC-NN]` on acceptance criteria, plus `depends-on(INT-NN)`, `moves-data(DF-NN)`,
    `renders-on(SCR-NNN)` and `depends-on(DS-NNN)`.
@@ -334,20 +333,20 @@ the tool is unavailable, using these steps.
    analysis without being a register of its own. `[EXC]` resolves to the process-flow *Decision nodes
    & exception paths* table. `moves-data(DF)` resolves to data-dictionary `FLD-` rows plus
    `architecture/data.md`. Third, an explicit `INT: none` where there is no external edge. The gate is
-   on the analysis, not on a file of a given name.
-3. **Freeze** the set, and record the **register versions** it closed over. A later register edit then
+   on the analysis rather than on a file of a given name.
+3. **Freeze** the set, and record the register versions it closed over. A later register edit then
    reads as drift against the snapshot rather than as a silent mid-sprint change.
 4. **Pull architecture patches by slice.** A fix gated to a *later* slice is left out. For example, an
    `auto`-mode idempotency patch that only DS-014 in Slice-1 needs is absent from a Slice-0 snapshot.
-5. **Audit coverage.** Flag a pulled story as **not build-ready** when either of two things holds.
+5. **Audit coverage.** Flag a pulled story as not build-ready when either of two things holds.
    Its EXC, INT or DF analysis cannot be resolved, where resolving it means finding a register row, an
    inline exception table, data-dictionary coverage, or a declared `INT: none`. Or a screen it renders
-   on is not `figma-readiness: ready`. Absence must be declared, not merely missing. The manifest is a
-   readiness gate, not just an inventory.
+   on is not `figma-readiness: ready`. Absence must be declared rather than merely missing. The
+   manifest is a readiness gate.
 6. **Seed the build order.** Run `scripts/plan-tasks <slice> --markdown` and paste the output into
    the manifest's `## Build order` section: library tasks first, then screens in walking-skeleton
    order, with parallel-safe rows marked. The human may reorder before freezing; the frozen section
-   is then the decision of record. It stores no status — `plan-tasks --status` derives the live
+   is then the decision of record. It stores no status; `plan-tasks --status` derives the live
    board from codebase evidence. Add the Revision log row for this freeze.
 
 **Revising a frozen sprint.** A frozen manifest is never edited in place and never hand-extended.
@@ -358,14 +357,14 @@ closure is re-walked and re-gated exactly as at the first freeze. Bump `version:
 stored: `plan-tasks --delta` derives it, naming added, removed and invalidated tasks. The method
 SSOT is `process/13-canvas.md`, under *Revising a frozen sprint*.
 
-## Offline-write policy — a spec principle carried into every spec
+## Offline-write policy
 
 Classify every mutating operation a spec sanctions, and record the class in the spec:
 
 | Class | Test | Offline behaviour |
 |---|---|---|
 | **Unconditional** | No server state can *newly refuse* it (a report always counts, at most a no-op) | **Queue** locally; replay on reconnect; celebrate optimistically |
-| **Refusable** | A balance / token / availability flag can decline it, and that state can change offline | **Block** — require connectivity; a deferred check risks a stale decision surfacing later as a confusing reversal |
+| **Refusable** | A balance / token / availability flag can decline it, and that state can change offline | **Block**: require connectivity; a deferred check risks a stale decision surfacing later as a confusing reversal |
 
 Idempotency of any side-effecting write is required whether the operation blocks or queues. An online
 timeout followed by a retry can double-apply either class. Prefer a **natural status-gate**, meaning
@@ -392,17 +391,17 @@ it.
 
 ## Output checklist
 
-- [ ] `product-context/specs/SPEC-<area>-<n>.md` — one spec per screen, following `templates/spec.tpl.md`
+- [ ] `product-context/specs/SPEC-<area>-<n>.md`: one spec per screen, following `templates/spec.tpl.md`
 - [ ] Upstream block cites the requirement(s) and research the spec derives from
-- [ ] `## Figma reference` present — canonical frame name + file id; resolves to a live frame via the bridge
-- [ ] Frame inventory lists the states (pointer table, not visual prose)
+- [ ] `## Figma reference` present: canonical frame name + file id; resolves to a live frame via the bridge
+- [ ] Frame inventory lists the states (pointer table, no visual prose)
 - [ ] Traceability block maps stories, business rules, flow steps, interaction specs
 - [ ] Acceptance criteria are objectively checkable
 - [ ] All cross-references verified; `scripts/sync-traceability` returns clean
-- [ ] Spec is self-contained **for the contract** (visual referenced to Figma); `status: draft` pending human approval
+- [ ] Spec is self-contained for the contract (visual referenced to Figma); `status: draft` pending human approval
 - [ ] Every mutating operation classified unconditional (queue) / refusable (block); idempotency mechanism named (status-gate or client key)
 - [ ] (Sprint manifest only) closure frozen from a release slice, register/artefact versions + `figma-readiness` states recorded, later-slice fixes excluded, and any story whose EXC/INT/DF cannot be resolved or whose screens aren't `figma-readiness: ready` flagged not build-ready
-- [ ] (Sprint manifest only) `## Build order` seeded by `plan-tasks --markdown` and approved with the freeze (no status stored); `version:` + Revision log row present; a revision re-walks — never an in-place edit
+- [ ] (Sprint manifest only) `## Build order` seeded by `plan-tasks --markdown` and approved with the freeze (no status stored); `version:` + Revision log row present; a revision re-walks, never an in-place edit
 
 ## Rules
 
@@ -429,9 +428,9 @@ it.
   contract.
 - **A sprint spec is a frozen closure.** It is not a hand-picked list. Cut it from a release slice by
   walking story FKs to their transitive closure, freeze the register and artefact versions, and leave
-  later-slice fixes out. Flag as **not build-ready** any pulled story whose EXC, INT or DF analysis
+  later-slice fixes out. Flag as not build-ready any pulled story whose EXC, INT or DF analysis
   cannot be resolved against a register row, an inline exception table, the data dictionary, or a
-  declared `INT: none`. Absence is declared, not merely missing.
+  declared `INT: none`. Absence is declared rather than merely missing.
 - **Classify every mutating operation for offline.** Unconditional → queue, refusable → block, and
   record the class in the spec. Idempotency of side-effecting writes is required either way, via a
   status-gate or else a client key. Name the class, and keep the mechanics in the register or patch

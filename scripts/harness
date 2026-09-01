@@ -243,6 +243,10 @@ gen_agents_md() {
     printf '<!--\n  Composed by `scripts/harness use %s --agent codex`. DO NOT hand-edit — this file\n  is regenerated on every role switch and session start (`scripts/harness refresh`).\n-->\n\n' "$role"
     cat "$root/harnesses/base/CLAUDE.md"
     printf '\n\n'
+    # Codex has no output-style mechanism, so the house writing standard rides
+    # along inline between the base brain and the role brain.
+    strip_frontmatter "$root/harnesses/base/output-styles/plain.md"
+    printf '\n\n'
     cat "$harness_dir/CLAUDE.md"
     printf '\n\n## Required reading — do this before any task\n\n'
     printf 'Read these files now; they change often and are deliberately not inlined:\n\n'

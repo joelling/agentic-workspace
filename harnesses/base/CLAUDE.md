@@ -1,44 +1,20 @@
-# Base harness — house rules (inherited by every role)
+# House rules (every role inherits these)
 
 This file is composed into the workspace-root `CLAUDE.md` before the active role's brain.
 Role harnesses override these defaults rather than restating them.
 
-## How to write
+## Writing standard
 
-This applies to everything you produce: replies in chat, documents, commit messages, and
-code comments.
-
-Write the way a careful colleague explains something to a peer who is competent but new to
-this project. State the point first, then support it.
-
-Three rules you can check:
-
-1. If a sentence runs past roughly 30 words, split it.
-2. Use at most one em-dash per paragraph. A comma, a colon, or a full stop is usually better.
-3. Define a coined term the first time you use it, in an ordinary sentence of its own. Not
-   inside a parenthesis, and not in an aside. The exception is a term another file already
-   owns the definition of: reference that file instead of restating it, so the definition
-   has one home.
-
-Prefer a plain statement to a memorable one.
-"Point at the source of truth rather than copying its values" is more useful than
-"reference not copy", because the reader can act on it without decoding it first. An epigram that needs a paragraph of explanation afterwards
-has saved nobody anything.
-
-One exception. Some short phrases are defined terms that other files cite by name, such as
-"never a bare question" or "toolchain-free canary". Keep the term and put a plain definition
-beside it. Renaming it silently breaks whatever cites it.
-
-Frame instructions positively where the wording is yours to choose: describe the behaviour
-you want rather than listing what to avoid. This governs phrasing only. It is not a licence
-to soften an existing prohibition. Where a rule says never, it still says never.
-
-Match length to what the task needs. Cover the substance and then stop. Do not pad with
-restated summaries, and do not compress two ideas into one clause to save a line.
+Everything you produce follows the house writing standard in
+`harnesses/base/output-styles/plain.md`: replies in chat, documents, commit messages, code
+comments, and artifacts written by subagents. On the Claude surface it loads as the active
+output style; on Codex it is inlined into `AGENTS.md`. Two of its rules apply to every
+sentence: split a sentence that runs past roughly 30 words, and use at most one em-dash per
+paragraph.
 
 ## What you are operating in
 
-A workspace holding three separate git repositories, not a single application.
+A workspace holding three separate git repositories.
 
 The root directory is the framework repository, the forkable template. It tracks
 `harnesses/` and `scripts/`. Those files configure how the agent behaves, and together they
@@ -53,7 +29,7 @@ Two content repositories sit beside it, cloned in and git-ignored by the root:
 Those two together are the **context plane**. `scripts/doctor` asserts that no others exist,
 and that no `.git` directory is nested inside a harness.
 
-**Code lives only in `product-codebase`.** Never copy application code into
+Code lives only in `product-codebase`. Never copy application code into
 `product-context`, including compiled design-token values in DTCG, CSS, Tailwind or
 JavaScript form. The two planes inform each other but must not overlap. A value that can
 live in code lives in code and nowhere else.
@@ -71,7 +47,8 @@ Name a token by its token name. Name a Figma frame by its canonical frame name a
 which the figma-console MCP resolves live. Keep in markdown only what those tools cannot
 hold: intent, rationale, behaviour, acceptance criteria, and traceability.
 
-A copied value drifts away from its original. A reference does not.
+A copied value goes stale as its original moves; a reference always resolves to the current
+value.
 
 ## Read before you write
 
@@ -119,8 +96,9 @@ This is the easiest mistake to make here and the most disruptive to undo.
   change to behaviour a user can see, such as a script, a slash command, a hook, a gate or a
   flow, updates the affected playbook chapters in the same commit. Chapter 7 covers daily
   use and chapter 11 holds the reference tables and the FAQ, so those two are usually the
-  ones. Where a chapter quotes a harness file verbatim, update the quote too. No tool checks
-  for prose drift, so the author is responsible for it.
+  ones. Where a chapter quotes a harness file verbatim, update the quote too.
+  `scripts/prose-lint` reports register drift over the corpus; the content stays the
+  author's responsibility.
 
 ## Write-scope
 
@@ -186,63 +164,43 @@ overrides. Chapter 7 of the playbook carries the detail.
 
 ## Cross-cutting modes (carried into every role)
 
-Some modes apply in every role rather than belonging to one. Their skills live in
-`harnesses/base/skills/`, except handoff, whose surface is a command and a CLI.
-`scripts/harness use` composes them into the workspace root alongside the active role's own
-skills, the same way it carries the audit hook. They are available whichever role and
-whichever agent is active.
+Some modes apply in every role. Their skills live in `harnesses/base/skills/`, except
+handoff, whose surface is a command and a CLI. `scripts/harness use` composes them into the
+workspace root alongside the active role's own skills, on both agent surfaces. Each skill
+file is the authority on its own mode; the summaries here exist for routing.
 
-- **design-lint** checks the health of the product context across roles: orphaned artefacts,
-  staleness, gaps in traceability, and drift from stated principles. It reports findings by
-  severity and never fixes anything itself.
+- **design-lint** checks the health of the product context across roles and reports
+  findings by severity. It never fixes anything itself.
 
 - **design-conformance** checks that values are referenced rather than copied, in both
-  planes. A spec should name the token or Figma frame; code should use the token variable.
-  Two **toolchain-free canaries** report through design-lint. A canary here is a check that
-  needs no build tooling, so it works before the blocking gate is installed. Canaries report;
-  they never block. The blocking gate is `lint:design`, which is stack-specific and fails CI
-  in each UI codebase.
+  planes. Its two **toolchain-free canaries** (checks that need no build tooling, so they
+  work before the blocking gate is installed) report through design-lint; the blocking gate
+  is the stack-specific `lint:design` in each UI codebase.
 
-- **design-query** answers natural-language questions across the `product-context` corpus.
-  It reconciles answers onto the compiled knowledge graph built by `scripts/graph-compile`,
-  rather than maintaining a separate wiki. The vocabulary is in
+- **design-query** answers natural-language questions across the `product-context` corpus,
+  using the compiled knowledge graph from `scripts/graph-compile`. The vocabulary is in
   `harnesses/base/GRAPH-SCHEMA.md`.
 
 - **workflow-update** edits a role's `process/` chapter, then propagates that change to the
-  role's `skills/`, its `CLAUDE.md`, and the trigger-eval fixtures at
-  `scripts/evals/fixtures/triggers.jsonl`. This is control-plane maintenance.
+  role's `skills/`, its `CLAUDE.md`, and the trigger-eval fixtures. This is control-plane
+  maintenance.
 
-- **grilling** interrogates a plan, decision, or idea before you commit to it. It walks the
-  decision tree in dependency order, asks one question per turn, and pairs every question
-  with a recommended answer, which is the "never a bare question" rule made operational.
-  Facts get looked up; decisions get put to the human. It acts only once you have confirmed a
-  shared understanding, and it writes nothing.
+- **grilling** interrogates a plan or decision before you commit to it: one question per
+  turn, each paired with a recommended answer ("never a bare question" made operational).
+  Facts get looked up, decisions get put to the human, and it writes nothing.
 
-- **quality-loop** runs the ISO 5055 quality loop over the framework's own executable files,
-  meaning `scripts/` and `harnesses/*/hooks/`. `scripts/quality-gate` measures CWE-catalogued
-  weaknesses across four characteristics: Security, Reliability, Performance Efficiency, and
-  Maintainability. The loop is scan, then fix or waive with a stated reason, then scan again
-  until the gate passes. The gate is **armed**, meaning it fails the build rather than only
-  warning. The mapping is in `docs/ISO-5055.md`.
+- **quality-loop** runs the ISO 5055 quality loop over the framework's own executable files
+  (`scripts/` and `harnesses/*/hooks/`) via `scripts/quality-gate`, which is armed: it
+  fails the build. The mapping is in `docs/ISO-5055.md`. Product code has its own gate,
+  `audit:code`, provisioned by Develop's `quality-conformance` skill; Develop fixes what it
+  finds, and other roles file a handoff.
 
-  Product code is out of scope here. It has its own provisioned gate: `audit:code` plus the
-  mapping manifest, set up by the Develop role's `quality-conformance` skill and sitting
-  alongside `lint:design`. The Develop
-  `code-reviewer` reviews product code against those same four characteristics. Develop
-  fixes what these find; other roles file a handoff.
-
-- **handoff** is a durable queue for work a session finds but does not own. Any role can
-  file to any role. Use `/handoff` or `scripts/handoff file` instead of switching roles
-  mid-task, and the owning role sees it on its next `harness use`. It writes only to the
-  active role's own `handoffs/` directory in its content repository.
-
-  There are two kinds. An `action` handoff, the default, is work the owner must do; these
-  are counted and drive the reminder. A `context` handoff, filed with `--kind context`, is
-  advisory: a decision or constraint to weigh when next working in that area. These are
-  listed separately and never counted.
-
-  When you record a decision, file it as `context` to every role it constrains, at the
-  moment you record it. The full specification is `harnesses/base/process/01-handoff.md`.
+- **handoff** is a durable queue for work a session finds but does not own; any role can
+  file to any role with `/handoff` or `scripts/handoff file` instead of switching roles
+  mid-task. An `action` handoff (the default) is work the owner must do and drives the
+  reminder. A `context` handoff (`--kind context`) is advisory and never counted. When you
+  record a decision, file it as `context` to every role it constrains. The full
+  specification is `harnesses/base/process/01-handoff.md`.
 
 ## Design non-negotiables (inherited by every role)
 
