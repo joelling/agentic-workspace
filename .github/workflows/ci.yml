@@ -20,6 +20,9 @@
 #                 Subsumes the retired ad-hoc shellcheck step at a stricter bar: shellcheck
 #                 runs INSIDE the scanner at info severity (was: warning), plus the python
 #                 AST checks and curated sh patterns. Mapping: docs/ISO-5055.md.
+#   prose report  scripts/prose-lint         — register drift over the instruction corpus,
+#                 advisory: reports em-dash density, gloss headings, negative parallelism
+#                 and word growth against scripts/prose-baseline.json without blocking.
 #
 # ubuntu-latest ships jq, python3, git, and shellcheck — no setup steps needed
 # (shellcheck present ⇒ the gate runs at full sh+python coverage).
@@ -73,3 +76,7 @@ jobs:
 
       - name: ISO 5055 quality gate (armed — sh+python surface weakness-free)
         run: scripts/quality-gate
+
+      - name: prose register report (advisory)
+        continue-on-error: true
+        run: scripts/prose-lint
