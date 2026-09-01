@@ -12,25 +12,25 @@ researcher_lead: <name or role>
 stakeholders: []
 supersedes: []
 superseded_by: []
-continues: []                     # predecessor STU-NNN in a continuation lineage
+continues: []                     # predecessor STU-NNN
 continued_by: []                  # set when a successor is created
-series: ""                        # series id if this study is one wave of a recurring series
-see_also: []                      # STU-NNN with topical overlap but no formal lineage
+series: ""                        # id shared by waves of a recurring series
+see_also: []                      # STU-NNN with topical overlap, no formal lineage
 pending_elicitation: []           # fields the researcher answered TBD; agent re-asks later
 tags:
   - study/<topic>
 ---
 
-# STU-NNN — <Name> [[STU-NNN]]
+# STU-NNN: <Name> [[STU-NNN]]
 
 ## Research question(s)
-[1–3 sharply phrased questions. RQ1 is required — it is the lens that decides whether a signal belongs in this study.]
+[1–3 questions, one line each. RQ1 is required: the lens deciding whether a signal belongs in this study.]
 
 - RQ1: <question>
 - RQ2: <optional question>
 
 ## Hypotheses
-[Numbered, study-scoped (H1, H2…). Each carries a verdict slot to be filled at synthesis. Verdicts: confirmed / overturned / partial / unresolved.]
+[One line per hypothesis, study-scoped (H1, H2…). Each carries a verdict slot filled at synthesis. Verdicts: confirmed / overturned / partial / unresolved.]
 
 | ID | Hypothesis | Verdict | Verdict evidence |
 |----|------------|---------|------------------|
@@ -52,29 +52,31 @@ tags:
 
 ## Scope
 **In scope:**
-- <bullet>
+- <one line each>
 
 **Out of scope:**
-- <bullet — explicit non-targets>
+- <one line each; explicit non-targets>
 
 ## Success criteria
-[How will the researcher know this study answered its questions?]
+[One criterion per line: what shows the questions are answered?]
 - <criterion>
 
 ## Connection to project context
+[One line each.]
 - Capabilities served: <from design-brief.md, if it exists>
-- Value drivers / levers touched: <from value-framework.md, if it exists>
-- Personas in scope: <[[PER-NNN]] list, or "personas yet to be defined — this study seeds them">
+- Value drivers / levers: <from value-framework.md, if it exists>
+- Personas in scope: <[[PER-NNN]] list, or "yet to be defined; this study seeds them">
 
 ## Predecessor context
-[Only if `continues:` or `series:` is set. Show predecessor RQs and hypotheses with annotation: carried forward / retired / new.]
+[One line each. Only if `continues:` or `series:` is set. Show predecessor RQs and hypotheses with annotation: carried forward / retired / new.]
 
 - Predecessor: [[STU-NNN]] (`<name>`)
 - Carried hypotheses: <list>
 - Retired hypotheses: <list>
-- New hypotheses introduced here: <list>
+- New hypotheses: <list>
 
 ## Risks / known biases
+[One line each.]
 - <recruiting risk, leading-question risk, sample limitation>
 
 ## Timeline
@@ -83,6 +85,6 @@ tags:
 - Reporting: <date range>
 
 ## Amendments
-[Append-only log. Every objective amendment mid-flight gets an entry. Material amendments also append to an ADR in `product-context/decisions/` — proposed by the agent, gated by the human (out of Discovery's write-scope).]
+[Append-only log, one line per entry, for every mid-flight amendment. Material amendments also append to an ADR in `product-context/decisions/`: proposed by the agent, gated by the human, out of Discovery's write-scope.]
 
 - v1 ([DATE]): initial.

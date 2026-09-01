@@ -16,47 +16,47 @@ description: >
   Hands off to the Definition role.
 ---
 
-# Elicitation — stakeholder sessions into requirement candidates
+# Elicitation: stakeholder sessions into requirement candidates
 
-> **Scope.** The **Discovery** role's second entry-point mode. It writes **only** under
-> `product-context/research/elicitation/`, plus the shared Tier 3 artefacts at `research/`.
-> **Tier 3** artefacts are the project-wide files that more than one mode contributes to, such as
-> the design brief and the domain glossary. This mode captures and registers. It does **not** author
+> **Scope.** The Discovery role's second entry-point mode. It writes only under
+> `product-context/research/elicitation/`, plus the shared **Tier 3** artefacts at `research/`:
+> the project-wide files that more than one mode contributes to, such as
+> the design brief and the domain glossary. This mode captures and registers. It does not author
 > requirements, journeys, stories, business rules or personas. A requirement candidate is a
-> **handoff to Definition**, never a direct write to `requirements/`.
+> handoff to Definition, never a direct write to `requirements/`.
 >
 > Method SSOT: `harnesses/discovery/process/01b-elicitation.md`. Change the process there, through
 > the `workflow-update` skill, never here.
 
 > **Quick reference**
 > - **Purpose:** turn a stakeholder session into a faithful record plus actionable requirement candidates.
-> - **Unit of capture:** sessions (`ELI-NNN`). A session has no lifecycle states. The *registers* are
->   what carry state.
+> - **Unit of capture:** sessions (`ELI-NNN`). A session has no lifecycle states. The registers
+>   carry state.
 > - **Load-bearing output:** the rolling `RC-NNN` requirement-candidate register.
 > - **Hard rules:**
 >   - no research apparatus;
 >   - a stakeholder claim is not user evidence;
 >   - every requirement is a row;
 >   - every open question has an owner;
->   - **every answered question fans out as a `context` handoff**;
+>   - every answered question fans out as a `context` handoff;
 >   - classify every disagreement;
 >   - candidates supersede, never mutate.
 > - **Common mistake:** recording a `reframed` objection as resolved. It is the most damaging error in this mode.
 
 ## Dependency check
 
-**None.** This is an entry point. It needs one stakeholder session, which may be a transcript, a set
-of notes, or a verbal recap. It does *not* need a study, a persona, or a brief to exist first.
+None. This is an entry point. It needs one stakeholder session: a transcript, a set
+of notes, or a verbal recap. No study, persona, or brief needs to exist first.
 
 If earlier sessions exist in the same `track:`, read
 `product-context/research/elicitation/{_register,requirement-candidates,open-questions}.md` before
 processing, so Stage B can reconcile rather than duplicate.
 
-## Routing gate — elicitation, discovery, or research?
+## Routing gate: elicitation, discovery, or research?
 
-Apply this gate to **every** new input, in order. The **first match wins**. The gate separates three
-things: stakeholder **requirement setting** (`design-elicitation`), generative
-**pre-build discovery** (`design-discovery`), and evaluative **post-design research**, which is the
+Apply this gate to every new input, in order; the first match wins. The gate separates
+stakeholder requirement setting (`design-elicitation`), generative
+pre-build discovery (`design-discovery`), and evaluative post-design research, which is the
 Design role's `design-research`.
 
 | # | Test | Decision |
@@ -67,26 +67,26 @@ Design role's `design-research`.
 | 4 | **Question test.** Does it answer *"does what we designed or built work?"* | → **Research**. |
 | 5 | **Mixed, or low-confidence** (both defined below). | → **Split** it, or **ask** one clarifying question. **Never pick.** |
 
-### Why speech acts, not room composition
+### Judge speech acts
 
-An earlier version of this gate asked *who is in the room*. That is usually
-**unobservable in the inputs we actually get**. Call transcripts arrive without speaker labels, and
+An earlier version of this gate asked who is in the room. That is usually
+unobservable in the inputs we actually get: call transcripts arrive without speaker labels, and
 attribution has to be inferred from argument position. Speech acts are observable in the text itself,
-so that is the primary discriminator.
+so they are the primary discriminator.
 
-Room composition is **corroboration** where labels exist, and never the test. A session of named
-stakeholders is a strong prior for elicitation, which corroborates the reading rather than deciding
+Room composition is corroboration where labels exist, never the test. A session of named
+stakeholders is a strong prior for elicitation; it corroborates the reading rather than deciding
 it.
 
-### Confidence rule — when to ask instead of pick
+### When to ask instead of pick
 
-Classify the **evidence**, not only the content. If **any** of these hold, the classification is
+Classify the evidence as well as the content. If any of these hold, the classification is
 low-confidence and rule 5 applies:
 
-- **single source** — nothing to triangulate against (no second recording, artefact, or note);
-- **no speaker labels**, or attribution that had to be inferred;
-- **heavy transcription corruption** — reconstructed wording, unresolved names or terms;
-- the input **changes register partway** — education, then requirement setting.
+- a single source: nothing to triangulate against (no second recording, artefact, or note);
+- no speaker labels, or attribution that had to be inferred;
+- heavy transcription corruption: reconstructed wording, unresolved names or terms;
+- the input changes register partway: education, then requirement setting.
 
 State the confidence in the artefact's evidence-quality header either way. The
 **evidence-quality header** is the opening block of a session record. It states the sources and their
@@ -94,27 +94,26 @@ count, whether triangulation was possible, whether speaker attribution is reliab
 or terms remain unresolved. A confident-looking classification resting on weak evidence is the
 failure this rule exists to prevent.
 
-### Split is the default for mixed inputs, not the last resort
+### Split mixed inputs
 
-Workshops routinely contain both **domain education** *and* **requirement setting**. Domain education
+Splitting is the default; forcing one container is what invents research questions nobody
+asked. Workshops routinely contain both domain education and requirement setting. Domain education
 covers how the business works and which constraints bind, and it is genuine evidence. Requirement
 setting is what the room decides to build as a result. Carrying both is the normal shape of a
-stakeholder session, not an edge case. When both are present:
+stakeholder session. When both are present:
 
-- file the requirement-setting passages as an **elicitation session**;
-- file the domain evidence as a **study input**;
-- **cross-reference both**, and **do not duplicate the evidence**. Keep one copy, referenced from the
+- file the requirement-setting passages as an elicitation session;
+- file the domain evidence as a study input;
+- cross-reference both, and do not duplicate the evidence. Keep one copy, referenced from the
   other container, which is the house rule: reference, never mirror.
 
-Prefer splitting to forcing one container. Forcing is what invents research questions nobody asked.
-
-Log the decision as `source_mode: elicitation | discovery | research`. An input routed to **research**
+Log the decision as `source_mode: elicitation | discovery | research`. An input routed to research
 leaves Discovery's write-scope entirely. Note the hand-off and stop. It is never authored into
 `product-context/design/`.
 
-> **The failure modes are asymmetric, which is why rule 5 exists.** Misfiling a workshop as a study
-> **invents** research questions and hypothesis verdicts. That failure is loud, and usually caught.
-> Misfiling genuine user evidence as elicitation is **silent**: elicitation can never ground a
+> Rule 5 exists because the two misfilings fail differently. Misfiling a workshop as a study
+> invents research questions and hypothesis verdicts; that failure is loud and usually caught.
+> Misfiling genuine user evidence as elicitation is quiet: elicitation can never ground a
 > persona, so personas stay `evidence-thin` with nothing announcing why. When the tests disagree,
 > split or ask; do not guess.
 
@@ -137,7 +136,7 @@ Each signal type has one destination.
 | Claim about users / value | session record only, tagged `needs-research` |
 | Magnitude ("200 rows", "2 days") | session record → Magnitudes, marked *claim, not measurement* |
 
-## Disagreement classification (the core discipline)
+## Disagreement classification
 
 Classify every contested item in the session record using one of these five classes.
 
@@ -153,7 +152,7 @@ Classify every contested item in the session record using one of these five clas
 
 ## Workflow
 
-### Step 0 — session start
+### Step 0: session start
 
 Read `elicitation/_register.md` and surface:
 
@@ -163,57 +162,57 @@ Read `elicitation/_register.md` and surface:
 
 Check `product-context/inbox/`. Then ask what the session is for.
 
-### Stage A — capture
+### Stage A: capture
 
-1. **Apply the routing gate.** Research → hand off, stop. Discovery → `design-discovery`. Mixed → split.
-2. **Assign the next `ELI-NNN`** (scan `_register.md`) and create
+1. Apply the routing gate. Research → hand off, stop. Discovery → `design-discovery`. Mixed → split.
+2. Assign the next `ELI-NNN` (scan `_register.md`) and create
    `research/elicitation/sessions/ELI-NNN_<slug>/`. Ask only two questions:
-   - *"One line — what was this session for?"*
-   - *"Which track does it belong to, and which session number is it in that track?"*
-3. **Preserve the raw source** as `raw-transcript.md` **only if the workspace holds the only copy**.
+   - "One line: what was this session for?"
+   - "Which track does it belong to, and which session number is it in that track?"
+3. Preserve the raw source as `raw-transcript.md` only if the workspace holds the only copy.
    Otherwise reference the durable location.
-4. **Write `session-record.md`** per the template below.
-5. **Extract into the registers.** Add new `RC-NNN` rows, each with type, attribution, status,
+4. Write `session-record.md` per the template below.
+5. Extract into the registers. Add new `RC-NNN` rows, each with type, attribution, status,
    confidence and blocked-by. Add new `OQ-NNN` rows, each with owner, tag and blocks.
-   **Nothing lives in prose only.**
-6. **Write `session-reading.md`** if the session warrants an analytical layer. Start from
+   Nothing lives in prose only.
+6. Write `session-reading.md` if the session warrants an analytical layer. Start from
    `templates/session-reading.md`: one page at most, one line per theme, tension and delta,
    with your own interpretations labelled as yours.
-7. **Add the session to `_register.md`.**
+7. Add the session to `_register.md`.
 
-> **Two session shapes.** A **capture** session processes a workshop or walkthrough into new `RC` and
-> `OQ` rows. A **review** session walks the human through **open questions** one at a time and closes
+> A **capture** session processes a workshop or walkthrough into new `RC` and
+> `OQ` rows. A **review** session walks the human through open questions one at a time and closes
 > them. A review session is still elicitation, because the speech acts are deciding and scoping. It
 > uses the same registers and the same one-line purpose.
 >
-> A review session must additionally record two things. The first is **provisionality**: where the
-> human says "not a hard decision, may be revisited", `confirmed` means *decided in session*, never
-> *fixed*. The second is that it must treat a **half-answered question as two records**. Close the
-> part settled, and open a new `OQ` for the rest.
+> A review session must also record two things. The first is **provisionality**: where the
+> human says "not a hard decision, may be revisited", `confirmed` means decided in session, never
+> fixed. The second is that a half-answered question is two records. Close the
+> settled part, and open a new `OQ` for the rest.
 
-### Stage B — cross-session reconciliation
+### Stage B: cross-session reconciliation
 
 When a new session lands and the track already has sessions:
 
-- Advance each touched candidate's status, or **supersede** it with a successor.
-  **Never rewrite in place.**
-- Close each answered `OQ`, recording the answer and its source. Then **fan out**, which is Stage B′.
-- **Name reversals explicitly** in `session-reading.md`. Give both positions, and say whether the
-  room acknowledged the earlier one. A reconciliation *you* construct is
-  **the synthesist's reading, not the room's**. Label it and flag it for the human.
+- Advance each touched candidate's status, or supersede it with a successor.
+  Never rewrite in place.
+- Close each answered `OQ`, recording the answer and its source. Then fan out, which is Stage B′.
+- Name reversals explicitly in `session-reading.md`. Give both positions, and say whether the
+  room acknowledged the earlier one. A reconciliation you construct is
+  the synthesist's reading rather than the room's. Label it and flag it for the human.
 - Update the track table in `_register.md`.
 
-### Stage B′ — fan out every answered question
+### Stage B′: fan out every answered question
 
-Run this **as each question is answered, not batched at the end**. An answer lives only in the
+Run this as each question is answered rather than batched at the end. An answer lives only in the
 registers, and the roles it constrains have no reason to open them.
 
 For every `OQ` closed:
 
-1. **Name the roles it constrains.** That means the roles which will now do their own work
+1. Name the roles it constrains. That means the roles which will now do their own work
    differently, rather than the roles that might be interested. If it constrains nobody, say so and
    move on.
-2. **File one handoff per affected role:**
+2. File one handoff per affected role:
    ```bash
    scripts/handoff file --to <role> --kind context \
      --what "<what was decided> — PROVISIONAL if it is" \
@@ -221,9 +220,9 @@ For every `OQ` closed:
      --why "<what it rules in or out for that role, plus any consequence nobody asked for>" \
      --needs "<what it unblocks or deprioritises>"
    ```
-3. **Say when it is provisional**, in `--what`. A role that hits a wall should push back, rather than
+3. Say when it is provisional, in `--what`. A role that hits a wall should push back, rather than
    designing around a decision that was always open.
-4. **Record the handoff ids** in `_register.md` under the session.
+4. Record the handoff ids in `_register.md` under the session.
 
 | The answer settles… | Goes to | Kind |
 |---|---|---|
@@ -235,10 +234,10 @@ For every `OQ` closed:
 Use `action` for work that must happen. Use `context` for a decision the role must not be ignorant
 of. Most fan-out from a review session is `context`.
 
-### Stage C — hand off
+### Stage C: hand off
 
-Candidates that are `confirmed` and not blocked are ready. Stage C is the **actionable** half, and
-Stage B′ is the **advisory** half. Both run.
+Candidates that are `confirmed` and not blocked are ready. Stage C is the actionable half, and
+Stage B′ is the advisory half. Both run.
 
 ```bash
 scripts/handoff file --to definition \
@@ -248,7 +247,7 @@ scripts/handoff file --to definition \
   --needs "<what authoring them unblocks>"
 ```
 
-`scope-decision` and `governance` candidates instead become `ADR-<n>` **proposals** for
+`scope-decision` and `governance` candidates instead become `ADR-<n>` proposals for
 `product-context/decisions/`. Those proposals are human-gated, and this role never writes
 `decisions/`.
 
@@ -371,20 +370,20 @@ Next id: **ELI-NNN**.
 
 ## Handling a misfiled input
 
-An input processed under the wrong mode is **re-filed, not deleted**:
+An input processed under the wrong mode is re-filed rather than deleted:
 
-1. Create the correct container and **move** the evidence files. Evidence lives in one place.
+1. Create the correct container and move the evidence files. Evidence lives in one place.
 2. Tombstone the original. A **tombstone** keeps the original files in place as a marker of what
    moved: a retirement banner atop each file, plus frontmatter `status: superseded` and
-   `superseded_by: <new ID>`. Then **void any conclusions the wrong container forced**. State
+   `superseded_by: <new ID>`. Then void any conclusions the wrong container forced. State
    explicitly that the research questions and hypothesis verdicts were an artefact of misfiling and
    are not findings.
 3. Re-point inbound references: `evidence:` headers, registry rows, and open handoffs. Append a note
    to a handoff rather than rewriting its history.
 4. Never reuse either ID.
 
-This overrides `01-discovery`'s *"a study never retires once concluded"*, for the misfiling case
-only. Here the conclusion is **withdrawn as invalid**, rather than superseded by better evidence.
+This overrides `01-discovery`'s "a study never retires once concluded", for the misfiling case
+only. Here the conclusion is withdrawn as invalid rather than superseded by better evidence.
 
 ## Provenance & staleness protocol
 
@@ -397,27 +396,27 @@ scripts/sync-traceability    # elicitation → requirement → spec → code cha
 scripts/clawvault-index      # refresh the [[wikilink]] graph
 ```
 
-Then report which downstream consumers are potentially stale. Elicitation **flags** them, and it
+Then report which downstream consumers are potentially stale. Elicitation flags them, and it
 never edits downstream artefacts.
 
 ## Output checklist
 
 **Per session** (under `product-context/research/elicitation/sessions/ELI-NNN_<slug>/`)
-- [ ] `session-record.md` — with the evidence-quality header
-- [ ] `raw-transcript.md` — only if this is the only copy
-- [ ] `session-reading.md` — if the session warrants an analytical layer
+- [ ] `session-record.md`: with the evidence-quality header
+- [ ] `raw-transcript.md`: only if this is the only copy
+- [ ] `session-reading.md`: if the session warrants an analytical layer
 
 **Rolling** (under `product-context/research/elicitation/`)
 - [ ] `_register.md` updated
-- [ ] `requirement-candidates.md` — new/advanced/superseded `RC-NNN`
-- [ ] `open-questions.md` — new/closed `OQ-NNN`, every one owned
+- [ ] `requirement-candidates.md`: new/advanced/superseded `RC-NNN`
+- [ ] `open-questions.md`: new/closed `OQ-NNN`, every one owned
 
 **Project (Tier 3, stated only)**
-- [ ] `design-brief.md` — constraints, scope
-- [ ] `domain-glossary.md` — terminology
-- [ ] `stakeholder-map.md` — roles and sign-off authority, as stated
-- [ ] `value-framework.md` — only as stakeholder-asserted, marked as such
-- [ ] `competitive-analysis.md` — referenced systems
+- [ ] `design-brief.md`: constraints, scope
+- [ ] `domain-glossary.md`: terminology
+- [ ] `stakeholder-map.md`: roles and sign-off authority, as stated
+- [ ] `value-framework.md`: only as stakeholder-asserted, marked as such
+- [ ] `competitive-analysis.md`: referenced systems
 
 **Handoff**
 - [ ] Confirmed, unblocked candidates handed to Definition, grouped by type
@@ -425,41 +424,41 @@ never edits downstream artefacts.
 
 ## Rules
 
-- **Write-scope: `product-context/research/elicitation/` only**, plus the shared Tier 3 artefacts at
+- Write-scope: `product-context/research/elicitation/` only, plus the shared Tier 3 artefacts at
   `research/`.
-- **Apply the three-way routing gate first**, in order. The **speech-act test** comes before the
-  question test. A low-confidence or mixed input means **split or ask, never pick**. Log
+- Apply the three-way routing gate first, in order. The speech-act test comes before the
+  question test. A low-confidence or mixed input means split or ask, never pick. Log
   `source_mode:`.
-- **No research apparatus.** No research questions, hypotheses, verdicts, or "concluded".
-- **A stakeholder claim is not user evidence.** Tag `needs-research`; never promote as validated;
+- No research apparatus. No research questions, hypotheses, verdicts, or "concluded".
+- A stakeholder claim is not user evidence. Tag `needs-research`; never promote as validated;
   never ground a persona.
-- **Classify every disagreement.** `reframed` and `conceded-feasible` are not agreement.
-- **Every requirement is a row; every open question has an owner.**
-- **Every answered question fans out.** On closing an `OQ`, immediately file a `--kind context`
-  handoff to each role it constrains, which is Stage B′. File it as the question is answered, not
-  batched. A decision recorded only in the registers is one the constrained role will never see. If
-  it constrains nobody, say so explicitly.
-- **A half-answered question is two records.** Close the settled part, and open a new `OQ` for the
+- Classify every disagreement. `reframed` and `conceded-feasible` are not agreement.
+- Every requirement is a row; every open question has an owner.
+- Every answered question fans out. On closing an `OQ`, immediately file a `--kind context`
+  handoff to each role it constrains, which is Stage B′. File it as the question is answered
+  rather than batched. A decision recorded only in the registers is one the constrained role will
+  never see. If it constrains nobody, say so explicitly.
+- A half-answered question is two records. Close the settled part, and open a new `OQ` for the
   rest.
-- **Provisionality is recorded, not assumed away.** Record it in the session record, on the
-  registers, and in every handoff. `confirmed` means *decided in session*, never *fixed*.
-- **Registers are rolling and never forked.** One `RC` register and one `OQ` register cover all
+- Provisionality is recorded rather than assumed away. Record it in the session record, on the
+  registers, and in every handoff. `confirmed` means decided in session, never fixed.
+- Registers are rolling and never forked. One `RC` register and one `OQ` register cover all
   sessions.
-- **Candidates supersede, never mutate.** Stable IDs; retire-don't-delete; no ID reuse.
-- **Declare evidence quality up front.** Give sources, triangulation, attribution, and unresolved
+- Candidates supersede, never mutate. Stable IDs; retire-don't-delete; no ID reuse.
+- Declare evidence quality up front. Give sources, triangulation, attribution, and unresolved
   names.
-- **A cross-session reconciliation is the synthesist's reading** until the human confirms it.
-- **Elicitation does NOT produce** personas, journeys, stories, business rules, specs, or verdicts.
+- A cross-session reconciliation is the synthesist's reading until the human confirms it.
+- Elicitation does not produce personas, journeys, stories, business rules, specs, or verdicts.
 
 ## Feeds into
 
-- **Definition role (`requirements/`)** — primary consumer. Typed `RC-NNN` candidates are what
+- Definition role (`requirements/`): primary consumer. Typed `RC-NNN` candidates are what
   `design-journeys` / `design-process-flows` / `design-stories` / `design-ia` author from.
-- **`design-discovery`** (this role) — `OQ`s tagged `needs-research` become study research questions;
+- `design-discovery` (this role): `OQ`s tagged `needs-research` become study research questions;
   mixed inputs split across both modes.
-- **`design-user-models`** (this role) — **does not consume elicitation.**
-- **Design role** — `OQ`s tagged `needs-design` are handoffs; `governance` candidates are candidate
+- `design-user-models` (this role): does not consume elicitation.
+- Design role: `OQ`s tagged `needs-design` are handoffs; `governance` candidates are candidate
   principles.
-- **`decisions/`** — `scope-decision` / `governance` candidates as `ADR-<n>` **proposals**, human-gated.
-- **`design-query` / `design-lint`** (base) — query surfaces `ELI-`/`RC-`/`OQ-`; lint surfaces stalled
+- `decisions/`: `scope-decision` / `governance` candidates as `ADR-<n>` proposals, human-gated.
+- `design-query` / `design-lint` (base): query surfaces `ELI-`/`RC-`/`OQ-`; lint surfaces stalled
   candidates, ownerless questions, and candidates promoted without an FK.
