@@ -70,8 +70,8 @@ folders) on [github.com](https://github.com). Sign up if you don't have one; fre
 ### 2 · Create your workspace
 
 You should have been given an **installer file** — it's named like
-`create-agentic-workspace-0.1.0.tgz`. Save it somewhere easy, e.g. your Downloads folder.
-(Don't double-click it — it's run by the command below, not opened.)
+`create-agentic-workspace-0.2.0-snapshot.a1b2c3d.tgz`. Save it somewhere easy, e.g. your
+Downloads folder. (Don't double-click it — it's run by the command below, not opened.)
 
 Go to wherever you keep projects — for example your Documents folder:
 
@@ -84,7 +84,7 @@ like — no spaces — and match the file name you were given). The `file:` pref
 quotes matter; copy the shape exactly:
 
 ```sh
-npx -y "file:$HOME/Downloads/create-agentic-workspace-0.1.0.tgz" my-project
+npx -y "file:$HOME/Downloads/create-agentic-workspace-0.2.0-snapshot.a1b2c3d.tgz" my-project
 ```
 
 You should see:
@@ -164,7 +164,7 @@ self-contained snapshot once:
 
 ```sh
 scripts/package-installer            # snapshot HEAD → dist/create-agentic-workspace-<v>.tgz
-scripts/package-installer v0.1.0     # …or snapshot a tag
+scripts/package-installer v0.2.0     # …or snapshot a tag
 ```
 
 (On a Mac you can also just double-click `scripts/package-installer.command`.) The payload is

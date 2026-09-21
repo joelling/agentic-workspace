@@ -22,7 +22,7 @@ the snapshot artifact or via an authenticated clone.
 
 ```sh
 scripts/package-installer            # snapshot HEAD → dist/create-agentic-workspace-<v>.tgz
-scripts/package-installer v0.1.0     # …or snapshot a tag
+scripts/package-installer v0.2.0     # …or snapshot a tag
 ```
 
 (Or double-click `scripts/package-installer.command` on a Mac — it builds from HEAD and
@@ -33,7 +33,7 @@ snapshot to every GitHub Release.
 
 ## Flags
 
-Pass flags after `--` (npm eats bare flags): `npm create @joelling/agentic-workspace my-project -- --ref v0.1.0`
+Pass flags after `--` (npm eats bare flags): `npm create @joelling/agentic-workspace my-project -- --ref v0.2.0`
 
 - `--upstream` / `--degit` — force the mode either way (otherwise the artifact decides)
 - `--ref <tag-or-branch>` — framework version for clone/network mode
