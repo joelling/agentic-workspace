@@ -26,6 +26,11 @@
 
       ol.steps { list-style: none; margin: 0; padding: 0; counter-reset: s; }
       ol.steps > li { display: grid; grid-template-columns: 26px 1fr; gap: 14px; padding-bottom: 1.6rem; }
+      /* Load-bearing: a 1fr grid column defaults to min-width:auto, so without this
+         the un-wrappable install URL stretches the column, widens the page past the
+         viewport and pushes the copy button off-screen. With it, the URL scrolls
+         inside its own box instead. */
+      ol.steps > li > div { min-width: 0; }
       ol.steps > li::before {
         counter-increment: s; content: counter(s);
         font-family: var(--mono); font-size: .8rem; color: var(--acc);
@@ -86,11 +91,21 @@
 
         <li>
           <div>
+            <p class="lbl">Make a folder for your project and go into it.</p>
+            <p class="sub">Paste these two lines (press Enter after each). Call it anything you like — no spaces.</p>
+            <div class="box">
+              <pre class="cmd"><span class="line"><span class="p">$ </span>mkdir my-project</span><span class="line"><span class="p">$ </span>cd my-project</span></pre>
+            </div>
+          </div>
+        </li>
+
+        <li>
+          <div>
             <p class="lbl">Paste this line and press Enter.</p>
-            <p class="sub">It builds your project right here, in a new folder called <span class="k">my-project</span> — change that name if you like.</p>
+            <p class="sub">It sets the workspace up right here, inside the folder you just made.</p>
             <div class="box">
               <div class="cmd-row">
-                <pre class="cmd" id="cmd"><span class="p">$ </span>npx -y https://…/create-agentic-workspace-….tgz my-project</pre>
+                <pre class="cmd" id="cmd"><span class="p">$ </span>npx -y https://…/create-agentic-workspace-….tgz</pre>
                 <button class="copy" id="copy" type="button" aria-label="Copy the install command">copy</button>
               </div>
             </div>
@@ -100,10 +115,10 @@
 
         <li>
           <div>
-            <p class="lbl">Open the project and start Claude Code.</p>
-            <p class="sub">Paste these two lines (press Enter after each).</p>
+            <p class="lbl">Start Claude Code.</p>
+            <p class="sub">You're already in the project folder — just type this and press Enter.</p>
             <div class="box">
-              <pre class="cmd"><span class="line"><span class="p">$ </span>cd my-project</span><span class="line"><span class="p">$ </span>claude</span></pre>
+              <pre class="cmd"><span class="p">$ </span>claude</pre>
             </div>
           </div>
         </li>
@@ -140,7 +155,7 @@
         var tgz = release.indexOf("__") === 0
           ? "latest.tgz"
           : "create-agentic-workspace-" + release + ".tgz";
-        var command = "npx -y " + origin + "/" + tgz + " my-project";
+        var command = "npx -y " + origin + "/" + tgz;
         document.getElementById("cmd").innerHTML = '<span class="p">$ </span>' +
           command.replace(/[&<>]/g, function (c) { return { "&": "&amp;", "<": "&lt;", ">": "&gt;" }[c]; });
         var btn = document.getElementById("copy");

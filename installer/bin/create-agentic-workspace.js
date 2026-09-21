@@ -194,7 +194,7 @@ if (existsSync(targetDir)) {
   if (entries.length > 0 && !force) {
     fatal(
       `${targetDir} is not empty.`,
-      "Pick a new folder name (e.g. my-project, no spaces) or pass --force."
+      "Make an empty folder and run this inside it (mkdir my-project && cd my-project), or pass --force."
     );
   }
 } else {
@@ -358,16 +358,23 @@ console.log(`  ${c.green("✓")} '${INITIAL_ROLE}' role composed (.claude/ + CLA
 
 // ---- next steps -----------------------------------------------------------
 
-const rel = target || ".";
+// Scaffolded in place (no directory argument) there is nowhere to cd to — the
+// install page has people make the folder and enter it before running this, so
+// offering `cd .` would just be a step that does nothing.
+const steps = [];
+if (target && target !== ".") steps.push(c.bold(`cd ${target}`));
+steps.push(`Open your CLI agent here — e.g. run ${c.bold("claude")} (Claude Code)`);
+steps.push(
+  `Type ${c.bold("/setup")} and follow along — it connects your content repos,
+     credentials, and picks your starting role.`
+);
+
 console.log(`
 ${c.green("Done!")} Your agentic workspace is ready at ${c.bold(targetDir)}
 
 Next steps:
 
-  1. ${c.bold(`cd ${rel}`)}
-  2. Open your CLI agent here — e.g. run ${c.bold("claude")} (Claude Code)
-  3. Type ${c.bold("/setup")} and follow along — it connects your content repos,
-     credentials, and picks your starting role.
+${steps.map((s, i) => `  ${i + 1}. ${s}`).join("\n")}
 
 ${c.dim(`Framework: ${repo} @ ${resolvedRef} · docs: README.md · health check: scripts/doctor`)}
 `);

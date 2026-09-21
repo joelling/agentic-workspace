@@ -2,8 +2,9 @@
 # deploy-hosting — publish the pass-around snapshot installer to a static host
 # (Vercel) so people install from a stable public link instead of a handed-over file:
 #
-#   npx -y https://<your-project>.vercel.app/create-agentic-workspace-<version>.tgz my-project
-#   (the landing page's copy button fills in the exact version; see the version note below)
+#   mkdir my-project && cd my-project
+#   npx -y https://<your-project>.vercel.app/create-agentic-workspace-<version>.tgz
+#   (run inside the new folder; the landing page's copy button fills in the exact version)
 #
 # The framework repo stays PRIVATE — only this self-contained snapshot (built by
 # scripts/package-installer, committed content only) is served. Assembles a tiny static
@@ -86,6 +87,6 @@ if [ -n "$deploy_url" ]; then
   # unique, immutable URL every release. A bare latest.tgz is a mutable URL that npx caches
   # by name and won't refetch — repeat installers would silently re-run a stale download.
   echo "  front door (share this):  $base/"
-  echo "  version-pinned install:   npx -y $base/create-agentic-workspace-$version.tgz my-project"
-  echo "  latest.tgz alias:         npx -y $base/latest.tgz my-project   (mutable — npx may cache it across releases)"
+  echo "  version-pinned install:   npx -y $base/create-agentic-workspace-$version.tgz   (run inside a new, empty folder)"
+  echo "  latest.tgz alias:         npx -y $base/latest.tgz   (mutable — npx may cache it across releases)"
 fi
