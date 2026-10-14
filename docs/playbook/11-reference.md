@@ -76,6 +76,11 @@ copying its text.
 `constrained-by` (`[BR-NN]`), `handles-exception` (`[EXC-NN]`), `serves`, `collects`, `cites`,
 `supersedes`, and `mentions` (untyped fallback).
 
+**Label spelling is forgiving; label wording is not.** A trigger label folds case and separators,
+so `**Renders on:**` and `**renders-on:**` are the same anchor. A label the schema does not list
+still produces no typed edge. Screen readiness is read from the inventory column whose header
+names *readiness*, not from a fixed column number.
+
 **Diagnostics:** `dangling-target`, `fk-without-wikilink`, `wikilink-without-fk`, `unknown-token`,
 `missing-provenance`, `missing-updated`, `retired-still-cited`, `superseded-without-successor`.
 Reference-integrity codes are **errors** in `requirements/` + `specs/` (where `graph-compile --check`
@@ -243,6 +248,13 @@ and amend the spec (traceable), then implement. See [Chapter 5](05-the-four-role
 
 **Why did the agent refuse to write something and "flag a gap"?** Because it couldn't trace the
 output to an upstream source. That is the core discipline working. See [Chapter 2](02-why-it-exists.md).
+
+**`/spec-now` says a screen is not ready, but the inventory row says `ready`.** Check the column
+header. Readiness is read from the column whose header names *readiness*; a table with no such
+header falls back to column 3, which is whatever sits there once the table has grown. The same
+shape of fault hides in the other direction: a gate that finds no screens at all reports none
+unready and passes. If a closure comes back with an empty `SCR` list, the gate did not check —
+it abstained. See [`GRAPH-SCHEMA.md`](../../harnesses/base/GRAPH-SCHEMA.md).
 
 **Where's the CI?** Two answers. The **framework repo** has real CI: every PR runs `doctor`, the
 fixture suites, the trigger evals, and the ISO 5055 quality gate — `scripts/quality-gate`, which
