@@ -131,6 +131,27 @@ When `figma-tokens` revises a token value:
 4. `figma-audit` re-runs against affected components next session.
 5. Notify `design-prototype` of pending visual drift.
 
+## Rendering decisions go to Develop as context
+
+Publication and token revisions already reach code through the triggers above, and a revised token
+value reaches every component that uses the token var through the Style-Dictionary build. Neither
+needs a ticket.
+
+A foundation or pattern decision is different when it changes how code must render something,
+beyond a value. Examples are a new token tier or collection, a binding rule (all spacing binds,
+including zero), a layout model (the `parent → child → grandchild` tree), or a component's state
+model. Code built before the decision is now wrong, and nothing in the token pipeline says so.
+
+So **when such a decision is recorded,** in `FOUNDATION.md`, the inventory, or a library docs page,
+file a `--kind context` handoff to Develop at the same moment, with `scripts/handoff file --to develop
+--kind context`. It states what was decided, what it rules in or out for code, and which components or
+tokens it touches. Say so when the decision is provisional. One decision is one handoff, filed when it
+is recorded rather than batched at the end of the session.
+
+The test is the base deciding rule ([`base/process/01-handoff.md`](../../base/process/01-handoff.md)):
+file when existing code becomes wrong. A decision that only adds something code has not built yet, such
+as a new component that will reach code through publication, needs no handoff.
+
 ## Component lifecycle
 
 | State | Meaning |
@@ -160,6 +181,8 @@ When `figma-tokens` revises a token value:
 - **Token aliases follow the 3-level chain** (Component → Semantic → Primitive). Never raw values at semantic or component level.
 - **Parking-lot items must have inventory entries** before promotion.
 - **Library publication triggers `design-component-library`** — Figma is the source of truth for the code mirror, never the reverse.
+- **A decision that changes how code renders fans out as context.** File a `--kind context` handoff to
+  Develop when it is recorded. See [Rendering decisions go to Develop as context](#rendering-decisions-go-to-develop-as-context).
 
 ## Outputs
 
@@ -209,6 +232,8 @@ scripts/sync-traceability    # research → requirement → spec → code chain 
 - `figma-handoff` classifies a designer override as a new component → Phase B intake
 - Token revision needed → Phase B
 - Component publishes → trigger `design-component-library` Phase B
+- A foundation or pattern decision changes how code must render something → `--kind context`
+  handoff to Develop, filed when the decision is recorded
 - Library-reorganisation phase scheduled → Phase B with `figma-library-mode`
 
 ## Figma MCP options

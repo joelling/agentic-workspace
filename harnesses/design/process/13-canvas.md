@@ -152,6 +152,31 @@ both Design's write-scope). Everything deeper is a hand-off across the role boun
 role writes it. Propagation stops when every spec story id exists in the story map and
 `scripts/sync-traceability` returns 0 errors / 0 warnings.
 
+## Cross-role handoffs
+
+A flag in the matrix above is an `action` handoff, filed with `scripts/handoff file`. The test for
+whether to file is the base deciding rule
+([`base/process/01-handoff.md`](../../base/process/01-handoff.md)): file when the other role's
+existing work is now wrong or lacks something it must add, and stay quiet when the graph would surface
+the change anyway.
+
+**Design → Definition (`action`).** File when a spec, or the canvas behind it, needs a requirement
+entry the registers lack. That means a field (`FLD-`), an exception (`EXC-`), a business rule
+(`BR-`), a screen (`SCR-`), a notification (`NOTIF-`), or a state a register must name, such as a
+lifecycle state in `data-flows.md`. An interaction state is Design's own and goes to
+`design-interaction` instead.
+
+- **File at the moment of finding,** before you continue the spec. A gap noted for later is a gap the
+  session ends without filing.
+- **Cite the ID the gap hangs off** with `--ref`: the `SCR-NNN` or `DS-NNN` it surfaced on, or the
+  register entry that is incomplete. That ID is what routes the ticket to Definition.
+- **Include the interim design choice** in `--what`: what the spec assumes until Definition answers.
+  The spec carries the same assumption as an open note, so Definition can confirm or overturn one
+  stated choice instead of reconstructing the context.
+
+Record the handoff id beside the open note in the spec. When Definition closes the ticket, replace the
+note with the real foreign key.
+
 ## Develop-loop sync
 
 The spec is one of three nodes in the Develop loop (Spec ↔ Figma ↔ Prototype) and is authoritative for
@@ -339,6 +364,9 @@ cites it.
   --markdown`, let the human adjust, freeze; status is derived from codebase evidence
   (`plan-tasks --status`), never written into the manifest. AC keys (`AC-NN`) are never renumbered —
   retire a criterion by striking it, keep its number.
+- **A missing register entry is an `action` handoff to Definition, filed at the moment of finding.**
+  Cite the `SCR`/`DS`/register ID it hangs off and state the interim design choice; see
+  [Cross-role handoffs](#cross-role-handoffs).
 - **A frozen sprint is revised, never edited or hand-extended.** Triage (this slice or next?), amend
   upstream in role, re-walk, re-gate, bump `version:`, log the revision, human re-freezes. The change
   set is derived on demand (`plan-tasks --delta`: added / removed / invalidated), never stored.

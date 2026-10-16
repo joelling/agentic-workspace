@@ -128,6 +128,28 @@ The mode chapters that own decision-recording carry the concrete step:
 answered) and [`discovery/process/01-discovery.md`](../../discovery/process/01-discovery.md) (study
 conclusions).
 
+### When a change warrants a ticket
+
+Most edits touch something another role reads. Filing on every one would bury the queue, so one test
+decides:
+
+**File when the other role's existing work becomes wrong, or when it lacks something it must add.
+Do not file when the graph would surface the change anyway.**
+
+The graph surfaces a change when the other role's next routine pass finds it unprompted. A new
+`SCR-NNN` row for a screen nobody has drawn is the standard case: it appears in the screen inventory
+as `figma-readiness: not-started`, and `/spec-now` and `design-lint` report it. A ticket would only
+repeat that. A changed acceptance criterion on a story whose spec is already approved is the opposite
+case: the spec still reads as current, and nothing tells Design it is now wrong.
+
+The role chapters carry the concrete triggers for the Design ↔ Definition ↔ Develop edges:
+
+| Edge | Kind | Chapter |
+|---|---|---|
+| Design → Definition: a spec or composed screen needs a register entry that does not exist | `action` | [`design/process/13-canvas.md`](../../design/process/13-canvas.md), [`design/process/15-screen-compose.md`](../../design/process/15-screen-compose.md) |
+| Definition → Design: a changed row already has a composed frame or a spec | `action` | [`definition/process/04-process-flows.md`](../../definition/process/04-process-flows.md), [`05-stories.md`](../../definition/process/05-stories.md), [`06-ia.md`](../../definition/process/06-ia.md) |
+| Design → Develop: a foundation or pattern decision changes how code must render something | `context` | [`design/process/17-foundation-library.md`](../../design/process/17-foundation-library.md) |
+
 ## Where outputs land
 
 Writes only the **active role's own content-repo** `handoffs/` dir, via the CLI. Never the root

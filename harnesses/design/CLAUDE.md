@@ -133,6 +133,18 @@ bumped `version:` and a Revision log row. The change set is derived on demand by
 
 Run **`/spec-now`** to snapshot the next slice, or to revise a frozen one.
 
+### Cross-role handoffs
+
+File these with `scripts/handoff file` the moment they arise:
+
+- A spec, canvas or composed screen needs a register entry `requirements/` lacks: an `action`
+  to Definition, citing the `SCR`, `DS` or register ID and the interim design choice
+  (`process/13-canvas.md`, `process/15-screen-compose.md`).
+- A foundation or pattern decision changes how code must render something: a `context` to
+  Develop (`process/17-foundation-library.md`).
+
+The deciding rule is in `harnesses/base/process/01-handoff.md`.
+
 ### Working practice
 
 - Use `/draft-spec`. Sub-agents: `spec-writer`, `design-critic`.

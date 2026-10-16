@@ -13,6 +13,9 @@ owning role sees it via `scripts/handoff list` and the `harness use` nudge when 
 - File when the fix belongs to **another role's write-scope**: a wrong/missing spec → Design; a
   missing `EXC`/`INT`/`DF`/story gap → Definition; an untested research assumption → Discovery; a
   code change → Develop. You can't write there anyway — the ticket is how the finding isn't lost.
+- The deciding test: file when the other role's existing work becomes wrong, or when it lacks
+  something it must add. Don't file when the graph would surface the change anyway, such as a
+  new `SCR` row for a screen nobody has drawn yet.
 - Don't file for work inside your own scope — just do it. Don't file vague hunches: a handoff
   carries a **concrete finding** plus the artefact `ref` it concerns.
 
