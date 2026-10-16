@@ -124,6 +124,29 @@ When a spec-referenced component is not present in the published library:
 `design-foundation-library` Phase B triages and resolves these via parking-lot → component
 creation → publication. This mode never creates components.
 
+## Missing requirements go to Definition
+
+A missing component stays inside Design; a missing requirement does not. Composition is often where
+one first shows: a form needs a field the data dictionary lacks, an error frame has no exception
+behind it, or a frame implies a screen the inventory does not list.
+
+When a screen needs a field (`FLD-`), an exception (`EXC-`), a business rule (`BR-`), a screen
+(`SCR-`), a notification (`NOTIF-`), or a state a register must name, and the registers lack it,
+file an `action` handoff to Definition with `scripts/handoff file`. An interaction state is Design's
+own and goes to `design-interaction`.
+
+1. **File at the moment of finding,** in Phase A's gap report or mid-section in Phase B. A gap noted
+   for the end of the session is a gap the session ends without filing.
+2. **Cite the ID the gap hangs off** with `--ref`: the `SCR-NNN` being composed, or the register
+   entry that is incomplete.
+3. **Include the interim design choice** in `--what`, for example "free-text task name, required, no
+   length limit". Definition then confirms or overturns a stated choice.
+4. **Keep composing,** and record the handoff id in the composition log beside the section it
+   affects.
+
+Do not file for a gap the graph already reports, such as a dangling `EXC-NN` reference that
+`scripts/graph-gate` flags. That is the base deciding rule in `harnesses/base/process/01-handoff.md`.
+
 ## Develop-loop sync rules (asymmetric)
 
 Composition introduces an asymmetry between intent, which is the spec or brief, and evidence,
@@ -200,6 +223,8 @@ commented.
   writes leak placeholder text.
 - Take per-section screenshots. Full-page screenshots hide truncation and overlap.
 - Create no new components in this mode. Delegate to `design-foundation-library` via intake.
+- File a missing register entry as an `action` handoff to Definition when you find it. Cite the
+  `SCR` or register ID, and state the interim design choice.
 - Do not auto-edit the spec. Proposed changes are written as commented blocks for designer
   approval.
 - Composition logs are append-only.

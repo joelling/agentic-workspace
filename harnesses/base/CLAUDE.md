@@ -199,8 +199,10 @@ file is the authority on its own mode; the summaries here exist for routing.
   file to any role with `/handoff` or `scripts/handoff file` instead of switching roles
   mid-task. An `action` handoff (the default) is work the owner must do and drives the
   reminder. A `context` handoff (`--kind context`) is advisory and never counted. When you
-  record a decision, file it as `context` to every role it constrains. The full
-  specification is `harnesses/base/process/01-handoff.md`.
+  record a decision, file it as `context` to every role it constrains. File when the other
+  role's existing work becomes wrong or lacks something it must add, and not when the graph
+  would surface the change anyway. The full specification is
+  `harnesses/base/process/01-handoff.md`.
 
 ## Design non-negotiables (inherited by every role)
 

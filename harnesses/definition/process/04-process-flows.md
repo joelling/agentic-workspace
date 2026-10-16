@@ -200,6 +200,28 @@ text lives only in the
 business-rules register, the exception mechanics only in the exception register. Record the citing
 stories in each rule's / each exception's `Cited by` line so the link is walkable both ways.
 
+## Cross-role handoffs
+
+**Definition → Design (`action`).** File an `action` handoff to Design when you change a `BR-NN` or
+`EXC-NN` row that Design has already built on. A row has been built on when a spec cites it, which
+`grep -rl '<ID>' product-context/specs/` shows, or when its `Renders-on` screen has
+`figma-readiness` past `not-started`.
+
+A change is one that alters meaning: a changed condition, outcome, trigger or user-visible outcome,
+or a retirement. A wording fix or a wikilink overlay is not.
+
+File it as you make the change, with `scripts/handoff file --to design`. Cite in `--ref` the
+`SPEC-<area>-<n>` or `SCR-NNN` that is now stale, plus the row you changed. `--what` states what
+changed and what it makes wrong in the spec or frame.
+
+Do not file for a new row that no spec or frame uses yet: the graph surfaces it to Design unprompted.
+This is the base deciding rule ([`base/process/01-handoff.md`](../../base/process/01-handoff.md)).
+
+**Design → Definition, the receiving side.** Design files an `action` handoff when a spec or a composed
+screen needs a rule or exception the registers lack, and states the interim design choice it made.
+Author the missing row, confirm or overturn that choice in the row, then close the ticket with
+`--resolved-by <new ID>`.
+
 ## Rules
 
 - **UI- and tech-agnostic.** Flows describe what happens and why, not how a screen implements it.
@@ -222,6 +244,8 @@ stories in each rule's / each exception's `Cited by` line so the link is walkabl
   pointer to successors; merge → keep the survivor and note the retired one. Stories, the
   notifications catalog, and `scripts/sync-traceability` depend on stable rule and exception IDs.
 - **Retire, don't delete.** A superseded rule is marked retired in place; its ID is never reused.
+- **A change to a row Design has built on is an `action` handoff to Design.** Cite the stale
+  `SPEC`/`SCR`; a new row nothing uses yet needs none. See [Cross-role handoffs](#cross-role-handoffs).
 - Apply the **ClawVault `[[wikilink]]` overlay** to every `BR-NN`/`DS-NNN` mention.
 
 Downstream of Definition, this register and these flows are requirements that Design's

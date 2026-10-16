@@ -83,6 +83,13 @@ that check to a single story.
 
 The audit outcome must agree with the story's slice.
 
+### Cross-role handoffs
+
+When you change a story, `BR`, `EXC`, `SCR`, `FLD` or `NOTIF` row that a spec cites or a
+composed frame renders, file an `action` handoff to Design as you make the change, citing the
+stale `SPEC` or `SCR`. A new row nothing uses yet needs none. Close Design's gap tickets with
+`--resolved-by <new ID>`. Detail: `process/04-process-flows.md`, `05-stories.md`, `06-ia.md`.
+
 ### Tools
 
 Use `/draft-requirement`. Sub-agent: `requirement-mapper`.

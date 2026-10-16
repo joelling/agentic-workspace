@@ -187,6 +187,13 @@ still carries the wrong meaning, such as a well-formed variant standing for the 
 | **Ambiguous spec** | Elements listed without explicit order; breakpoint adaptation unstated | Disambiguate inline OR accept the agent's stated assumption as a deviation |
 | **Visually-plausible-but-semantically-wrong risk** | Spec silent on which variant maps to which state (e.g. Button/Primary vs Button/Neutral for "Save") | Flag as a deviation; never guess silently |
 | **Wireframe absent** | `product-context/design/wireframes/{ScreenID}.txt` not found | Soft warn; designer chooses |
+| **Missing requirement** | The screen needs a field, exception, rule, screen, notification or register state that `requirements/` lacks | Nothing to decide here: file the `action` handoff to Definition now (below) and compose to the stated interim choice |
+
+A missing requirement is filed as it is found, not at the checkpoint. Run
+`scripts/handoff file --what "<gap>; interim: <what the frame shows meanwhile>" --ref <SCR-NNN or register ID>`.
+The interim choice is what lets Definition confirm or overturn the design instead of reconstructing
+it. The same rule holds for a gap found mid-section in Phase B. An interaction state is Design's own
+and goes to `design-interaction`, not a handoff.
 
 ### A.4 — Batch-mode pattern report (optional)
 
@@ -354,6 +361,9 @@ After each frame is composed, append to
 ### Missing components flagged
 - (None) | OR | CMP-NNN ListItem variant=destructive — placeholder dropped, queued to inventory + parking-lot.
 
+### Requirement gaps handed off
+- (None) | OR | handoff <id> to definition: task name has no FLD row. Interim: free-text, required, no length limit.
+
 ### Token gaps flagged
 - (None) | OR | spec references semantic/color/feedback/warning-strong — not in current Foundation collection. Composed with semantic/color/feedback/warning. Flagged for figma-tokens.
 
@@ -377,6 +387,8 @@ another skill owns. None of it is applied automatically. After Phase B completes
   "{N} components flagged as needed-but-missing. Run `figma-component` when ready."
 - Token gaps flagged →
   "{N} token gaps. Run `figma-tokens` when ready."
+- Requirement handoffs filed this run →
+  "{N} requirement gaps handed off to Definition: <ids>. Frames use the stated interim choices."
 - Spec edit proposals →
   "{N} spec edits proposed in commented blocks at the bottom of `product-context/specs/SPEC-<area>-<n>.md`. Review and accept manually."
 - Story orphans (traceability references story IDs not in the story map) →

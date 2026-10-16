@@ -247,6 +247,28 @@ Write to `product-context/requirements/stories/release-slices.md` (provenance he
    (`INT-NN`/`DF-NN`/`SCR-NNN`) resolves. Report downstream staleness (IA).
 3. Confirm every story file carries an INVEST audit; flag any not-build-ready story.
 4. Apply the ClawVault `[[wikilink]]` overlay; `scripts/clawvault-index` indexes the new edges.
+5. Confirm every changed story that a spec or a composed frame already uses has an `action`
+   handoff to Design citing the stale `SPEC` or `SCR` (see Cross-role handoffs).
+
+## Cross-role handoffs
+
+**Definition → Design (`action`).** File an `action` handoff to Design when you change a story that
+Design has already built on. Design has built on a row when a spec cites it (`grep -rl '<ID>' product-context/specs/` finds one), or a screen the story `renders-on` has `figma-readiness` past `not-started`.
+
+A change is one that alters meaning: a new, changed or struck acceptance criterion, a changed edge, or a retirement. A wording fix or a wikilink overlay
+is not.
+
+File it as you make the change: `scripts/handoff file --to design --ref <stale SPEC or SCR>,<changed ID> --what "<what changed; what it makes wrong>"`.
+The stale `SPEC-<area>-<n>` or `SCR-NNN` is what tells Design where to look.
+
+Do not file for a new row that no spec or frame uses yet. The graph and the readiness gate surface it
+to Design unprompted. This is the base deciding rule in `harnesses/base/process/01-handoff.md`: file
+when the other role's existing work becomes wrong, and not when the graph would surface the change
+anyway.
+
+**The receiving side.** Design files an `action` handoff when a spec or a composed screen needs
+a story the registers lack, and states the interim design choice it made. Author the missing row,
+confirm or overturn that choice in the row, then run `scripts/handoff close <id> --resolved-by <new ID>`.
 
 ## Acceptance criteria: language + foreign keys (no BRD)
 
@@ -328,6 +350,8 @@ Create parent dirs on first write. Never write outside `product-context/requirem
 
 ## Rules
 
+- **A change to a story Design has built on is an `action` handoff to Design.** Cite the
+  stale `SPEC` or `SCR`. A new row that nothing uses yet needs no handoff.
 - **TECH- AND UI-AGNOSTIC.** Stories describe goals and outcomes, never screens or interactions.
 - Stories use "As a [persona], I want to [goal] so that [outcome]."
 - Acceptance criteria are UX-focused. "information is available within 2 seconds" and

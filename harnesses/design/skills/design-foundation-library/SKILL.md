@@ -132,6 +132,27 @@ code-side library can mirror the Figma library from day one. You signal it; you 
 After any component publishes, trigger `design-component-library` Phase B so the code-side
 mirror stays in sync. Figma is the source of truth for the code mirror, never the reverse.
 
+## Rendering decisions go to Develop as context
+
+Publication and token revisions already reach code through the triggers above. A revised token value
+reaches every component that uses the token var through the Style-Dictionary build, so neither needs
+a ticket.
+
+Some foundation or pattern decisions change how code must render something beyond a value: a new
+token tier or collection, a binding rule (all spacing binds, including zero), a layout model (the
+`parent → child → grandchild` tree), or a component's state model. Code built before the decision is
+now wrong, and nothing in the token pipeline says so.
+
+When you record such a decision, in `FOUNDATION.md`, the inventory, or a library docs page, file a
+handoff to Develop at the same moment:
+`scripts/handoff file --to develop --kind context --what "<decision>; rules out <what>; touches <components or tokens>"`.
+Say so when the decision is provisional. File one handoff per decision as it is recorded, never a
+batch at the end of the session, because a session that batches tends to end before it files.
+
+Do not file for a decision that only adds something code has not built yet, such as a new component
+that reaches code through publication. That is the base deciding rule in
+`harnesses/base/process/01-handoff.md`: file when existing code becomes wrong.
+
 ## Component lifecycle
 
 ```
@@ -178,6 +199,8 @@ code-side library is Develop's: signal it, do not write it.
   with a `.` prefix, do not receive library updates.
 - **Library publication triggers the code mirror** (`design-component-library` Phase B). Figma is
   the source of truth, never the reverse.
+- **A decision that changes how code renders fans out as context.** File a `--kind context`
+  handoff to Develop when the decision is recorded.
 
 ## Designer review checkpoints
 

@@ -202,8 +202,39 @@ Every file opens with a provenance header.
   **edges, not AC**.
 - **Retire, don't delete** — a superseded story keeps its ID with a `retired — see DS-NNN` note on
   its index row and in its file heading.
+- **A change to a story Design has built on is an `action` handoff to Design.** Cite the stale
+  `SPEC`/`SCR`; a new story nothing uses yet needs none. See [Cross-role handoffs](#cross-role-handoffs).
 - Apply the **ClawVault `[[wikilink]]` overlay** to every
   `DS-NNN`/`BR-NN`/`EXC-NN`/`INT-NN`/`DF-NN`/`SCR-NNN`/`PER-NNN`/`NOTIF-NNN` mention.
+
+## Cross-role handoffs
+
+Design builds on stories twice: a spec cites them, and a composed Figma frame renders them. A changed
+story leaves both reading as current when they are not, so the change needs a ticket.
+
+**Definition → Design (`action`).** File an `action` handoff to Design when you change a story that
+Design has already built on. A story has been built on when either holds:
+
+- a spec cites it, which `grep -rl '<DS-NNN>' product-context/specs/` shows; or
+- a screen it `renders-on` has a frame, meaning its `screen-inventory.md` row has `figma-readiness`
+  past `not-started`.
+
+A change is one that alters meaning: a new, changed or struck acceptance criterion, a changed edge, or
+a retirement. A wording fix or a wikilink overlay is not.
+
+File it as you make the change, with `scripts/handoff file --to design`. Cite in `--ref` the
+`SPEC-<area>-<n>` or `SCR-NNN` that is now stale, plus the `DS-NNN` you changed. `--what` states what
+changed and what it makes wrong in the spec or frame.
+
+Do not file for a new story that no spec or frame uses yet. The graph and the readiness gate surface it
+to Design unprompted. This is the base deciding rule
+([`base/process/01-handoff.md`](../../base/process/01-handoff.md)): file when the other role's existing
+work becomes wrong, and not when the graph would surface the change anyway.
+
+**Design → Definition, the receiving side.** Design files an `action` handoff when a spec or a composed
+screen needs a requirement the registers lack, and states the interim design choice it made. Author the
+missing row, confirm or overturn that choice in the row, then close the ticket with
+`--resolved-by <new ID>`.
 
 ## The aggregated requirements view (no BRD)
 

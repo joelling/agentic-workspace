@@ -214,6 +214,31 @@ When a spec-referenced component is not in the published library:
 `design-foundation-library` Phase B triages and resolves these via parking-lot → component creation
 → publication. This mode never creates components.
 
+## Missing requirements go to Definition
+
+A missing component stays inside Design. A missing requirement does not. Composition is where many
+of them first show: a form needs a field the data dictionary lacks, an error frame has no exception
+behind it, or a frame implies a screen the inventory does not list.
+
+When a screen needs a field (`FLD-`), an exception (`EXC-`), a business rule (`BR-`), a screen
+(`SCR-`), a notification (`NOTIF-`), or a state a register must name, and the registers lack it,
+file an `action` handoff to Definition with `scripts/handoff file`. An interaction state is Design's
+own and goes to `design-interaction`, not a handoff.
+
+1. **File at the moment of finding,** in Phase A's gap report or mid-section in Phase B. Do not batch
+   these to the end of the session. A gap noted for later is a gap the session ends without filing.
+2. **Cite the ID the gap hangs off** with `--ref`: the `SCR-NNN` being composed, or the register
+   entry that is incomplete.
+3. **Include the interim design choice** in `--what`: what the frame shows until Definition answers,
+   such as "free-text task name, required, no length limit". Definition then confirms or overturns a
+   stated choice instead of reconstructing the context.
+4. **Keep composing.** Record the handoff id in the composition log next to the section it affects.
+
+The test is the base deciding rule ([`base/process/01-handoff.md`](../../base/process/01-handoff.md)):
+file when Definition's registers lack something they must add. Do not file for a gap the graph already
+reports, such as a story citing an `EXC-NN` with no register row, which `scripts/graph-gate` reports
+as a dangling reference.
+
 ## Develop-loop sync rules
 
 Composition introduces an asymmetry between intent (spec) and evidence (composition log) that the
@@ -264,6 +289,9 @@ upstream updated, report what's stale and ask whether to re-compose affected scr
 - **Property overrides via `setProperties`** — never raw `node.characters`.
 - **Per-section screenshots** — full-page screenshots hide truncation and overlap.
 - **No new components in this mode** — delegate to `design-foundation-library` via intake.
+- **A missing register entry is an `action` handoff to Definition, filed when found.** Cite the
+  `SCR`/register ID and state the interim design choice. See
+  [Missing requirements](#missing-requirements-go-to-definition).
 - **No spec auto-edit** — proposed changes written as commented blocks for designer approval.
 - **Composition logs are append-only.**
 - **3-iteration cap per section.**
@@ -338,6 +366,8 @@ on the same line.
 - Designer fine-tuned in Figma between sessions → next `figma-handoff` classifies overrides; routes
   new components to `design-foundation-library` intake
 - Mid-stream missing component → no block; placeholder + intake routing
+- Mid-stream missing field, exception, rule, screen, notification or register state → `action`
+  handoff to Definition, filed at once, with the interim design choice
 
 ## Figma MCP options
 

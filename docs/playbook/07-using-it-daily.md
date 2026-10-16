@@ -109,6 +109,30 @@ these confirmed candidates" is `action`. "The guidance modality is settled,
 don't reintroduce chat as microcopy" is `context` — it changes how the work is done, but commissions
 none of it.
 
+### When a change earns a handoff
+
+Most edits touch something another role reads, so one test decides whether to file:
+**file when the other role's existing work becomes wrong, or when it lacks something it must add.
+Don't file when the graph would surface the change anyway.**
+
+Design and Definition carry concrete triggers for their edges, filed at the moment they arise:
+
+| A session in… | Finds… | Files to | Kind |
+|---|---|---|---|
+| Design (spec, canvas, screen composition) | A screen or spec needs a field, exception, rule, screen, notification or register state that `requirements/` lacks | Definition | `action`, citing the `SCR`/`DS`/register ID and the interim design choice |
+| Definition (stories, process flows, IA) | It changed a story, `BR`, `EXC`, `SCR`, `FLD` or `NOTIF` row that a spec cites or a composed frame renders | Design | `action`, citing the now-stale `SPEC` or `SCR` |
+| Design (foundation library) | A foundation or pattern decision changes how code must render something beyond a token value | Develop | `context` |
+
+A new register row for a screen nobody has drawn yet is the standard non-trigger. It shows as
+`figma-readiness: not-started`, and `/spec-now` and `design-lint` report it, so a ticket would only
+repeat that. The interim design choice matters on the first row: Definition confirms or overturns
+a stated choice instead of reconstructing the context.
+
+```bash
+scripts/handoff file --ref SCR-012 \
+  --what "Task name has no FLD row. Interim: free text, required, no length limit"
+```
+
 ### Alert cues: muting, output device, and volume
 
 The chiptune cues tell you what the agent is doing while you look away. A coin means it needs

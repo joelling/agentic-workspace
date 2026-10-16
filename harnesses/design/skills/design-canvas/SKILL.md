@@ -284,6 +284,28 @@ under `design/`. Both sit in Design's write-scope. Everything deeper is a hand-o
 boundary, so propose it and let the owning role write it. Propagation stops when every spec story id
 exists in the story map and `scripts/sync-traceability` returns 0 errors and 0 warnings.
 
+## Cross-role handoffs
+
+A "flag to Definition" in the matrix is an `action` handoff, filed with `scripts/handoff file`.
+File one whenever the spec, or the canvas behind it, needs a requirement entry the registers lack: a
+field (`FLD-`), an exception (`EXC-`), a business rule (`BR-`), a screen (`SCR-`), a notification
+(`NOTIF-`), or a state a register must name, such as a lifecycle state in `data-flows.md`. An
+interaction state is Design's own, so it goes to `design-interaction` instead.
+
+1. **File at the moment of finding,** before you continue the spec. A gap noted for later is a gap
+   the session ends without filing.
+2. **Cite the ID the gap hangs off** with `--ref`: the `SCR-NNN` or `DS-NNN` it surfaced on, or the
+   register entry that is incomplete. That ID routes the ticket to Definition.
+3. **Include the interim design choice** in `--what`: what the spec assumes until Definition
+   answers. Write the same assumption into the spec as an open note with the handoff id, so
+   Definition confirms or overturns one stated choice instead of reconstructing the context.
+4. **Replace the note when the ticket closes.** The close record names the new ID; cite it as a
+   foreign key in place of the note.
+
+The test is the base deciding rule in `harnesses/base/process/01-handoff.md`: file when the other
+role's existing work is now wrong or lacks something it must add. Do not file when the graph would
+surface the change anyway, such as a dangling reference `scripts/graph-gate` already reports.
+
 ## Develop-loop sync
 
 When re-entering a spec after Figma or prototype work, detect incoming changes. Those arrive as Figma
@@ -400,6 +422,7 @@ it.
 - [ ] All cross-references verified; `scripts/sync-traceability` returns clean
 - [ ] Spec is self-contained for the contract (visual referenced to Figma); `status: draft` pending human approval
 - [ ] Every mutating operation classified unconditional (queue) / refusable (block); idempotency mechanism named (status-gate or client key)
+- [ ] Every missing register entry found while writing the spec has an `action` handoff to Definition, and an open note in the spec carrying its id and the interim design choice
 - [ ] (Sprint manifest only) closure frozen from a release slice, register/artefact versions + `figma-readiness` states recorded, later-slice fixes excluded, and any story whose EXC/INT/DF cannot be resolved or whose screens aren't `figma-readiness: ready` flagged not build-ready
 - [ ] (Sprint manifest only) `## Build order` seeded by `plan-tasks --markdown` and approved with the freeze (no status stored); `version:` + Revision log row present; a revision re-walks, never an in-place edit
 
@@ -423,6 +446,8 @@ it.
 - **One spec per screen.** States and frames are sections, in a file named `SPEC-<area>-<n>.md`.
 - **Frame inventory and traceability are mandatory.** There is no spec without them.
 - When upstream artefacts conflict, flag and resolve before building.
+- **A missing register entry is an `action` handoff to Definition, filed at the moment of finding.**
+  Cite the `SCR`, `DS` or register ID it hangs off, and state the interim design choice.
 - Components flagged "needs creation" are built via `figma-component` before the screen is assembled.
 - **A human approves the spec.** Drafts stay `status: draft`, and the agent never self-ratifies a
   contract.
