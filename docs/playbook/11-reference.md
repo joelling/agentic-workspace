@@ -41,7 +41,7 @@ copying its text.
 |---|---|---|
 | `harness` | control | `use` / `status` / `list` — activate a role, show/list wiring |
 | `doctor` | check | Assert structural invariants; exit 0 when healthy |
-| `bootstrap` | setup | Clone content repos from the manifest (`--check` = dry run) |
+| `bootstrap` | setup | Clone content repos from the manifest, new empty repos included (`--check` = dry run) |
 | `scaffold-context` | setup | Lay the destination taxonomy into content repos: folders, starter entry files, and each plane's `.gitignore` (optional, idempotent) |
 | `harness use <role> [--agent <a>]` | control | Compose the workspace root (replaces the retired `sync-base` copy propagation) |
 | `sync-status` | check | Provenance-header staleness sweep |
@@ -239,6 +239,13 @@ answered (`01b-elicitation` Stage B′) or a study concludes (`01-discovery` Sta
 
 **Where does my research/spec/code live?** In your own `product-context` and `product-codebase`
 repos, cloned in at runtime and git-ignored — never in this repo. See [Chapter 4](04-onboarding.md).
+
+**`bootstrap` printed `fatal: Remote branch main not found in upstream origin`.** If the next line
+says the repo is empty, nothing is wrong. A repo just made with `gh repo create` has no commits, so
+`bootstrap` clones it without a branch and puts the clone on the pinned `ref`; your first push
+creates that branch. If instead it says it could not clone the repo at that `ref`, the repo has
+commits but no such branch: fix the `ref` in `workspace.manifest.local.yaml`. See
+[Chapter 4](04-onboarding.md).
 
 **How do I switch what the agent can do?** `scripts/harness use <role>`. Only one role is active at a
 time. See [Chapter 7](07-using-it-daily.md).
