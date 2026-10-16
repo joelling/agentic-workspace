@@ -42,9 +42,9 @@ An ID defined by its own file collapses to one node (the entity ID, carrying the
 
 **Non-node tokens.** Prefixes in `ignore_prefixes` (`LNT`, `ISO`, `RFC`, `SHA`, `UTF`, `WCAG`,
 `CVE`, `EN`, `SPRINT`, `SLICE`, the artefact-local counters `AP` open-parameter, `OH`
-open-obligation, and `AC` acceptance-criterion, plus `US` — the PRD's legacy user-story scheme,
-superseded by `DS` stories and kept only as narrative `origin:` provenance, so it is out of the
-graph — `AC` stays here deliberately: an acceptance criterion is unique only inside its own
+open-obligation, and `AC` acceptance-criterion, plus `US` and `NFR` — the PRD's legacy user-story
+and non-functional-requirement schemes, kept only as narrative provenance (`US` is superseded by
+`DS` stories and survives as `origin:` provenance), so both are out of the graph — `AC` stays here deliberately: an acceptance criterion is unique only inside its own
 spec, whereas every node kind above has a globally unique id, so a spec's criteria are captured
 as **node attributes** on that spec instead (see *Node attributes*) — and `HANDOFF`: a handoff
 is a queue entry, never a home, so build-obligation references
