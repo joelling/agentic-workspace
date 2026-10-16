@@ -96,7 +96,7 @@ cp workspace.manifest.yaml workspace.manifest.local.yaml
 ```
 The tracked `workspace.manifest.yaml` is a template with placeholder URLs; your real URLs go in
 `workspace.manifest.local.yaml` (git-ignored). `bootstrap` prefers the `.local` file and
-**refuses to run on placeholder URLs** ([`scripts/bootstrap`](../../scripts/bootstrap):46–53). Each
+**refuses to run on placeholder URLs** ([`scripts/bootstrap`](../../scripts/bootstrap):74–81). Each
 entry can be a
 repo you already have, or a new empty repo you create first (e.g. with
 `gh repo create YOUR-USER/product-context --private`).
@@ -106,7 +106,12 @@ repo you already have, or a new empty repo you create first (e.g. with
 scripts/bootstrap                # or: scripts/bootstrap --check   (dry run, no network)
 ```
 `bootstrap` clones each content repo at its pinned `ref`; it is a no-op for repos already present.
-Use `--check` to see what *would* be cloned without touching the network. After cloning it also runs
+Use `--check` to see what *would* be cloned without touching the network. A new empty repo has no
+commits, so no branch exists for `ref` yet. Git reports `Remote branch main not found` for it, and
+`bootstrap` then clones it without a branch, puts the clone on `ref` and sets its upstream. Your
+first commit lands on `ref`, and a plain `git push` creates the branch on the remote. If the repo
+has commits but no `ref`, `bootstrap` stops and asks you to check the `ref` in the manifest.
+After cloning it also runs
 `scripts/install-git-hooks`, which wires the write-scope pre-commit guard into each content repo
 (see [Chapter 7](07-using-it-daily.md#when-a-commit-is-blocked--the-write-scope-guard)) — re-run
 that script any time if `doctor` says the hook is missing.
