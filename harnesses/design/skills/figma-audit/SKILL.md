@@ -1,18 +1,17 @@
 ---
 name: figma-audit
 description: >
-  Figma-mechanical audit. Checks a Figma file for design-system violations: hardcoded values,
-  missing variable bindings, non-auto-layout frames, detached components, inventory/lifecycle drift,
-  and publishing issues. Use before library migrations or for in-file QA. Triggers on: "figma
-  audit", "check file", "find hardcoded values", "check for non-components", "check auto-layout",
-  "design system check", "before library mode", "validate tokens", "clean up", or any time a
-  component is acting unexpectedly. Not for checking a screen against its spec (design-validation). Run before every library migration. Sub-skill of
-  design-foundation-library (Phase B health check across the DLS files).
+  Checks a Figma file for design-system violations: hardcoded values, unbound variables, frames
+  without auto-layout, detached components, and inventory drift. Run before every library
+  migration. Triggers on: "figma audit", "find hardcoded values", "check auto-layout", "design
+  system check", "before library mode". Not for checking a screen against its spec
+  (design-validation).
 ---
 
 # Figma Audit — File Health Check
 
-> **Required reading.** Before any `figma_execute` call, follow `_figma-api-rules.md`.
+> **Before the first `figma_execute`:** load the `figma-plugin-api` skill
+> (`harnesses/design/skills/figma-plugin-api/SKILL.md`) and follow it.
 >
 > **Write-scope.** Status corrections land in
 > `product-context/design/foundation-library/inventory.md`.

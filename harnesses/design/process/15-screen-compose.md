@@ -54,7 +54,7 @@ standardised nesting levels, tightest gap innermost.
   *screen* composes loosely. Applied where a cluster exists, **not** forced on every `child`.
 
 **Not a tier.** Two shapes are routinely mistaken for containers and must not be named or bound —
-in the Lumo census they were 113 of 380 frames, i.e. most of the apparent "drift":
+in one product's frame audit they were about a third of all frames, and most of the apparent "drift":
 
 - a frame carrying **its own padding** is a **component** (chip · sheet · card · list row), not a
   tier — componentise it, and its internals leave L3's scope by the rule above;
@@ -199,7 +199,7 @@ each section: create the wrapper frame inside Content with auto-layout; instanti
 components in order; apply property overrides via `setProperties` only — never raw `node.characters`;
 capture a per-section screenshot; designer accepts / nudges / re-plans / aborts. Append to
 `product-context/design/figma/composition-logs/{ScreenID}_composition-log.md` after each successful
-section. The log is append-only and versioned with a sync-hash.
+section. The log is append-only and records the spec commit it was composed against.
 
 ## Missing-component handling (no block)
 
@@ -259,7 +259,7 @@ handshake whichever path built the screen — and that field, not the log, is wh
 ## Upstream sync
 
 **On session start (via `figma-connect`):** check whether upstream artefacts changed since the last
-session. Compare spec sync hashes against composition-log sync hashes; compare
+session. Compare each spec's latest commit with the spec commit its composition log records; compare
 `design-foundation-library` library-publication timestamps against the last consumed version. If
 upstream updated, report what's stale and ask whether to re-compose affected screens.
 
@@ -308,7 +308,7 @@ scripts/sync-composition     # validate composition ↔ spec ↔ inventory
 
 `scripts/sync-composition` validates: every composition log references a real spec; every `[MISSING]`
 placeholder has a matching inventory `draft` entry routed to `design-foundation-library`; every spec
-edit proposal is still commented (not yet accepted); the spec sync-hash at composition time matches a
+edit proposal is still commented (not yet accepted); the spec commit recorded at composition time is a
 real spec revision.
 
 > `scripts/sync-composition` is the re-pathed successor to the source's `sync-composition.js`; the
@@ -353,7 +353,7 @@ on the same line.
 - New sprint starting → `figma-file-setup` (creates the sprint file, area pages)
 - Spec exists, page is set up, screen is empty → `figma-screen-compose` Phase A
 - Phase A approved → Phase B
-- Spec revised and re-saved → re-run Phase A on affected screens (sync-hash diff)
+- Spec revised and re-saved → re-run Phase A on affected screens (the spec has commits since its composition log)
 - Batch UI workload starting (multiple screens) → Phase A in batch mode for a pattern report
 - Designer fine-tuned in Figma between sessions → next `figma-handoff` classifies overrides; routes
   new components to `design-foundation-library` intake
@@ -365,12 +365,12 @@ on the same line.
 
 This mode uses the **figma-console plugin MCP** (full Plugin API, write access) for all composition
 work. The Design harness wires it in both agent adapters through `scripts/mcp/figma-console-mcp`;
-`figma-connect` Step 0 diagnoses a server that did not start. The official Figma MCP (REST-based,
-read-only) is not wired by any harness; its optional role is Code Connect in Develop's
+`figma-connect` Step 0 diagnoses a server that did not start. Figma's official MCP can also write
+files but is not wired by any harness; its optional role is Code Connect in Develop's
 `design-component-library` — see chapter 17.
 
 ## Shared Figma API constraints
 
-All `figma-*` sub-skills reference `skills/_figma-api-rules.md` — a shared document of Figma
-Plugin API limitations, safe patterns, and known workarounds. Designers do not read this file — it
-informs agent behaviour when executing Figma code.
+Every `figma-*` skill that runs Figma code loads the `figma-plugin-api` skill first: the Plugin API
+limitations, safe patterns and known workarounds. It was once a loose shared file beside the skills,
+which nothing loaded; as a skill it is loaded on demand like any other.

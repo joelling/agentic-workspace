@@ -332,6 +332,7 @@ scripts/tests/run              # regression-test graph-compile against the fixtu
 scripts/tests/run-quality      # fixture-test the weakness scanner + quality gate
 scripts/tests/run-handoff      # fixture-test that a handoff commits only its own record
 scripts/tests/run-audit        # fixture-test audit-log redaction, truncation, and file mode
+scripts/tests/run-composition  # fixture-test sync-composition against a temp product-context repo
 scripts/tests/run-scope        # fixture-test both write-scope enforcement layers
 scripts/tests/run-compose      # smoke every role × agent composition (committed HEAD)
 ```

@@ -1,15 +1,10 @@
 ---
 name: figma-inventory
 description: >
-  Manages the design system inventory — a structured log of every component, token collection,
-  style, and asset across all DLS files and the working file. Tracks lifecycle status, location,
-  taxonomy, and action history. Use to view inventory status, add/update entries, run inventory
-  reports, or reconcile inventory against actual Figma file contents. Triggers on: "inventory",
-  "design system inventory", "component list", "what components exist", "asset log", "inventory
-  report", "reconcile inventory", "inventory status", "what's published", "what's in draft",
-  "component history", "asset tracking", or when needing a full picture of design system assets.
-  Sub-skill of design-foundation-library; tracks every lifecycle event, including compose-driven
-  [MISSING] placeholder requests from figma-screen-compose.
+  Keeps the design-system inventory: one row per component, token collection, style, icon and
+  illustration, with its lifecycle status, location and history; reports and reconciles it
+  against Figma. Triggers on: "inventory", "what components exist", "what's in draft", "what's
+  published", "reconcile inventory". Not for checking component quality (figma-audit).
 ---
 
 # Design System Inventory
@@ -33,58 +28,17 @@ alongside the rest of the design system records.
 
 ---
 
-## Inventory schema
+## Format and lifecycle
 
-Each entry tracks one design-system asset:
+The inventory's columns, ID prefixes (`CMP`, `TKC`, `TKN`, `STY`, `ICN`, `ILL`) and status values
+live in one place: [`templates/design-inventory.tpl.md`](templates/design-inventory.tpl.md). Every
+skill that writes a row uses those columns. The ID in a row's first cell defines that asset in the
+knowledge graph, so `CMP-004 [[CMP-004]]` elsewhere links to it.
 
-| Field | Description | Example |
-|---|---|---|
-| ID | `{type}-{NNN}` | `CMP-001`, `TKN-042`, `ICN-015` |
-| Name | Component `Category/Name`, token `collection/path` | `Button/Primary`, `color_text/primary` |
-| Type | `component`, `token-collection`, `token`, `style`, `icon`, `illustration` | `component` |
-| Category | Atomic Design tier or token collection | `Atom`, `Molecule`, `01_Colour Styles` |
-| Status | Lifecycle state | `draft` |
-| Location | Current file and page | `Working / 03 - <Screen Name>` |
-| DLS File | Target DLS file | `Components – <Project> DLS` |
-| Properties | Component properties or token modes | `size: sm/md/lg, variant: primary/secondary` |
-| Tokens bound | Token references used | `color_button-bg/primary, spacing_size_16` |
-| Version | Current version (after publishing) | `v0.1` |
-| Created | Date created | YYYY-MM-DD |
-| Updated | Date last modified | YYYY-MM-DD |
-| Notes | Action history, decisions, references | `Moved to Parking Lot YYYY-MM-DD` |
-| triggering_screen | Screen id (`SCR-NNN`) that surfaced the need (set by `figma-screen-compose`) | `SCR-001` |
-| requested_by | Skill that surfaced the need | `figma-screen-compose` |
-
-> `triggering_screen` and `requested_by` let `design-foundation-library` Phase B cluster
-> missing-component requests across screens to spot Template-promotion candidates.
-
-### ID prefixes
-
-| Prefix | Asset type |
-|---|---|
-| `CMP` | Component |
-| `TKN` | Token (individual variable) |
-| `TKC` | Token collection |
-| `STY` | Style (text/effect style) |
-| `ICN` | Icon |
-| `ILL` | Illustration |
-
----
-
-## Lifecycle states
-
-```
-draft → staged → audited → published → deprecated → removed
-```
-
-| State | Meaning | Location |
-|---|---|---|
-| `draft` | Created on a working page, not yet reviewed | Working file, screen pages |
-| `staged` | Moved to Parking Lot, awaiting audit | Working file, Parking Lot page |
-| `audited` | Passed `figma-audit` (all checks) | Working file, Parking Lot page |
-| `published` | Migrated to DLS file and published | Foundation/Icons/Components DLS |
-| `deprecated` | Marked for removal, alternative documented | DLS file (with deprecation notice) |
-| `removed` | Deleted from DLS file, archived in inventory | N/A (record retained) |
+The lifecycle runs `draft → staged → audited → published → deprecated → removed`, with no skipping
+except `draft → removed` for abandoned work. `triggering_screen` and `requested_by` let
+`design-foundation-library` Phase B cluster composition requests across screens to spot template
+candidates.
 
 ---
 
@@ -149,12 +103,9 @@ For existing Foundation DLS files, pre-populate token collections (01_Colour Sty
 ## Rules
 
 - The inventory is **append-only for history**. Never delete an entry; mark it `removed` instead.
+- Use the template's columns; a row in any other shape breaks the graph link and the reports.
 - Every asset in the design system MUST have an inventory entry.
-- Status transitions follow the lifecycle strictly, with no skipping. The one exception is
-  `draft` → `removed` for abandoned work.
 - The inventory is reconciled during every `figma-audit` run (Checks 8, 9, 10).
-- Token collections are tracked as single entries; individual tokens only when they have notable
-  history (renamed, deprecated).
 - The inventory does NOT replace Figma as the source of truth for visual design. It tracks
   lifecycle metadata Figma doesn't store.
 - A `removed` entry is this skill's form of the workspace **retire-don't-delete** rule: the record

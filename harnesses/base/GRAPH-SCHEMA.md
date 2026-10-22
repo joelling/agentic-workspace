@@ -34,6 +34,7 @@
 | `SCN` | scenario | `SCN-NNN` | `design/research/scenario-scripts.md` | `## SCN-NNN` heading |
 | `GP` | guiding-principle | `GP-NN` | `design/governance/design-principles.md` | register heading/row |
 | `PA` | pattern | `PA-NN` | `design/governance/` | register heading/row |
+| `CMP` `TKC` `TKN` `STY` `ICN` `ILL` | component · token-collection · token · style · icon · illustration | `CMP-NNN` … | `design/foundation-library/inventory.md` | inventory row |
 | `SPEC` | spec | `SPEC-<area>-<n>` | `specs/` | its own file |
 | `ADR` | decision | `ADR-<n>` | `decisions/` | its own file |
 
