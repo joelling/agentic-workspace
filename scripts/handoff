@@ -174,8 +174,11 @@ def is_ready(ticket, all_tickets):
 def git_commit(repo, relpath, message):
     """Commit a single record file to its own repo. Never raises — warns and continues."""
     try:
-        subprocess.run(["git", "-C", repo, "add", relpath], check=True, capture_output=True)
-        subprocess.run(["git", "-C", repo, "commit", "-m", message], check=True, capture_output=True)
+        subprocess.run(["git", "-C", repo, "add", "--", relpath], check=True, capture_output=True)
+        # The pathspec limits the commit to this record, so anything else already
+        # staged in the repo stays staged and out of the handoff commit.
+        subprocess.run(["git", "-C", repo, "commit", "-m", message, "--", relpath],
+                       check=True, capture_output=True)
     except (subprocess.CalledProcessError, FileNotFoundError) as exc:
         detail = getattr(exc, "stderr", b"")
         detail = detail.decode().strip() if isinstance(detail, bytes) else str(exc)

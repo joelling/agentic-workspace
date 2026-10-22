@@ -1,0 +1,87 @@
+#!/bin/sh
+# tests/run-audit — fixture tests for the base audit hook (audit-log.sh).
+#
+# Pipes synthetic hook payloads into the hook with a throwaway project dir and
+# checks the log line: credentials are masked, long bodies are cut, the useful
+# parts of a command survive, and the log file is private (mode 600). The fake
+# secrets below are made up for the test. Exits 0 when all pass.
+set -u
+
+script_dir="$(cd "$(dirname "$0")" && pwd)"
+root="$(cd "$script_dir/../.." && pwd)"
+hook="$root/harnesses/base/hooks/audit-log.sh"
+
+tmp="$(mktemp -d)"
+trap 'rm -rf "$tmp"' EXIT
+
+fail=0
+ok()  { printf '  ok    %s\n' "$1"; }
+bad() { printf '  FAIL  %s\n' "$1"; fail=1; }
+
+if ! command -v jq >/dev/null 2>&1; then
+  echo "tests/run-audit: jq not available — skipped (the hook's jq-less path only keeps 400 chars)"
+  exit 0
+fi
+
+ws="$tmp/ws"
+mkdir -p "$ws"
+printf 'develop claude\n' > "$ws/.harness"
+log="$ws/.audit/agent-actions.log"
+
+audit() { printf '%s' "$1" | CLAUDE_PROJECT_DIR="$ws" sh "$hook"; }
+
+audit '{"tool_name":"Bash","tool_input":{"command":"curl -H \"Authorization: Bearer ghp_FAKEFAKEFAKEFAKEFAKE1234\" https://api.github.com && GITHUB_TOKEN=fake-secret-value npm run build"}}'
+line="$(tail -n 1 "$log")"
+case "$line" in
+  *FAKEFAKE*|*fake-secret-value*) bad "audit log kept a credential: $line" ;;
+  *) ok "credentials masked (Bearer header, ghp_ token, *_TOKEN= assignment)" ;;
+esac
+case "$line" in
+  *"npm run build"*"https://api.github.com"*|*"https://api.github.com"*"npm run build"*)
+    ok "the rest of the command is still logged" ;;
+  *) bad "redaction removed more than the credentials: $line" ;;
+esac
+
+audit '{"tool_name":"Write","tool_input":{"file_path":"product-codebase/a.ts","content":"FIGMA_KEY figd_FAKEFAKEFAKEFAKE00 then a long body"}}'
+case "$(tail -n 1 "$log")" in
+  *figd_FAKE*) bad "figd_ token kept in a Write body" ;;
+  *) ok "token inside a Write body masked" ;;
+esac
+
+body="$(printf '%0900d' 0)"
+audit "{\"tool_name\":\"Write\",\"tool_input\":{\"file_path\":\"product-codebase/big.ts\",\"content\":\"$body\"}}"
+line="$(tail -n 1 "$log")"
+case "$line" in
+  *"[+780 chars]"*) ok "long Write body cut to a prefix plus its length" ;;
+  *) bad "long Write body not truncated as expected" ;;
+esac
+case "$line" in
+  *product-codebase/big.ts*) ok "file path kept in full" ;;
+  *) bad "file path lost from the log line" ;;
+esac
+
+# is_private <file> — true when the permission bits are exactly 600 (portable:
+# find -perm with an exact mode works the same on GNU and BSD).
+is_private() { [ -n "$(find "$1" -perm 0600 2>/dev/null)" ]; }
+
+if is_private "$log"; then
+  ok "log file is private (mode 600)"
+else
+  bad "log file is not mode 600"
+fi
+
+# A log created before the fix was world-readable; the hook tightens it.
+chmod 644 "$log"
+audit '{"tool_name":"Read","tool_input":{"file_path":"README.md"}}'
+if is_private "$log"; then
+  ok "an existing world-readable log is tightened to 600"
+else
+  bad "existing world-readable log was not tightened to 600"
+fi
+
+if [ "$fail" -eq 0 ]; then
+  echo "tests/run-audit: OK — audit lines are redacted, trimmed, and private"
+  exit 0
+fi
+echo "tests/run-audit: FAILED — see above" >&2
+exit 1

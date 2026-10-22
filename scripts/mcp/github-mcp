@@ -8,6 +8,9 @@ set -eu
 root="$(cd "$(dirname "$0")/../.." && pwd)"
 # shellcheck disable=SC1091  # .env is machine-local (cp .env.example .env) — absent in a fresh clone
 [ -f "$root/.env" ] && { set -a; . "$root/.env"; set +a; }
+# The image is pinned by tag and digest, so a re-tagged or compromised upstream
+# image can't run with GITHUB_TOKEN. Bump both together, deliberately.
+image="ghcr.io/github/github-mcp-server:v2.0.2@sha256:ffced0d76e77428532a2ced185516992d77fd146d69eec2f244e6237d1a97796"
 exec docker run -i --rm \
   -e GITHUB_PERSONAL_ACCESS_TOKEN="${GITHUB_TOKEN:?set GITHUB_TOKEN in .env}" \
-  ghcr.io/github/github-mcp-server
+  "$image"

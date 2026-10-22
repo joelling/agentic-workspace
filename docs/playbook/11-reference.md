@@ -1,4 +1,4 @@
-<!-- artifact: playbook ch.11 | mode: reference | updated: 2026-07-23 | evidence: harnesses/**, scripts/**, README.md, .github/workflows/ci.yml -->
+<!-- artifact: playbook ch.11 | mode: reference | updated: 2026-10-22 | evidence: harnesses/**, scripts/**, README.md, .github/workflows/ci.yml -->
 
 # 11 · Reference & Glossary
 
@@ -69,6 +69,8 @@ copying its text.
 | `iso5055-scan` | check | ISO 5055 weakness scan over the framework's sh+python surface — shellcheck (info) + stdlib-AST checks, CWE × characteristic tagging, reasoned waivers ([`docs/ISO-5055.md`](../ISO-5055.md)) |
 | `quality-gate` | gate | Armed wrapper over `iso5055-scan` — exit 1 on any error-severity weakness; `--status`; `AW_QUALITY_STRICT=0` holds advisory (CI runs it blocking) |
 | `tests/run-quality` | test | Fixture tests for `iso5055-scan` + `quality-gate` (seeded weak/clean specimens, waiver semantics, live-tree regression) |
+| `tests/run-handoff` | test | Fixture tests for `handoff`: a filed record is committed alone, and anything already staged stays staged |
+| `tests/run-audit` | test | Fixture tests for the audit hook: credentials masked, long bodies cut, log file mode 600 |
 
 ## Graph layer
 

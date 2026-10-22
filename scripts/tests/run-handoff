@@ -1,0 +1,67 @@
+#!/bin/sh
+# tests/run-handoff — fixture tests for scripts/handoff's git behaviour.
+#
+# Builds a throwaway workspace under mktemp (a copy of scripts/handoff plus two
+# git-init'ed fixture content repos; never the real planes) and checks that
+# filing a handoff commits ONLY the new record. Anything the user or agent had
+# already staged in that repo must stay staged and out of the handoff commit.
+# Exits 0 when all pass.
+set -u
+
+script_dir="$(cd "$(dirname "$0")" && pwd)"
+root="$(cd "$script_dir/../.." && pwd)"
+
+tmp="$(mktemp -d)"
+trap 'rm -rf "$tmp"' EXIT
+
+fail=0
+ok()  { printf '  ok    %s\n' "$1"; }
+bad() { printf '  FAIL  %s\n' "$1"; fail=1; }
+
+ws="$tmp/ws"
+mkdir -p "$ws/scripts"
+cp "$root/scripts/handoff" "$ws/scripts/handoff"
+for repo in product-context product-codebase; do
+  git init -q "$ws/$repo"
+  git -C "$ws/$repo" config user.email test@example.invalid
+  git -C "$ws/$repo" config user.name run-handoff
+  printf 'seed\n' > "$ws/$repo/README.md"
+  git -C "$ws/$repo" add README.md
+  git -C "$ws/$repo" commit -q -m seed
+done
+printf 'design claude\n' > "$ws/.harness"
+
+# Stage unrelated work in the design role's own repo, then file a handoff.
+mkdir -p "$ws/product-context/specs"
+printf 'work in progress\n' > "$ws/product-context/specs/wip.md"
+git -C "$ws/product-context" add specs/wip.md
+
+if (cd "$ws" && env -u CLAUDECODE -u CODEX_SANDBOX python3 scripts/handoff file \
+      --what "fixture finding" --to definition >/dev/null 2>&1); then
+  ok "handoff file runs in a fixture workspace"
+else
+  bad "handoff file failed in a fixture workspace"
+fi
+
+committed="$(git -C "$ws/product-context" show --name-only --format= HEAD)"
+case "$committed" in
+  handoffs/*.md)
+    case "$committed" in
+      *specs/wip.md*) bad "handoff commit swept in an unrelated staged file" ;;
+      *) ok "handoff commit contains only the handoff record" ;;
+    esac ;;
+  *) bad "handoff record was not committed (HEAD has: $committed)" ;;
+esac
+
+if git -C "$ws/product-context" diff --cached --name-only | grep -qx 'specs/wip.md'; then
+  ok "previously staged work is still staged after the handoff commit"
+else
+  bad "previously staged work was unstaged or lost"
+fi
+
+if [ "$fail" -eq 0 ]; then
+  echo "tests/run-handoff: OK — handoff commits only its own record"
+  exit 0
+fi
+echo "tests/run-handoff: FAILED — see above" >&2
+exit 1

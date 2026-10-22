@@ -170,17 +170,28 @@ strip_frontmatter() {
   ' "$1"
 }
 
+# The entries compose_claude / compose_codex own, relative to .claude/ and to the
+# workspace root respectively. Anything else in those directories is left alone.
+claude_composed="settings.json hooks output-styles agents skills commands"
+codex_composed=".codex/config.toml .codex/hooks.json .agents/skills"
+
 compose_claude() {
   role="$1"
   harness_dir="$root/harnesses/$role"
 
-  rm -rf "$root/.claude"
+  # Replace only the entries this script composes. Everything else in .claude/ is
+  # the user's, above all settings.local.json, where Claude Code keeps their
+  # "always allow" grants; wiping the whole directory lost it on every switch.
+  [ -L "$root/.claude" ] && rm -f "$root/.claude"   # older layouts linked the whole dir
   mkdir -p "$root/.claude"
+  for composed in $claude_composed; do
+    rm -rf "${root:?}/.claude/$composed"
+  done
   rel_link "$harness_dir/adapters/claude/settings.json" "$root/.claude/settings.json"
   rel_link "$root/harnesses/base/hooks" "$root/.claude/hooks"
   # Output styles carry the house writing standard into the main conversation, where they
-  # get adherence reminders that CLAUDE.md does not. Composed from base so they survive the
-  # rm -rf above; role-specific styles layer on top when a role defines any.
+  # get adherence reminders that CLAUDE.md does not. Composed from base on every switch;
+  # role-specific styles layer on top when a role defines any.
   if [ -d "$harness_dir/output-styles" ]; then
     assemble_dir "$root/.claude/output-styles" \
       "$root/harnesses/base/output-styles" "$harness_dir/output-styles"
@@ -271,8 +282,14 @@ compose_codex() {
   role="$1"
   harness_dir="$root/harnesses/$role"
 
-  rm -rf "$root/.codex" "$root/.agents"
+  # Same rule as compose_claude: replace only what this script composes. Drop
+  # whole-directory links first so the removals below never follow one.
+  [ -L "$root/.codex" ] && rm -f "$root/.codex"
+  [ -L "$root/.agents" ] && rm -f "$root/.agents"
   mkdir -p "$root/.codex" "$root/.agents"
+  for composed in $codex_composed; do
+    rm -rf "${root:?}/$composed"
+  done
   rel_link "$harness_dir/adapters/codex/config.toml" "$root/.codex/config.toml"
   rel_link "$harness_dir/adapters/codex/hooks.json" "$root/.codex/hooks.json"
   assemble_dir "$root/.agents/skills" "$root/harnesses/base/skills" "$harness_dir/skills"

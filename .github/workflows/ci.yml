@@ -15,6 +15,8 @@
 #   slice tests   scripts/tests/run-slice    — snapshot-slice vs its legacy-equivalent goldens
 #   plan tests    scripts/tests/run-plan     — plan-tasks vs a synthetic sprint (order/status/delta)
 #   quality tests scripts/tests/run-quality  — iso5055-scan/quality-gate vs seeded fixtures
+#   handoff tests scripts/tests/run-handoff  — a handoff commits only its own record
+#   audit tests   scripts/tests/run-audit    — audit lines are redacted, trimmed, private
 #   quality gate  scripts/quality-gate       — the ISO 5055 weakness gate over the sh+python
 #                 surface (shebang-discovered, so new scripts are covered automatically).
 #                 Subsumes the retired ad-hoc shellcheck step at a stricter bar: shellcheck
@@ -73,6 +75,12 @@ jobs:
 
       - name: quality-gate fixture tests (scanner + gate vs seeded weaknesses)
         run: scripts/tests/run-quality
+
+      - name: handoff fixture tests (commit carries only the record)
+        run: scripts/tests/run-handoff
+
+      - name: audit-log fixture tests (redaction, truncation, file mode)
+        run: scripts/tests/run-audit
 
       - name: ISO 5055 quality gate (armed — sh+python surface weakness-free)
         run: scripts/quality-gate

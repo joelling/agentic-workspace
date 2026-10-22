@@ -202,10 +202,20 @@ for h in $roles; do
   done
 
   # Scope parity: Write/Edit globs in settings.json ↔ allow/deny lines in scopes.
+  # Each glob is tagged with the permissions list it sits in (allow / deny / ask), so a
+  # glob moved from deny to allow is drift, not a match. The settings files keep one
+  # rule per line inside multi-line arrays; awk tracks which array it is in.
   # NB: sed -E (ERE) — BSD/macOS sed treats \| in a BRE as a literal, silently emptying
   # the match and reporting phantom drift on every role. ERE (Write|Edit) is portable.
-  settings_scopes="$(sed -n -E 's/.*"(Write|Edit)\(([^)]*)\)".*/\2/p' "$hdir/adapters/claude/settings.json" | sort -u)"
-  manifest_scopes="$(awk '$1=="allow"||$1=="deny"{print $2}' "$hdir/scopes" | sort -u)"
+  settings_scopes="$(awk '
+      /"(allow|deny|ask)"[[:space:]]*:[[:space:]]*\[/ {
+        list = $0; sub(/^[^"]*"/, "", list); sub(/".*/, "", list)
+      }
+      list != "" { print list " " $0 }
+      list != "" && /\]/ { list = "" }
+    ' "$hdir/adapters/claude/settings.json" \
+    | sed -n -E 's/^([a-z]+) .*"(Write|Edit)\(([^)]*)\)".*/\1 \3/p' | sort -u)"
+  manifest_scopes="$(awk '$1=="allow"||$1=="deny"{print $1, $2}' "$hdir/scopes" | sort -u)"
   if [ "$settings_scopes" = "$manifest_scopes" ]; then
     ok "$h: scopes manifest mirrors settings.json write globs"
   else
@@ -339,6 +349,20 @@ if [ -x "$root/scripts/tests/run-quality" ]; then
     ok "quality-scanner fixture tests pass"
   else
     note "quality-scanner fixture tests FAIL — run: scripts/tests/run-quality"
+  fi
+fi
+if [ -x "$root/scripts/tests/run-handoff" ]; then
+  if "$root/scripts/tests/run-handoff" >/dev/null 2>&1; then
+    ok "handoff fixture tests pass"
+  else
+    note "handoff fixture tests FAIL — run: scripts/tests/run-handoff"
+  fi
+fi
+if [ -x "$root/scripts/tests/run-audit" ]; then
+  if "$root/scripts/tests/run-audit" >/dev/null 2>&1; then
+    ok "audit-log fixture tests pass"
+  else
+    note "audit-log fixture tests FAIL — run: scripts/tests/run-audit"
   fi
 fi
 

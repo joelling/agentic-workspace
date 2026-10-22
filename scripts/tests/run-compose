@@ -98,6 +98,45 @@ else
   bad "refresh did not restore /setup after a content repo went missing"
 fi
 
+# --- user files in .claude/ and .codex/ survive a role switch -----------------
+# settings.local.json holds the user's "always allow" grants; recomposing the
+# root must replace only what scripts/harness itself composes.
+printf '{"permissions":{"allow":["Bash(make test)"]}}\n' > "$ws/.claude/settings.local.json"
+printf 'user note\n' > "$ws/.codex/user-note.txt"
+"$ws/scripts/harness" use design >/dev/null 2>&1
+"$ws/scripts/harness" use develop --agent codex >/dev/null 2>&1
+if [ -f "$ws/.claude/settings.local.json" ] && [ -f "$ws/.codex/user-note.txt" ]; then
+  ok "role switch keeps the user's .claude/settings.local.json and .codex/ files"
+else
+  bad "role switch deleted user files in .claude/ or .codex/"
+fi
+if [ -e "$ws/.claude/agents" ] && [ "$(readlink "$ws/.claude/settings.json")" != "" ]; then
+  ok "role switch still recomposes the managed .claude/ entries"
+else
+  bad "managed .claude/ entries missing after a role switch"
+fi
+# The per-role agents link must be replaced, not left pointing at the old role.
+"$ws/scripts/harness" use design >/dev/null 2>&1
+"$ws/scripts/harness" use develop >/dev/null 2>&1
+case "$(readlink "$ws/.claude/agents" 2>/dev/null || true)" in
+  *harnesses/develop/agents) ok "agents link follows the active role" ;;
+  *) bad "agents link did not follow the active role" ;;
+esac
+
+# --- doctor scope parity respects allow vs deny -------------------------------
+# Moving a Write glob from deny to allow widens the role; doctor must call it drift.
+dev_settings="$ws/harnesses/develop/adapters/claude/settings.json"
+cp "$dev_settings" "$tmp/settings.bak"
+sed -e '/"Write(product-context\/\*\*)",/d' \
+    -e 's#"Write(product-codebase/\*\*)",#"Write(product-codebase/**)", "Write(product-context/**)",#' \
+    "$tmp/settings.bak" > "$dev_settings"
+if "$ws/scripts/doctor" 2>&1 | grep -q "develop: scope drift"; then
+  ok "doctor flags a glob moved from deny to allow as scope drift"
+else
+  bad "doctor missed a deny→allow polarity flip in develop's settings.json"
+fi
+cp "$tmp/settings.bak" "$dev_settings"
+
 if [ "$fail" -eq 0 ]; then
   echo "tests/run-compose: OK — 8 role × agent surfaces compose green, /setup state gate holds"
   exit 0
