@@ -20,7 +20,7 @@ fi
 # Every requirement must cite at least one research note.
 if [ -d "$pc/requirements" ]; then
   find "$pc/requirements" -name '*.md' ! -name '_*' 2>/dev/null | while IFS= read -r f; do
-    grep -qiE 'research/|PER-[0-9]|STU-[0-9]|finding' "$f" || echo "  requirement without upstream research: ${f#"$root"/}"
+    grep -qiE 'research/|PER-[0-9]|STU-[0-9]|RC-[0-9]|ELI-[0-9]|finding' "$f" || echo "  requirement without upstream research: ${f#"$root"/}"
   done
 fi
 

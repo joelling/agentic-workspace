@@ -69,7 +69,7 @@ composed into **every** role, the rest are role-specific:
 | `/audio` | all (base) | Toggle/route the chiptune alert cues — `/audio off`, `/audio on`, `/audio status`, `/audio device <name>`, `/audio volume <0-100>` (Claude surface, macOS device pinning) |
 | `/synthesise-research` | Discovery | Produce synthesis notes from raw inputs |
 | `/triage-inbox` | Discovery | File human quick-captures from `inbox/` into `research/` |
-| `/draft-requirement` | Definition | Draft a requirement from upstream research |
+| `/draft-requirement` | Definition | Draft a requirement from a stakeholder candidate (`RC-NNN`) or from research, through the mode that owns it |
 | `/draft-spec` | Design | Draft a `SPEC-<area>-<n>` from requirements |
 | `/spec-now` | Design | Snapshot the next release slice into a frozen `SPRINT-<slice>` (readiness-gated), or **revise** a frozen one: re-walk, bump `version:`, human re-freezes — never an in-place edit |
 | `/implement-spec` | Develop | Branch per spec, cover AC with tests, open a PR linking the spec; for a sprint, work the frozen `## Build order` frontier via `scripts/plan-tasks --status`, and start a revision from `--delta` |

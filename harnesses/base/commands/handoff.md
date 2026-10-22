@@ -22,8 +22,9 @@ owning role sees it via `scripts/handoff list` and the `harness use` nudge when 
 ## Verbs
 
 - **File** — `scripts/handoff file --what "<one line>" [--ref <IDs>] [--why "<consequence>"] [--needs "<what the fix unblocks>"] [--to <role>] [--blocked-by <IDs>]`
-  The owning role is **auto-routed** from `--ref` (`EXC-66` → definition, a `SPEC-…` → design, a
-  `PER-…` → discovery, code/no-ref → develop); pass `--to` only to override.
+  The owning role is **auto-routed** from `--ref`: the prefix's home in the graph schema, matched
+  against each role's scopes (`EXC-66` → definition, `SPEC-…` → design, `RC-…` → discovery,
+  code/no-ref → develop). Pass `--to` only to override.
 - **List** — `scripts/handoff list` shows open tickets addressed to the active role, ready
   (unblocked) first. `--all` for everything, `--from <role>` for what you filed, `--count` for totals.
 - **Resolve** — `scripts/handoff claim <id>` while you work it; `scripts/handoff close <id> --resolved-by <ref>`

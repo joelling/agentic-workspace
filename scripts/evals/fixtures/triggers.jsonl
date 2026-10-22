@@ -115,3 +115,18 @@
 {"role": "develop", "utterance": "rename the variable userId to accountId in the auth module", "expect": "none", "mode": "none"}
 {"role": "develop", "utterance": "bump the react version in package.json to the latest patch", "expect": "none", "mode": "none"}
 {"role": "develop", "utterance": "explain what this regular expression matches", "expect": "none", "mode": "none"}
+// Definition menu, harder rows (2026-10-22): candidate promotion by type, natural phrasing,
+// requests no skill should take, and confusable pairs (content edit vs harness edit; a
+// cross-artefact question vs IA authoring).
+{"role": "definition", "utterance": "the workshop confirmed RC-007 and RC-011 as business rules, write them up", "expect": "design-process-flows", "mode": "paraphrase"}
+{"role": "definition", "utterance": "promote the integration candidates from the last elicitation session", "expect": "design-ia", "mode": "paraphrase"}
+{"role": "definition", "utterance": "turn the confirmed story candidates into story files", "expect": "design-stories", "mode": "paraphrase"}
+{"role": "definition", "utterance": "the user's session expires halfway through a claim, what's the recovery behaviour?", "expect": "design-process-flows", "mode": "paraphrase"}
+{"role": "definition", "utterance": "which data does the claims screen read and write, and where does it come from?", "expect": "design-ia", "mode": "paraphrase"}
+{"role": "definition", "utterance": "how does a citizen experience renewing their permit, from the first letter to approval?", "expect": "design-journeys", "mode": "paraphrase"}
+{"role": "definition", "utterance": "split this epic into smaller stories that each pass INVEST", "expect": "design-stories", "mode": "paraphrase"}
+{"role": "definition", "utterance": "add a priority field to every story file", "expect": "design-stories", "mode": "paraphrase"}
+{"role": "definition", "utterance": "change the stories skill so every story file gets a priority field from now on", "expect": "workflow-update", "mode": "paraphrase"}
+{"role": "definition", "utterance": "which screens are affected by BR-07?", "expect": "design-query", "mode": "paraphrase"}
+{"role": "definition", "utterance": "write the release notes for version 2", "expect": "none", "mode": "none"}
+{"role": "definition", "utterance": "draft an email to the stakeholders about the delay", "expect": "none", "mode": "none"}

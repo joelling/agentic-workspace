@@ -21,6 +21,13 @@ bad() { printf '  FAIL  %s\n' "$1"; fail=1; }
 ws="$tmp/ws"
 mkdir -p "$ws/scripts"
 cp "$root/scripts/handoff" "$ws/scripts/handoff"
+# Routing reads the real graph schema and scopes manifests, so the routing cases below test the
+# framework's actual configuration, not a copy of it.
+cp "$root/scripts/graph-schema.json" "$ws/scripts/graph-schema.json"
+for r in discovery definition design develop; do
+  mkdir -p "$ws/harnesses/$r"
+  cp "$root/harnesses/$r/scopes" "$ws/harnesses/$r/scopes"
+done
 for repo in product-context product-codebase; do
   git init -q "$ws/$repo"
   git -C "$ws/$repo" config user.email test@example.invalid
@@ -59,8 +66,40 @@ else
   bad "previously staged work was unstaged or lost"
 fi
 
+# ---- routing: a ref's prefix routes to the role whose scopes own its schema home -------------
+route_to() { (cd "$ws" && python3 scripts/handoff route --ref "$1" 2>&1) | sed -n 's/.* -> \([a-z]*\).*/\1/p'; }
+for case in RC-012:discovery JOB-003:discovery ELI-001:discovery OQ-004:discovery \
+            SCN-002:design PER-01:discovery DS-001:definition BR-07:definition \
+            SPEC-auth-1:design RF-02:design ADR-3:human XYZ-9:develop; do
+  ref="${case%%:*}"; want="${case##*:}"
+  got="$(route_to "$ref")"
+  if [ "$got" = "$want" ]; then ok "route $ref -> $want"; else bad "route $ref -> '$got', expected $want"; fi
+done
+case "$( (cd "$ws" && python3 scripts/handoff route --ref SCR-001) 2>&1)" in
+  *"-> definition"*shared-write*) ok "route SCR-001 -> definition, flagged shared-write with design" ;;
+  *) bad "SCR-001 lost its definition owner or its shared-write note" ;;
+esac
+
+# Drift guard: no node kind in the schema may fall through to the develop default. A new kind
+# whose home no role's scopes cover fails here, instead of misrouting tickets silently.
+unrouted="$(cd "$ws" && python3 - <<'PY'
+import json, subprocess
+kinds = json.load(open("scripts/graph-schema.json"))["node_kinds"]
+for prefix in kinds:
+    out = subprocess.run(["python3", "scripts/handoff", "route", "--ref", prefix + "-1"],
+                         capture_output=True, text=True, check=False).stdout
+    if "defaulted to develop" in out:
+        print(prefix)
+PY
+)"
+if [ -z "$unrouted" ]; then
+  ok "every graph-schema node kind routes to an owning role"
+else
+  bad "schema kinds with no owning role: $(printf "%s" "$unrouted" | tr "\n" " ")"
+fi
+
 if [ "$fail" -eq 0 ]; then
-  echo "tests/run-handoff: OK — handoff commits only its own record"
+  echo "tests/run-handoff: OK — handoff commits only its own record and routes every kind"
   exit 0
 fi
 echo "tests/run-handoff: FAILED — see above" >&2

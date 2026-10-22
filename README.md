@@ -304,7 +304,7 @@ inside the role's write-scope.
 Each role's `process/00-overview.md` is its method index. Each fact about a mode lives in one
 place: the skill holds the steps and rules the agent runs, and the mode's chapter under `process/`
 holds why it is shaped that way and how it connects to the others. The `workflow-update` skill keeps
-it that way. Base and Develop follow this layout; the other roles are being moved to it.
+it that way. Base, Develop and Definition follow this layout; Discovery and Design are being moved to it.
 
 ---
 

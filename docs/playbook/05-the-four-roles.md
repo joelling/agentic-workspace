@@ -118,7 +118,7 @@ Write-scope shifts left-to-right, from knowledge base toward code
   integration → a `depends-on` edge (`[INT-NN]`); a data-flow → a `moves-data` edge (`[DF-NN]`).
 - **Other gates:** every screen traces back to ≥1 story or task flow; every business rule has a
   source; every story carries an INVEST audit.
-- **Commands / sub-agents:** `/draft-requirement`; `requirement-mapper`.
+- **Commands:** `/draft-requirement`, which drafts from a requirement candidate (`RC-NNN`) or from research through the mode that owns it. No sub-agent.
 
 ## Design — the solution, diverge → converge
 

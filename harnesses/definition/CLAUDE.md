@@ -27,8 +27,9 @@ any solution.
 ### Grounding
 
 - Lead with user, customer or citizen outcomes rather than feature lists.
-- Every requirement cites the research it derives from. A requirement with no upstream
-  research is a gap to flag; never invent grounding to fill it.
+- Every requirement cites what it derives from: research, or a stakeholder requirement candidate
+  (`RC-NNN`) from an elicitation session. A candidate says what stakeholders require; it is not
+  evidence about users. A requirement with neither is a gap to flag; never invent grounding.
 - Keep requirements atomic and testable, so Design can turn each one into a spec.
 
 ### Work per-flow verticals
@@ -64,74 +65,68 @@ These three mappings are what keep the story spine independent of technology:
 
 Integrations and data-flows are never acceptance criteria.
 
-### INVEST and story mapping are one ruleset
+## Every mode: before you write
 
-INVEST is not a second checklist bolted onto the map. Each INVEST letter is a read-out of a
-rule the mapping method already imposes. Two letters look as though they conflict with
-mapping, and do not:
+1. **Take in requirement candidates.** Read `research/elicitation/requirement-candidates.md` if it
+   exists. A candidate that is `confirmed` with an empty `Blocked by` is ready. Author the ones whose
+   `Type` belongs to the mode you are running:
 
-Independent does not mean zero-dependency. A **walking skeleton** is the thinnest set of
-stories that exercises the whole system end to end, built early to prove the path works. It,
-the backbone, and the release slices all deliberately create ordering and dependency; that
-ordering is the method working as designed. A story is Independent when its dependencies are
-explicit, declared as `depends-on` edges, and acyclic, and when it adds a distinct increment.
+   | Candidate type | Mode |
+   |---|---|
+   | `story`, `non-functional` (as a non-functional AC) | `design-stories` |
+   | `business-rule`, `exception` | `design-process-flows` |
+   | `screen/IA`, `integration`, `data-flow` | `design-ia` |
+   | `scope-decision`, `governance` | none: an `ADR-<n>` proposal for a human |
 
-Estimable is the bridge to the per-flow vertical. A story is Estimable exactly when its
-vertical has been walked and its `[EXC]`, `INT` and `DF` edges are complete. This is the same
-judgement the sprint-snapshot coverage audit makes at slice level; INVEST-Estimable applies
-that check to a single story.
+   Cite it as `RC-NNN [[RC-NNN]]`, with its session `ELI-NNN [[ELI-NNN]]`.
+2. **Check value alignment.** If `research/value-framework.md` exists, each output traces to a
+   vision element, driver or value lever in it; flag any that does not.
+3. **Sweep for staleness** with `scripts/sync-status`. If an upstream artefact changed since this
+   mode last ran, classify the change (additive, corrective, structural), ask whether to
+   re-process it, and re-process only the delta.
 
-The audit outcome must agree with the story's slice.
+Inputs are soft: a missing one is noted, never a blocker.
 
-### Cross-role handoffs
+## Every mode: close out
 
-When you change a story, `BR`, `EXC`, `SCR`, `FLD` or `NOTIF` row that a spec cites or a
-composed frame renders, file an `action` handoff to Design as you make the change, citing the
-stale `SPEC` or `SCR`. A new row nothing uses yet needs none. Close Design's gap tickets with
-`--resolved-by <new ID>`. Detail: `process/04-process-flows.md`, `05-stories.md`, `06-ia.md`.
+1. **Provenance:** every changed file opens with
+   `<!-- artifact: … | mode: <skill> | updated: <YYYY-MM-DD> | evidence: <upstream>@vN -->`.
+2. **Overlay:** every stable ID carries its wikilink beside it, `DS-017 [[DS-017]]`. The plain ID
+   is what scripts match; the wikilink is the edge the graph and Obsidian follow.
+3. **Check the chain:** `scripts/graph-compile --check` reports references that resolve to
+   nothing; `scripts/sync-traceability` reports requirements and specs that cite no upstream.
+4. **Hand each authored candidate back** with an `action` handoff, since Discovery owns the
+   register and must update it:
+   `scripts/handoff file --ref RC-NNN --what "set Promoted to: RC-NNN → <new ID>"`.
+5. **Hand changes to Design:** when you change the meaning of a row Design already uses (a spec
+   cites it, or its screen's `figma-readiness` is past `not-started`), file
+   `scripts/handoff file --to design --ref <stale SPEC or SCR>,<changed ID> --what "<what changed>"`
+   as you make the change. A new or changed condition, outcome, trigger, AC, edge, field, copy,
+   screen name or a retirement counts; a wording fix or a wikilink does not. A new row nothing
+   uses yet needs none. When Design files a gap ticket with its interim choice, author the row,
+   confirm or overturn the choice, and close it with `--resolved-by <new ID>`.
+6. **Report** which downstream modes may now be stale.
 
-### Tools
+## Stable IDs and agnostic language
 
-Use `/draft-requirement`. Sub-agent: `requirement-mapper`.
+IDs (`DS`, `BR`, `EXC`, `SCR`, `NOTIF`, `INT`, `DF`, `FLD`) are permanent. On a split, retire the
+original with a pointer to its successors; on a merge, keep the survivor. A retired entry keeps its
+heading with `[retired — see <ID>]`.
 
-## Pipeline & triggers
+Journeys, flows and stories describe what people do and what the system enables, never an
+interface; IA is where interface structure begins.
 
-Method index: [`process/00-overview.md`](process/00-overview.md) covers the place in the
-diamond, the modes, **the four shapes**, the ordering, the AC tag vocabulary, where outputs
-land, and the gates. Per-mode SSOTs: [`03-journeys`](process/03-journeys.md),
-[`04-process-flows`](process/04-process-flows.md), [`05-stories`](process/05-stories.md),
-[`06-ia`](process/06-ia.md).
+| Instead of… | Write… |
+|---|---|
+| "clicks the button", "click submit" | "initiates / completes the action" |
+| "sees the dashboard", "view the table" | "reviews the current status / the information" |
+| "fills in the form" | "provides the required information" |
+| "navigates to the page", "the page loads" | "moves to the next activity", "the information becomes available" |
+| "dropdown menu", "modal dialog" | "selects from the available options", "is prompted for confirmation" |
+| "display error toast" | "informs the user of the error, with corrective guidance" |
 
-Skills, invoked by natural language:
+## Method index
 
-- **`design-journeys`** — "map the journey", "service blueprint", "task flow".
-
-  Technology- and UI-agnostic. Owns three of the four shapes: the journey map, the service
-  blueprint, and the task flow. The fourth shape, the process flow, belongs to
-  `design-process-flows`. A task flow carries the happy path and points at forks and
-  failures; it never enumerates them.
-
-- **`design-process-flows`** — "process flow", "business rules", "exception paths",
-  "exception register".
-
-  Register every rule with a source. Register every non-happy-path behaviour as `EXC-NN` in
-  the exception register, which is the twin of the rules register. Its user-visible outcome
-  becomes a story acceptance criterion tagged `[EXC-NN]`; the mechanics stay in the register.
-
-- **`design-stories`** — "story map", "user stories", "story file", "INVEST audit",
-  "release slices", "MVP scope".
-
-  Each `stories/<DS-NNN>.md` is the **SSOT per story**. It holds the acceptance criteria with
-  their `[BR]` and `[EXC]` foreign keys, the `depends-on`, `moves-data` and `renders-on`
-  edges, and the INVEST audit. `story-map.md` is the index.
-
-- **`design-ia`** — "information architecture", "screen inventory", "sitemap", "RBAC",
-  "navigation", "integration register", "data flows".
-
-  `screen-inventory.md`, keyed by `SCR-NNN`, is the SSOT for the screen list. IA also owns the
-  **integration register** (`INT-NN`), where each entry is an agnostic requirement carrying
-  `Binds to: architecture/<concern>.md §INT-NN`. And it owns **data-flows** (`DF-NN`), which
-  record lifecycles and a CRUD-by-role matrix. Data-flows describe data in motion.
-
-Cross-cutting, inherited from base by every role: `design-lint`, `design-conformance`,
-`design-query`, `grilling`, `quality-loop`, `workflow-update`, plus the `handoff` queue.
+[`process/00-overview.md`](process/00-overview.md) covers the four shapes, how a job routes, the order
+of work and the gates between modes. The steps live in the skills, whose descriptions say when to use
+each; each chapter explains why its mode is shaped that way.

@@ -104,7 +104,7 @@ diagnostics from inside a fence.
 | `serves` | `**Stories served:**` line inside a `### SCR-NNN` block | screen → story |
 | `serves-job` | a `**Serves job:**` line | process-flow / story → job |
 | `collects` | `SCR-NN` appearing on a `\| FLD-NN \|` data-dictionary row | screen → field |
-| `cites` | any `STU-`/`ELI-`/`RF-` reference, or a link into `research/` | requirement/spec → research |
+| `cites` | any `STU-`/`ELI-`/`RF-`/`RC-` reference, or a link into `research/` | requirement/spec → research |
 | `promotes` | a `Promoted to` cell on an `RC-NNN` register row | requirement-candidate → story/rule/integration/… |
 | `blocks` | a `Blocked by` cell on an `RC-NNN` row, or a `Blocks` cell on an `OQ-NNN` row | open-question → requirement-candidate |
 | `supersedes` | `superseded_by` / `merged_into` / `supersedes` retirement pointers | successor → retired |

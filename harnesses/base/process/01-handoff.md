@@ -76,20 +76,29 @@ closed once acknowledged. What it is not is a claim on anyone's time.
 
 ## Routing — finding → owning role
 
-The `to:` field is auto-derived from the finding's `ref` (an artefact id) via a static
-prefix → home → role map, keyed off [`GRAPH-SCHEMA.md`](../GRAPH-SCHEMA.md)'s node-kind table
-joined with [`INDEX.md`](../../../product-context/INDEX.md) and the role `scopes` — **not** by
-parsing the corpus (only `graph-compile` parses corpus structure). An explicit `--to <role>`
-overrides.
+The `to:` field is derived from the finding's `ref` (an artefact id), and an explicit
+`--to <role>` overrides it. The derivation reads configuration, never the corpus (only
+`graph-compile` parses corpus structure):
+
+1. The ref's prefix names a node kind in [`scripts/graph-schema.json`](../../../scripts/graph-schema.json),
+   which gives the kind's home path (vocabulary: [`GRAPH-SCHEMA.md`](../GRAPH-SCHEMA.md)).
+2. The role whose `scopes` manifest writes that home through a glob owns the ticket, matched with
+   the same precedence as `hooks/scope-lib.sh`. A role that reaches the home only through an
+   exact-path allow is a shared writer, and the ticket is flagged as shared.
+3. A home no role may write goes to a human. An unknown prefix, or no ref, goes to Develop.
+
+So a kind added to the schema routes correctly with no edit to the CLI. The fixture suite
+`scripts/tests/run-handoff` fails if any schema kind falls through to the Develop default. With
+today's schema and scopes the result is:
 
 | Ref prefix(es) | Home | Owning role |
 |---|---|---|
-| `PER`, `STU` | `research/` | Discovery |
+| `PER`, `JOB`, `STU`, `ELI`, `RC`, `OQ` | `research/` | Discovery |
 | `DS`, `BR`, `EXC`, `INT`, `DF`, `NOTIF`, `FLD` | `requirements/` | Definition |
-| `SCR` | `requirements/ia/screen-inventory.md` | Definition **or** Design (shared-write) — default Definition, flagged as shared |
-| `SPEC`, `RF`, `GP`, `PA` (+ design artefacts) | `specs/` · `design/` | Design |
+| `SCR` | `requirements/ia/screen-inventory.md` | Definition, flagged shared-write with Design (which sets `figma-readiness`) |
+| `SPEC`, `RF`, `SCN`, `GP`, `PA` | `specs/` · `design/` | Design |
 | `ADR` | `decisions/` | **human** — propose-only sink; `decisions/` is denied to every role, so this is never an actionable role ticket |
-| _no ref, or a code path_ | `product-codebase/` | Develop |
+| _no ref, a code path, or an unknown prefix_ | `product-codebase/` | Develop |
 
 ## Verbs (`/handoff` → `scripts/handoff`)
 

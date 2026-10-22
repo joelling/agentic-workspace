@@ -306,8 +306,10 @@ handoff (`scripts/handoff file`) to **Definition** listing the `RC-NNN` IDs, gro
 Stage C is the *actionable* half; Stage B′ is the *advisory* half. They are complementary and both
 run: Definition gets told what to author, every other constrained role gets told what was settled.
 
-Definition sets `Promoted to` when it authors the artefact; that FK closes the loop and is what
-`scripts/sync-traceability` walks.
+Definition cannot write `research/`, so the loop closes through a handoff: Definition cites the
+`RC-NNN` in the artefact it authors and files an `action` handoff back to Discovery naming the new
+ID (an action ticket, so it is counted in Discovery's queue), and Discovery then sets `Promoted to` and the `promoted` status. `scripts/graph-compile` reads
+`Promoted to` as the `promotes` edge.
 
 ### Tier 3 — what elicitation contributes to project context
 
@@ -406,7 +408,7 @@ downstream artefacts.
 
 - **Definition role (`requirements/`)** — the primary consumer. `RC-NNN` candidates, typed to their
   destination artefact, are what `design-journeys` / `design-process-flows` / `design-stories` /
-  `design-ia` author from. Definition sets `Promoted to` to close the traceability loop.
+  `design-ia` author from. Definition cites the `RC-NNN` and hands the new ID back; Discovery sets `Promoted to`.
 - **[`01-discovery`](01-discovery.md)** (this role) — `OQ`s tagged `needs-research` become study
   research questions; a mixed input is split across both modes.
 - **[`02-user-models`](02-user-models.md)** (this role) — **does not consume elicitation.** Personas

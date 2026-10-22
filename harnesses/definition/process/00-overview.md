@@ -1,9 +1,10 @@
 # Definition — method index
 
-> **Definition role** · the converge half of the **problem** diamond. Method index for this role.
-> Read-only reference; the per-mode chapters ([03-journeys](03-journeys.md),
-> [04-process-flows](04-process-flows.md), [05-stories](05-stories.md), [06-ia](06-ia.md)) are the
-> deep SSOTs. Change any chapter through the `workflow-update` skill, which propagates to the SKILL.md.
+> **Definition role** · the converge half of the **problem** diamond. This index covers the modes,
+> how to tell their outputs apart, how a job routes through them, their order, and the gates
+> between them. Each mode's steps live in its skill under [`../skills/`](../skills/), the steps all
+> four share in the role brain [`../CLAUDE.md`](../CLAUDE.md), which every session loads, and each chapter explains
+> why its mode is shaped that way. Change any of them through the `workflow-update` skill.
 
 ## Place in the double-diamond
 
@@ -28,10 +29,6 @@ owning role — propose it; don't cross scope.
 | `design-process-flows` | Business-process logic (swimlane flows) + the **business-rules register** (`BR-NN`) and its twin the **exception register** (`EXC-NN`) — the canonical SSOTs for decision logic and non-happy-path behaviour. |
 | `design-stories` | Per-story **SSOT files** (`DS-NNN`; statement, AC, edges, INVEST audit) indexed by the **story map** — backbone, walking skeleton, release slices. |
 | `design-ia` | Information architecture — **screen inventory** (`SCR-NNN`, the SSOT for the screen list), sitemap, navigation model, RBAC, data dictionary, notification catalogue (`NOTIF-NNN`), **integration register** (`INT-NN`), **data-flows** (`DF-NN`). |
-
-Cross-cutting modes (`design-lint`, `design-conformance`, `design-query`, `grilling`, `quality-loop`,
-`workflow-update`, plus the `handoff` queue) ride above the role split —
-see [base/process/00-cross-cutting.md](../../base/process/00-cross-cutting.md).
 
 ## The four shapes (and telling them apart)
 
@@ -91,135 +88,31 @@ jobs are satisfied by **journey-arc coverage** and **constraint coverage** respe
 those; never invent a flow for them. A job with no dimension routed anywhere is a gap to flag back
 to Discovery, not a flow to author.
 
-## Operational lens — Ingest / Query / Lint
+## Order of work
 
-All four Definition modes are **Ingest**: they produce authoritative requirements artefacts from
-upstream research. There is **no BRD** in this workspace — the aggregated, UI-agnostic requirements
-*view* lives natively across these files (per-story `stories/<DS-NNN>.md` files as the story SSOT
-indexed by `story-map.md`; `business-rules-register.md` for rules and `exception-register.md` for
-non-happy-path behaviour; `ia/{rbac,notifications,data-dictionary,integration-register,data-flows}.md`),
-read directly. `[BR-NN]`/`[EXC-NN]`/`[NOTIF-NNN]`/`[INT-NN]`/`[DF-NN]` are
-**foreign keys resolved by reading the owning file**, never a spreadsheet join.
+The natural order is journeys → process flows → stories → IA, and any mode is re-entered when its
+inputs change. In practice, work one job at a time: a **per-flow vertical** takes one flow through
+process flows, stories and IA. Each vertical appends rows to the shared registers (`BR`, `EXC`,
+`INT`, `DF`) and never forks them. Tracing one flow's side-effects across the flow, the IA and the
+architecture family is what surfaces the bugs a mode-at-a-time pass misses.
 
-## Pipeline & ordering
+Stakeholder requirement candidates (`RC-NNN`) from Discovery's elicitation sessions enter the same
+order by their type; the intake step and the type-to-mode table are in the shared steps.
 
-The natural flow, though modes are re-enterable as research changes:
+A sprint spec, a frozen closure over the foreign-key graph from a release slice, is Design's to
+build. Definition's job is to keep every story's edges complete so that closure can be walked.
 
-1. **`design-journeys`** — map how each persona experiences the end-to-end process (no screens, no
-   buttons). Service blueprints expose the back-stage; task flows decompose **one activity**, and
-   each job's emotional dimension lands in the stage's emotional arc.
-2. **`design-process-flows`** — capture the decision logic and exceptions the journeys imply;
-   register every business rule with a source.
-3. **`design-stories`** — slice the journeys + flows into a story map; the **walking skeleton** must
-   touch every backbone activity; release slices set the MVP boundary.
-4. **`design-ia`** — give the stories structure: the screen inventory, sitemap, navigation, RBAC,
-   data dictionary, notification catalogue, integration register, and data-flows. Every screen
-   traces back to ≥1 story or task flow.
+## Gates between modes
 
-### Per-flow verticals (how the modes are re-entered in practice)
-
-Rather than completing each mode across the whole product before the next, work
-**one JTBD/flow at a time**: take a flow through process-flows → stories → IA as a vertical slice.
-Each vertical
-**extends the shared registers** (`BR-NN`/`EXC-NN`/`INT-NN`/`DF-NN`) by appending rows — it never
-forks a parallel register — and produces the flow's story file(s) plus any architecture feedback.
-Tracing one flow's side-effects across the flow, the IA, and the architecture family is what surfaces
-latent bugs a mode-at-a-time pass misses. **Clarify & question first** (base house rule): when a
-choice creates a new edge, exception, or consequence, **name it and recommend a default** rather than
-implementing silently. A
-**sprint spec is a frozen transitive closure over the FK graph from a release slice** — a
-Design/synthesis concern; Definition's job is to keep every story's FK edges
-complete so the closure can be walked and can audit coverage (a story lacking EXC/INT/DF analysis is
-flagged not build-ready).
-
-### Key trigger rules (distilled)
-
-- **Mapping how users experience a process** → `design-journeys` (tech/UI-agnostic).
-- **Capturing decision logic, business rules, exception paths** → `design-process-flows`. Every
-  rule needs a **source**; a sourceless rule is an assumption to validate before IA begins. Every
-  non-happy-path branch also gets an `EXC-NN` row in the exception register (the rules register's twin).
-- **Structuring what to build** → `design-stories`. Stories describe goals/outcomes, never screens
-  or interactions; each story is a rich SSOT file (AC, edges, INVEST audit) indexed by the story map.
-- **Determining screen structure + system/data dependencies** → `design-ia`. The screen inventory's
-  `Stories served` column is mandatory — the junction `scripts/sync-traceability` walks; IA also owns
-  the integration register (`INT-NN`) and data-flows (`DF-NN`), where tech dependencies first appear.
-- **Upstream research updated** → re-process the affected mode **incrementally** (process the
-  delta), bump provenance, and flag stale downstream consumers (Design specs).
-- **A gap surfaces with no upstream research** → flag it; do not invent the requirement.
-
-### AC tag vocabulary (shared with Design)
-
-One vocabulary, agreed across the Definition↔Design seam. Story-origin AC bullets in each story file
-stay **untagged**. Bullets that reference downstream artefacts **append** an origin tag.
-**Cardinality: an exception → an AC (`[EXC-NN]`); an integration → a `depends-on` edge (`[INT-NN]`),
-never AC; a
-data-flow → a `moves-data` edge (`[DF-NN]`), never AC** — this keeps the story spine tech-agnostic:
-
-| Tag | Appended by | Owning file | Where it attaches |
+| Gate | Kind | Rule | Owner |
 |---|---|---|---|
-| `[BR-NN]` | Definition (`design-stories`) | `requirements/process-flows/business-rules-register.md` | AC |
-| `[EXC-NN]` | Definition (`design-stories`) | `requirements/process-flows/exception-register.md` | AC (user-visible outcome; mechanics stay in the register) |
-| `[NOTIF-NNN]` | Definition (`design-stories` / `design-ia`) | `requirements/ia/notifications.md` | AC |
-| `[INT-NN]` | Definition (`design-stories`) | `requirements/ia/integration-register.md` | `depends-on` edge, not AC |
-| `[DF-NN]` | Definition (`design-stories`) | `requirements/ia/data-flows.md` | `moves-data` edge, not AC |
-| `[STATE]`, `[BEHAVIOR]`, `[A11Y]`, `[SPEC]`, `[CANVAS]` | Design (`design-canvas`, interaction, a11y) | the Design artefact / spec | AC / spec |
-
-Tags are **in-line references resolved by reading the owning file**, never copies of its text. (The
-source toolchain's `[CANVAS]` is `[SPEC]` here, aligned to the `SPEC-<area>-<n>` chain; `[CANVAS]`
-is reserved for decisions captured during a Design canvas-first sketch.)
-
-## Where outputs land
-
-Every create-path sits inside `product-context/requirements/` (Definition's write-scope).
-
-| Mode | Output | Create-path |
-|---|---|---|
-| `design-journeys` | Journey map | `requirements/journeys/<journey-slug>-journey.md` |
-| `design-journeys` | Service blueprint | `requirements/service-blueprints/<process-slug>-blueprint.md` |
-| `design-journeys` | Task flow | `requirements/journeys/task-flows/<task-slug>.md` |
-| `design-process-flows` | Process flow | `requirements/process-flows/<flow-slug>.md` |
-| `design-process-flows` | Flow index | `requirements/process-flows/index.md` |
-| `design-process-flows` | Business-rules register (SSOT) | `requirements/process-flows/business-rules-register.md` |
-| `design-process-flows` | Exception register (SSOT — `EXC-NN`) | `requirements/process-flows/exception-register.md` |
-| `design-stories` | Story files (SSOT per story — AC, edges, INVEST) | `requirements/stories/<DS-NNN>.md` |
-| `design-stories` | Story map (index of the story files) | `requirements/stories/story-map.md` |
-| `design-stories` | Walking skeleton | `requirements/stories/walking-skeleton.md` |
-| `design-stories` | Release slices | `requirements/stories/release-slices.md` |
-| `design-ia` | Screen inventory (SSOT for screen list) | `requirements/ia/screen-inventory.md` |
-| `design-ia` | Sitemap | `requirements/ia/sitemap.md` |
-| `design-ia` | Navigation model | `requirements/ia/navigation-model.md` |
-| `design-ia` | RBAC matrix | `requirements/ia/rbac.md` |
-| `design-ia` | Data dictionary (data at rest) | `requirements/ia/data-dictionary.md` |
-| `design-ia` | Notification catalogue | `requirements/ia/notifications.md` |
-| `design-ia` | Integration register (`INT-NN`) | `requirements/ia/integration-register.md` |
-| `design-ia` | Data-flows (`DF-NN`; data in motion) | `requirements/ia/data-flows.md` |
-
-> **Inputs (read-only):** `research/user-models/personas/` (directory), `research/user-models/jtbd.md`,
-> `research/user-models/behavioral-archetypes.md`,
-> `research/{design-brief,value-framework,domain-glossary}.md`. **Hands off to:** Design's
-> `design-canvas`, which aggregates these into `SPEC-<area>-<n>` specs.
-
-## Gates
-
-| Gate | Kind | Rule |
-|---|---|---|
-| Tech/UI-agnostic | hard | Journeys and stories name no screens, buttons, or UI patterns — the most important rule. |
-| Every screen traces back | hard | No orphan screens in `screen-inventory.md`; each cites ≥1 story or task flow. |
-| `Stories served` mandatory | hard | Required on every screen-inventory entry — the traceability junction. |
-| Business rules have sources | hard | A sourceless rule is flagged as an assumption and validated before IA begins. |
-| Functional jobs are covered | hard | Every `JOB-NNN` with a functional dimension has ≥ 1 process flow declaring `**Serves job:**`. Emotional-/social-only jobs are covered by journey arc and constraints instead — never by an invented flow. |
-| Exceptions registered + routed | hard | Every non-happy-path branch has an `EXC-NN` row; its user-visible outcome is a story AC `[EXC-NN]`, its mechanics stay in the register, and any `gap:spec` handling is an `OH-N` routed to an SSOT. |
-| INVEST audit per story | hard | Every story file carries an INVEST audit; one failing Estimable/Testable is flagged not-build-ready, not passed through. |
-| Cardinality (edges vs AC) | hard | Exception → AC; integration → `depends-on` edge; data-flow → `moves-data` edge. `[INT-NN]`/`[DF-NN]` never appear as AC — that would break the tech-agnostic rule. |
-| Stable IDs + retire-don't-delete | hard | `DS-/BR-/EXC-/SCR-/NOTIF-/INT-/DF-` IDs are permanent; superseded artefacts are marked retired in place, never deleted or ID-reused. |
-| Walking skeleton coverage | hard | Must touch every backbone activity; if it doesn't, it is a slice, not a skeleton. |
-| Value-alignment check | soft | If `value-framework.md` exists, each journey/story/screen traces to a vision element / driver / lever. |
-| Dependency / staleness | soft | Warn (don't block) on missing upstream; `scripts/sync-status` before each mode; re-process the delta. |
-
-After producing or updating requirements, run the workspace scripts and flag stale downstream specs:
-
-```bash
-scripts/sync-status         # provenance/version staleness sweep over product-context
-scripts/sync-traceability   # research → requirement → spec → code chain integrity
-scripts/graph-compile     # refresh the [[wikilink]] graph (DS-/BR-/EXC-/SCR-/NOTIF-/INT-/DF- backlinks)
-```
+| Agnostic language | hard | Journeys, flows and stories name no screens, buttons or UI patterns. | all modes but IA |
+| Rules have sources | hard | A rule with no source is an assumption, validated before IA begins. | `design-process-flows` |
+| Functional jobs covered | hard | Every `JOB-NNN` with a functional dimension has at least one flow declaring `Serves job:`. | `design-process-flows` |
+| Exceptions registered | hard | Every non-happy-path branch has an `EXC-NN` row; its user-visible outcome becomes a story AC. | `design-process-flows` → `design-stories` |
+| INVEST per story | hard | Every story file has an INVEST audit; a story failing Estimable or Testable is not build-ready. | `design-stories` |
+| Walking skeleton coverage | hard | The skeleton touches every backbone activity. | `design-stories` |
+| Edges, not AC | hard | Integrations and data-flows are story edges, never acceptance criteria. | `design-stories`, `design-ia` |
+| Every screen traces back | hard | Each screen serves at least one story or task flow, recorded in `Stories served`. | `design-ia` |
+| Stable IDs | hard | IDs are permanent; superseded entries are retired in place. | all modes |
+| Value alignment, staleness | soft | Checked before each mode; missing inputs warn, never block. | all modes |
