@@ -16,8 +16,8 @@
   │ REVISING A FROZEN SPRINT: never edit a frozen manifest in place, and never  │
   │ hand-append to it — a hand-extended closure is an inventory, and in-place   │
   │ edits erase the drift baseline. Amend upstream, RE-WALK, bump `version:`,   │
-  │ add a Revision log row, and re-freeze (13-canvas › Revising a frozen        │
-  │ sprint). The change set is derived on demand: scripts/plan-tasks --delta.   │
+  │ add a Revision log row, and re-freeze (/spec-now, step 6). The change set   │
+  │ is derived on demand: scripts/plan-tasks --delta.                           │
   └────────────────────────────────────────────────────────────────────────────┘
 -->
 
@@ -122,7 +122,7 @@ frozen_at: [DATE the register versions below were closed over]
     `figma-readiness: ready` (prep it in Figma + run the design-canvas readiness handshake).
   • status: draft → frozen only on human approval. design-screen-compose consumes the frozen manifest
     as its per-sprint unit of work (one Figma file per sprint, pages per requirement area).
-  • Mid-sprint requirement change → the REVISION protocol (13-canvas › Revising a frozen sprint):
+  • Mid-sprint requirement change → the REVISION protocol (/spec-now, step 6):
     triage (this slice or the next?), amend upstream first (amended leaf specs drop to draft and are
     re-approved; descoped specs are retired, never deleted), re-walk the closure, re-seed the build
     order, bump `version:`, add the Revision log row, human re-freezes. Then Develop works the delta:

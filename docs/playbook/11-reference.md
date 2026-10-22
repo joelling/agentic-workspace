@@ -160,8 +160,8 @@ something it must add. Don't file when the graph would surface the change anyway
   subsystem
   design stays status-tagged in the concern files; anchors key on `§INT-NN`, never position
   (skill-carried — its SKILL.md is the SSOT, no `process/` chapter).
-- **Design (synthesis / Develop loop):** `design-canvas`, `design-wireframe`,
-  `design-screen-compose`, `design-prototype`.
+- **Design (synthesis / Develop loop):** `design-canvas`, `design-screen-compose`,
+  `design-prototype`.
 - **Design (Figma library):** `design-foundation-library` umbrella over `figma-connect`,
   `figma-handoff`, `figma-file-setup`, `figma-page-setup`, `figma-screen-compose`, `figma-tokens`,
   `figma-component`, `figma-inventory`, `figma-parking-lot`, `figma-audit`, `figma-docs`,

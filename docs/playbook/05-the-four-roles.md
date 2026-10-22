@@ -141,7 +141,7 @@ Write-scope shifts left-to-right, from knowledge base toward code
     lands); mirrors evict to richer SSOTs via `/handoff`. Anchors key on `§INT-NN`, never on
     position. `snapshot-slice` pins the whole family into each sprint freeze.
   - *Synthesis & the Develop loop*: `design-canvas` (the per-screen spec + sprint manifest) →
-    `design-wireframe` → `design-screen-compose` → `design-prototype`.
+    Figma screens (a designer, or `design-screen-compose`) → `design-prototype`.
   - *Figma library (continuous)*: `design-foundation-library` umbrella over the `figma-*` sub-skills.
 - **Signature rule — the spec references Figma for visual truth:** the spec names the frame and file
   id and holds only behaviour/states/a11y/offline/AC inline; it never transcribes layout.

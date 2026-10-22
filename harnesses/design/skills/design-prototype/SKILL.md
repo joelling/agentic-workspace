@@ -4,8 +4,7 @@ description: >
   Builds a throwaway coded prototype from specs and Figma screens so the experience can be clicked
   through and tested, and keeps spec, Figma and prototype in sync with drift checks. Triggers on:
   "build the prototype", "make it interactive", "wire the flows", "the prototype has drifted from
-  Figma". Not for clickable structure before Figma (design-wireframe) or for production code
-  (Develop).
+  Figma". Not for production code (Develop).
 ---
 
 # Coded prototype — making the design usable before it is built
