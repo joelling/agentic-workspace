@@ -25,8 +25,9 @@ hypotheses and gain confidence as studies conclude.
 
 ## Hard rules
 
-- **Ground every claim in evidence**: each goal and frustration traces to a stakeholder need, a
-  study or a brief finding. Without evidence, label the claim hypothetical.
+- **Ground every claim in evidence** and in designer-provided context: each goal and frustration
+  traces to a stakeholder need, a study or a brief finding. Without evidence, label the claim
+  hypothetical. Personas are research artefacts, not requirements or specs.
 - **This mode runs on study evidence only.** Elicitation never grounds a model: a stakeholder's
   description of a user is not evidence of that user.
 - **Every model carries a confidence tier** (below), and a hypothetical one is never presented as
@@ -43,17 +44,20 @@ hypotheses and gain confidence as studies conclude.
 - **Personas represent roles, not demographic stereotypes**, and stay to one page; detail goes in
   the empathy map.
 - **Archetypes come from evidence** and complement personas; the mapping between them is
-  many-to-many. At most five behavioral dimensions.
-- **Re-process incrementally**, and log every version change in the model's evolution log.
+  many-to-many. At most five behavioral dimensions: more dilutes focus.
+- **Re-process incrementally**: never discard prior work unless a structural change has
+  invalidated it. Log every version change in the model's evolution log.
+- **Retire, never delete**: a job or persona that falls away is retired with a pointer, and its ID
+  is never reused.
 
 ## Confidence tiers
 
 | Tier | Evidence base |
 |---|---|
-| **Hypothetical** | No discovery: the brief or domain knowledge only. Every claim flagged for validation. |
+| **Hypothetical** | No discovery: the brief, domain knowledge or designer intuition only. Every claim flagged for validation. |
 | **Evidence-thin** | Cleaned inputs from one or more studies, but no `study-outcome.md` yet. A persona citing only a `study-objective.md` caps here. |
 | **Evidence-grounded** | At least one concluded study with a `study-outcome.md`; ideally qualitative, quantitative and document synthesis. Cites the contributing `[[STU-NNN]]`. |
-| **Validated** | Validation feedback incorporated: Design's research findings (`RF-NNN`, arriving as handoffs), stakeholder review or real usage data. |
+| **Validated** | Validation feedback from users incorporated: Design's research findings (`RF-NNN`, arriving as handoffs) or real usage data. A stakeholder's review is not user evidence and never raises a tier. |
 
 A persona names its grounding studies in frontmatter (`study_evidence: [STU-NNN]`) and states its
 tier, evidence base and gaps:
@@ -70,7 +74,8 @@ tier, evidence base and gaps:
 ## Step 0: what evidence there is
 
 1. **Value alignment.** If `research/value-framework.md` exists, each model traces to a vision
-   element, driver or lever; question any that connects to no documented need and no lever.
+   element, driver or lever; question any that connects to no documented need and no lever. With
+   no value framework yet, proceed and flag any model whose purpose is unclear.
 2. Note which of these exist, all soft inputs under `research/`: `stakeholder-map.md` (who the
    users are), `design-brief.md`, each concluded `studies/STU-NNN_<slug>/study-outcome.md`, the
    qualitative and quantitative syntheses (rollup and per study), and any requirement-level
@@ -85,8 +90,9 @@ memorable.
 
 ## Step 2: personas
 
-One file per primary role at `user-models/personas/<role-name>.md`, from `templates/persona.md`,
-with a `PER-NNN` in the heading.
+One file per primary role, at least two, at `user-models/personas/<role-name>.md`, from
+`templates/persona.md`, with a `PER-NNN` in the heading. Where a persona appears in stories or
+findings, cite them with their IDs (`DS-017 [[DS-017]]`, `RF-011 [[RF-011]]`).
 
 ## Step 3: empathy maps
 
@@ -99,7 +105,8 @@ One per primary persona at `user-models/empathy-maps/<role-name>-empathy.md`, fr
 
 - **Statement:** "When [situation], I want to [motivation], so I can [outcome]." Name the situation
   concretely, not as a category: it is what makes the job causal. The persona field scopes the
-  evidence and does not segment the job.
+  evidence and does not segment the job; with one persona in the project it carries no
+  discriminating information at all.
 - **Dimensions:** mark the ones a job does not carry with `—`. Definition routes each one:
   functional → task flow, process flow, stories; emotional → the journey stage's emotional arc,
   then story AC; social → constraints (`BR-NN`, non-functional AC).
@@ -134,7 +141,8 @@ the same design response; if more than five survive, keep those with the most de
 ## Step 6: behavioral archetypes
 
 Plot participants and evidence clusters onto the dimension space and name only the clusters
-evidence backs: up to four from two dimensions, up to eight from three. Each gets a description,
+evidence backs, such as "The Wayfinder" (navigates by situational awareness) or "The Synthesiser"
+(draws meaning from fragmented signals): up to four from two dimensions, up to eight from three. Each gets a description,
 coordinates, the participants behind it, persona cross-references and design implications. Write
 `user-models/behavioral-archetypes.md` from `templates/behavioral-archetypes.md`.
 
@@ -147,7 +155,7 @@ lightweight persona files: they often reveal the most important constraints.
 
 ## Incremental updates
 
-On a re-run, never rebuild from scratch:
+On a re-run, never rebuild from scratch unless a structural change has invalidated the models:
 
 1. Compare the current upstream versions with each model's `evidence:` header.
 2. Extract signals from the changed artefacts only.

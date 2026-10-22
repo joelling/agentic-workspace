@@ -116,11 +116,13 @@ entry in `pending_elicitation:`, re-asked one per session.
 
 Then assign the next `STU-NNN` from `_registry.md`, copy `templates/study-objective.md` to
 `research/studies/STU-NNN_<slug>/study-objective.md` and fill it (`_TBD_` in the body for TBDs),
-add a registry row, and move any matched inbox captures into the study's `inputs/<type>/`, clearing
+add a registry row (from `templates/registry.md` on first use; the status lives in the objective's
+frontmatter and the row mirrors it), and move any matched inbox captures into the study's `inputs/<type>/`, clearing
 them from the inbox.
 
 **Light variant**, for a single meeting note, hallway chat or one document: ask only questions 1–3
-and "Was this a one-off, or do you expect more inputs?" Everything else defaults to TBD. The study
+and "Was this a one-off, or do you expect more inputs?" Everything else defaults to TBD and gates
+nothing. The study
 still gets a real `STU-NNN`; a one-off can run Stage C straight away with a one-paragraph outcome,
 and the rest of Stage A is asked if it grows.
 
@@ -136,7 +138,14 @@ the predecessor (`continued_by:`, or the shared `series:`).
 2. Apply the radar and the relevance filter.
 3. Clean it into `research/studies/STU-NNN_<slug>/inputs/<type>/<name>.md` from the matching
    template: `templates/interview.md` (read [`coding-interviews.md`](coding-interviews.md) first),
-   `templates/survey.md` or `templates/document.md`. Frontmatter carries `source_mode: discovery`
+   `templates/survey.md` or `templates/document.md`.
+
+   | Type folder and template | Raw inputs |
+   |---|---|
+   | `interviews/` | interview and call transcripts, handwritten or audio notes, focus groups, field notes, diary entries, usability notes |
+   | `surveys/` | survey results, analytics reports, usage metrics, NPS scores, A/B test data, heatmaps |
+   | `documents/` | briefs, requirements docs, technical specs, regulatory docs, meeting notes, org charts, OKR/KPI docs, system audits, brand guidelines, RFPs |
+ Frontmatter carries `source_mode: discovery`
    and `study: STU-NNN`. A buyer's own consolidated requirements document is cleaned here as a
    document input; the requirements view itself is Definition's.
 4. **Hypothesis check:** "This input has [N] signals tied to H1 and [M] to H2; H1 is leaning
@@ -201,7 +210,7 @@ glossary always draw on every study, never one.
 |---|---|
 | `stakeholder-map.md` | Every person or role: primary user (daily), secondary user (occasional), stakeholder (shapes but does not use); goal, pain point, influence, source |
 | `domain-glossary.md` | Every term: full name, abbreviation, plain-language definition, UI implications, source studies |
-| `competitive-analysis.md` | Analogous systems from studies and web research: what they do well and poorly, key patterns |
+| `competitive-analysis.md` | Analogous systems from studies and web research: what they do well and poorly, key patterns (information density, data hierarchy, role-based access) |
 | `value-framework.md` | Vision → driver → lever → metric: the decision filter for downstream modes |
 | `design-brief.md` | Problem statement, design principles, constraints, users summary, success metrics, scope; cross-references the value framework |
 

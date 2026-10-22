@@ -1,7 +1,7 @@
 ---
 description: Write or refresh a study's per-type synthesis and the project rollups through design-discovery
 argument-hint: [STU-NNN or study name]
-allowed-tools: Read, Grep, Glob, Write, Edit, Bash(git -C:*), Bash(scripts/graph-compile:*), Bash(scripts/sync-status:*)
+allowed-tools: Read, Grep, Glob, Write, Edit, Bash(git -C:*), Bash(scripts/graph-compile:*), Bash(scripts/sync-status:*), Bash(scripts/sync-retirement:*), Bash(scripts/handoff:*)
 ---
 
 Synthesise **$ARGUMENTS** in `product-context/research/studies/`.

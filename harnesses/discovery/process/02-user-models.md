@@ -96,7 +96,8 @@ it relied on, and learning, since the log shows which early guesses failed.
   non-functional AC). See [`definition/process/00-overview.md`](../../definition/process/00-overview.md),
   *Routing a job*.
 - **Design:** content adapts to audience expertise; archetype tensions inform interaction-state
-  priorities and error strategy; each canvas brief names its primary persona and serving archetypes;
+  priorities and error strategy; each canvas brief (spec-shaped, with a `SPEC-<area>-<n>` ID) names
+  its primary persona and serving archetypes;
   validation scenario scripts cover archetype-specific paths. Design's research findings come back as
   handoffs that can raise a model to `validated` or challenge it.
 - **`design-lint`** (base) checks each persona's tier against its cited evidence.

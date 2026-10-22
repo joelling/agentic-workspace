@@ -81,8 +81,9 @@ research leaves your write-scope: note the hand-off and stop.
    to a persona or job, cited as `PER-NNN,RF-NNN`. Act on them before new work, and close each
    one.
 3. **Sweep for staleness** with `scripts/sync-status`. If an artefact you cite changed since
-   you last used it, classify the change (additive, corrective, structural), ask whether to
-   re-process it, and re-process only the delta.
+   you last used it, classify the change: **additive** (new upstream artefacts, such as a newly
+   cleaned interview), **corrective** (existing ones revised) or **structural** (a new user role,
+   or the problem reframed). Ask whether to re-process it, and re-process only the delta.
 
 ## Every mode: close out
 
@@ -98,33 +99,43 @@ research leaves your write-scope: note the hand-off and stop.
 4. **Fan out every decision** as you record it, not batched at the end. A closed open question
    and a concluded study land on roles that were not in the room and have no reason to open
    your registers. File one handoff per role the decision constrains, meaning the roles that
-   will now work differently, and say what it rules in or out for them. If it constrains
-   nobody, say so.
+   will now work differently, and say what it rules in or out for them, plus any consequence
+   the decision creates that nobody asked for. If it constrains nobody, record "constrains
+   nobody" where the decision is recorded: the session's entry in `elicitation/_register.md`, or
+   the outcome's Downstream effects.
+
+   Choose the kind by what the role must do: `action` for work that must happen, `context` for a
+   decision it must not be ignorant of. Most fan-out is `context`; the usual routing is:
 
    | The decision settles… | Goes to | Kind |
    |---|---|---|
    | How something is expressed, sequenced or disclosed, what may be designed, or a signal worth elevating to a principle | Design | `context` |
    | An implementation constraint, format or end-user constraint code must honour | Develop | `context` |
    | A requirement that is now authorable, or should be revised | Definition | `action` |
-   | A `scope-decision` or `governance` candidate, or a verdict that overturns a decision already taken | a human, as an `ADR-<n>` proposal | — |
+   | A `scope-decision` or `governance` candidate, or a verdict that overturns a decision already taken | a human (`--to human`), as an `ADR-<n>` proposal | `context` |
 
    ```bash
    scripts/handoff file --to <role> --kind context --ref "<ELI/OQ/RC or STU IDs>" \
      --what "<what was decided or found> — PROVISIONAL if it is" \
-     --why "<what it rules in or out; for a study, EVIDENCE CEILING: n and known bias>" \
+     --why "<what it rules in or out, and unasked-for consequences; for a study, EVIDENCE CEILING: n and known bias>" \
      --needs "<what it unblocks, revises or retracts>"
    ```
+
+   For an `action`, drop `--kind context` (the default is `action`).
 
    Carry the **evidence ceiling**, the strongest claim the evidence supports, on anything drawn
    from a study, so nobody reads an n=1 finding as a population fact. Say when a decision is
    provisional.
-5. **Report** which downstream artefacts may now be stale. Discovery flags them; the owning
-   role edits them.
+5. **Report** which downstream artefacts may now be stale (`scripts/sync-status` shows
+   provenance staleness): user models citing a revised outcome, Definition's journeys and stories
+   citing a revised brief or persona, Design's content, visual and canvas briefs citing a revised
+   persona. Discovery flags them; the owning role edits them.
 
 ## Stable IDs and re-filing
 
 `STU`, `ELI`, `RC`, `OQ`, `PER` and `JOB` IDs are permanent and never reused. Retire or supersede
-an artefact rather than deleting it, with a pointer to its successor.
+an artefact or a register entry (a job, a candidate) rather than deleting it, with a pointer to its
+successor.
 
 An input filed under the wrong mode is re-filed, never deleted:
 
@@ -136,8 +147,9 @@ An input filed under the wrong mode is re-filed, never deleted:
 3. Re-point inbound references: `evidence:` headers, registry rows and open handoffs. Append a
    note to a handoff rather than rewriting it.
 
-This is the one case where a concluded study is withdrawn: as invalid, not superseded by better
-evidence.
+This is the one case where a concluded study takes `status: superseded`: its conclusion is
+withdrawn as invalid, not replaced by better evidence, and the voiding statement says so. Both the
+tombstone and the new container stay visible, so the record shows what happened.
 
 ## Tools
 

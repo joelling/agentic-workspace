@@ -97,9 +97,10 @@ A rationale note per candidate records why the room wanted it and any dissent.
 
 **Open questions** (`open-questions.md`, from `templates/open-questions.md`): the question, where it
 was raised, who owes the answer, what it blocks, its status (`open` · `answered` · `dropped`) and a
-tag that says where it goes:
+tag that suggests where it goes. The tag is a prior, not the answer: route by what the answer
+actually settles.
 
-| Tag | Goes to |
+| Tag | Usually goes to |
 |---|---|
 | `needs-research` | a research question for a `design-discovery` study |
 | `needs-design` | a handoff to Design |
@@ -118,8 +119,10 @@ candidates `confirmed` and unblocked (ready for Definition, Stage C). Check
 1. The routing gate has sent it here; a mixed input is already split.
 2. Assign the next `ELI-NNN` from `_register.md` and create
    `research/elicitation/sessions/ELI-NNN_<slug>/`. Ask only: "One line: what was this session
-   for?" and "Which track does it belong to, and which session number is it in that track?" (The
-   session number counts the real-world series, which may differ from the `ELI-NNN`.)
+   for?" and "Which track does it belong to, and which session number is it in that track?" A
+   track is the recurring thread of sessions (for example `ai-pdlc-workshops`); the session number
+   counts the real-world series, which may differ from the `ELI-NNN` if earlier sessions were filed
+   elsewhere.
 3. Keep the raw source as `raw-transcript.md` only if the workspace holds the only copy; otherwise
    reference its durable location.
 4. Write `session-record.md` from `templates/session-record.md`: evidence quality (sources and
@@ -135,7 +138,8 @@ candidates `confirmed` and unblocked (ready for Definition, Stage C). Check
 **Review sessions.** Walking the human through open questions one at a time is elicitation too:
 the speech acts are deciding and scoping. It uses the same registers and one-line purpose, and
 must record provisionality verbatim ("not a hard decision, may be revisited") and split a
-half-answered question into two records.
+half-answered question into two records. Most of its fan-out is `context`: the point is that the
+decision reaches the role, not that it commissions a task.
 
 ## Stage B: reconcile across sessions
 
@@ -144,7 +148,8 @@ When the track already has sessions:
 - Advance each touched candidate's status, or supersede it with a successor. Never rewrite one in
   place.
 - Close each answered `OQ` with the answer and its source, then fan it out at once (the role
-  rules' close-out, step 4). Record the handoff IDs in `_register.md` under the session.
+  rules' close-out, step 4). Record the handoff IDs, or "constrains nobody", in `_register.md`
+  under the session.
 - Name each reversal in `session-reading.md`: both positions, and whether the room acknowledged the
   earlier one. A reconciliation you construct is labelled as yours and flagged for the human.
 - Update the track table in `_register.md`.

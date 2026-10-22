@@ -101,5 +101,6 @@ are withdrawn as invalid rather than superseded by better evidence.
 - **Design:** `design-research` is the evaluative counterpart the routing gate separates discovery
   from; governance elevates recurring study signals to principles; the glossary is the terminology
   source of truth.
+- **`design-query`** (base) surfaces every `STU-NNN` on the graph.
 - **`design-lint`** (base) checks study hygiene: an objective for every study, an outcome for every
   concluded one, overdue studies, registry rows and lineage pointers.

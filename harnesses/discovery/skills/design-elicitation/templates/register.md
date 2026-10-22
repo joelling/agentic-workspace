@@ -11,6 +11,10 @@ Next id: **ELI-NNN**.
 | # | Session | Net movement | Reversals named |
 |---|---|---|---|
 
+## Fan-out
+| Session | `OQ` answered | Handoffs filed, or "constrains nobody" |
+|---|---|---|
+
 ## Register health
 - Candidates: N raised · N confirmed · N promoted · N superseded
 - Open questions: N open (N ownerless) · N answered

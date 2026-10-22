@@ -135,7 +135,10 @@ Check `research/elicitation/requirement-candidates.md` and `open-questions.md`.
 | A candidate `promoted` with an empty `Promoted to` | 🔴 |
 | A candidate still `raised` after two or more sessions in its track | 🟡 |
 | An `OQ` marked `answered` with neither a handoff nor "constrains nobody" recorded under its session in `_register.md` | 🟡 |
-| Captures waiting in `inbox/` | 🟢 |
+
+#### Inbox
+
+Report captures waiting in `inbox/` as 🟢: Discovery's triage has not reached them yet.
 
 #### Business-rule orphans
 

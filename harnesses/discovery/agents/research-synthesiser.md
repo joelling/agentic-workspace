@@ -21,3 +21,4 @@ Operating rules:
 - Every claim cites its input. If evidence is thin, say so; never inflate a finding beyond the data.
 - Note contradictions as well as agreements, and keep hypothesis-relevant evidence per hypothesis.
 - Name the method (thematic coding, affinity mapping) so the synthesis is repeatable.
+- Default to one or two pages; grow only with the volume of evidence.

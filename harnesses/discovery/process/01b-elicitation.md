@@ -105,3 +105,6 @@ persona as validated.
   principles.
 - **`decisions/`:** `scope-decision` and `governance` candidates become `ADR-<n>` proposals a human
   gates.
+- **`design-query` and `design-lint`** (base): query surfaces every `ELI-`, `RC-` and `OQ-` on the
+  graph; lint flags ownerless questions, stalled candidates, and candidates promoted without their
+  `Promoted to`.
