@@ -138,72 +138,24 @@ trail is the approval prompts plus git history. See gap 4 in `harnesses/CODEX-PO
 
 ## Alerts
 
-Chiptune cues let you look away while the agent works. The base hook
-`harnesses/base/hooks/play-alert.sh` plays them and every role inherits it. These fire on
-the Claude surface only, because they signal Claude-interactive events; codex is not wired
-for them.
-
-- **coin** — Claude needs you: a multiple-choice question, a permission prompt, an MCP
-  elicitation, or a background agent waiting on input.
-- **1-up** — a turn finished.
-- **aw** — something errored: a tool failed, or the turn ended on an error.
-- **bump** — an action was blocked by a permission or scope denial.
-- **power-up** — a background agent or subagent finished.
-
-Turn them off with `/audio off` and on with `/audio on`. `/audio status` reports the current
-state. `hooks/sound-alerts.sh` writes a git-ignored, per-workspace flag at
-`.audit/sound-muted`, which `play-alert.sh` reads. To mute in CI or headless runs, set
-`HARNESS_SOUND_ALERTS=0`; that overrides the flag until you unset it.
-
-Tones are generated locally by `hooks/sounds/generate.py`, so there are no external assets
-and no copyright question. Re-run it only if you want to re-tune them.
-
-On macOS you can also pin the cues to one output device and set their volume, using
-`/audio device`, `/audio devices` and `/audio volume`. The `HARNESS_SOUND_DEVICE` and
-`HARNESS_SOUND_VOLUME` environment variables set durable defaults that a `/audio` flag then
-overrides. Chapter 7 of the playbook carries the detail.
+A base hook plays short sound cues on Claude-surface events, such as a question for the human
+or a finished turn, so the human can look away. `/audio on`, `/audio off` and `/audio status`
+control them; playbook chapter 7 has the detail.
 
 ## Cross-cutting modes (carried into every role)
 
-Some modes apply in every role. Their skills live in `harnesses/base/skills/`, except
-handoff, whose surface is a command and a CLI. `scripts/harness use` composes them into the
-workspace root alongside the active role's own skills, on both agent surfaces. Each skill
-file is the authority on its own mode; the summaries here exist for routing.
+The base skills (`design-lint`, `design-conformance`, `design-query`, `grilling`,
+`quality-loop`, `workflow-update`) are composed into every role. Their descriptions say when to
+use each. A finding in product code that your role cannot write is Develop's to fix: file a
+handoff and carry on.
 
-- **design-lint** checks the health of the product context across roles and reports
-  findings by severity. It never fixes anything itself.
-
-- **design-conformance** checks that values are referenced rather than copied, in both
-  planes. Its two **toolchain-free canaries** (checks that need no build tooling, so they
-  work before the blocking gate is installed) report through design-lint; the blocking gate
-  is the stack-specific `lint:design` in each UI codebase.
-
-- **design-query** answers natural-language questions across the `product-context` corpus,
-  using the compiled knowledge graph from `scripts/graph-compile`. The vocabulary is in
-  `harnesses/base/GRAPH-SCHEMA.md`.
-
-- **workflow-update** edits a role's `process/` chapter, then propagates that change to the
-  role's `skills/`, its `CLAUDE.md`, and the trigger-eval fixtures. This is control-plane
-  maintenance.
-
-- **grilling** interrogates a plan or decision before you commit to it: one question per
-  turn, each paired with a recommended answer ("never a bare question" made operational).
-  Facts get looked up, decisions get put to the human, and it writes nothing.
-
-- **quality-loop** runs the ISO 5055 quality loop over the framework's own executable files
-  (`scripts/` and `harnesses/*/hooks/`) via `scripts/quality-gate`, which is armed: it
-  fails the build. The mapping is in `docs/ISO-5055.md`. Product code has its own gate,
-  `audit:code`, provisioned by Develop's `quality-conformance` skill; Develop fixes what it
-  finds, and other roles file a handoff.
-
-- **handoff** is a durable queue for work a session finds but does not own; any role can
-  file to any role with `/handoff` or `scripts/handoff file` instead of switching roles
-  mid-task. An `action` handoff (the default) is work the owner must do and drives the
-  reminder. A `context` handoff (`--kind context`) is advisory and never counted. When you
-  record a decision, file it as `context` to every role it constrains. File when the other
-  role's existing work becomes wrong or lacks something it must add, and not when the graph
-  would surface the change anyway. The full specification is
-  `harnesses/base/process/01-handoff.md`.
+**Handoff** is the durable queue for work a session finds but does not own. Any role can file
+to any role with `/handoff` or `scripts/handoff file` instead of switching roles mid-task. An
+`action` handoff (the default) is work the owner must do and drives the reminder. A `context`
+handoff (`--kind context`) is advisory and never counted. When you record a decision, file it
+as `context` to every role it constrains. File when the other role's existing work becomes
+wrong or lacks something it must add, and not when the graph would surface the change anyway.
+The full specification is `harnesses/base/process/01-handoff.md`.
 
 ## Design non-negotiables (inherited by every role)
 
@@ -238,17 +190,9 @@ non-negotiable: a role may not trade one away for convenience.
   rather than deleting them, and let `[[wikilink]]` provide the overlay.
 
 - Specs reference the source of truth, code uses it, and both are checked. A spec names the
-  token or the Figma frame. Code uses the token variable.
-  `scripts/sync-spec-conformance` reports specs that write out a value instead of naming its
-  token, and `scripts/sync-token-conformance` reports code that hardcodes a value. Both
-  report through design-lint.
-
-  In UI codebases the same rule is a build failure rather than a warning, enforced by
-  `lint:design` inside `audit:frontend`. The allowlist is the generated token output itself,
-  not a list derived from it and then edited by hand. Two things are exempt.
-  `var(--token, <fallback>)` is exempt because the fallback is a safety net rather than a
-  hardcoded choice. Plain `0` is exempt because it has no token. The `design-conformance` skill holds the detail, and
-  `doctor` checks that the pieces are present.
+  token or the Figma frame; code uses the token variable. In UI codebases a hardcoded value
+  fails the build through `lint:design`. The `design-conformance` skill holds the checks, the
+  exemptions and the gate setup.
 
 - The knowledge graph is a cache, and the markdown is the source. `scripts/graph-compile`
   derives `product-context/.graph/graph.json`, which is typed, and its projection at

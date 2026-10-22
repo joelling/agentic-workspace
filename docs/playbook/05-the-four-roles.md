@@ -1,11 +1,11 @@
-<!-- artifact: playbook ch.05 | mode: enablement | updated: 2026-07-23 | evidence: harnesses/*/CLAUDE.md, harnesses/*/process/00-overview.md, harnesses/base/CLAUDE.md, harnesses/base/ROLE.md -->
+<!-- artifact: playbook ch.05 | mode: enablement | updated: 2026-10-22 | evidence: harnesses/*/CLAUDE.md, harnesses/*/process/00-overview.md, harnesses/base/CLAUDE.md, harnesses/base/ROLE.md -->
 
 # 5 · The Four Harnesses in Depth
 
 ← [Onboarding](04-onboarding.md) · [Index](00-index.md) · next → [The design method](06-the-design-method.md)
 
 Each role is a self-contained operating environment: a brain (`CLAUDE.md`), an agent-neutral role
-statement (`ROLE.md`), a method index (`process/00-overview.md`) plus per-mode SSOT chapters, and a
+statement (`ROLE.md`), a method index (`process/00-overview.md`) plus per-mode chapters, and a
 machinery (skills, sub-agents, commands, hooks, permissions — canonical content + per-agent
 adapters). This chapter covers the shared
 base first, then each role in the order the chain flows.

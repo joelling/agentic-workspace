@@ -236,8 +236,8 @@ something it must add. Don't file when the graph would surface the change anyway
 - **Deleting an artefact with references** — retire it (keep the pointer), never delete or reuse its
   ID.
 - **Inventing grounding to fill a gap** — flag the gap instead. This is the framework's first rule.
-- **Hand-editing a `SKILL.md` without its `process/` chapter** — use `workflow-update` so they stay
-  in lockstep.
+- **Keeping a second copy of a rule in sync** — each fact has one home, the skill or its chapter;
+  replace the copy with a pointer. `workflow-update` does this.
 - **Hand-editing or citing the compiled graph (`.graph/graph.json`) as authority** — it is a
   git-ignored cache; when it disagrees with the markdown, the markdown wins. Rebuild, don't edit.
 - **Adding a second thing that parses the corpus for structure** — `graph-compile` is the only one;

@@ -53,9 +53,9 @@ process", "add a mode", "change dependencies", "fix the process".
 
 The uniform anatomy of a harness makes extension mechanical:
 
-- **A skill** is a `harnesses/<role>/skills/<name>/SKILL.md` (plus any `templates/`), with a
-  process chapter as its SSOT. Add role-specific skills through `workflow-update` so the chapter and
-  skill stay in lockstep. Skills are agent-portable (name+description frontmatter) and are composed
+- **A skill** is a `harnesses/<role>/skills/<name>/SKILL.md` (plus any `templates/` and reference
+  files), with a process chapter beside it for the why. Each fact lives in one of the two, never
+  both. Add role-specific skills through `workflow-update`, which keeps it that way. Skills are agent-portable (name+description frontmatter) and are composed
   into both agents' surfaces at activation. **Every skill keeps ≥ 1 verbatim trigger-fixture row**
   (`scripts/evals/fixtures/triggers.jsonl`) — `scripts/evals/run` gates the routing surface in CI,
   so a description edit that drops documented trigger vocabulary fails the build.

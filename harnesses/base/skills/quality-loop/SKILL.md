@@ -1,14 +1,11 @@
 ---
 name: quality-loop
 description: >
-  The ISO 5055 quality loop over the framework's own executable surface (scripts/ +
-  harnesses/*/hooks): run scripts/quality-gate, triage findings by quality characteristic
-  (Security, Reliability, Performance Efficiency, Maintainability), fix or reasoned-waive,
-  re-scan until the armed gate is green. Control-plane maintenance — content planes have
-  their own gates (design-lint, graph-gate, lint:design). Triggers on: "quality loop",
-  "quality gate", "iso 5055", "weakness scan", "run the quality gate", "fix the quality
-  findings", "shellcheck findings", "complexity over the limit", "is the framework code
-  clean", or after editing anything under scripts/ or harnesses/*/hooks/.
+  Runs the ISO 5055 quality gate over this framework's own scripts and hooks (scripts/,
+  harnesses/*/hooks/), then fixes or waives each finding with a reason and re-scans until the gate
+  is green. Use after editing those files or when CI's quality gate is red. Product code has its
+  own gate, set up by quality-conformance. Triggers on: "quality gate", "weakness scan",
+  "shellcheck findings", "quality loop".
 ---
 
 # Quality loop — hold the framework's code at ISO 5055 zero

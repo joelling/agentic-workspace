@@ -1,4 +1,4 @@
-<!-- artifact: playbook ch.06 | mode: enablement | updated: 2026-07-21 | evidence: harnesses/*/process/*.md, harnesses/base/process/00-cross-cutting.md, harnesses/design/CLAUDE.md, harnesses/develop/process/00-overview.md -->
+<!-- artifact: playbook ch.06 | mode: enablement | updated: 2026-10-22 | evidence: harnesses/*/process/*.md, harnesses/base/process/00-cross-cutting.md, harnesses/design/CLAUDE.md, harnesses/develop/process/00-overview.md -->
 
 # 6 · The Embedded Design Method
 
@@ -8,21 +8,22 @@ The four roles are the *containers*; the **method** is what fills them. This cha
 method is encoded (skills + process chapters), how artefacts chain together (IDs, registers, foreign
 keys), and the two most intricate machines: the Develop loop and the Figma bridge.
 
-## Skills-as-modes, kept in lockstep with process chapters
+## Skills-as-modes, with one home per fact
 
-Each role ships a library of **skills** — instructions the agent loads and runs, triggered by natural
+Each role ships a library of **skills**: instructions the agent loads and runs, triggered by natural
 language ("build personas", "map the journey", "compose the screen"). Alongside them sit numbered
-**process chapters** (`process/NN-*.md`) that are the **single source of truth** for each mode's
-gates, dependencies, and output paths. The relationship is deliberate:
+**process chapters** (`process/NN-*.md`). The two hold different things, and no fact sits in both:
 
-> "Each role's `process/00-overview.md` is its method index; the per-mode chapters under `process/`
-> are the SSOT that the `workflow-update` skill keeps in lockstep with the skills." —
-> [`README.md`](../../README.md):111–112
+- The **skill** holds what the agent does when it runs: the steps, their completion criteria and
+  the hard rules, with longer branch-specific detail in reference files beside it.
+- The **chapter** holds why the mode is shaped that way, how it connects to the other modes, and
+  what changed over time. It is written for people, and for the `workflow-update` skill.
 
-So the process chapter is *the law*, and the `SKILL.md` is *the operational adapter*. You never edit
-one without the other — the `workflow-update` skill edits a chapter and propagates the change to that
-role's `skills/` and role `CLAUDE.md`, so the skill surface can't drift from the spec (see
-[Chapter 10](10-contributing-and-extending.md)).
+Two copies of the same rule drift apart, and the agent cannot tell which one to trust; that is why
+the split is strict. The `workflow-update` skill makes each change in the fact's one home and turns
+any other copy into a pointer (see [Chapter 10](10-contributing-and-extending.md)). Base and Develop
+follow this layout; Discovery, Definition and Design are being moved to it, and until then their
+chapters still overlap their skills.
 
 ## The operational lens: Ingest / Query / Lint
 
