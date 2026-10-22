@@ -2,50 +2,50 @@
 
 # Design System Inventory
 
-> Managed by `figma-inventory`. Do not edit manually — use the inventory skill to add, update, or
-> retire entries.
+> Managed by `figma-inventory`. This template is the inventory's only format: every skill that adds
+> or updates a row uses these columns. Do not edit by hand — use the inventory skill.
 
 ## Status values
 
-| Status | Meaning |
+| Status | Meaning | Where it lives |
+|---|---|---|
+| `draft` | Created on a working page, or requested by composition and not yet built | Working file |
+| `staged` | Moved to the Parking Lot, awaiting audit | Working file, Parking Lot |
+| `audited` | Passed `figma-audit` | Working file, Parking Lot |
+| `published` | Migrated to a DLS file and published | Foundation / Icons / Components DLS |
+| `deprecated` | Still available, scheduled for removal; the replacement is named | DLS file |
+| `removed` | Gone from the library; the row stays, the ID is never reused | — |
+
+Transitions follow that order with no skipping; the one exception is `draft` → `removed` for abandoned
+work.
+
+## Assets
+
+<!-- One row per asset. The ID in the first column is the asset's definition: scripts/graph-compile
+     reads it as a graph node, so a composition log citing `CMP-004 [[CMP-004]]` links here. -->
+
+| ID | Name | Type | Category | Status | Location | triggering_screen | requested_by | Updated | Notes |
+|---|---|---|---|---|---|---|---|---|---|
+| | | | | | | | | | |
+
+### Columns
+
+| Column | Values |
 |---|---|
-| `draft` | In progress on a working page — not ready for use |
-| `staged` | In Parking Lot — ready for review before library promotion |
-| `published` | In the library — available for use across all files |
-| `deprecated` | Still available but scheduled for removal — migrate away |
-| `removed` | No longer in the library — archived entry only |
+| ID | `CMP-NNN` component · `TKC-NNN` token collection · `TKN-NNN` token · `STY-NNN` style · `ICN-NNN` icon · `ILL-NNN` illustration. Sequential per prefix, never reused |
+| Name | `Category/ComponentName` for components; `collection/path` for tokens |
+| Type | `component` / `token-collection` / `token` / `style` / `icon` / `illustration` |
+| Category | Atomic tier (Atom, Molecule, Organism, Template, State, Annotation) or the token collection |
+| Status | a value from the table above |
+| Location | Figma file and page, e.g. `Working / 03 - <Screen Name>` |
+| triggering_screen | the `SCR-NNN` whose composition asked for it, if any |
+| requested_by | the skill that asked for it, e.g. `figma-screen-compose` |
+| Updated | YYYY-MM-DD |
+| Notes | version once published, replacement if deprecated, open issues |
 
-## Component entries
-
-<!-- Populated by figma-inventory. Schema below. -->
-
-| Name | Type | Status | Location | Taxonomy | triggering_screen | requested_by | Last updated | Notes |
-|---|---|---|---|---|---|---|---|---|
-| | | | | | | | | |
-
-### Schema
-
-| Field | Values |
-|---|---|
-| Name | `Category/ComponentName` — follows the naming authority from the contribution guide |
-| Type | `component` / `token-collection` / `style` / `icon` / `illustration` |
-| Status | `draft` / `staged` / `audited` / `published` / `deprecated` / `removed` |
-| Location | Figma file name + page name |
-| Taxonomy | Primary category (Form, Navigation, Feedback, Data, Layout, etc.) |
-| triggering_screen | ScreenID that surfaced the need (set by `figma-screen-compose`) |
-| requested_by | Skill that surfaced the need (e.g. `figma-screen-compose`) |
-| Last updated | YYYY-MM-DD |
-| Notes | Migration path (if deprecated), replacement (if removed), open issues |
-
----
-
-## Token collections
-
-<!-- Populated by figma-inventory. -->
-
-| Collection | Mode count | Status | Last updated |
-|---|---|---|---|
-| | | | |
+A component's properties, variants and bound tokens live in Figma; the inventory does not copy them.
+Track a token collection as one `TKC` row; give an individual token a `TKN` row only when it has
+history worth keeping (renamed, deprecated).
 
 ---
 
@@ -53,6 +53,6 @@
 
 <!-- Appended by figma-inventory on every status transition. -->
 
-| Date | Component | Transition | Actor | Note |
+| Date | ID | Transition | Actor | Note |
 |---|---|---|---|---|
 | | | | | |

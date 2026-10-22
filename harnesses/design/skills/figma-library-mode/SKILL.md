@@ -1,20 +1,15 @@
 ---
 name: figma-library-mode
 description: >
-  Reorganizes components from the Parking Lot into the separate DLS library file(s), handles
-  variable relinking, and sets up publishing. Use when entering "library mode" — the distinct phase
-  of moving staged components into the master library. Triggers on: "library mode", "move to
-  library", "reorganize library", "publish components", "create library file", "migrate components",
-  "set up library", "library migration", "master library", or whenever the Parking Lot has
-  accumulated enough components to warrant a library push. Also use when asked which file type
-  components belong in, or when relinking variables after a restructure. Sub-skill of
-  design-foundation-library (library-migration phase); run before the Develop harness's code mirror
-  rebuilds against the migrated library.
+  Migrates staged components from the Parking Lot into the DLS library files, relinks their
+  variables and publishes the libraries in order. Triggers on: "library mode", "migrate
+  components", "master library", "publish the library", "move to library".
 ---
 
 # Library Mode — Migration and Publishing
 
-> **Required reading:** before any `figma_execute` call, follow `_figma-api-rules.md`.
+> **Before the first `figma_execute`:** load the `figma-plugin-api` skill
+> (`harnesses/design/skills/figma-plugin-api/SKILL.md`) and follow it.
 > **Write-scope:** inventory lifecycle updates land in
 > `product-context/design/foundation-library/inventory.md`. The library files live in Figma.
 
@@ -32,19 +27,10 @@ those library files.
 
 ## File architecture
 
-```
-<Project> — Working                      ← active design canvas (screens, flows)
-Foundation – <Project> DLS               ← all variables/styles + docs (published first)
-Icons & Illustrations – <Project> DLS    ← icon sets, illustration assets (published)
-Components – <Project> DLS               ← atoms + molecules + organisms + templates (published)
-```
-
-Tokens have one source of truth. Variables live in Foundation DLS only. The Components and Icons
-files consume Foundation as an enabled library.
-
-Split the Components file further once it passes roughly 2,000 components, or once file
-performance degrades. Split it by domain, for example `Data Viz – <Project> DLS` or
-`Forms – <Project> DLS`.
+The three DLS files and the working file are defined in `figma-file-setup`. Tokens live only in the
+Foundation DLS; the Components and Icons files consume it as an enabled library. Split the Components
+file further once it passes roughly 2,000 components, or once file performance degrades, by domain:
+for example `Data Viz – <Project> DLS` or `Forms – <Project> DLS`.
 
 ---
 
@@ -69,10 +55,8 @@ Don't migrate broken components.
 Tokens must exist in Foundation DLS before any file that references them.
 
 1. Open (or create) the Foundation DLS file.
-2. Recreate the 8 numbered variable collections listed in `figma-tokens`: 01 Colour Styles,
-   02 Colour Tokens, 03 Spacing, 04 Typography, 05 Icon Sizes, 09 Radius, 10 Stroke,
-   11 Elevation. Don't duplicate the full spec here. Refer to `figma-tokens` for naming, modes
-   and alias rules.
+2. Recreate the variable collections `figma-tokens` defines, with its numbering, naming, modes and
+   alias rules.
 3. Recreate all token values, collection by collection: copy primitive values, set up semantic
    aliases, set up mode variants (Light/Dark for colour, Lg/Md/Sm for spacing and typography).
 4. Verify by spot-checking 5–10 tokens.

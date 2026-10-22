@@ -1,17 +1,11 @@
 ---
 name: design-foundation-library
 description: >
-  Umbrella orchestrator for the Figma-side design system — the durable design surface that every
-  sprint consumes from. Builds and grows the 3-file DLS architecture (Foundation, Icons &
-  Illustrations, Components), the 3-level token system, and the component inventory; sequences the
-  figma-tokens / figma-component / figma-parking-lot / figma-inventory / figma-audit / figma-docs /
-  figma-library-mode sub-skills. Two-phase: Phase A bootstraps once from the visual + content
-  direction; Phase B grows continuously as components are needed. Triggers on: "design system",
-  "design library", "foundation library", "set up tokens", "build the component library",
-  "publish the library", "DLS", "bootstrap the design system", "token system", "library mode", or
-  whenever the durable Figma design surface needs building or extending. Records token
-  source-of-truth notes, DLS references, and the inventory into
-  product-context/design/foundation-library/.
+  Builds and grows the Figma design system: the three DLS library files, the token system and
+  the component inventory, sequencing the figma-* library skills. Bootstraps once from the visual
+  and content direction, then grows as sprints need parts. Triggers on: "design system",
+  "foundation library", "bootstrap the design system", "grow the library", "DLS". Not for
+  assembling screens (design-screen-compose).
 ---
 
 # Foundation Library — the durable Figma design system (umbrella)
@@ -75,17 +69,9 @@ designer-override intake ──────┘
 
 ## The 3-file DLS architecture
 
-| File | Name pattern | Holds |
-|---|---|---|
-| **Foundation** | `Foundation – <Project> DLS` | All variables, styles; colour/grid/typography/spacing/radius/stroke/elevation/motion docs |
-| **Icons & Illustrations** | `Icons & Illustrations – <Project> DLS` | Icon sets, illustration assets |
-| **Components** | `Components – <Project> DLS` | UI components (atoms → templates) |
-
-`<Project>` is a generic placeholder. Substitute the engagement name. The 3-file structure is
-the convention; the bracket text is not.
-
-There is one source of truth for tokens. Variables live in Foundation DLS only. The Components
-and Icons files consume Foundation as an enabled library, and working files enable all three.
+Three durable library files (Foundation, Icons & Illustrations, Components) plus per-sprint working
+files. `figma-file-setup` defines their names and pages. Tokens live in the Foundation DLS only; the
+other files consume it as an enabled library.
 
 ## Phase A — Bootstrap (runs once)
 
@@ -94,7 +80,7 @@ and Icons files consume Foundation as an enabled library, and working files enab
 1. **`figma-connect`** — establish the bridge.
 2. **`figma-file-setup`** (DLS variant) — create the 3 DLS files if absent, with the page structure.
 3. **`figma-tokens`** — build the full 3-level token system (Primitives → Semantic → Component)
-   across the 8 numbered variable collections, from the visual-language rationale.
+   across the numbered variable collections, from the visual-language rationale.
 4. **`figma-component`** (initial seed) — create the foundational component set (typography, button,
    input, layout primitives) needed for the first sprint.
 5. **`figma-parking-lot`** — scaffold the intake area: the Parking Lot page, last in the working file.
@@ -120,8 +106,7 @@ code-side library can mirror the Figma library from day one. You signal it; you 
 
 1. **`figma-connect`** — establish the bridge.
 2. **Intake routing** — scan the inventory `draft` queue and the parking lot. Triage each:
-   **promote** / **defer** (needs more occurrences) / **reject** (one-off; record
-   `status: rejected`).
+   **promote** / **defer** (needs more occurrences) / **reject** (a one-off: mark the `draft` row `removed`, with the reason in Notes).
 3. **`figma-tokens`** (if needed) — add or revise tokens before component creation.
 4. **`figma-component`** — create or revise the component, bind to tokens, build variants.
 5. **`figma-inventory`** — update lifecycle `draft` → `published`; record `triggering_screen` and
@@ -156,15 +141,9 @@ that reaches code through publication. That is the base deciding rule in
 
 ## Component lifecycle
 
-```
-draft → staged → audited → published → deprecated → removed
-```
-
-`figma-inventory` tracks transitions. `design-lint` flags components stuck in `draft` or
-`staged` past threshold.
-
-A `removed` row is the inventory equivalent of the workspace **retire-don't-delete** rule. The
-record is preserved, the ID is never reused, and other artefacts may still cite the asset.
+`figma-inventory` owns the lifecycle and its transitions. A `removed` row is the inventory form of the
+workspace **retire-don't-delete** rule: the record stays, the ID is never reused, and other artefacts
+may still cite it. `design-lint` flags components stuck in `draft` or `staged`.
 
 ## Create — paths & provenance
 
@@ -178,7 +157,7 @@ record is preserved, the ID is never reused, and other artefacts may still cite 
 The inventory and notes carry a provenance header:
 
 ```
-<!-- artifact: product-context/design/foundation-library/inventory.md | mode: figma-inventory | updated: <DATE> | evidence: visual-language.md@vN -->
+<!-- artifact: product-context/design/foundation-library/inventory.md | mode: figma-inventory | updated: <DATE> | evidence: FOUNDATION.md@vN -->
 ```
 
 Create parent dirs on first write. **Never write outside `product-context/design/**`**. The
@@ -192,10 +171,8 @@ code-side library is Develop's: signal it, do not write it.
 - **Zero hardcoded values** in any library component.
 - **All library frames use auto-layout.**
 - **All components bind only to tokens published in `Foundation – <Project> DLS`.**
-- **Variable collections follow the 8 numbered convention** (Colour Styles, Colour Tokens, Spacing,
-  Typography, Icon Sizes, Radius, Stroke, Elevation; 06/07/08 reserved, 06 = Motion).
-- **Token aliases follow the 3-level chain** (Component → Semantic → Primitive). Never use raw
-  values at semantic or component level.
+- **Tokens follow `figma-tokens`**: its numbered collections and the 3-level alias chain
+  (Component → Semantic → Primitive), with raw values only at the primitive level.
 - **Only published-library instances propagate downstream.** Hidden components, meaning those
   with a `.` prefix, do not receive library updates.
 - **Library publication triggers the code mirror** (`design-component-library` Phase B). Figma is

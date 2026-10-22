@@ -1,10 +1,18 @@
-# Figma Plugin API Rules — Shared Reference
+---
+name: figma-plugin-api
+description: >
+  The Figma Plugin API rules every figma_execute script must follow: the return channel, async
+  page and font loading, paint cloning, variable binding and modes, sizing order, and the
+  layout-binding, HUG and variant-grid patterns. Load it before writing the first figma_execute
+  script in a session. Triggers on: "figma_execute", "write plugin code for figma", "figma script
+  failed", "plugin API error".
+---
 
-> Referenced by: `figma-component`, `figma-tokens`, `figma-docs`, `figma-file-setup`,
-> `figma-page-setup`, `figma-screen-compose` (and, transitively, the `design-foundation-library`
-> and `design-screen-compose` umbrellas).
-> Source: distilled from Figma's official `figma-use` skill plus field-tested workarounds.
-> Designers do not read this file — it constrains agent behaviour when executing Figma Plugin code.
+# Figma Plugin API — rules for every `figma_execute` script
+
+> **Design role.** Every `figma-*` skill that runs `figma_execute` loads this skill first. It
+> constrains the agent's code, not the designer's work. Source: distilled from Figma's `figma-use`
+> skill plus field-tested workarounds against the figma-console Desktop Bridge.
 
 ---
 

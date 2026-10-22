@@ -34,10 +34,11 @@ Write code, or write a spec that cannot be traced to a requirement (flag the gap
 
 ## Tools
 
-GitHub and the official (read-only) Figma MCP, wired in the agent adapters (`adapters/claude/mcp.json`, `adapters/codex/config.toml`). Prefer the local Figma server
-for sensitive client data. The write-capable **figma-console plugin MCP** (tools from the `figma-console` MCP server),
-needed by the `figma-*` execution skills, is connected at the host level (Figma Desktop + Desktop
-Bridge plugin) — the `figma-connect` skill diagnoses this wiring.
+Two MCP servers are wired in the agent adapters (`adapters/claude/mcp.json`,
+`adapters/codex/config.toml`): GitHub, and the **figma-console plugin MCP**, which drives Figma
+Desktop over the local Desktop Bridge plugin with the full Plugin API. Every `figma-*` skill uses it,
+and `figma-connect` diagnoses it. Because the bridge is local, client files never pass through a
+cloud server. Figma's official MCP server (tools from a server named `Figma`) can also read and write files and ships its own skills, but no harness wires it; the `figma-*` skills are written for figma-console's tools.
 
 ## Workflows
 

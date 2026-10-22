@@ -1,21 +1,16 @@
 ---
 name: figma-component
 description: >
-  Creates Figma components following the full workflow: auto-layout, variable binding, naming
-  conventions, properties, variants, and placement. Use whenever creating any new component — UI
-  element, layout shell, state template, or annotation. Triggers on: "create component", "make
-  component", "componentize", "build <name>", "new component", "make this a component", "add
-  component", "design <component name>", or whenever a repeatable design element is being built.
-  Also trigger when the user describes a UI pattern that should obviously be a reusable component
-  even without the word "component". Always bias toward componentizing — if in doubt, make it a
-  component. Sub-skill of design-foundation-library (Phase A seed components, Phase B promotion of
-  parking-lot drafts); new publications trigger the Develop harness's code-side mirror.
+  Creates or revises a Figma component: auto-layout, token bindings, properties, variants, nested
+  instances, naming and placement, then records it in the inventory. Triggers on: "create
+  component", "make this a component", "componentize", "add a variant", "make it reusable".
+  Not for tokens (figma-tokens) or placing components on screens (design-screen-compose).
 ---
 
 # Component Creation Workflow
 
-> **Required reading:** before any `figma_execute` call, follow `_figma-api-rules.md`. It holds the
-> pre-flight checklist, the error table, HUG enforcement, and the variable-binding patterns.
+> **Before the first `figma_execute`:** load the `figma-plugin-api` skill
+> (`harnesses/design/skills/figma-plugin-api/SKILL.md`) and follow it.
 > **Write-scope:** the inventory entry this skill appends lands in
 > `product-context/design/foundation-library/inventory.md`. The component itself lives in Figma.
 
@@ -130,50 +125,19 @@ publish it.
 
 ---
 
-## Variable binding enforcement
+## Binding, HUG sizing and variant layout
 
-After binding variables, call `setExplicitVariableModeForCollection` recursively on the node and all
-children, or variables appear unresolved ("ghost mode"):
-
-```js
-function applyMode(node, collectionId, modeId) {
-  node.setExplicitVariableModeForCollection(collectionId, modeId);
-  if ('children' in node) {
-    node.children.forEach(child => applyMode(child, collectionId, modeId));
-  }
-}
-```
-
-Call after every batch of variable bindings, passing the collection ID and target mode (e.g. Light Mode).
-
-## HUG enforcement for component sets
-
-`combineAsVariants` defaults all frames to FIXED sizing at 100px (causing "portrait-aspect"
-components). Run HUG enforcement before AND after combining:
-
-```js
-function enforceHug(node) {
-  if (node.type === 'FRAME' || node.type === 'COMPONENT') {
-    node.layoutSizingHorizontal = 'HUG';
-    node.layoutSizingVertical = 'HUG';
-  }
-  if ('children' in node) node.children.forEach(enforceHug);
-}
-variants.forEach(enforceHug);
-const componentSet = figma.combineAsVariants(variants, parent);
-componentSet.children.forEach(enforceHug);
-```
-
-After combining, manually grid-layout the variants (they stack at 0,0). See `_figma-api-rules.md`
-for the grid-layout snippet.
+After any batch of variable bindings, apply the variable mode recursively, or variables show as
+unresolved. Run HUG enforcement before and after `combineAsVariants`, then grid-layout the variants,
+which stack at (0,0). The code for all three is in `figma-plugin-api`.
 
 ## Generation Notes
 
-After creating a component, add a `⚠️ Generation Notes` frame on the same page. Document
-assumptions (e.g. default variant chosen), missing tokens or unresolved bindings, and spec props
-not yet modelled (e.g. `iconEnd` not wired). Document focus-ring colour conflicts too, and any spec
-props not representable in Figma. Light-yellow fill (`#FFFBEB`), auto-layout vertical, HUG sizing.
-Place below the component set. If no issues: "No issues — all tokens resolved, all props wired."
+After creating a component, add a `⚠️ Generation Notes` frame below the component set (the frame
+pattern is in `figma-plugin-api`). Document assumptions (e.g. the default variant chosen), missing
+tokens or unresolved bindings, spec props not yet modelled (e.g. `iconEnd` not wired), focus-ring
+colour conflicts, and any spec props Figma cannot represent. If there are none: "No issues — all
+tokens resolved, all props wired."
 
 ---
 
@@ -193,19 +157,6 @@ This skill participates in the per-sprint Develop sync loop. After creating or m
 
 ## Inventory integration
 
-After creating any component, append an entry to
-`product-context/design/foundation-library/inventory.md`:
-
-| Field | Value |
-|---|---|
-| Name | Category/ComponentName |
-| Type | Atom / Molecule / Organism / Template / State / Annotation |
-| Status | `draft` |
-| Location | Current page name |
-| Properties | List of component properties created |
-| Tokens bound | List of token references used |
-| Created | Date |
-
-Status lifecycle: `draft` → `staged` (Parking Lot) → `audited` (passed audit) → `published`
-(library) → `deprecated` → `removed`. The inventory is the single source of truth for lifecycle
-state; `figma-inventory` owns transitions.
+After creating a component, append a `draft` row to
+`product-context/design/foundation-library/inventory.md` in the inventory template's columns, with
+the next free `CMP-NNN` ID. The lifecycle and its transitions belong to `figma-inventory`.

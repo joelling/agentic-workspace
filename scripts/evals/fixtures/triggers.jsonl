@@ -151,3 +151,15 @@
 {"role": "design", "utterance": "should marking a habit done queue or block when the phone is offline?", "expect": "design-canvas", "mode": "paraphrase"}
 {"role": "design", "utterance": "assemble SCR-007 in figma from the published components", "expect": "design-screen-compose", "mode": "paraphrase"}
 {"role": "design", "utterance": "merge the release branch into main", "expect": "none", "mode": "none"}
+{"role": "design", "utterance": "the primary blue needs a darker hover shade in the variables", "expect": "figma-tokens", "mode": "paraphrase"}
+{"role": "design", "utterance": "turn this card I drew into something reusable with a swappable image area", "expect": "figma-component", "mode": "paraphrase"}
+{"role": "design", "utterance": "add a size property to the icon instead of keeping separate icons per size", "expect": "figma-component", "mode": "paraphrase"}
+{"role": "design", "utterance": "which components are still sitting in draft?", "expect": "figma-inventory", "mode": "paraphrase"}
+{"role": "design", "utterance": "I've been editing the checkout screens by hand in figma, pick up what changed", "expect": "figma-handoff", "mode": "paraphrase"}
+{"role": "design", "utterance": "publish the components file so the working files pick up the new versions", "expect": "figma-library-mode", "mode": "paraphrase"}
+{"role": "design", "utterance": "document the spacing tokens on the foundation file", "expect": "figma-docs", "mode": "paraphrase"}
+{"role": "design", "utterance": "create the working file for sprint 3", "expect": "figma-file-setup", "mode": "paraphrase"}
+{"role": "design", "utterance": "check the button set for detached instances and unbound fills before we publish", "expect": "figma-audit", "mode": "paraphrase"}
+{"role": "design", "utterance": "we need three new components for the next sprint, grow the library", "expect": "design-foundation-library", "mode": "paraphrase"}
+{"role": "design", "utterance": "export the brand guidelines as a PDF for marketing", "expect": "none", "mode": "none"}
+{"role": "design", "utterance": "what are the rules for writing figma_execute plugin code?", "expect": "figma-plugin-api", "mode": "verbatim"}

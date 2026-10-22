@@ -1,15 +1,10 @@
 ---
 name: figma-handoff
 description: >
-  Detects and harmonizes work created or edited by a human designer directly in Figma, outside the
-  AI-assisted workflow. Analyzes intent, identifies component and variable candidates, and
-  integrates the work into the design system. Use at the start of any session where a designer has
-  been working independently, or when untracked elements are detected. Triggers on: "designer
-  handoff", "harmonize", "what changed in figma", "designer made changes", "integrate designer
-  work", "sync designer edits", "new elements in figma", "detect changes", "human edits", "review
-  figma changes", or when figma-connect detects untracked modifications. Second sub-skill of the
-  design-screen-compose umbrella (per-sprint working-file detection); routes new components and
-  token requests to design-foundation-library's parking-lot intake queue.
+  Detects what a designer changed directly in Figma since the last session, works out the intent,
+  and routes it: new components and tokens to the library intake, spec changes as proposals.
+  Triggers on: "what changed in figma", "harmonize", "designer made changes", "pick up my
+  edits", "integrate designer work".
 ---
 
 # Designer Handoff — Detect and Harmonize
@@ -43,7 +38,7 @@ design-system management.
 1. Run `figma_get_design_changes` to detect modifications since the last session.
 2. Run `figma_take_screenshot` on each modified page.
 3. Run `figma_get_file_data` for structural analysis of the changed pages.
-4. Compare against the last known state. That state is held in the composition-log sync hashes and
+4. Compare against the last known state: the composition logs (what was placed, with node IDs) and
    the inventory records.
 
 ### Step 2 — Classify changes
