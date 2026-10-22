@@ -31,8 +31,8 @@ version the code was last reconciled against.
 
 | Collection | Last built (Figma version) | Status |
 |---|---|---|
-| [Colour Tokens] | [v15] | [up-to-date / drift detected] |
-| [Spacing] | [v8] | [up-to-date / drift detected] |
+| [Semantic · Colour] | [v15] | [up-to-date / drift detected] |
+| [Semantic · Size] | [v8] | [up-to-date / drift detected] |
 
 ## Upstream
 

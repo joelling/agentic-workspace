@@ -95,8 +95,9 @@ When starting a new project or adding inventory to an existing one:
 3. Populate entries with best-guess status based on location.
 4. Review with the designer for accuracy.
 
-For existing Foundation DLS files, pre-populate token collections (01_Colour Styles → `TKC-001`
-`published`, 02_Colour Tokens → `TKC-002` `published`, etc. for all 8+ collections).
+For existing Foundation DLS files, pre-populate one `TKC-` row per variable collection (`Primitive`
+→ `TKC-001` `published`, `Semantic · Colour` → `TKC-002` `published`, and so on for each collection
+the file has).
 
 ---
 

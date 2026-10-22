@@ -33,7 +33,7 @@ work.
 | Column | Values |
 |---|---|
 | ID | `CMP-NNN` component · `TKC-NNN` token collection · `TKN-NNN` token · `STY-NNN` style · `ICN-NNN` icon · `ILL-NNN` illustration. Sequential per prefix, never reused |
-| Name | `Category/ComponentName` for components; `collection/path` for tokens |
+| Name | `Category/ComponentName` for components; the variable name for a token (`semantic/color/surface/raised`); the collection name for a token collection (`Semantic · Colour`) |
 | Type | `component` / `token-collection` / `token` / `style` / `icon` / `illustration` |
 | Category | Atomic tier (Atom, Molecule, Organism, Template, State, Annotation) or the token collection |
 | Status | a value from the table above |

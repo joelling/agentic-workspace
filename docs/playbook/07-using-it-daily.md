@@ -216,6 +216,7 @@ time, including on an empty or partial corpus ([`README.md`](../../README.md):11
 | `scripts/tests/run-handoff` | Fixture tests that a filed handoff commits only its own record |
 | `scripts/tests/run-audit` | Fixture tests for audit-log redaction, truncation, and file mode |
 | `scripts/tests/run-composition` | Fixture tests for `sync-composition` (spec, inventory, proposals, spec commit) |
+| `scripts/tests/run-token-names` | Token names in the harness follow the `figma-tokens` schema |
 
 **The routing surface is tested.** The agent picks a skill from each skill's frontmatter
 name+description — `scripts/evals/run` keeps that surface honest against a fixture set of

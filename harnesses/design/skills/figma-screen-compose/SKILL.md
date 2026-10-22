@@ -146,8 +146,8 @@ accepts a named deviation, or stops.
    vertical auto-layout, the breakpoint's width, hug height, fill `semantic/color/background/primary`,
    gap and paddings bound to the zero token (a declared zero). Inside it: the **Header** and **Footer**
    chrome frames (horizontal, fill width, fixed height, holding published chrome components), and the
-   single **`parent`** content frame between them (vertical, fill, `spacing/parent gap`,
-   `spacing/parent padding` on all four sides).
+   single **`parent`** content frame between them (vertical, fill, `semantic/spacing/layout/parent-gap`,
+   `…/parent-padding` on all four sides).
 4. **Staging frame** `[STAGING] <Page Name>` to the left of the leftmost artboard,
    `semantic/spacing/2xl` away: vertical, 400 wide, hug height, no fill. New local components are
    held here before the Parking Lot.

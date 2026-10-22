@@ -333,6 +333,7 @@ scripts/tests/run-quality      # fixture-test the weakness scanner + quality gat
 scripts/tests/run-handoff      # fixture-test that a handoff commits only its own record
 scripts/tests/run-audit        # fixture-test audit-log redaction, truncation, and file mode
 scripts/tests/run-composition  # fixture-test sync-composition against a temp product-context repo
+scripts/tests/run-token-names  # every token name in the harness follows the figma-tokens schema
 scripts/tests/run-scope        # fixture-test both write-scope enforcement layers
 scripts/tests/run-compose      # smoke every role × agent composition (committed HEAD)
 ```

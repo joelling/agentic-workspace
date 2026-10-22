@@ -14,18 +14,18 @@ changes, exactly as the Figma file does.
   - `child` is each semantic block: header, form, actions, footnote.
   - `grandchild` is a tight cluster of two or more loose atoms, text or placed components, on either
     axis. A title-and-subtitle stack and a two-button action row are the same tier, so both bind
-    `--spacing-grandchild-gap`.
+    `--spacing-layout-grandchild-gap`.
   - A padded box is a component, not a tier. A single-child wrapper is a crop frame, not a tier.
-- **Gap and padding bind to the six semantic spacing tokens**: `--spacing-parent-gap`,
-  `--spacing-parent-padding`, `--spacing-child-gap`, `--spacing-child-padding`,
-  `--spacing-grandchild-gap` and `--spacing-grandchild-padding` (which aliases `--spacing-0`). Never
-  a raw px. A declared zero
-  binds to `--spacing-0`, never an unset default.
+- **Gap and padding bind to the six layout tokens**: `--spacing-layout-parent-gap`,
+  `--spacing-layout-parent-padding`, `--spacing-layout-child-gap`, `--spacing-layout-child-padding`,
+  `--spacing-layout-grandchild-gap` and `--spacing-layout-grandchild-padding` (which aliases
+  `--spacing-none`). Never a raw px. A declared zero binds to `--spacing-none`, never an unset
+  default. These are the Web code-syntax names the Figma variables carry.
 - **Distribute with `flex-grow` and alignment, never spacer elements.** To centre or pin, grow the
   content container and set its main-axis alignment (`center`, `flex-start`), the code analogue of
   Figma's `layoutGrow` and `primaryAxisAlignItems`. No empty pushing `<div>`s.
 - **Component internals are out of scope.** A `Card` or `TextInput` owns its own spacing; the screen
   composes only the rhythm between blocks.
 
-If the tokens do not yet expose the six semantic spacing tokens, that is a `design-component-library`
+If the tokens do not yet expose the six layout tokens, that is a `design-component-library`
 gap: grow the token build from Figma rather than hardcoding spacing.

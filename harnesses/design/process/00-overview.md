@@ -113,7 +113,7 @@ placeholder and a `draft` inventory row.
 
 ### Foundation-library sub-skills
 
-`figma-tokens` (3-level token system) · `figma-component` (component creation workflow) ·
+`figma-tokens` (the token schema) · `figma-component` (component creation workflow) ·
 `figma-inventory` (the lifecycle ledger) · `figma-parking-lot` (intake staging) · `figma-audit`
 (mechanical health check) · `figma-docs` (DLS documentation) · `figma-library-mode` (migration to
 published library files). Every Figma skill that runs Plugin API code loads `figma-plugin-api` first.

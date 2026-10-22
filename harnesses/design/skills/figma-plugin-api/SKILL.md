@@ -63,7 +63,7 @@ description: >
 17. **`createVariable` needs the collection NODE, not an ID string.** In incremental mode (Desktop
     Bridge) passing the id throws *"Cannot call createVariable with a collection id in incremental
     mode"*. Fetch it first: `const col = await figma.variables.getVariableCollectionByIdAsync(id)`.
-18. **Set `variable.scopes` explicitly** — never leave as `ALL_SCOPES`. Background: `FRAME_FILL, SHAPE_FILL`. Text: `TEXT_FILL`. Border: `STROKE_COLOR`. Spacing: `GAP`. Radii: `CORNER_RADIUS`. Font family: `FONT_FAMILY`. Font style/weight: `FONT_STYLE`. Font size: `FONT_SIZE`. Line height: `LINE_HEIGHT`. Letter spacing: `LETTER_SPACING`. Primitives: `[]` (hidden from picker).
+18. **Set `variable.scopes` explicitly** — never leave as `ALL_SCOPES`; the scope for each token group is in the `figma-tokens` skill's *Scopes and descriptions* table (primitives get `[]`, hidden from the picker).
 19. **Text styles bind to variables** via `textStyle.setBoundVariable(field, variable)`. Type rules:
     `fontFamily` and `fontStyle` need a **STRING** variable (style-name, e.g. `"Bold"`) — a FLOAT
     weight throws *"variable of resolved type 'FLOAT' cannot be bound to 'fontStyle'"*. `fontSize`,
@@ -119,15 +119,13 @@ Screens follow the **parent/child layout model** (canonical definition: `harness
 The mechanics an agent must honour when creating or retrofitting a screen frame tree:
 
 1.
-   **Bind gap AND all four paddings on every auto-layout frame you create — even when the value is zero** (bind `spacing/0`). No raw spacing number survives in the frame tree.
+   **Bind gap AND all four paddings on every auto-layout frame you create — even when the value is zero** (bind `semantic/spacing/none`). No raw spacing number survives in the frame tree.
 2. **Bind with `node.setBoundVariable(field, variable)`** — `field` ∈ `itemSpacing`, `paddingTop`,
    `paddingRight`, `paddingBottom`, `paddingLeft`; `variable` is a Variable object (fetch by id
    first). Binding sets the resolved value automatically. Older Desktop-Bridge builds want a
    `{ type: 'VARIABLE_ALIAS', id }` — fall back to that on a type error.
-3. **Role → token:** screen root → `spacing/0` on gap + 4 paddings; `parent` → `spacing/parent gap` +
-   `spacing/parent padding` ×4; content `child` → `spacing/child gap`, L/R `spacing/child padding`,
-   **T/B `spacing/parent padding`**; `grandchild` (tight cluster, **either axis**) →
-   `spacing/grandchild gap`, padding `spacing/grandchild padding` (0).
+3. **Role → token:** bind each role's gap and paddings to the `semantic/spacing/layout/…` token the
+   layout model's *Role → token binding* names; never re-derive the mapping here.
 4. **`layoutAlign = 'STRETCH'` and `layoutGrow` are set AFTER `appendChild` into the parent** (the
    FILL-after-append rule, #8). Build the `child` frame → move content into it → append it to
    `parent` → *then* stretch / grow / align / bind. Re-assert `layoutAlign = 'STRETCH'` on inner
@@ -141,7 +139,7 @@ The mechanics an agent must honour when creating or retrofitting a screen frame 
 7. **Grandchild clustering (L3).** Within a `child`, wrap every run of
    **≥2 consecutive loose atoms** — `TEXT` nodes *or* placed instances — into a `grandchild` frame
    (hug on the layout axis,
-   STRETCH across it, gap = `spacing/grandchild gap`, padding = `spacing/grandchild padding`). L3 is
+   STRETCH across it, gap and padding bound to the `grandchild` layout tokens). L3 is
    **axis-agnostic**: VERTICAL for a text stack, HORIZONTAL for a row (a two-button action row, a
    chip row) — same tier, same tokens. Inherit the `child`'s `counterAxisAlignItems` so alignment is
    preserved; re-assert `layoutAlign = 'STRETCH'` on wrapped atoms that filled width. Applied only
