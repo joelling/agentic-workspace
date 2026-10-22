@@ -130,3 +130,18 @@
 {"role": "definition", "utterance": "which screens are affected by BR-07?", "expect": "design-query", "mode": "paraphrase"}
 {"role": "definition", "utterance": "write the release notes for version 2", "expect": "none", "mode": "none"}
 {"role": "definition", "utterance": "draft an email to the stakeholders about the delay", "expect": "none", "mode": "none"}
+{"role": "design", "utterance": "write the usability test plan for next week's sessions", "expect": "design-research", "mode": "paraphrase"}
+{"role": "design", "utterance": "synthesise what we learned from last week's usability sessions", "expect": "design-research", "mode": "paraphrase"}
+{"role": "design", "utterance": "check the built claims screens cover every story and state in their spec", "expect": "design-validation", "mode": "paraphrase"}
+{"role": "design", "utterance": "walk through the onboarding flow as a first-time user and tell me where they'd get stuck", "expect": "design-validation", "mode": "paraphrase"}
+{"role": "design", "utterance": "find frames in the working file that still use hardcoded spacing", "expect": "figma-audit", "mode": "paraphrase"}
+{"role": "design", "utterance": "the prototype and the figma screens have drifted apart, reconcile them", "expect": "design-prototype", "mode": "paraphrase"}
+{"role": "design", "utterance": "turn the finished figma screens into something people can click through on a phone", "expect": "design-prototype", "mode": "paraphrase"}
+{"role": "design", "utterance": "how should the save button behave while the request is still in flight?", "expect": "design-interaction", "mode": "paraphrase"}
+{"role": "design", "utterance": "what should the empty state say when there are no claims yet?", "expect": "design-content", "mode": "paraphrase"}
+{"role": "design", "utterance": "pick the fonts for headings and body text and explain why", "expect": "design-visual", "mode": "paraphrase"}
+{"role": "design", "utterance": "plan the tab order and focus handling for the confirmation dialog", "expect": "design-accessibility", "mode": "paraphrase"}
+{"role": "design", "utterance": "we keep making the same layout choice across specs, write it down as a principle", "expect": "design-governance", "mode": "paraphrase"}
+{"role": "design", "utterance": "which specs cite GP-004?", "expect": "design-query", "mode": "paraphrase"}
+{"role": "design", "utterance": "rotate the database credentials on staging", "expect": "none", "mode": "none"}
+{"role": "design", "utterance": "write the quarterly roadmap update for leadership", "expect": "none", "mode": "none"}
