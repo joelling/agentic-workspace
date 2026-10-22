@@ -146,7 +146,8 @@
   "cites_prefixes": [
     "STU",
     "RF",
-    "ELI"
+    "ELI",
+    "RC"
   ],
   "cites_path_prefix": "research/",
   "retirement_fields": [

@@ -251,8 +251,11 @@ scripts/handoff file --to definition \
 `product-context/decisions/`. Those proposals are human-gated, and this role never writes
 `decisions/`.
 
-Definition sets `Promoted to` on the candidate when it authors the artefact. That value is a foreign
-key, written FK below. It closes the loop, and it is what `scripts/sync-traceability` walks.
+Definition cannot write `research/`, so it does not edit this register. When it authors an
+artefact from a candidate, it cites the `RC-NNN` there and files a `context` handoff back to this
+role naming the new ID. On that handoff, set the candidate's `Promoted to` (a foreign key, written
+FK below) and its status to `promoted`, then close the handoff. `scripts/graph-compile` reads
+`Promoted to` as the `promotes` edge, which closes the loop.
 
 ## Templates
 
@@ -323,7 +326,7 @@ unresolved_names: []
 # Requirement candidates
 
 Rolling register across all sessions. `RC-NNN` never reused. Candidates **supersede**, never mutate.
-Definition authors from these and sets `Promoted to`.
+Definition authors from these; this role sets `Promoted to` when Definition's handoff names the new artefact.
 
 | ID | Candidate | Type | Raised in | Raised by | Status | Confidence | Blocked by | Promoted to |
 |---|---|---|---|---|---|---|---|---|

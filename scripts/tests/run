@@ -98,6 +98,30 @@ case "$out2" in
   *) bad "--index second run not idempotent: $out2" ;;
 esac
 
+# 6. a requirement grounded in a stakeholder candidate gets a typed `cites` edge to it. A
+#    separate small vault keeps the blessed fixture (and expected-graph.json) unchanged.
+rcv="$tmp/rc-vault"
+mkdir -p "$rcv/research/elicitation" "$rcv/requirements/process-flows"
+cat > "$rcv/research/elicitation/requirement-candidates.md" <<'MD'
+<!-- artifact: research/elicitation/requirement-candidates.md | mode: design-elicitation | updated: 2026-10-22 -->
+| ID | Candidate | Type | Promoted to |
+|---|---|---|---|
+| RC-007 | Each refund needs a manager sign-off | business-rule | |
+MD
+cat > "$rcv/requirements/process-flows/business-rules-register.md" <<'MD'
+<!-- artifact: requirements/process-flows/business-rules-register.md | mode: design-process-flows | updated: 2026-10-22 -->
+## BR-01 Manager sign-off on refunds
+Source: RC-007 [[RC-007]]
+MD
+GRAPH_COMPILE_STAMP=fixture "$compile" --vault "$rcv" >/dev/null 2>&1
+if python3 -c '
+import json, sys
+edges = json.load(open(sys.argv[1]))["edges"]
+sys.exit(0 if any(e["target"] == "RC-007" and e["kind"] == "cites" for e in edges) else 1)
+' "$rcv/.graph/graph.json"
+then ok "a requirement citing RC-NNN gets a typed cites edge"
+else bad "a requirement citing RC-NNN did not get a cites edge"; fi
+
 if [ "$fail" -eq 0 ]; then
   echo "tests/run: OK — graph-compile matches the fixture expectations"
   exit 0
