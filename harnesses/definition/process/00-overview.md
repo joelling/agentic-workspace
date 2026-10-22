@@ -221,5 +221,5 @@ After producing or updating requirements, run the workspace scripts and flag sta
 ```bash
 scripts/sync-status         # provenance/version staleness sweep over product-context
 scripts/sync-traceability   # research → requirement → spec → code chain integrity
-scripts/clawvault-index     # refresh the [[wikilink]] graph (DS-/BR-/EXC-/SCR-/NOTIF-/INT-/DF- backlinks)
+scripts/graph-compile     # refresh the [[wikilink]] graph (DS-/BR-/EXC-/SCR-/NOTIF-/INT-/DF- backlinks)
 ```

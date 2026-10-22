@@ -186,7 +186,7 @@ Flag gaps and route them back to the upstream mode. Do not resolve them here.
 2. Run `scripts/sync-traceability` to check chain integrity, then report downstream staleness in
    stories and IA.
 3. Apply the ClawVault `[[wikilink]]` overlay to every `BR-NN` and every `EXC-NN`.
-   `scripts/clawvault-index` indexes the new edges.
+   `scripts/graph-compile` indexes the new edges.
 4. Confirm every changed `BR` or `EXC` row that a spec or a composed frame already uses has an
    `action` handoff to Design citing the stale `SPEC` or `SCR` (see Cross-role handoffs).
 

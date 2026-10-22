@@ -204,7 +204,7 @@ finding belongs in `research/`, it is a gap to hand back to Discovery, not a fil
 2. Run `scripts/sync-traceability` to confirm the **research → requirement** links resolve. Then
    report which downstream Definition modes, meaning stories and ia, are now potentially stale.
 3. Apply the ClawVault `[[wikilink]]` overlay, described under Rules below, and let
-   `scripts/clawvault-index` pick up the new nodes.
+   `scripts/graph-compile` pick up the new nodes.
 
 ## Output checklist
 
@@ -233,7 +233,7 @@ finding belongs in `research/`, it is a gap to hand back to Discovery, not a fil
 - Apply the **ClawVault overlay**. Every stable-ID mention (`PER-NNN`, and later
   `DS-NNN`/`BR-NN`) in any `product-context/**/*.md` also appears adjacent as `[[ID]]`. The plain
   ID is the foreign key for `scripts/sync-traceability`. The wikilink is the traversable edge
-  `scripts/clawvault-index` indexes. The overlay is additive, never a replacement.
+  `scripts/graph-compile` indexes. The overlay is additive, never a replacement.
 - Keep the **traceability chain** walkable backward. These journeys are upstream of Design's
   `SPEC-<area>-<n>` specs: a spec cites the requirement, and the requirement, which is this
   journey, cites the research.

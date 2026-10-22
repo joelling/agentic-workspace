@@ -24,7 +24,7 @@ work, so they sit outside this triad; their `Kind` is `—`.)
 |---|---|---|---|
 | `design-lint` | Lint | cross-role health check over `product-context` | advisory findings (chat by default; persisted only within the active role's scope) |
 | `design-conformance` | Lint | material lint across both planes — specs *reference* the token/Figma SSOT, code *uses* the token var | two toolchain-free canary reports (`scripts/sync-spec-conformance`, `scripts/sync-token-conformance`), folded into design-lint; the blocking `lint:design` gate lives inside each UI product-codebase |
-| `design-query` | Query | cited Q&A across the corpus, backed by the ClawVault graph | answers + gated file-backs; `.clawvault/graph-index.json` via `scripts/clawvault-index` |
+| `design-query` | Query | cited Q&A across the corpus, backed by the ClawVault graph | answers + gated file-backs; `.clawvault/graph-index.json` via `scripts/graph-compile` |
 | `quality-loop` | Lint | ISO 5055 weakness loop over the framework's own executable surface (`scripts/` + `harnesses/*/hooks/`): scan → fix or reasoned-waive → re-scan | findings from `scripts/quality-gate`; fixes/waivers on the control plane only (mapping: `docs/ISO-5055.md`) |
 | `grilling` | — | recommendation-bearing interrogation of a plan/decision: dependency-ordered, one question per turn, every question paired with a recommended answer; act only after confirmed shared understanding | none — resolved decisions land in the active thread (and whatever artefact the active role normally records rationale in) |
 | `workflow-update` | — | edits a role's `process/` chapter and propagates to its skills + CLAUDE.md + the trigger fixtures (`scripts/evals/fixtures/triggers.jsonl`) | harness files only (control plane) |
@@ -54,5 +54,5 @@ Which upstream subsystems were folded or retired — and why — is recorded in
 as a clean, generic reference. Dispositions for the external skills port (2026-07 — the source
 of `grilling` and the Develop method modes) live in
 [`harnesses/SKILLS-PORT.md`](../../SKILLS-PORT.md). The net shape: the graph layer is **ClawVault** over
-`product-context` (`scripts/clawvault-index`), the aggregated requirements view is native to
+`product-context` (`scripts/graph-compile`), the aggregated requirements view is native to
 `product-context/requirements/`, and the human view is Obsidian/ClawVault.

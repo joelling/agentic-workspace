@@ -166,7 +166,7 @@ After a build, keep the chain walkable:
 scripts/sync-status         # provenance/version staleness sweep
 scripts/sync-traceability   # research → requirement → spec → code chain integrity
 scripts/sync-retirement     # retire-don't-delete pointer integrity (deprecated components)
-scripts/clawvault-index     # the code library joins the queryable corpus
+scripts/graph-compile     # the code library joins the queryable corpus
 ```
 
 ## Tools (Figma MCP)

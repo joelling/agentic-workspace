@@ -116,7 +116,7 @@ Every file opens with a provenance header
   context is lost.
 - Apply the **ClawVault `[[wikilink]]` overlay**: every stable-ID mention (`PER-NNN`, later
   `DS-NNN`/`BR-NN`) also appears adjacent as `[[ID]]`. The plain ID is the foreign key for the sync
-  scripts; the wikilink is the edge `scripts/clawvault-index` indexes. Additive, never a
+  scripts; the wikilink is the edge `scripts/graph-compile` indexes. Additive, never a
   replacement.
 
 ## Feeds into

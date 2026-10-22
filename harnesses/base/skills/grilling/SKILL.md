@@ -46,7 +46,7 @@ Before asking anything, sort what you need into two kinds.
    once is bewildering, so never batch them.
 3. **Every question carries a recommended answer** with a one-line rationale. This is the base
    rule set out in [`CLAUDE.md`](../../CLAUDE.md) under
-   "Clarify, question, and surface consequences".
+   "Clarify before you act".
    A bare question is a method violation, not rigor.
 4. **Wait for the answer** before the next question. The human's answer may re-rank or retire
    whole branches, so re-map before continuing.

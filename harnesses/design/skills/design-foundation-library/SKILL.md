@@ -29,8 +29,8 @@ description: >
 
 > **MCP note.** All library construction runs Figma writes through the figma-console plugin
 > MCP, meaning the tools from the `figma-console` MCP server and the full Plugin API. The
-> harness `.mcp.json` currently wires the read-only official Figma MCP. If the figma-console
-> tools are absent, run `figma-connect` Step 0 first.
+> Design harness wires that server in its adapters. If its tools are absent, run
+> `figma-connect` Step 0 first.
 
 ## Mental model
 

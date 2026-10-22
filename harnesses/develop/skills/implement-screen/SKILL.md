@@ -55,8 +55,8 @@ it, each taken from the shared source and none of them re-invented in code.
 - **Layout model.** Reproduce the **`parent → child → grandchild`** container tree, with gap and
   padding bound to the **six semantic spacing tokens**. Distribution is `flex-grow` plus align,
   never spacer elements. The canonical definition is referenced rather than copied:
-  [`design/process/15-screen-compose.md` → *The parent/child layout model*](../../../../design/process/15-screen-compose.md#the-parentchild-layout-model),
-  and develop chapter [`19-implement-screen.md`](../../../process/19-implement-screen.md#construction-parity--build-it-the-way-design-built-it).
+  [`design/process/15-screen-compose.md` → *The parent/child layout model*](../../../design/process/15-screen-compose.md#the-parentchild-layout-model),
+  and develop chapter [`19-implement-screen.md`](../../process/19-implement-screen.md#construction-parity--build-it-the-way-design-built-it).
 - **Assets.** Illustrations and custom graphics come from the exported `src/design-system/assets/`,
   which holds the same SVG Figma uses. Never inline-redraw a graphic.
 

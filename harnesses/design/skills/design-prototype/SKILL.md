@@ -250,7 +250,7 @@ Every output carries a provenance header on first write and a delta-bump on re-p
 Stable-ID references in the manifest and the drift log also appear as `[[wikilinks]]` on the same
 line. Those references are `SPEC-<area>-<n>`, story `DS-NNN`, and `DRIFT-NNN`. The plain ID is the
 foreign key that `scripts/sync-traceability` reads, and the wikilink is the edge that
-`scripts/clawvault-index` walks. Create parent dirs on first write.
+`scripts/graph-compile` walks. Create parent dirs on first write.
 
 ---
 

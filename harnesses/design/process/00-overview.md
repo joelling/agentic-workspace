@@ -228,7 +228,7 @@ After producing or updating artefacts, run the workspace scripts:
 scripts/sync-status          # provenance/version staleness sweep over product-context
 scripts/sync-traceability    # research → requirement → spec → code chain integrity
 scripts/sync-composition     # composition log ↔ spec ↔ inventory (screen-compose)
-scripts/clawvault-index      # refresh the [[wikilink]] graph (SPEC-/RF-/GP-/CMP- backlinks)
+scripts/graph-compile      # refresh the [[wikilink]] graph (SPEC-/RF-/GP-/CMP- backlinks)
 scripts/snapshot-slice       # (forthcoming) freeze a release slice into a sprint manifest — the
                              # transitive FK closure + a coverage audit; until it lands, fill
                              # design-canvas/templates/sprint-manifest.tpl.md by hand (procedure in 13-canvas)
@@ -236,14 +236,15 @@ scripts/snapshot-slice       # (forthcoming) freeze a release slice into a sprin
 
 ## Tools (Figma MCP)
 
-Two complementary Figma servers, used by different modes:
+Two Figma servers exist; this harness wires one of them:
 
-- **Official Figma MCP** — wired in this harness's `.mcp.json` (`figma-developer-mcp`, REST-based,
-  read-only). Used for Dev-Mode reads and Code Connect generation (the latter in Develop's
-  `design-component-library`). Prefer the **local** Figma Dev-Mode server for sensitive client data —
-  a remote/cloud server is data egress on regulated accounts.
-- **figma-console plugin MCP** (tools from the `figma-console` MCP server) — the **write-capable** Plugin API path that
-  every `figma-*` execution skill (composition, foundation-library) needs. It is **not** in the
-  harness `.mcp.json`; it must be connected at the **MCP-host level** (Figma Desktop + the Desktop
-  Bridge plugin). The `figma-connect` skill is always-first in any Figma session: it diagnoses and
-  fixes this wiring before any write.
+- **figma-console plugin MCP** (tools from the `figma-console` MCP server) — the **write-capable**
+  Plugin API path that every `figma-*` execution skill (composition, foundation-library) needs. It
+  is wired in both agent adapters (`adapters/claude/mcp.json`, `adapters/codex/config.toml`) through
+  `scripts/mcp/figma-console-mcp`, and drives Figma Desktop over the Desktop Bridge plugin. The
+  `figma-connect` skill is always-first in any Figma session: it confirms the server is up before
+  any write.
+- **Official Figma MCP** — REST-based, read-only, and **not wired** by any harness. Its optional use
+  is Code Connect generation in Develop's `design-component-library`. Prefer the **local** Figma
+  Dev-Mode server for sensitive client data — a remote/cloud server is data egress on regulated
+  accounts.

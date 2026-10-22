@@ -246,7 +246,7 @@ Write to `product-context/requirements/stories/release-slices.md` (provenance he
    that every `[BR-NN]`/`[EXC-NN]` resolves to its register, and that every edge
    (`INT-NN`/`DF-NN`/`SCR-NNN`) resolves. Report downstream staleness (IA).
 3. Confirm every story file carries an INVEST audit; flag any not-build-ready story.
-4. Apply the ClawVault `[[wikilink]]` overlay; `scripts/clawvault-index` indexes the new edges.
+4. Apply the ClawVault `[[wikilink]]` overlay; `scripts/graph-compile` indexes the new edges.
 5. Confirm every changed story that a spec or a composed frame already uses has an `action`
    handoff to Design citing the stale `SPEC` or `SCR` (see Cross-role handoffs).
 
@@ -377,6 +377,6 @@ Create parent dirs on first write. Never write outside `product-context/requirem
   note on its index row and file heading. The ID is never reused.
 - **ClawVault overlay.** Every `DS-NNN`/`BR-NN`/`EXC-NN`/`INT-NN`/`DF-NN`/`SCR-NNN`/`PER-NNN`/
   `NOTIF-NNN` mention also appears adjacent as `[[ID]]`. The plain ID is the foreign key for
-  `scripts/sync-traceability`, and the wikilink is the edge `scripts/clawvault-index` indexes.
+  `scripts/sync-traceability`, and the wikilink is the edge `scripts/graph-compile` indexes.
 - **Traceability chain.** These stories are requirements that Design's specs cite. Keep
   research → requirement → spec → code walkable backward.

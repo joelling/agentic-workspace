@@ -329,7 +329,7 @@ patch, not in the story AC.
 
 Specs are the densest stable-ID aggregation site — `DS-NNN`, `BR-NN`, `PER-NNN`, screens, `NOTIF-NNN`,
 `RF-NNN`, component ids. Each keeps its plain form (foreign key for `scripts/sync-traceability`) plus an
-adjacent `[[wikilink]]` (edge for `scripts/clawvault-index`): traceability tables get a `Link` column;
+adjacent `[[wikilink]]` (edge for `scripts/graph-compile`): traceability tables get a `Link` column;
 narrative + AC bullets carry `[BR-14] [[BR-14]]`, `PER-03 [[PER-03]]`; optional frontmatter `see_also:` uses
 wikilinks only. A spec is a first-class graph node — "where does PER-03 appear?" returns every spec that
 cites it.

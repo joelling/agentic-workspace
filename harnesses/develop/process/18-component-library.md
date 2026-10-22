@@ -320,7 +320,7 @@ cd product-codebase && npx style-dictionary build --config src/design-system/tok
 ```
 
 The code library's entries become part of the queryable corpus indexed by
-`scripts/clawvault-index`, so `design-query` can answer "which code component implements
+`scripts/graph-compile`, so `design-query` can answer "which code component implements
 `[[CMP-001]]`" across the workspace.
 
 ## Figma MCP options

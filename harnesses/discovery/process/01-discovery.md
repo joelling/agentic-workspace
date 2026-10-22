@@ -320,7 +320,7 @@ folder:
 scripts/sync-status          # provenance/version staleness sweep over product-context
 scripts/sync-traceability    # research → requirement → spec → code chain + study folder structure
 scripts/sync-retirement      # retire-don't-delete pointer integrity (superseded studies)
-scripts/clawvault-index      # refresh the [[wikilink]] graph (STU-NNN backlinks)
+scripts/graph-compile      # refresh the [[wikilink]] graph (STU-NNN backlinks)
 ```
 
 Discovery **flags** staleness (user models citing a revised outcome; requirements citing a revised

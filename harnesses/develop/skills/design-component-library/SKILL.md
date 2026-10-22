@@ -302,7 +302,7 @@ scripts/sync-retirement     # retire-don't-delete pointer integrity (deprecated 
 cd product-codebase && npx style-dictionary build --config src/design-system/tokens/config.json
 ```
 
-The code library's entries become part of the queryable corpus picked up by `scripts/clawvault-index`.
+The code library's entries become part of the queryable corpus picked up by `scripts/graph-compile`.
 
 ## Manifest format (`manifest.md`)
 

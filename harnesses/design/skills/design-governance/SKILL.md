@@ -200,7 +200,7 @@ Phase B emits principle ids (`GP-NNN`) and pattern ids (`PA-NNN`). It also refer
 (`RF-NNN`) and business rules (`BR-NN`).
 
 The ClawVault convention is that every id appears in two forms, plain and `[[wikilink]]`. The
-wikilink is what `scripts/clawvault-index` traverses as a graph edge. The plain id stays the foreign
+wikilink is what `scripts/graph-compile` traverses as a graph edge. The plain id stays the foreign
 key that other artefacts join on. In practice:
 
 - Principle row: `| GP-007 | {statement} | established | [[GP-007]] |`. The final column is a `Link`

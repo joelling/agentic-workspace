@@ -239,9 +239,10 @@ scripts/sync-traceability    # research → requirement → spec → code chain 
 ## Figma MCP options
 
 Phase A and Phase B both use the **figma-console plugin MCP** (full Plugin API) for all library
-construction. The official Figma MCP (`figma-developer-mcp`, wired in this harness's `.mcp.json`) is
-read-only and is used by `design-component-library` (Develop harness) for Code Connect workflows — not
-by this mode. See `figma-connect` Step 0 for adding the figma-console plugin MCP at the host level.
+construction. The Design harness wires it in both agent adapters through
+`scripts/mcp/figma-console-mcp`; `figma-connect` Step 0 diagnoses a server that did not start. The
+official Figma MCP (REST-based, read-only) is not wired by any harness; it is an optional add-on for
+Code Connect in `design-component-library` (Develop harness), not used by this mode.
 
 ## Shared Figma API constraints
 

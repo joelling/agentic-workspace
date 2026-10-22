@@ -101,7 +101,7 @@ microcopy are cited by specs and by other design artefacts, so they need to be r
 it.
 
 Where a content artefact references a stable ID, such as a `NOTIF-NNN` or a screen, add the
-`[[wikilink]]` next to the plain ID so `scripts/clawvault-index` can traverse it. The plain ID
+`[[wikilink]]` next to the plain ID so `scripts/graph-compile` can traverse it. The plain ID
 stays the foreign key.
 
 ## Bridge to the spec & to Figma
