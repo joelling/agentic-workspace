@@ -61,6 +61,26 @@ if run_guard '{"tool_name":"apply_patch","tool_input":{"patch":"*** Update File:
   bad "tool: apply_patch smuggled a denied target"
 else ok "tool: apply_patch targets extracted and denied"; fi
 
+if run_guard '{"tool_name":"Write","tool_input":{"file_path":"product-codebase/../product-context/specs/a.md"}}'; then
+  bad "tool: ../ traversal out of an allowed plane was allowed"
+else ok "tool: ../ traversal resolved before matching (codebase/../context denied)"; fi
+
+if run_guard "{\"tool_name\":\"Write\",\"tool_input\":{\"file_path\":\"$ws/product-codebase/src/../../product-context/a.md\"}}"; then
+  bad "tool: absolute path with ../ escaped the matcher"
+else ok "tool: absolute path with ../ resolved and denied"; fi
+
+if run_guard '{"tool_name":"Write","tool_input":{"file_path":"./product-codebase//src/./ok.ts"}}'; then
+  ok "tool: ./ and // segments collapse to an in-scope path"
+else bad "tool: ./ and // segments broke an in-scope Write"; fi
+
+if run_guard '{"tool_name":"Write","tool_input":{"file_path":"Product-Context/specs/a.md"}}'; then
+  bad "tool: differently-cased plane name slipped past the deny"
+else ok "tool: matching ignores case (Product-Context/ denied like product-context/)"; fi
+
+if run_guard '{"tool_name":"apply_patch","tool_input":{"patch":"*** Update File: product-codebase/src/a.ts\n*** Move to: product-context/specs/a.md\nx"}}'; then
+  bad "tool: apply_patch Move to smuggled a denied target"
+else ok "tool: apply_patch Move to target extracted and denied"; fi
+
 if run_guard '{"tool_name":"shell","tool_input":{"command":"echo x > product-context/x.md"}}'; then
   ok "tool: non-file tool passes through (residual gap — the git layer catches it)"
 else bad "tool: non-file tool was blocked"; fi
@@ -173,6 +193,25 @@ stage product-context specs/SPEC-2.md
 if commit_as agent product-context t9; then
   ok "git: design in-scope commit passes (glob allow specs/**)"
 else bad "git: design in-scope commit blocked"; unstage product-context; fi
+
+stage product-context "specs/café spec.md"
+if commit_as agent product-context t11; then
+  ok "git: in-scope non-ASCII / spaced filename commits (core.quotePath=false)"
+else bad "git: in-scope non-ASCII filename falsely blocked"; unstage product-context; fi
+
+stage product-context research/blocked.md
+block_msg="$(env -u CODEX_SANDBOX -u AW_SCOPE_ENFORCE CLAUDECODE=1 \
+  git -C "$ws/product-context" commit -q -m t12 2>&1 >/dev/null || :)"
+case "$block_msg" in
+  *"commit blocked"*)
+    case "$block_msg" in
+      *no-verify*) bad "git: block message hands the agent a --no-verify bypass" ;;
+      *) ok "git: block message names the fix, not a bypass" ;;
+    esac ;;
+  *) bad "git: out-of-scope design commit was not blocked" ;;
+esac
+unstage product-context
+rm -f "$ws/product-context/research/blocked.md"
 
 rm -f "$ws/.harness"
 stage product-context research/notes.md

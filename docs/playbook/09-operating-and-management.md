@@ -1,4 +1,4 @@
-<!-- artifact: playbook ch.09 | mode: management | updated: 2026-07-21 | evidence: harnesses/base/CLAUDE.md, harnesses/base/ROLE.md, scripts/*, harnesses/*/process/00-overview.md, harnesses/base/hooks/audit-log.sh, harnesses/base/hooks/git-scope-guard.sh, .github/workflows/ci.yml -->
+<!-- artifact: playbook ch.09 | mode: management | updated: 2026-10-22 | evidence: harnesses/base/CLAUDE.md, harnesses/base/ROLE.md, scripts/*, harnesses/*/process/00-overview.md, harnesses/base/hooks/audit-log.sh, harnesses/base/hooks/git-scope-guard.sh, .github/workflows/ci.yml -->
 
 # 9 · Operating & Management Playbook
 
@@ -141,8 +141,9 @@ Every tool-use by every role is logged, append-only, to `.audit/agent-actions.lo
 root — one line per action, tagged with the active role, written by a base `PostToolUse` hook that
 "no role can opt out" of ([`harnesses/base/hooks/audit-log.sh`](../../harnesses/base/hooks/audit-log.sh),
 [`harnesses/base/CLAUDE.md`](../../harnesses/base/CLAUDE.md)). The log is git-ignored and unreadable
-to the agent (`Read(.audit/**)` is denied). This is your record of what the agent actually did — the
-workspace's black box. (Claude surface: codex does not yet load project-scope hooks, so its trail is
+to the agent (`Read(.audit/**)` is denied). Credentials are masked before each line is written and
+long file bodies are cut short, so the log is safe to keep; it is also private to your user (mode
+600). This is your record of what the agent actually did — the workspace's black box. (Claude surface: codex does not yet load project-scope hooks, so its trail is
 approvals + git history — [`CODEX-PORT.md`](../../harnesses/CODEX-PORT.md) gap 4.)
 
 ## Security & data-residency posture

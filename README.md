@@ -327,6 +327,8 @@ scripts/quality-gate           # ISO 5055 weakness gate over the framework's own
 scripts/iso5055-scan           # the scanner underneath (CWE × characteristic; --json; reasoned waivers)
 scripts/tests/run              # regression-test graph-compile against the fixture vault
 scripts/tests/run-quality      # fixture-test the weakness scanner + quality gate
+scripts/tests/run-handoff      # fixture-test that a handoff commits only its own record
+scripts/tests/run-audit        # fixture-test audit-log redaction, truncation, and file mode
 scripts/tests/run-scope        # fixture-test both write-scope enforcement layers
 scripts/tests/run-compose      # smoke every role × agent composition (committed HEAD)
 ```

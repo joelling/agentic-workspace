@@ -74,8 +74,9 @@ fi
 
 # Deletions are violations too — removing a spec from Develop breaks the chain
 # as surely as editing it. --no-renames splits a rename into D+A so both sides
-# are checked. (Paths are assumed space-free, the vault-wide house assumption.)
-staged="$(git diff --cached --name-only --no-renames --diff-filter=ACMD "$against")"
+# are checked. core.quotePath=false keeps non-ASCII names (specs/café.md) as
+# raw bytes instead of a quoted "specs/caf\303\251.md" that no pattern matches.
+staged="$(git -c core.quotePath=false diff --cached --name-only --no-renames --diff-filter=ACMD "$against")"
 [ -n "$staged" ] || exit 0
 
 violations=0
@@ -99,7 +100,9 @@ EOF
 
 if [ "$violations" -gt 0 ]; then
   if [ "$enforce" -eq 1 ]; then
-    echo "git-scope-guard: commit blocked — $violations staged path(s) outside the $role write-scope. Agents: switch roles or file a handoff. Humans: commit from a normal shell, or git commit --no-verify." >&2
+    # No bypass hint here: this message is read by the agent being blocked.
+    # Humans who set AW_SCOPE_ENFORCE=1 already know how to unset it.
+    echo "git-scope-guard: commit blocked — $violations staged path(s) outside the $role write-scope. Switch roles or file a handoff (scripts/handoff); do not bypass this hook." >&2
     exit 1
   fi
   echo "git-scope-guard: warning — $violations staged path(s) outside the $role write-scope (human commit allowed; AW_SCOPE_ENFORCE=1 makes this blocking)." >&2

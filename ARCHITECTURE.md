@@ -149,7 +149,7 @@ skills/commands into every role because activation symlinked only the active rol
 Now activation assembles the union directly, so cross-cutting machinery exists exactly once
 in `harnesses/base/` and cannot drift between roles.
 
-**Write-scope has one source of truth — and three enforcement layers.** Each role's `scopes`
+**Write-scope has one source of truth, two working enforcement layers, and a stated limit.** Each role's `scopes`
 manifest is canonical (precedence: exact-path allow > deny > glob allow > default deny within the
 content planes). Claude Code enforces it natively via the mirrored `Write(...)`/`Edit(...)` globs
 in `adapters/claude/settings.json`; `harnesses/base/hooks/scope-guard.sh` (a PreToolUse hook)
@@ -157,13 +157,26 @@ enforces the same manifest wherever an agent runtime fires project hooks. Beneat
 layers, `harnesses/base/hooks/git-scope-guard.sh` — a pre-commit hook installed into each content
 repo by `scripts/install-git-hooks` (run by `scripts/bootstrap`) — re-checks every **staged path**
 against the manifest through the same shared matcher (`hooks/scope-lib.sh`), so a path allowed at
-tool time is exactly a path allowed at commit time. The commit is the one chokepoint every
-runtime shares: it closes the shell-write gap (redirects, `tee`, npm scripts) on both agents. It
-blocks **agent** sessions (detected by environment: `CLAUDECODE` / `CODEX_SANDBOX`, or opt-in
-`AW_SCOPE_ENFORCE=1`) and only advises **humans**, whose sanctioned flows — like committing an ADR
-into `decisions/`, denied to every role by design — stay friction-free. `scripts/doctor` fails
-when the settings mirror drifts or the git hook is missing, and also asserts adapter parity for
-MCP server ids and hook wiring.
+tool time is exactly a path allowed at commit time. The matcher resolves `..` segments and
+ignores case before matching, so `product-codebase/../product-context/…` and
+`Product-Context/…` (the same folder on macOS) meet the same rules. The commit is the one
+chokepoint every runtime shares, so shell writes (redirects, `tee`, npm scripts) that slip past
+the tool layer are caught when they are committed. It blocks **agent** sessions (detected by
+environment: `CLAUDECODE` / `CODEX_SANDBOX`, or opt-in `AW_SCOPE_ENFORCE=1`) and only advises
+**humans**, whose sanctioned flows — like committing an ADR into `decisions/`, denied to every
+role by design — stay friction-free. `scripts/doctor` fails when the settings mirror drifts
+(comparing allow globs with allow lines and deny globs with deny lines, so a glob moved from
+deny to allow is caught) or the git hook is missing, and also asserts adapter parity for MCP
+server ids and hook wiring.
+
+**The limit.** These layers are guard-rails against an agent drifting out of its lane, not a
+security boundary against one trying to escape. A git hook can be skipped and an environment
+variable unset, so every Claude role also denies the common bypass commands: `git … --no-verify`,
+`git commit -n`, `core.hooksPath` overrides, clearing `CLAUDECODE` (`env -u`, `env -i`, `unset`,
+`CLAUDECODE=`), and `gh api` (which writes to the remote without a commit). Claude Code's own docs say such rules match the command
+text Claude writes, not every way of invoking a program, so a determined workaround (a script
+that runs git itself, for example) is still possible. Where the boundary must hold, run the
+agent in Claude Code's sandbox, which enforces file access at the OS level.
 
 **Mid-project agent swap** is `scripts/harness agent codex` — both surfaces are always
 composed, so only the `.harness` record (`role agent`, consumed by the audit log) changes.

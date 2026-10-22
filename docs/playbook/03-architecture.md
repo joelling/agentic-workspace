@@ -1,4 +1,4 @@
-<!-- artifact: playbook ch.03 | mode: enablement | updated: 2026-07-23 | evidence: scripts/harness, scripts/doctor, scripts/snapshot-slice, scripts/graph-compile, harnesses/base/GRAPH-SCHEMA.md, ARCHITECTURE.md, CLAUDE.root.template.md, harnesses/*/adapters/*, harnesses/*/scopes -->
+<!-- artifact: playbook ch.03 | mode: enablement | updated: 2026-10-22 | evidence: scripts/harness, scripts/doctor, scripts/snapshot-slice, scripts/graph-compile, harnesses/base/GRAPH-SCHEMA.md, ARCHITECTURE.md, CLAUDE.root.template.md, harnesses/*/adapters/*, harnesses/*/scopes -->
 
 # 3 · Architecture Deep-Dive
 
@@ -123,6 +123,21 @@ product-context writes. The base settings also deny reading secrets to *every* r
 (mirrored from each role's `scopes` manifest). Write-scope is
 therefore a property of the tool layer, not of the model's goodwill.
 
+Two details make the layers agree with each other. The shared matcher resolves `..` segments and
+ignores case before it matches, so `product-codebase/../product-context/x.md` and
+`Product-Context/x.md` (the same folder on macOS) are judged as `product-context/x.md`. And
+`scripts/doctor` compares allow globs with allow lines and deny globs with deny lines, so moving a
+glob from `deny` to `allow` in `settings.json` fails the parity check.
+
+**What this does not guarantee.** The layers keep an agent in its lane; they are not a security
+boundary against one trying to get out. The git hook only blocks when it sees an agent's environment
+variables, and any git hook can be skipped. So every role's `settings.json` also denies the common
+bypasses: `git … --no-verify`, `git commit -n`, `core.hooksPath` overrides, clearing `CLAUDECODE`
+(`env -u`, `env -i`, `unset`, `CLAUDECODE=`), and `gh api`, which writes to a remote without a
+local commit. Claude Code matches
+these rules against the command text, so a roundabout invocation can still get through. When the
+wall has to hold, run the agent in Claude Code's sandbox, which enforces file access at the OS level.
+
 ## MCP wiring is per-harness
 
 Each harness declares its own MCP servers in its `.mcp.json`, with credentials supplied by
@@ -147,12 +162,15 @@ the workspace root (git-ignored, and denied to `Read`) —
 [`harnesses/base/hooks/audit-log.sh`](../../harnesses/base/hooks/audit-log.sh):
 
 ```
-<iso-timestamp>  role=<active-role>  tool=<tool>  <compact tool input>
+<iso-timestamp>  role=<active-role>  agent=<active-agent>  tool=<tool>  <compact tool input>
 ```
 
 The hook reads the active role from `.harness`, so every line records which harness performed the
-action. This is the workspace's black box: complete, tamper-evident by being append-only, and never
-committed.
+action. Before writing, it masks credentials (known token formats, `Authorization` headers, and
+`*_TOKEN=`-style assignments become `[REDACTED]`) and cuts long strings, such as the body of a
+written file, to a short prefix plus their length. The file is private to your user (mode 600).
+This is the workspace's black box: append-only by convention and never committed. It is not
+tamper-proof: the agent is denied reading it, not deleting it.
 
 ## The knowledge graph (compiled, typed, derived)
 

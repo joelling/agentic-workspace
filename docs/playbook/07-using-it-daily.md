@@ -1,4 +1,4 @@
-<!-- artifact: playbook ch.07 | mode: operating | updated: 2026-07-23 | evidence: README.md, scripts/*, harnesses/*/commands/*, harnesses/base/commands/*, harnesses/base/CLAUDE.md, harnesses/base/ROLE.md, harnesses/base/hooks/git-scope-guard.sh, harnesses/develop/hooks/verify-edit.sh -->
+<!-- artifact: playbook ch.07 | mode: operating | updated: 2026-10-22 | evidence: README.md, scripts/*, harnesses/*/commands/*, harnesses/base/commands/*, harnesses/base/CLAUDE.md, harnesses/base/ROLE.md, harnesses/base/hooks/git-scope-guard.sh, harnesses/develop/hooks/verify-edit.sh -->
 
 # 7 · Operating It Day-to-Day
 
@@ -25,7 +25,7 @@ scripts/sync-status && scripts/sync-traceability   # 5. keep the chain walkable
 
 | Command | Effect |
 |---|---|
-| `scripts/harness use <role>` | Recompose the workspace root for `<role>` (symlinks + regenerated `CLAUDE.md`) |
+| `scripts/harness use <role>` | Recompose the workspace root for `<role>` (symlinks + regenerated `CLAUDE.md`). Your own files in `.claude/`, such as `settings.local.json` with its "always allow" grants, are kept |
 | `scripts/harness status` | Show the active role and the resolved symlink targets |
 | `scripts/harness list` | List the four roles |
 
@@ -213,6 +213,8 @@ time, including on an empty or partial corpus ([`README.md`](../../README.md):11
 | `scripts/quality-gate` | The **ISO 5055 gate** over the framework's own sh+python surface — armed by default, exit 1 on any error-severity weakness; `--status` names the stage; `AW_QUALITY_STRICT=0` holds it advisory during a triage ([`docs/ISO-5055.md`](../ISO-5055.md)) |
 | `scripts/iso5055-scan` | The scanner underneath the gate — shellcheck (info severity) + stdlib-AST python checks, findings tagged CWE × quality characteristic; `--json` for tooling; reasoned waivers via `# iso5055: allow CWE-<n> <reason>` |
 | `scripts/tests/run-quality` | Fixture tests for the scanner + gate (seeded weak/clean files, waiver semantics, the live-tree regression) |
+| `scripts/tests/run-handoff` | Fixture tests that a filed handoff commits only its own record |
+| `scripts/tests/run-audit` | Fixture tests for audit-log redaction, truncation, and file mode |
 
 **The routing surface is tested.** The agent picks a skill from each skill's frontmatter
 name+description — `scripts/evals/run` keeps that surface honest against a fixture set of

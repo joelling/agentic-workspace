@@ -6,8 +6,15 @@ set -eu
 # Load .env if present so FIGMA_TOKEN is available for the optional REST fallback.
 # Local Desktop-Bridge operations need no token, so a missing/empty token must
 # NOT block launch (the bridge is the primary transport in this harness).
+#
+# The server version is pinned. An unpinned @latest would run whatever was most
+# recently published, with FIGMA_ACCESS_TOKEN in its environment, on every
+# session start. Bump the pin deliberately after reading the release notes.
+FIGMA_CONSOLE_MCP_VERSION="1.40.9"
+# Read the workspace .env (not the caller's current directory), same as github-mcp.
+root="$(cd "$(dirname "$0")/../.." && pwd)"
 # shellcheck disable=SC1091  # .env is machine-local (cp .env.example .env) — absent in a fresh clone
-[ -f .env ] && { set -a; . ./.env; set +a; }
+[ -f "$root/.env" ] && { set -a; . "$root/.env"; set +a; }
 FIGMA_ACCESS_TOKEN="${FIGMA_TOKEN:-}" \
 ENABLE_MCP_APPS=true \
-exec npx -y figma-console-mcp@latest
+exec npx -y "figma-console-mcp@$FIGMA_CONSOLE_MCP_VERSION"

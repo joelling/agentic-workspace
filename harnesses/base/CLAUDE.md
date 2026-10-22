@@ -113,9 +113,10 @@ Two layers enforce this. The agent's tool permissions gate Write and Edit. A git
 hook in each content repository then re-checks every staged path against the role's scopes
 manifest, so writes made through the shell, such as redirects or scripts, do not slip past.
 
-A blocked commit means switch roles or file a handoff. Never `--no-verify`. That escape
-exists for humans committing directly, for example when adding an ADR to `decisions/`, where
-the rule is advice rather than a gate.
+A blocked commit means switch roles or file a handoff. Never `--no-verify`, and never unset
+`CLAUDECODE` or point `core.hooksPath` elsewhere; every role's permissions deny those commands.
+The escape exists for humans committing directly, for example when adding an ADR to
+`decisions/`, where the rule is advice rather than a gate.
 
 ## Secrets and tools
 

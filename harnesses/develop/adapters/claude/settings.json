@@ -35,6 +35,16 @@
       "Read(.env)",
       "Read(**/.env)",
       "Read(.audit/**)",
+      "Bash(git * --no-verify*)",
+      "Bash(git *commit -n*)",
+      "Bash(git *commit * -n*)",
+      "Bash(git *hooksPath*)",
+      "Bash(git *hookspath*)",
+      "Bash(env *CLAUDECODE*)",
+      "Bash(env -i *)",
+      "Bash(unset *CLAUDECODE*)",
+      "Bash(*CLAUDECODE= *)",
+      "Bash(gh api *)",
       "Write(product-context/**)",
       "Edit(product-context/**)"
     ]
