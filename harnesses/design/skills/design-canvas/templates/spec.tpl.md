@@ -20,7 +20,7 @@ owner: [name / role]
 area: [functional area, e.g. MNP]
 slice: [release slice, e.g. 0; optional]
 figma_frame: [canonical frame name; must match the screen-inventory row; resolved live via figma-console]
-figma_file: [Figma file id, e.g. OtAjkyYUwgP6vISUjTFFDg]
+figma_file: [Figma file key, from the file's URL]
 see_also: []             # ClawVault wikilinks only, e.g. [[PER-001]], [[DS-011]]
 ---
 
@@ -30,11 +30,11 @@ see_also: []             # ClawVault wikilinks only, e.g. [[PER-001]], [[DS-011]
 
 <!-- [GATE] A spec must cite its upstream requirement(s). If you cannot trace this screen to a
      requirement, flag the gap; do not invent one. Ungrounded specs are epistemic debt.
-     Every id keeps its plain form (the FK for scripts/sync-traceability) plus an adjacent
-     [[wikilink]] (the edge for scripts/graph-compile). -->
+     Every id keeps its plain form (the foreign key scripts match) plus an adjacent
+     [[wikilink]] (the edge scripts/graph-compile walks). -->
 
-- **Requirement(s):** `requirements/[area]/[file].md` — [what it asks for] · [[DS-NNN]]
-- **Research:** `research/[topic]/[file].md` — [the evidence] · [[STU-NNN]] / [[RF-NNN]]
+- **Requirement(s):** DS-NNN [[DS-NNN]] — [what it asks for]; BR-NN [[BR-NN]] where a rule drives it
+- **Research:** PER-NNN [[PER-NNN]] / STU-NNN [[STU-NNN]] / RF-NNN [[RF-NNN]] — [the evidence]
 
 ## Context
 
@@ -159,13 +159,13 @@ see_also: []             # ClawVault wikilinks only, e.g. [[PER-001]], [[DS-011]
 
 <!--
   After writing:
-  • Cross-reference check (design-canvas Step 3): every story id exists in the story map;
+  • Cross-reference check (design-canvas): every story id exists in the story map;
     no orphans; every cited BR listed; every Host:-matching interaction spec listed;
     every component existing-or-flagged; every content string sourced to design/content/;
     every state matches the state inventory; the ## Figma reference resolves to a live frame
     through the figma-console bridge (frame name matches the screen-inventory row).
-  • Run scripts/sync-status (staleness) and scripts/sync-traceability (chain integrity;
-    must return 0 errors / 0 warnings).
+  • Run scripts/graph-compile --check (no reference from this spec resolves to nothing) and
+    scripts/sync-traceability (it must not list this spec).
   • Leave status: draft until a human approves. Then it becomes a contract for Develop.
   • Develop-loop proposals from composition are appended below this line as a commented-out
     block, never auto-applied:

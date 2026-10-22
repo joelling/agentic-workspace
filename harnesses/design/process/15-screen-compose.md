@@ -139,7 +139,7 @@ around. To centre or pin, give the content `child` `layoutGrow = 1` and set its
                             └────────┬──────────────────┘
                                      │ instances consumed
                                      ▼
-   Spec ──► ASCII wireframe ──► Figma screens ◄──sync──► Prototype
+   Spec ──► Figma screens ◄──sync──► Prototype
    (intent) (validation gate)   (this mode)              (interaction fidelity)
         ▲                                                        │
         └──────────────── sync loop (per sprint) ─────────────────┘
@@ -256,13 +256,6 @@ The composition log is **evidence and history, never a readiness source.** Scree
 `figma-readiness` field on the `screen-inventory.md` row — set by the `design-canvas` readiness
 handshake whichever path built the screen — and that field, not the log, is what `/spec-now` gates on.
 
-## Wireframe review gate
-
-Before Phase A for a screen, check whether wireframe review has completed for it (the
-`design-wireframe` mode owns `product-context/design/wireframes/`). If a wireframe is absent or its
-review is pending, **warn** that structural validation hasn't happened — soft gate, the designer may
-proceed with a conscious decision.
-
 ## Upstream sync
 
 **On session start (via `figma-connect`):** check whether upstream artefacts changed since the last
@@ -345,7 +338,6 @@ on the same line.
 | Mode | Relationship |
 |---|---|
 | `design-canvas` (spec authoring) | Hard upstream — provides spec intent; composition proposes edits (commented blocks) |
-| `design-wireframe` | Soft gate at Phase A entry — warn if a wireframe is absent |
 | `design-foundation-library` | Hard upstream publisher — supplies library instances; receives missing-component intake |
 | `design-prototype` | Per-sprint sync-loop peer — reads the composition log for "why this layout" disambiguation |
 | `design-governance` | Consumes pattern reports + intake-queue clusters for Template promotion + design-system roadmap |

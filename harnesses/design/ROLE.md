@@ -13,8 +13,8 @@ Ported modes carry the method (canonical in `skills/`, composed for the active a
 - **Craft** — `design-interaction`, `design-visual`, `design-content`, `design-accessibility`
   (the design language); `design-research` + `design-validation` (evaluative research and review);
   `design-governance` (principles and patterns).
-- **Synthesis & the Develop loop** — `design-canvas` (the per-screen spec) → `design-wireframe` →
-  `design-screen-compose` (the per-sprint Figma pipeline) → `design-prototype`.
+- **Synthesis & the Develop loop** — `design-canvas` (the per-screen spec) → Figma screens (built
+  by a designer, or by `design-screen-compose`, the per-sprint Figma pipeline) → `design-prototype`.
 - **Figma library** — `design-foundation-library` (the continuous Figma design system and its
   token/component/inventory sub-skills).
 

@@ -1,13 +1,14 @@
 ---
 description: Snapshot the next release slice into a frozen SPRINT manifest — if it is ready to build
 argument-hint: [optional slice id, e.g. 0 — defaults to the next unfrozen slice]
-allowed-tools: Read, Grep, Glob, Write, Edit, Bash(git -C:*), Bash(scripts/snapshot-slice:*), Bash(scripts/graph-gate:*)
+allowed-tools: Read, Grep, Glob, Write, Edit, Bash(git -C:*), Bash(scripts/snapshot-slice:*), Bash(scripts/graph-gate:*), Bash(scripts/plan-tasks:*), Bash(scripts/graph-compile:*)
 ---
 
 Assess whether the next release slice is ready for implementation and, if it is, write its frozen
 sprint snapshot. This is a **readiness gate first, a writer second** — it never fabricates a manifest
-over screens or verticals that aren't ready. Method SSOT: `harnesses/design/process/13-canvas.md`
-(*The sprint snapshot*).
+over screens or verticals that aren't ready. These steps are the only copy of the sprint method; the
+`design-canvas` skill sends sprint requests here. Why it works this way:
+`harnesses/design/process/13-canvas.md`.
 
 ## 1. Determine the slice
 
@@ -33,12 +34,21 @@ hand-picked, you produced an inventory, not a manifest.
 - **Screens ready.** Every screen a story `renders-on` must be **`figma-readiness: ready`** on its
   `requirements/ia/screen-inventory.md` row. That field is the single readiness SSOT; it is set by the
   `design-canvas` readiness handshake (verified through the figma-console bridge), never inferred here.
-- **Verticals resolved.** Every story's EXC / INT / DF analysis must resolve — a register row, an inline
-  process-flow exception table, data-dictionary coverage, or a declared N/A (a first-class
-  resolution). Absence must be **declared**, not merely missing: one whole line in the story file,
-  `INT: none` or `EXC: N/A — <reason>`. `snapshot-slice` counts a declaration as resolving its
-  dimension (`declared_na` in the JSON, `int: none (declared)` in the report); a story it lists under
-  `happy_path_only` has neither an edge nor a declaration.
+- **Verticals resolved.** Every story's EXC / INT / DF analysis must resolve. The gate is on the
+  analysis, not on a file of a given name; each edge resolves to the first of these that exists:
+
+  | Edge | Resolves to |
+  |---|---|
+  | `[BR-NN]` | the business-rules register |
+  | `[EXC-NN]` | an exception register, else the *Decision nodes & exception paths* table in the flow's `requirements/process-flows/<flow>.md` |
+  | `moves-data(DF-NN)` | a data-flows register, else `requirements/ia/data-dictionary.md` (`FLD-` rows) plus `specs/architecture/data.md` |
+  | `depends-on(INT-NN)` | an integration register, else a declared `INT: none` |
+
+  Absence must be **declared**, as exactly one line `N/A — <reason>`, never merely missing: a silent
+  gap reads as covered. The line stands alone in the story file and names its dimension (`INT: none`,
+  `EXC: N/A — <reason>`). `snapshot-slice` counts it as resolving that dimension (`declared_na` in
+  the JSON, `int: none (declared)` in the report), so a story it lists under `happy_path_only` has
+  neither an edge nor a declaration.
 - **Reference integrity.** Run **`scripts/graph-gate`**.
   **Armed (stage 1) and failing → the slice is NOT ready**: a manifest must not be frozen over
   dangling references, FK↔wikilink drift, or retired
@@ -75,7 +85,7 @@ spine screens as not yet `ready`.)
   `## Build order` section: library tasks first, screens in walking-skeleton order, `∥` rows safe to
   parallelise. The human may reorder before freezing — the frozen section is then the decision of
   record. It stores **no status**; `plan-tasks --status` derives the live board from codebase
-  evidence. Method SSOT: `process/13-canvas.md` (*The build order*).
+  evidence.
 - **Revision log** — add the `v1` row (date · driver "initial freeze" · approver).
 - **Excluded** — later-slice patches/stories left out on purpose (pull architecture patches *by slice*).
 
@@ -87,8 +97,7 @@ Commit to the product-context repo (`git -C product-context ...`) referencing `S
 
 ## 6. Revising a frozen sprint (mid-sprint scope change)
 
-Method SSOT: `process/13-canvas.md` (*Revising a frozen sprint*). Never edit a frozen manifest in
-place, and never hand-append to it — re-walk instead:
+Never edit a frozen manifest in place, and never hand-append to it — re-walk instead:
 
 1. **Triage: this slice, or the next?** Work that can wait goes into `release-slices.md` under the
    next slice — no revision at all, and the freeze stays meaningful. Recommend a routing; the human

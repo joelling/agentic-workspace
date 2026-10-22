@@ -49,7 +49,7 @@ if [ -d "$pc" ]; then
   for f in INDEX stack data runtime security operations quality; do
     seed "starter-context/specs/architecture/$f.md" "$pc/specs/architecture/$f.md"
   done
-  for d in interaction visual content accessibility research governance wireframes prototype foundation-library; do
+  for d in interaction content accessibility research governance prototype foundation-library; do
     keep "$pc/design/$d"
   done
   keep "$pc/design/figma/composition-logs"

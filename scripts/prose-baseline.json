@@ -737,17 +737,6 @@
    "vocab": 0,
    "words": 3428
   },
-  "harnesses/design/process/14-wireframe.md": {
-   "bold100": 4.08,
-   "candour": 0,
-   "copula": 0,
-   "em100": 1.77,
-   "gloss": 0,
-   "negpar100": 0.14,
-   "sentlen": 11.1,
-   "vocab": 0,
-   "words": 735
-  },
   "harnesses/design/process/15-screen-compose.md": {
    "bold100": 2.65,
    "candour": 0,
@@ -1099,28 +1088,6 @@
    "sentlen": 10.1,
    "vocab": 0,
    "words": 1057
-  },
-  "harnesses/design/skills/design-wireframe/SKILL.md": {
-   "bold100": 1.67,
-   "candour": 0,
-   "copula": 0,
-   "em100": 1.51,
-   "gloss": 10,
-   "negpar100": 0.17,
-   "sentlen": 13.1,
-   "vocab": 0,
-   "words": 1195
-  },
-  "harnesses/design/skills/design-wireframe/templates/wireframe-feedback.tpl.md": {
-   "bold100": 4.02,
-   "candour": 0,
-   "copula": 0,
-   "em100": 4.02,
-   "gloss": 1,
-   "negpar100": 0.0,
-   "sentlen": 28.5,
-   "vocab": 0,
-   "words": 199
   },
   "harnesses/design/skills/figma-audit/SKILL.md": {
    "bold100": 0.54,
