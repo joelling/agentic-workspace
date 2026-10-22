@@ -102,7 +102,7 @@ File these with `scripts/handoff file` the moment they arise. The ID you cite ro
 
 - A spec, canvas or composed screen needs a register entry `requirements/` lacks: an `action`
   to Definition, citing the `SCR`, `DS` or register ID and the interim design choice
-  (`process/13-canvas.md`, `process/15-screen-compose.md`).
+  (`design-canvas`, `figma-screen-compose`).
 - A research finding should change a persona or a story: an `action` citing the finding and
   what it challenges, `--ref PER-03,RF-011` (Discovery) or `--ref DS-014,RF-011` (Definition).
   Say what should change; the owning role decides whether to change it.

@@ -60,7 +60,7 @@
 {"role": "design", "utterance": "bind variable for the button fill", "expect": "figma-tokens", "mode": "verbatim"}
 {"role": "design", "utterance": "make this a component with variants", "expect": "figma-component", "mode": "verbatim"}
 {"role": "design", "utterance": "reconnect figma, the plugin is stuck", "expect": "figma-connect", "mode": "verbatim"}
-{"role": "design", "utterance": "add page for the checkout flow", "expect": "figma-page-setup", "mode": "verbatim"}
+{"role": "design", "utterance": "add page for the checkout flow", "expect": "figma-screen-compose", "mode": "verbatim"}
 {"role": "design", "utterance": "move the finished components into the parking lot", "expect": "figma-parking-lot", "mode": "verbatim"}
 {"role": "design", "utterance": "fill the page with library components per the spec", "expect": "figma-screen-compose", "mode": "verbatim"}
 {"role": "design", "utterance": "run a figma audit for hardcoded values", "expect": "figma-audit", "mode": "verbatim"}
@@ -149,7 +149,7 @@
 {"role": "design", "utterance": "the client wants an extra step added to the sprint we already froze", "expect": "design-canvas", "mode": "paraphrase"}
 {"role": "design", "utterance": "write the spec for the claims list screen", "expect": "design-canvas", "mode": "paraphrase"}
 {"role": "design", "utterance": "should marking a habit done queue or block when the phone is offline?", "expect": "design-canvas", "mode": "paraphrase"}
-{"role": "design", "utterance": "assemble SCR-007 in figma from the published components", "expect": "design-screen-compose", "mode": "paraphrase"}
+{"role": "design", "utterance": "assemble SCR-007 in figma from the published components", "expect": "figma-screen-compose", "mode": "paraphrase"}
 {"role": "design", "utterance": "merge the release branch into main", "expect": "none", "mode": "none"}
 {"role": "design", "utterance": "the primary blue needs a darker hover shade in the variables", "expect": "figma-tokens", "mode": "paraphrase"}
 {"role": "design", "utterance": "turn this card I drew into something reusable with a swappable image area", "expect": "figma-component", "mode": "paraphrase"}
@@ -163,3 +163,12 @@
 {"role": "design", "utterance": "we need three new components for the next sprint, grow the library", "expect": "design-foundation-library", "mode": "paraphrase"}
 {"role": "design", "utterance": "export the brand guidelines as a PDF for marketing", "expect": "none", "mode": "none"}
 {"role": "design", "utterance": "what are the rules for writing figma_execute plugin code?", "expect": "figma-plugin-api", "mode": "verbatim"}
+{"role": "design", "utterance": "draft the claims list screen in figma from its spec", "expect": "figma-screen-compose", "mode": "paraphrase"}
+{"role": "design", "utterance": "give me a first draft of SCR-012 to react to", "expect": "figma-screen-compose", "mode": "paraphrase"}
+{"role": "design", "utterance": "start the figma work for sprint 4: working file, then the screens", "expect": "design-screen-compose", "mode": "paraphrase"}
+{"role": "design", "utterance": "before you draft any screens, define the density and hierarchy principles they should follow", "expect": "design-visual", "mode": "paraphrase"}
+{"role": "design", "utterance": "the card should take any content in its body without being detached", "expect": "figma-component", "mode": "paraphrase"}
+{"role": "design", "utterance": "let screens set the button icon from the card instance without digging into layers", "expect": "figma-component", "mode": "paraphrase"}
+{"role": "design", "utterance": "this list row is hand-built from loose text and icons on three screens, make it a proper component", "expect": "figma-component", "mode": "paraphrase"}
+{"role": "design", "utterance": "find instances overridden beyond the properties their component exposes", "expect": "figma-audit", "mode": "paraphrase"}
+{"role": "design", "utterance": "book a meeting room for friday afternoon", "expect": "none", "mode": "none"}

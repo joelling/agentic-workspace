@@ -4,7 +4,7 @@ description: >
   Creates Figma files and their page structure: the three DLS library files for a new project, and
   a working file per sprint. Triggers on: "new project", "DLS setup", "set up file", "new figma
   file", "create the working file", "what pages should this file have". Not for setting up a
-  screen page (figma-page-setup).
+  screen's page (figma-screen-compose).
 ---
 
 # Figma File Setup
@@ -390,11 +390,11 @@ Cover Page
 connected with connectors. No auto-layout is required, because this is a planning canvas.
 
 **[Screen pages]** — added as work progresses, and named `01 - <Screen Name>`, `02 - <Screen Name>`,
-etc. Each is set up with `figma-page-setup`.
+etc. `figma-screen-compose` sets each one up when it drafts the screen.
 
 That ordering prefix names the **page**. The screen **artboard frame** inside it takes the
 canonical `SCR-NNN · <descriptor>` convention instead, with a trailing ` · <Breakpoint>` added only
-when the screen has >1 breakpoint. See `process/15-screen-compose.md` › *Frame naming*. The page
+when the screen has >1 breakpoint. See `harnesses/design/skills/figma-screen-compose/layout-model.md` › *Frame naming*. The page
 convention and the frame convention are independent of each other.
 
 **🅿️ Parking Lot** — always the LAST page. It is the staging area for components before they

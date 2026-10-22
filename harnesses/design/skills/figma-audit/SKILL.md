@@ -72,6 +72,17 @@ deleting it and re-instantiating it. Where the detachment was intentional, conve
 into a proper new component instead. This check has no exceptions, because detachment breaks
 single-source-of-truth.
 
+### Check 5a — Nesting
+
+Check components against the nesting doctrine in `figma-component`'s
+[`nesting.md`](../figma-component/nesting.md). Flag four things:
+
+- a level built from raw frames or local copies where a published lower-level component exists;
+- an instance on a screen with overrides on nested layers that no component property, slot or exposed
+  nested instance covers (fix it in the component, then reset the override);
+- a `.`-hidden component nested inside another hidden component;
+- a variant set that grows one variant per content shape where a slot would do.
+
 ### Check 6 — Missing component properties
 
 Look for components that carry no properties at all: no boolean, no text, no instance-swap and no
@@ -147,6 +158,7 @@ current node is a stale log.
 | Priority | Violation | Why it ranks here |
 |---|---|---|
 | 1 | Detached components | Highest risk, because they break update propagation |
+| 1 | Nesting violations (Check 5a) | Same risk: a copy or a hidden-in-hidden chain stops updates |
 | 2 | Hardcoded colours | Most visible in theming and dark mode |
 | 3 | Non-auto-layout frames | Breaks responsive resizing |
 | 4 | Hardcoded spacing and radius | Affects consistency |

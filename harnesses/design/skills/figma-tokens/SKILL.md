@@ -133,7 +133,7 @@ Two tiers: a **primitive scale** and the **parent/child layout semantics** that 
 (e.g. `spacing_size_56` → 56 at Lg, 40 at Md, 32 at Sm).
 
 **Parent/child layout semantics**: the six tokens that drive the parent → child → grandchild layout
-model (see `process/15-screen-compose.md`). Each is a **semantic alias** onto a primitive. Every
+model (see `harnesses/design/skills/figma-screen-compose/layout-model.md`). Each is a **semantic alias** onto a primitive. Every
 layout frame in every screen binds its gap/padding to one of these (or `spacing_size_0`), never to a
 raw number:
 
