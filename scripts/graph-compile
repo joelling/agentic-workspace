@@ -440,17 +440,21 @@ class Compiler:
         self._document_edges(rel, lineno, line, source, wl_targets)
 
     def _plain_ids(self, line):
-        """Schema-pattern IDs used as plain FKs -> (ids, their spans)."""
+        """Schema-pattern IDs used as plain FKs -> (ids, spans of every schema-pattern match).
+
+        The spans cover all known IDs on the line, wikilinked and path forms included, so the
+        generic unknown-token scan never re-reads the tail of a multi-segment ID such as the
+        `CLM-1` in `[[SPEC-CLM-1]]`."""
         plain_ids, seen_spans = [], []
         for rx in self.token_res.values():
             for m in rx.finditer(line):
+                seen_spans.append((m.start(), m.end()))
                 before = line[:m.start()]
                 if before.count("[[") > before.count("]]"):
                     continue          # inside [[...]] — that's the wikilink form
                 if before.endswith("/") or line[m.end():m.end() + 3] == ".md":
                     continue          # part of a file path, not a foreign key
                 plain_ids.append(m.group(1))
-                seen_spans.append((m.start(), m.end()))
         return plain_ids, seen_spans
 
     def _unknown_token_diags(self, rel, lineno, line, seen_spans):
