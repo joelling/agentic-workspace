@@ -163,3 +163,12 @@
 {"role": "design", "utterance": "we need three new components for the next sprint, grow the library", "expect": "design-foundation-library", "mode": "paraphrase"}
 {"role": "design", "utterance": "export the brand guidelines as a PDF for marketing", "expect": "none", "mode": "none"}
 {"role": "design", "utterance": "what are the rules for writing figma_execute plugin code?", "expect": "figma-plugin-api", "mode": "verbatim"}
+{"role": "design", "utterance": "draft the claims list screen in figma from its spec", "expect": "figma-screen-compose", "mode": "paraphrase"}
+{"role": "design", "utterance": "give me a first draft of SCR-012 to react to", "expect": "figma-screen-compose", "mode": "paraphrase"}
+{"role": "design", "utterance": "start the figma work for sprint 4: working file, then the screens", "expect": "design-screen-compose", "mode": "paraphrase"}
+{"role": "design", "utterance": "before you draft any screens, define the density and hierarchy principles they should follow", "expect": "design-visual", "mode": "paraphrase"}
+{"role": "design", "utterance": "the card should take any content in its body without being detached", "expect": "figma-component", "mode": "paraphrase"}
+{"role": "design", "utterance": "let screens set the button icon from the card instance without digging into layers", "expect": "figma-component", "mode": "paraphrase"}
+{"role": "design", "utterance": "this list row is hand-built from loose text and icons on three screens, make it a proper component", "expect": "figma-component", "mode": "paraphrase"}
+{"role": "design", "utterance": "find instances overridden beyond the properties their component exposes", "expect": "figma-audit", "mode": "paraphrase"}
+{"role": "design", "utterance": "book a meeting room for friday afternoon", "expect": "none", "mode": "none"}
