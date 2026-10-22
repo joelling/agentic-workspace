@@ -74,7 +74,7 @@ Triggered by completion of `design-visual` and `design-content`.
   `Icons & Illustrations – <Project> DLS`, `Components – <Project> DLS`.
 - Full 3-level token system in Foundation (Primitives → Semantic → Component) across the 8 numbered
   variable collections (Colour Styles, Colour Tokens, Spacing, Typography, Icon Sizes, Radius, Stroke, Elevation).
-- Parking-lot intake area scaffolded in the Components DLS.
+- Parking-lot intake area scaffolded as the last page of the working file.
 - `product-context/design/foundation-library/inventory.md` initialised with bootstrap entries.
 
 ### Workflow
@@ -82,7 +82,7 @@ Triggered by completion of `design-visual` and `design-content`.
 2. **`figma-file-setup`** (DLS variant) — create the 3 DLS files if absent.
 3. **`figma-tokens`** — build the full 3-level token system from the visual-language rationale.
 4. **`figma-component`** (initial seed) — create the foundational component set (typography, button, input, layout primitives) needed for the first sprint.
-5. **`figma-parking-lot`** — scaffold the intake area in the Components DLS.
+5. **`figma-parking-lot`** — scaffold the intake area: the Parking Lot page, last in the working file.
 6. **`figma-docs`** — create initial documentation pages for tokens and seed components.
 7. **`figma-inventory`** — record bootstrap entries with `status: published`.
 
@@ -114,7 +114,8 @@ stays in sync.
 
 ## Parking lot — intake queue
 
-The parking lot is the **visual intake surface** within the Components DLS file where:
+The parking lot is the **visual intake surface**: the last page of the working file, where
+finished components wait until `figma-library-mode` migrates them into the DLS files. It is where:
 1. `figma-handoff` deposits unfamiliar nodes detected in sprint files;
 2. designers manually park a node they want promoted;
 3. `figma-screen-compose` `[MISSING]` placeholders surface as inventory `draft` entries that visually correspond to parked items.

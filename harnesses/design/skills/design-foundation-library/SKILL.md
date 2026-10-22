@@ -48,8 +48,9 @@ Two phases mirror the lifecycle pattern of the research and governance craft mod
   from specs, from `design-screen-compose` `[MISSING]` placeholders, or from designer overrides
   classified by `figma-handoff`.
 
-The **parking lot** is the visual intake surface inside the Components DLS file, where Phase B
-triages candidate components.
+The **parking lot** is the visual intake surface: the last page of the working file, where
+finished components wait until Phase B triages them and `figma-library-mode` migrates them into
+the DLS files.
 
 ## Position in the architecture
 
@@ -96,7 +97,7 @@ and Icons files consume Foundation as an enabled library, and working files enab
    across the 8 numbered variable collections, from the visual-language rationale.
 4. **`figma-component`** (initial seed) — create the foundational component set (typography, button,
    input, layout primitives) needed for the first sprint.
-5. **`figma-parking-lot`** — scaffold the intake area in the Components DLS.
+5. **`figma-parking-lot`** — scaffold the intake area: the Parking Lot page, last in the working file.
 6. **`figma-docs`** — create initial documentation pages for tokens and seed components.
 7. **`figma-inventory`** — record bootstrap entries with `status: published`.
 
