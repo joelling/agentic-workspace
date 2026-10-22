@@ -1,51 +1,68 @@
 ---
 name: tdd
 description: >
-  Red-green vertical slices at pre-agreed seams: confirm the seams against the driving spec's
-  acceptance criteria, write the failing test, implement minimally to green, repeat one slice
-  at a time; refactoring waits for review. Each AC ends up with at least one legibly-named
-  test. Triggers on: "tdd", "red-green-refactor", "test-drive", "write the failing test
-  first", "test-first".
+  Test-first development over a spec's acceptance criteria: agree the seams, then red-green
+  vertical slices, one failing test and one minimal implementation at a time, until every
+  criterion has a named test. Triggers on: "tdd", "red-green-refactor", "test-first", "write the
+  failing test first".
 ---
 
 # TDD — red-green vertical slices over the acceptance criteria
 
-> **Role: Develop** | Write-scope: `product-codebase/` — tests co-located with the code; the
-> spec is read-only. Deep method: [`process/21-tdd.md`](../../process/21-tdd.md).
+> **Develop role.** Tests go only under `product-codebase/`, next to the code; the spec is
+> read-only. Every section below applies on every cycle, so read it before the loop, not after.
+> Why the loop sits where it does: chapter [`21-tdd.md`](../../process/21-tdd.md).
 
-## Dependency check
+Take test names and interface vocabulary from the corpus (`product-context/INDEX.md`, the data
+dictionary), so tests speak the product's domain language.
 
-- The driving `SPEC-<area>-<n>`, which is read-only. Its acceptance criteria are the test
-  list.
-- The seams, confirmed with the human before the first test. A **seam** is the public
-  boundary a test runs against. Chapter 20 carries the vocabulary. Ground the seam list in
-  the acceptance criteria, and pair each question with a recommended answer the way
-  `grilling` does. No test is written at an unconfirmed seam.
+## What a good test is
 
-## Workflow
+A good test verifies behaviour through a public interface, not implementation details. The code can
+change entirely and the test still holds. It reads like a specification: "user can check out with a
+valid cart" says exactly what capability exists. Examples are in [`tests.md`](tests.md); mocking
+guidance is in [`mocking.md`](mocking.md): mock at system boundaries only.
 
-1. **Agree the seams.** Map each acceptance criterion (AC) to the seam that carries its
-   observable behaviour, then confirm the list.
-2. **Red.** Write ONE failing test at a confirmed seam. Name it so its AC is legible. Take
-   the expected value from an independent source, such as a known-good literal or the AC
-   itself, never recomputed the way the code computes it.
-3. **Green.** Only enough implementation to pass. No speculative features.
-4. **Next slice.** One seam, one test, one minimal implementation per cycle, never
-   all-tests-then-all-code. These are **vertical tracer-bullet slices**: each cycle responds
-   to what the last one taught you.
-5. **Close.** Every AC has at least one legibly-named test, and the full suite is green.
-   Refactoring belongs to the review stage, run by `code-reviewer` on its Standards axis,
-   rather than to this loop.
+## Seams: where tests go
+
+A **seam** is the public boundary you test at; `codebase-design` carries the vocabulary. Tests live
+at seams, never against internals.
+
+Before writing any test, map each acceptance criterion (AC) of the driving `SPEC-<area>-<n>` to the
+seam that carries its observable behaviour, and confirm that list with the human, each question
+paired with your recommended answer. No test is written at an unconfirmed seam. Agreeing seams first
+is how effort lands on the critical paths instead of every edge case.
+
+## The loop
+
+1. **Red.** Write one failing test at a confirmed seam, named so its AC is obvious. Take the expected
+   value from an independent source, such as a known-good literal, a worked example or the AC itself.
+2. **Green.** Write only enough code to pass it. No speculative features.
+3. **Next slice.** One seam, one test, one minimal implementation per cycle. Each test is a
+   **tracer bullet** that responds to what the last cycle taught you.
+4. **Close** when every AC has at least one legibly named test and the full suite is green.
+
+Refactoring is not part of the loop. It belongs to review: the `code-reviewer` sub-agent's
+Standards axis.
+
+## Anti-patterns
+
+- **Implementation-coupled:** mocks internal collaborators, tests private methods, or checks through
+  a side channel such as querying the database instead of using the interface. The tell: the test
+  breaks on a refactor that did not change behaviour.
+- **Tautological:** the assertion recomputes the expected value the way the code does
+  (`expect(add(a, b)).toBe(a + b)`), so it passes by construction and can never disagree with the code.
+- **Horizontal slicing:** writing all the tests first, then all the code. Bulk tests verify imagined
+  behaviour, test the shape of things, and stop responding to real changes.
+- **Coincidental fixtures:** every entity seeded with the same few IDs (`id = 1` everywhere), so a
+  mis-joined key still matches and a wrong query returns a plausible green. Give each entity type a
+  disjoint ID range (units 100+, platforms 200+, or offset factories), so a wrong key relationship
+  fails red on its first run. The tell: a join test that stays green when you shuffle which rows
+  relate to which.
 
 ## Rules
 
-- Tests go only under `product-codebase/`. Never edit the spec from here.
-- Never assert behaviour the spec doesn't sanction.
-- **Fixture IDs are disjoint per entity type**, using offset ranges or sequenced factories.
-  A wrong join or key mapping must then fail red, never pass on coincidentally equal IDs.
-  Chapter 21 calls this anti-pattern *coincidental fixtures*.
-- Mock at system boundaries only ([`mocking.md`](mocking.md)); good/bad test examples in
-  [`tests.md`](tests.md).
-- A red test that reveals the *spec* is wrong is the asymmetry rule firing. Switch to Design
-  and amend the spec. Never bend the test.
-- An unexplained red after the loop closes is a bug, so hand it to `diagnosing-bugs`.
+- Never assert behaviour the spec does not sanction. A test that wants it is scope creep.
+- A red test that shows the *spec* is wrong is the asymmetry rule firing: switch to the Design
+  harness and amend the spec. Never bend the test to the code, or the code away from the spec.
+- An unexplained red after the loop closes is a bug: hand it to `diagnosing-bugs`.

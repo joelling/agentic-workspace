@@ -51,5 +51,5 @@ Process chapters: [`00-overview`](process/00-overview.md) (method index) ·
 MCP credentials are per-harness via `${GITHUB_TOKEN}` (workspace-root `.env.example`), never
 committed. Two optional **code-plane SSOT slots** — a read-only schema/database MCP and a
 language-server MCP — are wired per product in both adapters (`doctor` asserts MCP parity); they
-back the "schema-grounded queries" and "blast radius" gates in
-[`process/00-overview.md`](process/00-overview.md).
+back the "schema-grounded queries" and "blast radius" rules in the role's
+[`CLAUDE.md`](CLAUDE.md).

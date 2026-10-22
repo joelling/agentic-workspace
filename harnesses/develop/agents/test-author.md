@@ -1,6 +1,6 @@
 ---
 name: test-author
-description: Use to write tests that validate a spec's acceptance criteria against the implementation in product-codebase/.
+description: Use to write tests that pin a spec's acceptance criteria in product-codebase/, before the implementation as the red step of tdd, or to fill gaps in AC coverage afterwards.
 tools: Read, Grep, Glob, Write, Edit
 model: inherit
 ---
