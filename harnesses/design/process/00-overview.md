@@ -50,7 +50,6 @@ Grouped by the work they do; all write inside the Design write-scope unless note
 | Mode | Produces |
 |---|---|
 | `design-canvas` | The per-screen **spec** (`SPEC-<area>-<n>`, → `product-context/specs/`) — a thin, Figma-*referencing* contract (behaviour/AC/a11y/offline; visual points to the frame); maintains the `figma-readiness` index; also the per-slice **sprint manifest** (a frozen transitive closure over the requirement FK graph). Heads the Develop loop; Figma-first (human designs) and AI-compose are **peer paths**. |
-| `design-wireframe` | Clickable ASCII/HTML wireframes for structural validation before Figma. |
 | `design-screen-compose` | Umbrella for the per-sprint Figma pipeline — composes screens from published components per spec; writes append-only composition logs. |
 | `design-prototype` | The coded/interactive prototype + manifest + drift log. |
 
@@ -86,7 +85,7 @@ Craft modes are largely parallel and re-enterable; the Develop loop is strictly 
    `design-foundation-library` Phase A builds the Figma DLS. **HARD GATE before any per-sprint
    composition.**
 3. **Develop loop (per sprint):**
-   `design-canvas` (spec) → `design-wireframe` → `design-screen-compose` → `design-prototype`.
+   `design-canvas` (spec) → Figma screens (a designer, or `design-screen-compose`) → `design-prototype`.
    A screen reaches Figma by **either of two peer paths** — a designer builds it directly (Figma-first,
    which `design-canvas` indexes via its readiness handshake), or `design-screen-compose` assembles it
    from the spec. Neither is privileged; the designer chooses per screen. The per-slice **sprint
@@ -140,7 +139,6 @@ resolves at the sprint gate is in [`/spec-now`](../commands/spec-now.md).
 | `design-governance` | Principles, patterns, versioning, contribution/deprecation policy | `product-context/design/governance/` |
 | `design-architecture` | The architecture family, sharded by concern from day 0 (provider bindings keyed `§INT-NN`, offline/idempotency contracts, topology map, ADR refs, status-tagged unshipped design); mirrors evict via `/handoff` | `product-context/specs/architecture/INDEX.md` + `<concern>.md` (stack · data · runtime · security · operations · quality) |
 | `design-canvas` | Per-screen spec; sprint manifest; the `figma-readiness` index (shared-write on `screen-inventory.md` rows) | `product-context/specs/SPEC-<area>-<n>.md`, `SPRINT-<slice>.md` |
-| `design-wireframe` | Wireframes + feedback rounds | `product-context/design/wireframes/` |
 | `design-screen-compose` | Composition logs (+ inventory `draft` rows; commented spec proposals) | `product-context/design/figma/composition-logs/<SCR-NNN>_composition-log.md` |
 | `design-prototype` | Prototype source (throwaway; the one code exception), manifest, drift log | `product-context/design/prototype/` |
 | `design-foundation-library` | Inventory, token notes, DLS references | `product-context/design/foundation-library/` |
@@ -167,7 +165,6 @@ resolves at the sprint gate is in [`/spec-now`](../commands/spec-now.md).
 | Governance evidence | hard | Never codify a `GP-NNN` principle on fewer than 3 independent sources. |
 | New persona during canvas-first | hard (boundary) | HARD BLOCK — Discovery must run first; deeper gaps are hand-offs (propose; the owning role writes). |
 | Code-side mirror | soft | Foundation-library publication triggers Develop's `design-component-library`; prototype falls back if it is skipped. |
-| Wireframe review | soft | Warn before composing a screen whose wireframe review is absent/pending. |
 | Staleness sweep | soft | `scripts/sync-status` before authoring; a spec draws on upstream, so any change can affect it. |
 
 After producing or updating artefacts, run the workspace scripts:

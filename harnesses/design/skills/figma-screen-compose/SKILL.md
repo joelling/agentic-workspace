@@ -123,7 +123,6 @@ Before either phase, verify upstream sync hashes:
 | Inventory (`product-context/design/foundation-library/inventory.md`) | Last-updated newer than last composition for this screen |
 | Page setup (target Figma page) | Header/Content/Footer sub-frames exist, [STAGING] frame present |
 | Token catalogue (linked-library variables) | `figma_get_variables` returns expected collections (Foundation DLS) |
-| Wireframe review (the screen's row in `product-context/design/wireframes/manifest.md`) | **Soft warn** if there is no row or its review is `pending`: the wireframe gate has not run |
 
 Report mismatches and ask the designer whether to proceed, refresh upstream, or abort.
 
@@ -186,7 +185,6 @@ still carries the wrong meaning, such as a well-formed variant standing for the 
 | **Spec contradiction** | Layout conflicts with state/content (e.g. content for a non-existent state) | Edit the spec MD; re-run Phase A |
 | **Ambiguous spec** | Elements listed without explicit order; breakpoint adaptation unstated | Disambiguate inline OR accept the agent's stated assumption as a deviation |
 | **Visually-plausible-but-semantically-wrong risk** | Spec silent on which variant maps to which state (e.g. Button/Primary vs Button/Neutral for "Save") | Flag as a deviation; never guess silently |
-| **Wireframe not reviewed** | no row for the screen in `product-context/design/wireframes/manifest.md`, or its review is `pending` | Soft warn; designer chooses |
 | **Missing requirement** | The screen needs a field, exception, rule, screen, notification or register state that `requirements/` lacks | Nothing to decide here: file the `action` handoff to Definition now (below) and compose to the stated interim choice |
 
 A missing requirement is filed as it is found, not at the checkpoint. Run
@@ -437,7 +435,6 @@ recorded but never silently merged upward.
 - `product-context/design/foundation-library/inventory.md` — filter to `status: published`
 - Linked-library variable collections via `figma_get_variables`
 - Current Figma page state
-- `product-context/design/wireframes/manifest.md` — the screen's review row, the soft-gate check
 
 **Writes:**
 - Figma mutations (within the wrapper frame inside the Content sub-frame)

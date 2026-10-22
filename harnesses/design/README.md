@@ -18,8 +18,8 @@ README. The deltas here are the write-scope (`specs/` + `design/`), the sub-agen
   security · operations · quality) as the concrete technical layer — **sharded by concern from day 0**
   and grown, never split later. Provider bindings keyed `§INT-NN`, offline/idempotency contracts,
   topology map, ADR refs, and status-tagged unshipped design; mirrors evict via `/handoff`.
-- **Synthesis / Develop loop**: `design-canvas` (→ `specs/`), `design-wireframe`,
-  `design-screen-compose` (umbrella), `design-prototype` → `product-context/design/{wireframes,figma,prototype}/`.
+- **Synthesis / Develop loop**: `design-canvas` (→ `specs/`), `design-screen-compose` (umbrella),
+  `design-prototype` → `product-context/design/{figma,prototype}/`.
 - **Figma library**: `design-foundation-library` (umbrella) + `figma-tokens/-component/-inventory/-parking-lot/-audit/-docs/-library-mode`,
   and the composition sub-skills `figma-connect/-handoff/-file-setup/-page-setup/-screen-compose`
   → `product-context/design/foundation-library/`. Shared Figma reference: `skills/_figma-api-rules.md`.
@@ -29,7 +29,7 @@ Process chapters: [`00-overview`](process/00-overview.md) (method index) ·
 [`09-content`](process/09-content.md) · [`10-accessibility`](process/10-accessibility.md) ·
 [`11-validation`](process/11-validation.md) (both `design-validation` + `design-research`) ·
 [`12-governance`](process/12-governance.md) · [`13-canvas`](process/13-canvas.md) ·
-[`14-wireframe`](process/14-wireframe.md) · [`15-screen-compose`](process/15-screen-compose.md) ·
+[`15-screen-compose`](process/15-screen-compose.md) ·
 [`16-prototype`](process/16-prototype.md) · [`17-foundation-library`](process/17-foundation-library.md).
 Cross-cutting `design-lint` / `design-conformance` / `design-query` / `grilling` / `quality-loop` /
 `workflow-update` (plus the `handoff` queue) are inherited from base.

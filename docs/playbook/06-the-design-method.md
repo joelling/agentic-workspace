@@ -84,8 +84,8 @@ Inside the Design role, turning an approved requirement into build-ready screens
 sequential loop ([`harnesses/design/process/00-overview.md`](../../harnesses/design/process/00-overview.md)):
 
 ```
-design-canvas  →  design-wireframe  →  design-screen-compose  →  design-prototype
-  (the spec)       (ASCII structure)     (Figma assembly)          (interactive)
+design-canvas  →  Figma screens                              →  design-prototype
+  (the spec)       (a designer, or design-screen-compose)         (interactive)
 ```
 
 - **`design-canvas`** writes the per-screen `SPEC-<area>-<n>` — a thin, Figma-*referencing* contract —
@@ -93,8 +93,8 @@ design-canvas  →  design-wireframe  →  design-screen-compose  →  design-pr
 - A screen reaches Figma by **either of two peer paths**: a designer builds the frame directly
   (Figma-first), or `design-screen-compose` assembles it from published components. Neither is
   privileged; the designer chooses per screen.
-- **`design-wireframe`** produces disposable ASCII/HTML wireframes for structural validation before
-  Figma; **`design-prototype`** makes approved screens interactive.
+- **`design-prototype`** makes approved screens interactive. Structure and flow are reviewed in
+  Figma itself; there is no separate wireframe step.
 
 ### The loop is bidirectional but asymmetric
 

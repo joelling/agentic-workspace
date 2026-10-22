@@ -60,7 +60,7 @@ continues. Resolution is the foundation library's job.
                             └────────┬──────────────────┘
                                      │ instances consumed
                                      ▼
-   Spec / canvas brief ──► (wireframe gate) ──► Figma screens ◄──sync──► design-prototype
+   Spec / canvas brief ──► Figma screens ◄──sync──► design-prototype
    (intent, in specs/)                          (this mode)              (interaction fidelity)
         ▲                                                                       │
         └──────────────────── per-sprint sync loop ─────────────────────────────┘
@@ -101,13 +101,6 @@ gates between them.
 The 3 DLS files are durable, and owned by `design-foundation-library`. Working and sprint files are
 the per-sprint surface owned by this mode. They are clients of the libraries, never authorities.
 `<Project>` is a generic placeholder; substitute the engagement name.
-
-## Wireframe review gate (soft)
-
-Before Phase A for a screen, check whether wireframe review has completed for it: its row in
-`product-context/design/wireframes/manifest.md`, which `design-wireframe` keeps. If no wireframe exists
-or its review is pending, **warn** that structural validation hasn't happened. This is a soft gate,
-so the designer may proceed with a conscious decision.
 
 ## Missing-component handling (no block)
 
@@ -233,7 +226,6 @@ commented.
 | Mode | Relationship |
 |---|---|
 | `design-canvas` (spec authoring) | Hard upstream — provides spec/brief intent; composition proposes edits as commented blocks |
-| `design-wireframe` | Soft gate at Phase A entry — warn if a wireframe is absent |
 | `design-foundation-library` | Hard upstream publisher — supplies library instances; receives missing-component intake |
 | `design-prototype` | Per-sprint sync-loop peer — reads the composition log for "why this layout" disambiguation |
 | `design-lint` | Adds checks: spec↔composition-log sync, orphan compositions, deviation-backlog age, missing-component queue age |

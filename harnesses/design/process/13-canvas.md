@@ -124,7 +124,6 @@ the mechanics live in the exception register or the architecture concern files.
 ## Feeds into
 
 - **[`/spec-now`](../commands/spec-now.md)**: gates the next slice on readiness and resolved verticals, then freezes `SPRINT-<slice>.md`
-- **[Wireframe](14-wireframe.md)**: specs are the source for wireframes; feedback returns to the spec
 - **[Screen compose](15-screen-compose.md)**: the AI-compose path consumes the spec and writes evidence logs
 - **`design-validation`**: acceptance criteria become post-build review checks
 - **[Prototype](16-prototype.md)** and Develop: the per-screen contract for the build

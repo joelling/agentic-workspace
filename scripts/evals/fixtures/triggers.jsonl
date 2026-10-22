@@ -8,7 +8,7 @@
 // ---- base skills (exercised from several roles' menus) ----
 {"role": "develop", "utterance": "run a health check on the project", "expect": "design-lint", "mode": "verbatim"}
 {"role": "definition", "utterance": "what do we know about onboarding friction", "expect": "design-query", "mode": "verbatim"}
-{"role": "design", "utterance": "update the workflow for the wireframe mode", "expect": "workflow-update", "mode": "verbatim"}
+{"role": "design", "utterance": "update the workflow for the prototype mode", "expect": "workflow-update", "mode": "verbatim"}
 {"role": "discovery", "utterance": "run a token lint — any hardcoded hex left anywhere?", "expect": "design-conformance", "mode": "verbatim"}
 {"role": "develop", "utterance": "run the iso 5055 quality gate over the framework scripts", "expect": "quality-loop", "mode": "verbatim"}
 {"role": "design", "utterance": "any weakness scan findings left to fix?", "expect": "quality-loop", "mode": "verbatim"}
@@ -53,7 +53,6 @@
 // ---- design: synthesis / develop loop ----
 {"role": "design", "utterance": "draft the canvas brief for SCR-012", "expect": "design-canvas", "mode": "verbatim"}
 {"role": "design", "utterance": "snapshot the slice for the next sprint", "expect": "design-canvas", "mode": "verbatim"}
-{"role": "design", "utterance": "wireframe this screen before we go to figma", "expect": "design-wireframe", "mode": "verbatim"}
 {"role": "design", "utterance": "start a figma sprint for slice 1", "expect": "design-screen-compose", "mode": "verbatim"}
 {"role": "design", "utterance": "build the prototype and wire flows between screens", "expect": "design-prototype", "mode": "verbatim"}
 {"role": "design", "utterance": "bootstrap the design system foundation library", "expect": "design-foundation-library", "mode": "verbatim"}
@@ -151,6 +150,4 @@
 {"role": "design", "utterance": "write the spec for the claims list screen", "expect": "design-canvas", "mode": "paraphrase"}
 {"role": "design", "utterance": "should marking a habit done queue or block when the phone is offline?", "expect": "design-canvas", "mode": "paraphrase"}
 {"role": "design", "utterance": "assemble SCR-007 in figma from the published components", "expect": "design-screen-compose", "mode": "paraphrase"}
-{"role": "design", "utterance": "rough out the onboarding flow so stakeholders can click through it before any visual design", "expect": "design-wireframe", "mode": "paraphrase"}
-{"role": "design", "utterance": "stakeholders said the wireframe is missing a confirmation screen", "expect": "design-wireframe", "mode": "paraphrase"}
 {"role": "design", "utterance": "merge the release branch into main", "expect": "none", "mode": "none"}
