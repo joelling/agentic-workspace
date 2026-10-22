@@ -145,3 +145,12 @@
 {"role": "design", "utterance": "which specs cite GP-004?", "expect": "design-query", "mode": "paraphrase"}
 {"role": "design", "utterance": "rotate the database credentials on staging", "expect": "none", "mode": "none"}
 {"role": "design", "utterance": "write the quarterly roadmap update for leadership", "expect": "none", "mode": "none"}
+{"role": "design", "utterance": "the designer finished SCR-004 in figma, mark it ready", "expect": "design-canvas", "mode": "paraphrase"}
+{"role": "design", "utterance": "is slice 1 ready to build yet?", "expect": "design-canvas", "mode": "paraphrase"}
+{"role": "design", "utterance": "the client wants an extra step added to the sprint we already froze", "expect": "design-canvas", "mode": "paraphrase"}
+{"role": "design", "utterance": "write the spec for the claims list screen", "expect": "design-canvas", "mode": "paraphrase"}
+{"role": "design", "utterance": "should marking a habit done queue or block when the phone is offline?", "expect": "design-canvas", "mode": "paraphrase"}
+{"role": "design", "utterance": "assemble SCR-007 in figma from the published components", "expect": "design-screen-compose", "mode": "paraphrase"}
+{"role": "design", "utterance": "rough out the onboarding flow so stakeholders can click through it before any visual design", "expect": "design-wireframe", "mode": "paraphrase"}
+{"role": "design", "utterance": "stakeholders said the wireframe is missing a confirmation screen", "expect": "design-wireframe", "mode": "paraphrase"}
+{"role": "design", "utterance": "merge the release branch into main", "expect": "none", "mode": "none"}
