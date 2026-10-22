@@ -34,8 +34,11 @@ hand-picked, you produced an inventory, not a manifest.
   `requirements/ia/screen-inventory.md` row. That field is the single readiness SSOT; it is set by the
   `design-canvas` readiness handshake (verified through the figma-console bridge), never inferred here.
 - **Verticals resolved.** Every story's EXC / INT / DF analysis must resolve — a register row, an inline
-  process-flow exception table, data-dictionary coverage, or a declared `INT: none` (a first-class
-  resolution). Absence must be **declared**, not merely missing.
+  process-flow exception table, data-dictionary coverage, or a declared N/A (a first-class
+  resolution). Absence must be **declared**, not merely missing: one whole line in the story file,
+  `INT: none` or `EXC: N/A — <reason>`. `snapshot-slice` counts a declaration as resolving its
+  dimension (`declared_na` in the JSON, `int: none (declared)` in the report); a story it lists under
+  `happy_path_only` has neither an edge nor a declaration.
 - **Reference integrity.** Run **`scripts/graph-gate`**.
   **Armed (stage 1) and failing → the slice is NOT ready**: a manifest must not be frozen over
   dangling references, FK↔wikilink drift, or retired
@@ -66,7 +69,8 @@ spine screens as not yet `ready`.)
   drift.
 - **Selected leaf specs** — the per-screen `SPEC-<area>-<n>` files this sprint builds.
 - **Transitive closure** — one row per pulled story with the edges it dragged in.
-- **Build-readiness audit** — per story: EXC/INT/DF resolved + all screens `ready` → build-ready yes/NO.
+- **Build-readiness audit** — per story: EXC/INT/DF resolved (edge or declared N/A) + all screens
+  `ready` → build-ready yes/NO.
 - **Build order** — run **`scripts/plan-tasks <slice> --markdown`** and paste the output into the
   `## Build order` section: library tasks first, screens in walking-skeleton order, `∥` rows safe to
   parallelise. The human may reorder before freezing — the frozen section is then the decision of

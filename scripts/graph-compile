@@ -128,6 +128,8 @@ class Compiler:
         self.ignore_prefixes = set(schema["ignore_prefixes"])
         self.spec_re = {k: re.compile(v) for k, v in schema["spec_attrs"].items()
                         if k != "comment"}
+        self.story_decl_re = re.compile(schema["story_attrs"]["declaration"])
+        self.decl_sites = {}   # (story id, dimension) -> (rel, line) of its declared N/A
         self.files = md_files(vault)
         self.nodes = {}        # id -> node dict
         self.edges = []
@@ -209,6 +211,7 @@ class Compiler:
         self._file_metadata(rel, node, text, lines, file_entity)
         if self.nodes.get(owner, {}).get("kind") == "spec":
             self._spec_attrs(self.nodes[owner], lines)
+        is_story = self.nodes.get(owner, {}).get("kind") == "story"
 
         # Block scoping: in an entity's home register, a heading or table row that opens with
         # its ID (e.g. "### SCR-012 — Sign-in", "| BR-03 | ...") defines it and makes it the
@@ -233,6 +236,8 @@ class Compiler:
             fr = FIGMA_READY.search(line)
             if fr and self.nodes.get(current, {}).get("kind") == "screen":
                 self.nodes[current]["attrs"]["figma_readiness"] = fr.group(1)
+            if is_story and current == owner:
+                self._story_declaration(owner, rel, i, line)
             self.scan_line(rel, i, line, current)
 
     def _file_node(self, rel):
@@ -332,6 +337,23 @@ class Compiler:
             node["attrs"]["acceptance_criteria"] = acs
         if needs:
             node["attrs"]["components_needed"] = needs
+
+    def _story_declaration(self, story, rel, lineno, line):
+        """Story-node attribute declared_na: {dimension: value} from a whole-line `INT: none` /
+        `EXC: N/A — <reason>` declaration (the `story_attrs` regex).
+
+        The sprint gate resolves a story's EXC / INT / DF analysis to a register row, an inline
+        carrier, or an explicit N/A — absence must be declared, never merely missing. Captured
+        here, like figma_readiness on screens, so scripts/snapshot-slice reads the attr instead
+        of re-parsing stories. First declaration of a dimension wins."""
+        m = self.story_decl_re.match(line)
+        if not m:
+            return
+        dim, value = m.group(1), re.sub(r"\s+", " ", m.group(2))
+        decl = self.nodes[story]["attrs"].setdefault("declared_na", {})
+        if dim not in decl:
+            decl[dim] = value
+            self.decl_sites[(story, dim)] = (rel, lineno)
 
     @staticmethod
     def _needs_slug(line):
@@ -517,6 +539,7 @@ class Compiler:
         self._orient_collects()
         self._dangling_diags()
         self._retired_cited_diags()
+        self._declared_na_diags()
         self.edges.sort(key=lambda e: (e["source"], e["target"], e["kind"],
                                        e["origin"]["file"], e["origin"]["line"]))
         self.diagnostics.sort(key=lambda d: (d["file"], d["line"], d["code"], d["message"]))
@@ -597,6 +620,19 @@ class Compiler:
             self.diag("superseded-without-successor", origin["file"], origin["line"],
                       f"{target} was superseded by {successor} but is cited here "
                       f"without naming it")
+
+    def _declared_na_diags(self):
+        """A dimension declared N/A while the story also has an edge of that dimension: one of
+        the two is stale. Advisory — the edge still resolves the dimension, so nothing is lost
+        from the closure; the author just has a contradiction to clear."""
+        for (story, dim), (rel, lineno) in sorted(self.decl_sites.items()):
+            hits = sorted({e["target"] for e in self.edges
+                           if e["source"] == story and e["target"].startswith(dim + "-")})
+            if hits:
+                value = self.nodes[story]["attrs"]["declared_na"][dim]
+                self.diag("declared-na-with-edge", rel, lineno,
+                          f"{story} declares `{dim}: {value}` but cites {', '.join(hits)} "
+                          f"— drop the stale one")
 
     # -- outputs ------------------------------------------------------------------
     def graph_json(self):

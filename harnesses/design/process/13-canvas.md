@@ -233,7 +233,10 @@ EXC / INT / DF analysis **cannot be resolved** — no register row, no inline ex
 data-dictionary coverage, and no explicit `INT: none` — **or** a screen it `renders-on` is not
 `figma-readiness: ready`. The manifest is a readiness gate as well as an inventory. Absence must be
 **declared**, as exactly one line of the form `N/A — <reason>`, never merely *missing*: a silent gap
-reads as "covered" when it is not, and a declaration longer than a line is ceremony. Frozen means
+reads as "covered" when it is not, and a declaration longer than a line is ceremony. The line names its
+dimension (`INT: none`, `EXC: N/A — <reason>`, `DF: N/A — <reason>`) and stands alone in the story file;
+`graph-compile` captures it as the story's `declared_na` attribute and `snapshot-slice` counts it as
+resolving that dimension, so the tool and this gate agree. Frozen means
 frozen: the manifest records the
 register/artefact versions **and the `figma-readiness` states** it closed over, so a later edit shows as
 drift against the snapshot rather than silently changing a sprint mid-flight.
