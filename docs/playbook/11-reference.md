@@ -123,7 +123,8 @@ When/how per command: [Chapter 7](07-using-it-daily.md#slash-commands).
 
 Records filed before `--kind` existed carry no field and read as `action`. Filter with
 `scripts/handoff list --kind context`. Discovery files these automatically when an open question is
-answered (`01b-elicitation` Stage B′) or a study concludes (`01-discovery` Stage C′). SSOT:
+answered (`design-elicitation` Stage B) or a study concludes (`design-discovery` Stage C), by the
+fan-out step in the Discovery role brain's close-out (`harnesses/discovery/CLAUDE.md`). SSOT:
 [`harnesses/base/process/01-handoff.md`](../../harnesses/base/process/01-handoff.md).
 
 ### Handoff triggers
@@ -136,7 +137,7 @@ something it must add. Don't file when the graph would surface the change anyway
 | Design → Definition | A spec or composed screen needs an `FLD`, `EXC`, `BR`, `SCR`, `NOTIF` or register state that does not exist | `action` | `design/process/13-canvas.md`, `15-screen-compose.md` |
 | Definition → Design | A changed story, `BR`, `EXC`, `SCR`, `FLD` or `NOTIF` row already has a spec or a composed frame | `action` | `definition/process/04-process-flows.md`, `05-stories.md`, `06-ia.md` |
 | Design → Develop | A foundation or pattern decision changes how code must render something | `context` | `design/process/17-foundation-library.md` |
-| Discovery → any | An open question answered, or a study concluded | `context` (`action` to Definition for an authorable requirement) | `discovery/process/01b-elicitation.md`, `01-discovery.md` |
+| Discovery → any | An open question answered, or a study concluded | `context` (`action` to Definition for an authorable requirement) | `discovery/CLAUDE.md` (close-out), `process/01b-elicitation.md`, `01-discovery.md` |
 | none | A new register row for a screen nobody has drawn yet | — | surfaced by `figma-readiness`, `/spec-now` and `design-lint` |
 
 ## Sub-agents (`harnesses/<role>/agents/` — Claude Code native; Codex playbook fallback)

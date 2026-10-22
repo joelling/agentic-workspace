@@ -6,10 +6,13 @@ synthesis to `product-context/research/`; reads everything else read-only.
 ## Skills & process
 
 - **`design-discovery`** — study-driven processing of raw inputs into research → `research/studies/…` + project context.
+- **`design-elicitation`** — stakeholder sessions deciding what to build → `research/elicitation/…`: session records plus the rolling requirement-candidate (`RC-NNN`) and open-question (`OQ-NNN`) registers, handed to Definition.
 - **`design-user-models`** — personas, empathy maps, JTBD, behavioral archetypes → `research/user-models/…`.
 
-Process chapters: [`00-overview`](process/00-overview.md) (method index) ·
-[`01-discovery`](process/01-discovery.md) · [`02-user-models`](process/02-user-models.md).
+The routing gate that decides which mode an input takes, and the steps every mode shares, live in
+the role brain, [`CLAUDE.md`](CLAUDE.md). Process chapters explain why each mode is shaped as it is:
+[`00-overview`](process/00-overview.md) (method index) · [`01-discovery`](process/01-discovery.md) ·
+[`01b-elicitation`](process/01b-elicitation.md) · [`02-user-models`](process/02-user-models.md).
 Cross-cutting `design-lint` / `design-conformance` / `design-query` / `grilling` / `quality-loop` /
 `workflow-update` (plus the `handoff` queue) are inherited from base.
 

@@ -41,6 +41,8 @@ otherwise.
 |---|---|
 | `research/user-models/personas/` | confidence-tier checks |
 | `research/studies/` | study hygiene: objective and outcome, staleness, registry |
+| `research/elicitation/` | register hygiene: stalled candidates, ownerless questions, promotion links |
+| `inbox/` | captures waiting for Discovery's triage |
 | `requirements/process-flows/business-rules-register.md` | BR orphan checks |
 | `design/interaction/state-inventory.md` | state-coverage checks |
 | `design/accessibility/` | accessibility propagation checks |
@@ -122,6 +124,18 @@ Check each study folder under `research/studies/STU-NNN_*/` against these condit
 | `pending_elicitation:` is non-empty | 🟢 |
 
 Also validate the rows in `_registry.md`, along with the `continues:` and `series:` pointers.
+
+#### Elicitation register hygiene
+
+Check `research/elicitation/requirement-candidates.md` and `open-questions.md`.
+
+| Condition | Severity |
+|---|---|
+| An `OQ` with no owner (an explicit "unassigned — needs assigning" counts as an owner) | 🔴 |
+| A candidate `promoted` with an empty `Promoted to` | 🔴 |
+| A candidate still `raised` after two or more sessions in its track | 🟡 |
+| An `OQ` marked `answered` with neither a handoff nor "constrains nobody" recorded under its session in `_register.md` | 🟡 |
+| Captures waiting in `inbox/` | 🟢 |
 
 #### Business-rule orphans
 

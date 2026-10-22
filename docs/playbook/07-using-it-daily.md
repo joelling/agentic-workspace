@@ -67,8 +67,8 @@ composed into **every** role, the rest are role-specific:
 | `/commit` | all (base) | A unit of work is done — Conventional Commits, single-repo, never commits `.env`/`.audit/` |
 | `/handoff` | all (base) | You found work another role owns — file a durable ticket instead of switching roles mid-task (`file` / `list` / `claim` / `close`; auto-routes from the `--ref` id). `--kind context` files an advisory note instead of a task |
 | `/audio` | all (base) | Toggle/route the chiptune alert cues — `/audio off`, `/audio on`, `/audio status`, `/audio device <name>`, `/audio volume <0-100>` (Claude surface, macOS device pinning) |
-| `/synthesise-research` | Discovery | Produce synthesis notes from raw inputs |
-| `/triage-inbox` | Discovery | File human quick-captures from `inbox/` into `research/` |
+| `/synthesise-research` | Discovery | Write or refresh a study's per-type synthesis and the project rollups |
+| `/triage-inbox` | Discovery | File human quick-captures from `inbox/` through the routing gate into a study or an elicitation session |
 | `/draft-requirement` | Definition | Draft a requirement from a stakeholder candidate (`RC-NNN`) or from research, through the mode that owns it |
 | `/draft-spec` | Design | Draft a `SPEC-<area>-<n>` from requirements |
 | `/spec-now` | Design | Snapshot the next release slice into a frozen `SPRINT-<slice>` (readiness-gated), or **revise** a frozen one: re-walk, bump `version:`, human re-freezes — never an in-place edit |

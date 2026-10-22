@@ -1,9 +1,12 @@
 # Discovery — method index
 
-> **Discovery role** · the diverge half of the **problem** diamond. Method index for this role.
-> Read-only reference; the per-mode chapters ([01-discovery](01-discovery.md),
-> [01b-elicitation](01b-elicitation.md), [02-user-models](02-user-models.md)) are the deep SSOTs.
-> Change any chapter through the `workflow-update` skill, which propagates to the SKILL.md files.
+> **Discovery role** · the diverge half of the **problem** diamond. This index covers the modes,
+> their order, where outputs land and the gates. Each mode's steps live in its skill under
+> [`../skills/`](../skills/), the steps every mode shares (the routing gate among them) live in the
+> role brain [`../CLAUDE.md`](../CLAUDE.md), which every session loads, and each chapter
+> ([01-discovery](01-discovery.md), [01b-elicitation](01b-elicitation.md),
+> [02-user-models](02-user-models.md)) explains why its mode is shaped that way. Change any of them
+> through the `workflow-update` skill.
 
 ## Place in the double-diamond
 
@@ -32,8 +35,8 @@ touching `requirements/`, `specs/`, `design/`, `decisions/`, or `product-codebas
 > Elicitation captures **stakeholders deciding what to build** and answers *"what is now required, and
 > what did the room fail to settle?"*. A workshop is elicitation even when it superficially resembles
 > domain discovery — but most workshops are **mixed** (domain education *and* requirement setting),
-> and a mixed input is **split** across both containers, never forced into one. See the three-way
-> routing gate below. Forcing a stakeholder session through `design-discovery` invents research
+> and a mixed input is **split** across both containers, never forced into one, by the routing gate
+> in the role brain. Forcing a stakeholder session through `design-discovery` invents research
 > questions nobody asked and hypothesis verdicts nobody tested.
 
 Cross-cutting modes (`design-lint`, `design-conformance`, `design-query`, `grilling`, `quality-loop`,
@@ -66,95 +69,32 @@ only. Within a project:
    archetypes, promoting their **confidence tier** as evidence accumulates. It does **not** consume
    elicitation — a stakeholder's description of a user is not evidence of that user.
 
-### Key trigger rules (distilled)
+## Why the routing gate is shaped this way
 
-- **Starting a new project / framing a problem** → `design-discovery` first.
-- **A new interview / survey / document arrives** → apply the **routing gate** (below) before
-  placing it under a study. If no active study fits, **Stage A** elicits a new study's objective
-  (light variant for one-off low-effort inputs).
-- **A workshop / working-session / stakeholder-walkthrough transcript arrives** → `design-elicitation`,
-  not `design-discovery`. Assign the next `ELI-NNN`, ask only for a one-line purpose and its track,
-  then extract `RC-NNN` candidates and `OQ-NNN` questions.
-- **A recurring session series** ("more sessions after this") → one `track:` shared across sessions;
-  Stage B reconciles each new session against the registers and **names reversals** explicitly.
-- **An input was filed under the wrong mode** → re-file per
-  [01b-elicitation → Handling a misfiled input](01b-elicitation.md#handling-a-misfiled-input): move the
-  evidence, tombstone the original with `superseded_by`, **void** any conclusions the wrong container
-  forced, re-point inbound references. Never reuse either ID.
-- **Requirement candidates are `confirmed` and unblocked** → hand off to **Definition** grouped by type;
-  `scope-decision` / `governance` candidates become `ADR-<n>` proposals instead.
-- **RQ1 is the only required Stage A answer** — every other field accepts "TBD" and populates
-  `pending_elicitation:`, re-asked one item per session.
-- **"Conclude STU-NNN" / "synthesise the X study"** → jump directly to **Stage C** (wrap-up:
-  RQ verdicts, hypothesis verdicts, gaps, outcome).
-- **A study's `expected_end_date` passes without an outcome** → surfaced at Step 0 of the next
-  session; researcher amends / concludes / abandons.
-- **A `study-outcome.md` is written** → user-models may bump persona confidence; governance (Design)
-  may consume it as behavioural evidence; `design-query` Phase A refreshes the study/series view on
-  the ClawVault graph.
-- **Need to understand users** → `design-user-models`. A persona claiming `evidence-grounded`
-  confidence **must** cite ≥1 concluded study.
-- **Upstream discovery artefact updated** → re-process user models **incrementally** (process the
-  delta), not a rebuild; bump provenance and flag stale downstream consumers.
+Every input passes the three-way gate in the role brain before anything is filed, because the
+container decides what can be built from it: a study can ground a persona, an elicitation session
+can produce requirement candidates, and an evaluation belongs to Design.
 
-### Routing gate — elicitation, discovery, or research?
+**Speech acts, not room composition.** An earlier version of the gate asked who is in the room.
+That is usually unobservable in the inputs we actually get: call transcripts arrive without speaker
+labels, and attribution has to be inferred from argument position. Speech acts (requiring and
+deciding, against recounting and describing) are observable in the text itself. Room composition
+corroborates where labels exist; a session of named stakeholders is a strong prior for elicitation,
+never the test.
 
-Applied to **every** new input, in order; **first match wins**. It separates stakeholder
-**requirement setting** (`design-elicitation`), generative **pre-build discovery**
-(`design-discovery`), and
-evaluative **post-design research** (the Design role's `design-research`).
+**Classify the evidence as well as the content.** A confident-looking classification resting on a
+single, unlabelled, corrupted source is the failure the low-confidence rule exists to prevent, so
+weak evidence means split or ask, and the artefact states its confidence either way.
 
-| # | Test | Decision |
-|---|------|----------|
-| 1 | **Reference test.** Does the input cite a specific persona (`[[PER-NNN]]`), story (`[[DS-NNN]]`), scenario script, screen, or prototype interaction **in order to evaluate it**? | → **Research**. Hand to the Design role's `design-research`; author nothing here. *(A prototype shown as a **stimulus** for defining the target state is not evaluation — that is elicitation.)* |
-| 2 | **Speech-act test.** Which speech acts dominate — *requiring, deciding, objecting, scoping, prescribing* (people settling what to build), or *recounting, describing, experiencing* (someone reporting their world)? | Settling → **Elicitation**. Reporting → test 3. |
-| 3 | **Question test.** Is the input **evidence about the world** — users, a domain, a market? | → **Discovery**. |
-| 4 | **Question test.** Does it answer *"does what we designed or built work?"* | → **Research**. |
-| 5 | **Mixed, or low-confidence** (both defined below). | → **Split** it, or **ask** one clarifying question. **Never pick.** |
+**Split is the default for mixed inputs, not the last resort.** Workshops routinely contain domain
+education, which is genuine evidence, and requirement setting. That is the normal shape of a
+stakeholder session, not an edge case, and forcing it into one container is what invents research
+questions nobody asked.
 
-#### Why speech acts, not room composition
-
-An earlier version of this gate asked *who is in the room*. That is usually
-**unobservable in the inputs we actually get**: call transcripts arrive without speaker labels, and
-attribution has to be inferred
-from argument position. Speech acts are observable in the text itself, so that is the primary
-discriminator. Room composition is **corroboration** where labels exist — a session of named
-stakeholders is a strong prior for elicitation — never the test.
-
-#### Confidence rule — when to ask instead of pick
-
-Classify the **evidence**, not only the content. If **any** of these hold, the classification is
-low-confidence and rule 5 applies:
-
-- **single source** — nothing to triangulate against (no second recording, artefact, or note);
-- **no speaker labels**, or attribution that had to be inferred;
-- **heavy transcription corruption** — reconstructed wording, unresolved names or terms;
-- the input **changes register partway** — education, then requirement setting.
-
-State the confidence in the artefact's evidence-quality header either way. A confident-looking
-classification resting on weak evidence is the failure this rule exists to prevent.
-
-#### Split is the default for mixed inputs, not the last resort
-
-Workshops routinely contain **domain education** (how the business works, which constraints bind —
-genuine evidence) *and* **requirement setting** (what we will therefore build). That is the normal
-shape of a stakeholder session, not an edge case. When both are present:
-
-- file the requirement-setting passages as an **elicitation session**;
-- file the domain evidence as a **study input**;
-- **cross-reference both**, and **do not duplicate the evidence** — one copy, referenced from the other
-  container (house rule: reference, never mirror).
-
-Prefer splitting to forcing one container. Forcing is what invents research questions nobody asked.
-
-Log the decision as `source_mode: elicitation | discovery | research`. An input routed to **research**
-leaves Discovery's write-scope entirely — note the hand-off and stop; it is never authored into
-`product-context/design/`.
-
-> **The failure modes are asymmetric, which is why rule 5 exists.** Misfiling a workshop as a study
-> **invents** research questions and hypothesis verdicts — loud, and usually caught. Misfiling genuine
-> user evidence as elicitation is **silent**: elicitation can never ground a persona, so personas stay
-> `evidence-thin` with nothing announcing why. When the tests disagree, split or ask; do not guess.
+**The failure modes are asymmetric.** Misfiling a workshop as a study invents research questions and
+hypothesis verdicts: loud, and usually caught. Misfiling genuine user evidence as elicitation is
+silent: elicitation can never ground a persona, so personas stay `evidence-thin` with nothing
+announcing why. When the tests disagree, split or ask rather than guess.
 
 ## Where outputs land
 
@@ -202,14 +142,5 @@ Every create-path sits inside `product-context/research/` (Discovery's write-sco
 | Candidates supersede, never mutate | hard | Stable `RC-NNN`; a changed requirement gets a successor and a `superseded` pointer. |
 | `evidence-grounded` persona | hard | Must cite ≥1 concluded study; a persona on an objective alone caps at `evidence-thin`. Elicitation cannot raise the tier. |
 | Value-alignment check | soft | If `value-framework.md` exists, each user model traces to a vision element / driver / lever; flag any that don't. |
-| Upstream-staleness sweep | soft | `scripts/sync-status` before user-models; re-process the delta if upstream changed. |
+| Upstream-staleness sweep | soft | `scripts/sync-status` before every mode (role brain); re-process the delta if upstream changed. |
 | `decisions/` writes | hard (boundary) | Material amendments and study decision records are **proposed** as `ADR-<n>`; a human gates them — Discovery never writes `decisions/`. |
-
-After any synthesis pass run the workspace scripts and report stale downstream consumers:
-
-```bash
-scripts/sync-status         # provenance/version staleness sweep over product-context
-scripts/sync-traceability   # research → requirement → spec → code chain + study folder structure
-scripts/sync-retirement     # retire-don't-delete pointer integrity (superseded studies)
-scripts/graph-compile     # refresh the [[wikilink]] graph (STU-NNN / PER-NNN backlinks)
-```

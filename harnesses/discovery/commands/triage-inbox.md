@@ -1,21 +1,24 @@
 ---
-description: File raw human captures from inbox/ into structured research notes
-allowed-tools: Read, Grep, Glob, Write, Edit, Bash(git -C:*)
+description: File raw human captures from inbox/ into studies or elicitation sessions through the routing gate
+allowed-tools: Read, Grep, Glob, Write, Edit, Bash(git -C:*), Bash(scripts/handoff:*), Bash(scripts/graph-compile:*)
 ---
 
-Triage the human quick-capture intake in `product-context/inbox/` into the product context.
+Triage the human quick-capture intake in `product-context/inbox/`.
 
-For each item in `product-context/inbox/`:
-1. Read it. Understand what was captured and any context.
-2. Turn it into a properly-formed research note under `product-context/research/`, with
-   **provenance**: note that it originated from an inbox capture, and the capture date if
-   present.
-3. Remove the triaged item from the inbox (`git -C product-context rm inbox/<file>`).
-4. Commit to the product-context repo with a Conventional Commit.
+For each item:
 
-Boundaries:
-- Triage output goes to **`research/` only**. Discovery does not write `requirements/`,
-  `specs/`, or `design/`. Promotion beyond research follows the normal lifecycle
-  (Definition → Design → Develop), preserving write-scope and traceability.
-- Never fabricate detail the capture doesn't contain; if a note is too thin to place,
-  leave it in the inbox and flag it.
+1. Read it, and route it through the **routing gate** in the Discovery role rules
+   (`harnesses/discovery/CLAUDE.md`). Evaluation of something already designed is Design's: file a
+   handoff to Design and leave the item for its owner to collect. A mixed item is split; a
+   low-confidence one gets one clarifying question.
+2. **Evidence about the world** goes into a study through the `design-discovery` skill
+   (`harnesses/discovery/skills/design-discovery/SKILL.md`): Stage B into the study it belongs to,
+   or Stage A (the light variant for a one-off) when none fits. The capture moves into the study's
+   `inputs/<type>/` and is cleaned from its template.
+3. **Stakeholders settling what to build** goes through `design-elicitation`
+   (`harnesses/discovery/skills/design-elicitation/SKILL.md`), Stage A.
+4. Remove the triaged item from the inbox (`git -C product-context rm inbox/<file>`).
+
+A capture too thin to place stays in the inbox and is flagged; never fabricate detail it does not
+contain. Run the role rules' close-out, then commit to the product-context repo with a Conventional
+Commit.

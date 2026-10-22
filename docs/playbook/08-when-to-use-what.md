@@ -58,7 +58,7 @@ to widen scope ([`harnesses/base/CLAUDE.md`](../../harnesses/base/CLAUDE.md)).
 ### Discovery vs. Research — the routing gate
 
 Applied to *every* new input, this gate separates generative pre-build **discovery** from evaluative
-post-design **research** ([`harnesses/discovery/process/00-overview.md`](../../harnesses/discovery/process/00-overview.md)):
+post-design **research** (the full gate is in [`harnesses/discovery/CLAUDE.md`](../../harnesses/discovery/CLAUDE.md); why it is shaped that way, in [`process/00-overview.md`](../../harnesses/discovery/process/00-overview.md)):
 
 | Test | Decision |
 |---|---|

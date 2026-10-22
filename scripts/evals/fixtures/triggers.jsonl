@@ -172,3 +172,19 @@
 {"role": "design", "utterance": "this list row is hand-built from loose text and icons on three screens, make it a proper component", "expect": "figma-component", "mode": "paraphrase"}
 {"role": "design", "utterance": "find instances overridden beyond the properties their component exposes", "expect": "figma-audit", "mode": "paraphrase"}
 {"role": "design", "utterance": "book a meeting room for friday afternoon", "expect": "none", "mode": "none"}
+{"role": "discovery", "utterance": "behavioral archetypes for the night-shift nurses", "expect": "design-user-models", "mode": "verbatim"}
+{"role": "discovery", "utterance": "empathy map for the dispatcher persona", "expect": "design-user-models", "mode": "verbatim"}
+{"role": "discovery", "utterance": "the domain glossary needs the new settlement terms", "expect": "design-discovery", "mode": "verbatim"}
+{"role": "discovery", "utterance": "new study on why trial users churn after a week", "expect": "design-discovery", "mode": "verbatim"}
+{"role": "discovery", "utterance": "requirements workshop notes from tuesday are in", "expect": "design-elicitation", "mode": "verbatim"}
+{"role": "discovery", "utterance": "client walkthrough recording from this morning", "expect": "design-elicitation", "mode": "verbatim"}
+{"role": "discovery", "utterance": "write up what the six field technicians told us on last week's ride-alongs", "expect": "design-discovery", "mode": "paraphrase"}
+{"role": "discovery", "utterance": "we've finished all the onboarding interviews, let's write up the verdicts", "expect": "design-discovery", "mode": "paraphrase"}
+{"role": "discovery", "utterance": "what pushes people off spreadsheets and what keeps them there? code it from these transcripts", "expect": "design-discovery", "mode": "paraphrase"}
+{"role": "discovery", "utterance": "there's a voice memo and two whiteboard photos sitting in the capture folder", "expect": "design-discovery", "mode": "paraphrase"}
+{"role": "discovery", "utterance": "the client answered three of the parked questions by email, record their answers", "expect": "design-elicitation", "mode": "paraphrase"}
+{"role": "discovery", "utterance": "Definition authored DS-022 from RC-014, update the candidate register", "expect": "design-elicitation", "mode": "paraphrase"}
+{"role": "discovery", "utterance": "list who on the steering committee still owes us an answer", "expect": "design-elicitation", "mode": "paraphrase"}
+{"role": "discovery", "utterance": "turn the coded interviews into profiles of the warehouse pickers", "expect": "design-user-models", "mode": "paraphrase"}
+{"role": "discovery", "utterance": "map the tension between field and office staff and name the behaviour clusters", "expect": "design-user-models", "mode": "paraphrase"}
+{"role": "discovery", "utterance": "rename the env variable in the deploy script", "expect": "none", "mode": "none"}
