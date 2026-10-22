@@ -24,6 +24,8 @@ Usage:
 """
 import argparse
 import datetime
+import fnmatch
+import json
 import os
 import random
 import re
@@ -38,18 +40,79 @@ REPOS = (CONTEXT, CODEBASE)
 
 ROLES = ("discovery", "definition", "design", "develop")
 
-# prefix -> owning role. Static map keyed off harnesses/base/GRAPH-SCHEMA.md's node-kind table,
-# joined with product-context/INDEX.md + the role `scopes`. NOT derived by parsing the corpus
-# (only graph-compile parses corpus structure). Keep in sync with GRAPH-SCHEMA when kinds change.
-PREFIX_ROLE = {
-    "PER": "discovery", "STU": "discovery",
-    "DS": "definition", "BR": "definition", "EXC": "definition", "INT": "definition",
-    "DF": "definition", "NOTIF": "definition", "FLD": "definition",
-    "SCR": "definition",          # shared-write with design; default definition (flagged below)
-    "SPEC": "design", "RF": "design", "GP": "design", "PA": "design",
-    "ADR": "human",               # decisions/ is denied to every role -> propose-to-human sink
-}
-SHARED_NOTE = {"SCR": "SCR is shared-write (definition+design); defaulted to definition"}
+# prefix -> owning role, DERIVED rather than hand-kept: each node kind's home path comes from
+# scripts/graph-schema.json (the same file graph-compile reads), and the role that may write that
+# home comes from the harnesses/<role>/scopes manifests, matched with the precedence of
+# harnesses/base/hooks/scope-lib.sh. A hand-kept table drifted once (JOB, ELI, RC, OQ and SCN fell
+# through to develop), so a kind added to the schema now routes correctly with no edit here.
+# This reads configuration only; it never parses the corpus (only graph-compile does that).
+SCHEMA = os.path.join(ROOT, "scripts", "graph-schema.json")
+
+
+def _read_scopes(role):
+    """The (kind, pattern) rules of a role's scopes manifest, or None if it is missing."""
+    try:
+        with open(os.path.join(ROOT, "harnesses", role, "scopes"), encoding="utf-8") as fh:
+            lines = fh.read().splitlines()
+    except OSError:
+        return None
+    rules = []
+    for line in lines:
+        parts = line.split()
+        if len(parts) >= 2 and parts[0] in ("allow", "deny"):
+            rules.append((parts[0], parts[1].lower()))
+    return rules
+
+
+def _scope_access(path, rules):
+    """'exact', 'glob' or None for one workspace-relative path. Mirrors scope-lib.sh: exact-path
+    allow > deny > glob allow > default deny, matched case-insensitively, `**` crossing `/`."""
+    path = path.lower()
+    if any(k == "allow" and "*" not in pat and path == pat for k, pat in rules):
+        return "exact"
+    if any(k == "deny" and fnmatch.fnmatchcase(path, pat) for k, pat in rules):
+        return None
+    if any(k == "allow" and "*" in pat and fnmatch.fnmatchcase(path, pat) for k, pat in rules):
+        return "glob"
+    return None
+
+
+def _owner_of(home):
+    """(role, note) owning a schema home. A role that writes the home through a glob owns it; a
+    role reaching it only through an exact-path allow is a shared writer (SCR's figma-readiness).
+    A home no role may write (decisions/) goes to a human."""
+    path = "product-context/" + home + ("_.md" if home.endswith("/") else "")
+    owners, shared = [], []
+    for role in ROLES:
+        rules = _read_scopes(role)
+        access = _scope_access(path, rules) if rules is not None else None
+        if access == "glob":
+            owners.append(role)
+        elif access == "exact":
+            shared.append(role)
+    if not owners and not shared:
+        return "human", "%s is writable by no role — propose to a human, not a role ticket" % home
+    role = (owners or shared)[0]
+    writers = owners + shared
+    if len(writers) > 1:
+        return role, "shared-write (%s); defaulted to %s" % ("+".join(writers), role)
+    return role, ""
+
+
+_PREFIX_ROLE = None
+
+
+def prefix_roles():
+    """{prefix: (role, note)} for every node kind in the graph schema; {} if it is unreadable."""
+    global _PREFIX_ROLE
+    if _PREFIX_ROLE is None:
+        try:
+            with open(SCHEMA, encoding="utf-8") as fh:
+                kinds = json.load(fh).get("node_kinds", {})
+        except (OSError, ValueError):
+            kinds = {}
+        _PREFIX_ROLE = {p: _owner_of(v.get("home", "")) for p, v in kinds.items()}
+    return _PREFIX_ROLE
 
 
 def role_repo(role):
@@ -77,15 +140,14 @@ def split_ids(value):
 
 def route(refs):
     """Return (role, note) for the first recognised ref prefix; else Develop (code plane)."""
+    table = prefix_roles()
     for ref in refs:
         prefix = ref.split("-", 1)[0].upper()
-        if prefix in PREFIX_ROLE:
-            role = PREFIX_ROLE[prefix]
-            if prefix in SHARED_NOTE:
-                return role, SHARED_NOTE[prefix]
-            if role == "human":
-                return role, "decisions/ is denied to every role — propose to a human, not a role ticket"
-            return role, ""
+        if prefix in table:
+            role, note = table[prefix]
+            return role, ("%s %s" % (prefix, note)) if note else ""
+    if not table:
+        return "develop", "graph schema unreadable (%s) — defaulted to develop" % SCHEMA
     if refs:
         return "develop", "unrecognised ref prefix — defaulted to develop (code plane)"
     return "develop", "no ref — defaulted to develop (code plane)"
