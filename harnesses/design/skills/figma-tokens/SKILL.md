@@ -1,21 +1,16 @@
 ---
 name: figma-tokens
 description: >
-  Creates and manages the 3-level design token system (Primitives > Semantic > Component) across 8
-  numbered variable collections in Figma, and the Figma Styles (text/effect/grid/paint) that
-  accompany them. Use whenever adding tokens, extending the palette, creating semantic aliases,
-  binding component-specific tokens, or when hardcoded values are found during an audit. Triggers
-  on: "add tokens", "set up variables", "create token system", "add color", "extend palette", "add
-  spacing token", "bind variable", "token setup", "hardcoded values found", "fix token", "new
-  design token", or when creating any variable in Figma. Also use whenever a component needs a value
-  that doesn't yet exist as a token — create the token first, then bind it. Sub-skill of
-  design-foundation-library (Phase A bootstrap, Phase B revisions); a token revision triggers the
-  Develop harness's code-side mirror.
+  Creates and revises Figma variables in the 3-level token system (primitive, semantic, component)
+  across the numbered collections, and the text, effect and grid styles bound to them. Triggers on:
+  "add tokens", "set up variables", "bind variable", "extend palette", "hover shade", "token
+  setup", "hardcoded values found". Not for building components (figma-component).
 ---
 
 # Design Token System — Foundation DLS conventions
 
-> **Required reading:** before any `figma_execute` call, follow `_figma-api-rules.md`.
+> **Before the first `figma_execute`:** load the `figma-plugin-api` skill
+> (`harnesses/design/skills/figma-plugin-api/SKILL.md`) and follow it.
 > **Write-scope:** token source-of-truth notes land in
 > `product-context/design/foundation-library/token-notes.md`; the tokens themselves live in the
 > Foundation DLS Figma file. The code-side token build (Style Dictionary) is the Develop harness's
@@ -48,7 +43,7 @@ Never skip levels to use a raw value.
 
 ---
 
-## 8 variable collections
+## Variable collections
 
 | # | Collection | Purpose | Modes | Types |
 |---|---|---|---|---|
@@ -57,11 +52,13 @@ Never skip levels to use a raw value.
 | 03 | Spacing | Responsive spacing scale | Lg, Md, Sm | FLOAT |
 | 04 | Typography | Font primitives + semantic sizes + line heights + density | Lg, Md, Sm | FLOAT, STRING |
 | 05 | Icon Sizes | Icon dimension tokens | Sm, Md, Lg | FLOAT |
+| 06 | Motion | Durations and easings, as documentation for code export | Single mode | STRING |
 | 09 | Radius | Primitive sizes + component tokens | Single mode | FLOAT |
 | 10 | Stroke | Primitive widths + component tokens | Single mode | FLOAT |
 | 11 | Elevation | Scrim/shadow colours + opacity tokens | Light Mode, Dark Mode | COLOR, FLOAT |
 
-> Collections 06, 07, 08 are reserved. See Gap Fix Tokens below for 06_Motion.
+> Collections 07 and 08 are reserved. The numbering is the convention; a project adds only the
+> collections it needs.
 
 ---
 
@@ -168,8 +165,9 @@ Split into sub-groups within one collection. Modes = Lg, Md, Sm (responsive).
 **Line height (per-size, direct px):** `Line height Header/line-height_header_{44…18}`,
 `Line height Body/line-height_body_{18,16,14}`, `Line height Caption/line-height_caption_{12,10}`.
 
-**Line-height density (multiplier):**
-`line-height-density/{narrow(1.1), balanced(1.25), spacious(1.4), compact(1.15)}`.
+**Line-height density (multiplier, never bound):**
+`line-height-density/{narrow(1.1), balanced(1.25), spacious(1.4), compact(1.15)}`, the multipliers
+used to derive the per-size px line heights above (see *Modular typography system*).
 **Paragraph spacing:** `paragraph-spacing/{xs(0), sm(8), md(16)}`.
 **Character spacing:** `letter-spacing/{none(0), tight(1), wide(2)}`.
 
@@ -201,28 +199,47 @@ opacity `opacity/{disabled(0.4), hover(0.08), pressed(0.12), scrim(0.5)}`.
 
 ## Modular typography system
 
-Each font style is a composition of independent token references. In Figma this is realised by
-**binding each field of the text style to the matching variable**
-(see *Binding text styles to variables*), so no field holds a literal value. Change the token and
-every style re-flows.
+A text style is never a bundle of literal values. It is a **composition of independent tokens**,
+one per field, bound in Figma (see *Binding text styles to variables*). Each token axis can grow or
+change on its own, and every style built from it follows.
 
-| Attribute | Token pattern | Example |
-|---|---|---|
-| Font family | `typeface/family-{family}` | `typeface/family-sans` |
-| Font weight | `font-weight/{name}` (STRING style-name) | `font-weight/bold` → `"Bold"` |
-| Font size | `font-{category}/{category}-size_{N}` | `font-header/header-size_44` |
-| Line-height density | `line-height-density/{density}` | `line-height-density/narrow` |
-| Paragraph spacing | `paragraph-spacing/{size}` | `paragraph-spacing/xs` |
-| Character spacing | `letter-spacing/{name}` | `letter-spacing/none` |
+| Field | Bound to | Token pattern (example) | Type |
+|---|---|---|---|
+| Family | a typeface token | `typeface/family-{role}` (`typeface/family-sans`) | STRING |
+| Weight | a weight token holding the Figma style name | `font-weight/{name}` (`font-weight/medium` → `"Medium"`) | STRING |
+| Size | a per-category size token | `font-{category}/{category}-size_{N}` (`font-body/body-size_16`) | FLOAT |
+| Line height | a per-size pixel token | `Line height {Category}/line-height_{category}_{N}` | FLOAT (px) |
+| Paragraph spacing | a spacing step | `paragraph-spacing/{step}` | FLOAT |
+| Letter spacing | a per-size pixel token, or left static | `letter-spacing/{name}` | FLOAT (px) |
 
-### Density tiers
+**Density is a rule, not a bound field.** A density tier (narrow, balanced, spacious…) is the
+multiplier you use to *derive* each size's pixel line-height token, for example size × 1.25 rounded
+to the spacing grid. The multiplier itself is never bound to a style, because a bound line height
+resolves as pixels.
 
-| Density | Multiplier | Usage |
-|---|---|---|
-| narrow | 1.1 | Display, H1, H2, numbers |
-| compact | 1.15 | Small utility text |
-| balanced | 1.25 | H3–H6, body, captions |
-| spacious | 1.4 | Large body text |
+**How one style is composed.** A style named `{Category}/{Weight} {Size}` resolves every field to a
+token:
+
+```
+Body/Medium 16
+  fontFamily       ← typeface/family-sans
+  fontStyle        ← font-weight/medium
+  fontSize         ← font-body/body-size_16
+  lineHeight       ← Line height Body/line-height_body_16  (derived: 16 × balanced density)
+  paragraphSpacing ← paragraph-spacing/{step}
+  letterSpacing    ← static, or a per-size px token
+```
+
+**Why it scales.** The style set is the product of the axes the product needs:
+
+- add a size token and create its styles in the weights that use it; nothing else changes;
+- change a weight token's style name and every style of that weight follows;
+- swap `typeface/family-sans` and every sans style re-flows at once;
+- the size and line-height tokens carry the responsive modes (Lg, Md, Sm), so styles need no
+  breakpoint copies.
+
+Create only the combinations the product uses; the naming and the binding are the convention, the
+list is the project's.
 
 ---
 
@@ -263,41 +280,18 @@ accessibility.
 
 ---
 
-## Gap Fix Tokens (🚧 = to be created)
+### 06 Motion (single-mode, STRING)
 
-### In existing collections
+`motion-duration/{instant,fast,normal,slow}` and `motion-easing/{ease-out,ease-in,ease-in-out}`.
+Motion is STRING because Figma variables cannot store durations or easing curves; the values document
+intent and feed code-export tooling. An example set:
 
-| Collection | Token group | Variables |
-|---|---|---|
-| 04 Typography | `font-weight/{300,400,500,600}` (STRING) | 4 |
-| 04 Typography | `line-height-density/{narrow,balanced,spacious,compact}` (FLOAT) | 4 |
-| 04 Typography | `paragraph-spacing/{xs,sm,md}` (FLOAT) | 3 |
-| 04 Typography | `letter-spacing/{none,tight,wide}` (FLOAT) | 3 |
-| 09 Radius | `radius-semantic/{interactive,container,surface,full}` (FLOAT) | 4 |
-| 11 Elevation | `Scrim Surface/Shadow Colour` (COLOR) | 1 |
-| 11 Elevation | `Scrim Surface/Shadow Colour Strong` (COLOR) | 1 |
-| 11 Elevation | `opacity/{disabled,hover,pressed,scrim}` (FLOAT) | 4 |
-
-### New collection
-
-| # | Collection | Token group | Variables |
-|---|---|---|---|
-| 06 | Motion | `motion-duration/{instant,fast,normal,slow}` (STRING) | 4 |
-| 06 | Motion | `motion-easing/{ease-out,ease-in,ease-in-out}` (STRING) | 3 |
-
-**06_Motion values (documentation-ready, STRING):**
 ```
-motion-duration/instant   "100ms"
-motion-duration/fast      "200ms"
-motion-duration/normal    "300ms"
+motion-duration/instant   "100ms"      motion-easing/ease-out    "cubic-bezier(0.0, 0.0, 0.2, 1)"
+motion-duration/fast      "200ms"      motion-easing/ease-in     "cubic-bezier(0.4, 0.0, 1, 1)"
+motion-duration/normal    "300ms"      motion-easing/ease-in-out "cubic-bezier(0.4, 0.0, 0.2, 1)"
 motion-duration/slow      "500ms"
-motion-easing/ease-out    "cubic-bezier(0.0, 0.0, 0.2, 1)"
-motion-easing/ease-in     "cubic-bezier(0.4, 0.0, 1, 1)"
-motion-easing/ease-in-out "cubic-bezier(0.4, 0.0, 0.2, 1)"
 ```
-
-Motion is STRING because Figma variables cannot store easing curves or durations natively. These
-serve as documentation and can be consumed by code-export tooling.
 
 ---
 
@@ -322,7 +316,7 @@ variable **type each one requires**:
 
 | Text-style field | Variable type | Token group | Notes |
 |---|---|---|---|
-| `fontFamily` | **STRING** | `typeface/family-*` | value = exact family name, e.g. `"JetBrains Mono"` |
+| `fontFamily` | **STRING** | `typeface/family-*` | value = exact family name, e.g. `"<Sans>"` |
 | `fontStyle` | **STRING** | `font-weight/*` | value = exact Figma **style name** — `"Regular"`, `"Medium"`, `"Bold"`, `"Semi Bold"` — **NOT** a number |
 | `fontSize` | FLOAT | `font-*/*-size_*` | px value; binds cleanly |
 | `lineHeight` | FLOAT | see caveat | ⚠️ resolves as **absolute PIXELS** when bound |
@@ -344,15 +338,15 @@ convention) and bind those. Otherwise **leave line-height and letter-spacing sta
 family / weight / size. Do **not** bind multiplier or em tokens to these two fields.
 
 **The resolved (family + style) pair must be a real, loadable font at bind time.** Load every needed
-weight first (`figma.loadFontAsync`). A family may lack the style a weight token names. This
-project's JetBrains Mono has no *Semi Bold*, for example, and Caveat ships only *Regular* + *Bold*.
-The pair then won't resolve, so substitute the nearest available style in the token value and record
-the substitution.
+weight first (`figma.loadFontAsync`). A family may lack the style a weight token names (for example, a
+monospace family with no *Semi Bold*, or a display face that ships only *Regular* and *Bold*). The pair
+then won't resolve, so substitute the nearest available style in the token value and record the
+substitution in `token-notes.md`.
 
 ```js
 // Bind one text style to family / weight / size variables.
 // vFamily, vWeight are STRING variables; vSize is FLOAT.
-await figma.loadFontAsync({ family: 'JetBrains Mono', style: 'Bold' }); // resolved pair must be loadable
+await figma.loadFontAsync({ family: '<Mono>', style: 'Bold' }); // resolved pair must be loadable
 style.setBoundVariable('fontFamily', vFamily);
 style.setBoundVariable('fontStyle',  vWeight);
 style.setBoundVariable('fontSize',   vSize);
@@ -362,59 +356,17 @@ style.setBoundVariable('fontSize',   vSize);
 > **node** (from `getVariableCollectionByIdAsync`). Passing the collection **id string** throws
 > *"Cannot call createVariable with a collection id in incremental mode"* on the Desktop Bridge.
 
-### Text Styles (27 total)
+### Text styles
 
-Naming: `{Category}/{Weight} {Size}`. The categories are Header, Body, Caption, Overline, Numbers.
-Create via `figma.createTextStyle()`:
+Create one text style per combination the product uses, named `{Category}/{Weight} {Size}`
+(categories such as Header, Body, Caption, Overline, Numbers), with `figma.createTextStyle()`, then
+bind every field as the modular system above describes. `<Sans>` and `<Mono>` stand for the
+project's families, which come from its visual language; load every weight before creating styles.
 
-```javascript
-const style = figma.createTextStyle();
-style.name = 'Header/Light 56';
-style.fontName = { family: '<Sans>', style: 'Regular' };
-style.fontSize = 56;
-style.lineHeight = { value: 62, unit: 'PIXELS' };
-style.paragraphSpacing = 8;
-style.letterSpacing = { value: 0, unit: 'PIXELS' };
-```
+### Effect styles
 
-| Style name | Family | Style | Size | Line height | Para | Letter |
-|---|---|---|---|---|---|---|
-| `Header/Light 56` | <Sans> | Regular | 56 | 62px | 8 | 0 |
-| `Header/Regular 44` | <Sans> | Medium | 44 | 48px | 8 | 0 |
-| `Header/Regular 32` | <Sans> | Medium | 32 | 35px | 8 | 0 |
-| `Header/Semibold 24` | <Sans> | Semi Bold | 24 | 30px | 8 | 0 |
-| `Header/Medium 20` | <Sans> | Medium | 20 | 25px | 8 | 0 |
-| `Header/Medium 16` | <Sans> | Medium | 16 | 20px | 0 | 0 |
-| `Header/Regular 16` | <Sans> | Regular | 16 | 20px | 8 | 0 |
-| `Header/Medium 14` | <Sans> | Medium | 14 | 18px | 8 | 0 |
-| `Overline/Regular 14` | <Sans> | Regular | 14 | 14px | 8 | 1px |
-| `Body/Regular 18` | <Sans> | Regular | 18 | 25px | 16 | 0 |
-| `Body/Semibold 18` | <Sans> | Semi Bold | 18 | 25px | 16 | 0 |
-| `Body/Regular 16` | <Sans> | Regular | 16 | 20px | 12 | 0 |
-| `Body/Italic 16` | <Sans> | Italic | 16 | 20px | 12 | 0 |
-| `Body/Medium 16` | <Sans> | Medium | 16 | 20px | 12 | 0 |
-| `Body/Semibold 16` | <Sans> | Semi Bold | 16 | 20px | 12 | 0 |
-| `Body/Regular 14` | <Sans> | Regular | 14 | 18px | 12 | 0 |
-| `Body/Semibold 14` | <Sans> | Semi Bold | 14 | 14px | 12 | 0 |
-| `Body/Regular 12` | <Sans> | Regular | 12 | 15px | 12 | 0 |
-| `Body/Semibold 12` | <Sans> | Semi Bold | 12 | 15px | 12 | 0 |
-| `Caption/Regular 12` | <Sans> | Regular | 12 | 15px | 8 | 0 |
-| `Caption/Regular 10` | <Sans> | Regular | 10 | 13px | 8 | 0 |
-| `Caption/Regular 8` | <Sans> | Regular | 8 | 10px | 8 | 0 |
-| `Numbers/Medium 32` | <Mono> | Medium | 32 | 40px | 0 | 0 |
-| `Numbers/Medium 24` | <Mono> | Medium | 24 | 30px | 0 | 0 |
-| `Numbers/Medium 16` | <Mono> | Medium | 16 | 20px | 0 | 0 |
-| `Numbers/Regular 16` | <Mono> | Regular | 16 | 20px | 0 | 0 |
-| `Numbers/Regular 14` | <Mono> | Regular | 14 | 20px | 0 | 0 |
-
-> **Fonts required:** `<Sans>` (Regular, Italic, Medium, Semi Bold) + `<Mono>` (Regular, Medium).
-> `<Sans>` and `<Mono>` are placeholders. The family names come from the project's visual language
-> / token set. Ensure both are loaded before creating text styles. The *structure* here is the
-> convention. The family names are project-configurable.
-
-### Effect Styles (4 total)
-
-Via `figma.createEffectStyle()`. Shadow colours should reference 11_Elevation variables when they exist.
+Via `figma.createEffectStyle()`. Shadow colours reference 11 Elevation variables when they exist.
+An example set, to adapt per project:
 
 | Style name | Type | Blur | Offset (x,y) | Spread | Color |
 |---|---|---|---|---|---|
@@ -423,9 +375,9 @@ Via `figma.createEffectStyle()`. Shadow colours should reference 11_Elevation va
 | `Material Shadow` | DROP_SHADOW | 8 | 4, 4 | 0 | rgba(0,0,0,0.05) |
 | `Scrim Surface` | BACKGROUND_BLUR | 5 | — | — | — |
 
-### Grid Styles (3 total)
+### Grid styles
 
-Via `figma.createGridStyle()`. Match the 3 canonical breakpoints.
+Via `figma.createGridStyle()`, one per breakpoint the product uses. An example set:
 
 | Style name | Type | Count | Gutter | Margin | Alignment |
 |---|---|---|---|---|---|
@@ -442,15 +394,15 @@ primitives is a significant effort.
 
 ### Styles creation workflow
 
-Run after completing all 8 variable collections (Phase 1):
+Run after completing the variable collections (Phase 1):
 1. Load `<Sans>` + `<Mono>` fonts (`await figma.loadFontAsync(...)` per weight).
-2. Create all 27 text styles in a single `figma_execute` block.
+2. Create the text styles in a single `figma_execute` block.
 3. **Bind each text style to its Typography variables** — `fontFamily`, `fontStyle`, `fontSize`
    (and `paragraphSpacing`) via `setBoundVariable` (see *Binding text styles to variables* above).
    A text style left with literal font values is unfinished. Verify by reading back
    `textStyle.boundVariables` and confirm changing a variable re-flows the styles.
-4. Create all 4 effect styles.
-5. Create all 3 grid styles.
+4. Create the effect styles.
+5. Create the grid styles.
 6. Screenshot the styles panel to verify.
 7. Create paint styles on demand per topic page.
 
@@ -493,5 +445,9 @@ returns only local, and library-published tokens won't be visible without checki
 5. Set values for ALL modes in the collection.
 6. Verify alias chains: semantic → primitive, component → semantic or primitive.
 7. Update any components that should use the new token.
-8. Note the change in `product-context/design/foundation-library/token-notes.md`; a token revision
-   signals the Develop harness's code mirror.
+8. Note the change and why in `product-context/design/foundation-library/token-notes.md`.
+
+A **revision** to an existing token also propagates, once the designer approves it: trigger the Develop
+harness's `design-component-library` Phase B so the code mirror re-pulls; re-run `figma-audit` on the
+components that use the token next session; and tell `design-prototype` its screens may show visual
+drift.

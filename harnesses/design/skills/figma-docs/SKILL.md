@@ -1,26 +1,21 @@
 ---
 name: figma-docs
 description: >
-  Creates and maintains design system documentation pages within DLS Figma files and optionally
-  generates Storybook stories for coded-component documentation. Handles documentation page layout,
-  token visualization, component usage guides, and design rationale pages following the standard DLS
-  documentation template. Triggers on: "document component", "create docs page", "design system
-  docs", "storybook", "documentation page", "token documentation", "usage guide", "component docs",
-  "visualize tokens", "document the design system", "docs page", or when a new foundation topic needs
-  a documentation page in the DLS file. Sub-skill of design-foundation-library (Phase A initial docs;
-  Phase B continuous docs as new tokens/components are published).
+  Builds and maintains documentation pages inside the DLS Figma files: token tables, component
+  usage pages and the shared documentation components they use. Triggers on: "docs page",
+  "document component", "token documentation", "usage guide", "document the design system".
 ---
 
 # Design System Documentation
 
-> **Required reading:** before any `figma_execute` call, follow `_figma-api-rules.md`.
-> **Write-scope:** optional Storybook stories land under `product-context/design/prototype/stories/`.
-> The Figma documentation pages live in the DLS files.
+> **Before the first `figma_execute`:** load the `figma-plugin-api` skill
+> (`harnesses/design/skills/figma-plugin-api/SKILL.md`) and follow it.
+> **Write-scope:** the documentation pages live in the DLS Figma files. Storybook documentation of
+> coded components belongs to Develop's `design-component-library`; this skill writes no code.
 
-Documentation lives in two places. **Figma DLS files** hold visual documentation for designers.
-**Storybook** optionally holds interactive documentation for developers. The code side of Storybook
-is the Develop harness's surface, so this skill only emits stories into the design context when
-asked.
+Documentation for designers lives in the **Figma DLS files**. Interactive documentation for
+developers is Storybook, built on the code side by Develop's `design-component-library` when a
+project uses it.
 
 ---
 
@@ -244,27 +239,6 @@ default); token bindings; states (all interactive states); usage guidelines; ana
 
 ---
 
-## Storybook integration (optional)
-
-When the project has a coded prototype with a component library, optionally generate Storybook
-stories into the design context (the canonical code-side stories belong to the Develop harness):
-
-### Story file structure
-```
-product-context/design/prototype/stories/
-├── foundations/   (Colors, Typography, Spacing, Icons .stories.{js|tsx})
-├── components/    ([ComponentName].stories.{js|tsx})
-└── pages/         ([PageName].stories.{js|tsx})
-```
-
-### Story generation rules
-- Each component → one story file, multiple stories (one per variant/state).
-- Foundation stories visualise token values as rendered examples.
-- Stories include controls matching Figma component properties.
-- Stories reference the same token values as Figma (single source of truth).
-
----
-
 ## Process
 
 1. **Identify what needs documentation.** Check the inventory for components/tokens without docs pages.
@@ -272,7 +246,6 @@ product-context/design/prototype/stories/
    `figma_create_child` (frames), `figma_set_text` (content), `figma_instantiate_component`
    (reusable doc components), `figma_set_fills` with variable references (colour swatches).
 3. **Update page status.** Change the page-name suffix 🚧 → ✅ when complete.
-4. **Optionally generate Storybook stories** if the project has a prototype with a component library.
 
 ---
 
@@ -283,7 +256,6 @@ product-context/design/prototype/stories/
 - Documentation pages use the standard layout template, not freeform layouts.
 - All values shown must reference actual tokens (no hardcoded display values).
 - Keep documentation in sync. When tokens or components change, update their docs page.
-- Storybook stories are optional but recommended for projects with coded prototypes.
 - **Write project-specific descriptions.** Section body text describes the role, rationale, and
   usage guidelines for THIS project's design system. Do not copy reference text. The skill codifies
   STRUCTURE and COMPONENT PATTERNS, not content.

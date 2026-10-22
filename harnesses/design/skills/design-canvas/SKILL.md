@@ -120,8 +120,8 @@ intent:
 | Structural (a new component, a reordered layout) or a new interaction | the designer approves, the spec changes first, then the change propagates |
 
 A proposal from composition is appended to the end of the spec as a commented-out block, never
-applied automatically. Update the spec's `sync-hash` after each resolution; the Figma composition
-skills compare against it.
+applied automatically. Figma composition records the spec commit it built against, so a later commit
+to the spec shows up as staleness; there is nothing to stamp in the spec.
 
 ## Job 3 — the sprint snapshot
 

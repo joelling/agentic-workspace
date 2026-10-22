@@ -1,0 +1,75 @@
+#!/bin/sh
+# tests/run-composition — scripts/sync-composition against a temp product-context git repo.
+#
+# Checks:
+#   1. a clean vault (spec exists, cited CMP has a row, proposal commented, real current commit)
+#      reports nothing
+#   2. a log naming a spec that does not exist is reported
+#   3. a CMP-NNN with no inventory row is reported
+#   4. a composition proposal left outside a comment in a spec is reported
+#   5. a recorded spec commit that is not a commit is reported
+#   6. a spec committed after its composition is reported as stale
+# Exits 0 when all pass.
+set -u
+
+script_dir="$(cd "$(dirname "$0")" && pwd)"
+sync="$script_dir/../sync-composition"
+
+tmp="$(mktemp -d)"
+trap 'rm -rf "$tmp"' EXIT
+v="$tmp/vault"
+mkdir -p "$v/specs" "$v/design/foundation-library" "$v/design/figma/composition-logs"
+
+fail=0
+ok()  { printf '  ok    %s\n' "$1"; }
+bad() { printf '  FAIL  %s\n' "$1"; fail=1; }
+g()   { git -C "$v" -c user.name=t -c user.email=t@t -c commit.gpgsign=false "$@" >/dev/null 2>&1; }
+
+printf -- '---\nspec_id: SPEC-CLM-1\n---\n# SPEC-CLM-1\n<!-- COMPOSITION PROPOSAL (pending designer approval): rename label -->\n' \
+  > "$v/specs/SPEC-CLM-1.md"
+printf '| ID | Name | Type | Category | Status |\n|---|---|---|---|---|\n| CMP-004 | Button/Primary | component | Atom | published |\n' \
+  > "$v/design/foundation-library/inventory.md"
+g init -q
+g add -A
+g commit -q -m init
+head="$(git -C "$v" log -1 --format=%h -- specs/SPEC-CLM-1.md)"
+log="$v/design/figma/composition-logs/SCR-001_composition-log.md"
+printf '# Composition Log — SCR-001\nSpec: SPEC-CLM-1 [[SPEC-CLM-1]]\n**Spec commit at composition:** %s\nPlaced CMP-004 [[CMP-004]].\n' \
+  "$head" > "$log"
+
+out="$("$sync" --vault "$v")"
+case "$out" in
+  *"  "*) bad "clean vault reported findings: $out" ;;
+  *) ok "a clean vault reports nothing" ;;
+esac
+
+expect() {  # expect <label> <pattern>
+  if "$sync" --vault "$v" | grep -q "$2"; then ok "$1"; else bad "$1"; fi
+}
+
+printf 'Also composed from SPEC-ZZZ-9.\n' >> "$log"
+expect "a log citing a spec that does not exist is reported" "SPEC-ZZZ-9"
+sed -i.bak '$d' "$log" && rm -f "$log.bak"
+
+printf 'Placed CMP-099 [[CMP-099]].\n' >> "$log"
+expect "a CMP with no inventory row is reported" "CMP-099 cited but has no inventory row"
+sed -i.bak '$d' "$log" && rm -f "$log.bak"
+
+printf 'COMPOSITION PROPOSAL applied: rename label\n' >> "$v/specs/SPEC-CLM-1.md"
+expect "a proposal outside a comment is reported" "composition proposal applied outside a comment"
+g checkout -q -- specs/SPEC-CLM-1.md
+
+sed -i.bak "s/$head/deadbee/" "$log" && rm -f "$log.bak"
+expect "a recorded commit that is not a commit is reported" "deadbee is not a commit"
+sed -i.bak "s/deadbee/$head/" "$log" && rm -f "$log.bak"
+
+printf 'A later change.\n' >> "$v/specs/SPEC-CLM-1.md"
+g commit -q -am "amend spec"
+expect "a spec committed after composition is reported as stale" "has commits since composition"
+
+if [ "$fail" -eq 0 ]; then
+  echo "tests/run-composition: OK — sync-composition reports what it should"
+  exit 0
+fi
+echo "tests/run-composition: FAILED — see above" >&2
+exit 1

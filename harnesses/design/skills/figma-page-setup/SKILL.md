@@ -12,7 +12,8 @@ description: >
 
 # Page Setup — New Screen or Feature
 
-> **Required reading:** before any `figma_execute` call, follow `_figma-api-rules.md`.
+> **Before the first `figma_execute`:** load the `figma-plugin-api` skill
+> (`harnesses/design/skills/figma-plugin-api/SKILL.md`) and follow it.
 
 Every working page follows the same structure. Set this up before any design elements are placed.
 
@@ -184,8 +185,8 @@ This skill participates in the per-sprint Develop sync loop. Before setting up a
 1. Check the spec exists. Verify that `product-context/specs/SPEC-<area>-<n>.md` exists for this
    screen. The spec is the re-pathed successor to the canvas brief, and `design-canvas` authors it.
    Do not set up a page without a spec, except for exploratory prototyping.
-2. Check the sync hash. If the spec carries a sync hash, confirm it is current, meaning it is not
-   stale from upstream requirement or research changes.
+2. Check the spec is current: run `scripts/sync-status`, and note the spec's commit
+   (`git -C product-context log -1 --format=%h -- specs/SPEC-<area>-<n>.md`) for the composition log.
 3. Use the spec for structure. The page name, sub-frame structure, and breakpoints all come from
    the spec's layout and breakpoint sections.
 

@@ -82,6 +82,9 @@ jobs:
       - name: audit-log fixture tests (redaction, truncation, file mode)
         run: scripts/tests/run-audit
 
+      - name: composition-log checks (spec, inventory, proposals, spec commit)
+        run: scripts/tests/run-composition
+
       - name: ISO 5055 quality gate (armed — sh+python surface weakness-free)
         run: scripts/quality-gate
 

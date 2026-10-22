@@ -215,6 +215,7 @@ time, including on an empty or partial corpus ([`README.md`](../../README.md):11
 | `scripts/tests/run-quality` | Fixture tests for the scanner + gate (seeded weak/clean files, waiver semantics, the live-tree regression) |
 | `scripts/tests/run-handoff` | Fixture tests that a filed handoff commits only its own record |
 | `scripts/tests/run-audit` | Fixture tests for audit-log redaction, truncation, and file mode |
+| `scripts/tests/run-composition` | Fixture tests for `sync-composition` (spec, inventory, proposals, spec commit) |
 
 **The routing surface is tested.** The agent picks a skill from each skill's frontmatter
 name+description — `scripts/evals/run` keeps that surface honest against a fixture set of

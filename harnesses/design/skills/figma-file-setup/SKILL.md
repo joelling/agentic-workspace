@@ -1,19 +1,16 @@
 ---
 name: figma-file-setup
 description: >
-  Sets up Figma files using the 3-file DLS architecture (Foundation, Icons & Illustrations,
-  Components) plus per-sprint working files. Use whenever starting a new project, creating a new
-  DLS or working file, or when a file is missing the standard page structure. Triggers on: "new
-  project", "set up file", "create file structure", "new figma file", "start project", "initialize
-  file", "file setup", "DLS setup", "design library setup", or when opening a blank Figma file for
-  the first time. Also use when the user wants to know what files/pages a project should have, or
-  when reorganising an existing file. Shared sub-skill: design-foundation-library Phase A invokes
-  it for the three DLS files; design-screen-compose invokes it for sprint working files.
+  Creates Figma files and their page structure: the three DLS library files for a new project, and
+  a working file per sprint. Triggers on: "new project", "DLS setup", "set up file", "new figma
+  file", "create the working file", "what pages should this file have". Not for setting up a
+  screen page (figma-page-setup).
 ---
 
 # Figma File Setup
 
-> **Required reading:** before any `figma_execute` call, follow `_figma-api-rules.md`.
+> **Before the first `figma_execute`:** load the `figma-plugin-api` skill
+> (`harnesses/design/skills/figma-plugin-api/SKILL.md`) and follow it.
 > **Write-scope:** this skill persists state and references to two directories only. DLS state
 > lands under `product-context/design/foundation-library/`, and working-file references land
 > under `product-context/design/figma/`. It never writes elsewhere.
@@ -44,7 +41,7 @@ files consume Foundation as an enabled library, and working files enable all thr
 
 When starting a new project, create files in this order:
 
-1. Create Foundation DLS. Set up all 8 variable collections via `figma-tokens`.
+1. Create Foundation DLS. Set up the variable collections via `figma-tokens`.
 2. Create Icons & Illustrations DLS. Enable Foundation as a library.
 3. Create Components DLS. Enable Foundation as a library.
 4. Create Working file. Enable all three DLS libraries.
@@ -59,7 +56,7 @@ skip or reorder.
 
 ```
 Step 1: Create the file and all pages (this skill)
-Step 2: Create 8 variable collections (figma-tokens Phase 1)
+Step 2: Create the variable collections (figma-tokens Phase 1)
 Step 3: Create Figma Styles — text styles, effect styles, grid styles (figma-tokens Phase 2)
 Step 4: Build Documentation page component library (figma-docs bootstrap)
 Step 5: Build topic-specific documentation pages (figma-docs topic pages)
@@ -89,7 +86,7 @@ The state file is `product-context/design/foundation-library/foundation-build-st
   "entities": {
     "pages": { "Cover Page": "0:1", "Documentation": "4:3770" },
     "collections": { "01_Colour Styles": "VariableCollectionId:..." },
-    "styles": { "textStyleCount": 27, "effectStyleCount": 4, "gridStyleCount": 3 },
+    "styles": { "textStyleCount": 0, "effectStyleCount": 0, "gridStyleCount": 0 },
     "docComponents": { "Artboard header": "5:355", "Section header": "84:6711" }
   },
   "lastUpdated": "<ISO-8601 timestamp>"
@@ -411,23 +408,9 @@ Annotations, each a horizontal auto-layout row.
 
 ## Initial token scaffold
 
-After creating the Foundation DLS file, immediately scaffold the token system via `figma-tokens`.
-The 8 variable collections:
-
-| # | Collection |
-|---|---|
-| 01 | Colour Styles |
-| 02 | Colour Tokens |
-| 03 | Spacing |
-| 04 | Typography |
-| 05 | Icon Sizes |
-| 09 | Radius |
-| 10 | Stroke |
-| 11 | Elevation |
-
-> Collections 06–08 are reserved (06 = Motion). See `figma-tokens` for the full spec on naming,
-> modes, types, and seeding values. Tokens live **only** in the Foundation DLS; other files consume
-> them via library enablement.
+After creating the Foundation DLS file, scaffold the token system with `figma-tokens`, which owns the
+collections, their numbering, modes and naming. Tokens live **only** in the Foundation DLS; the other
+files consume them by enabling it as a library.
 
 ---
 
@@ -445,10 +428,10 @@ The 8 variable collections:
 
 - [ ] Foundation DLS created (`Foundation – <Project> DLS`)
 - [ ] Foundation: Cover Page, Read me, Documentation, Design Token Fundamentals + 8 topic pages
-- [ ] Foundation: 8 variable collections scaffolded via `figma-tokens` Phase 1
+- [ ] Foundation: variable collections scaffolded via `figma-tokens` Phase 1
 - [ ] Foundation: base token values seeded (colours, spacing, radius, typography)
 - [ ] Foundation: Light + Dark modes configured on colour collections
-- [ ] Foundation: Figma Styles created via `figma-tokens` Phase 2 (27 text, 4 effect, 3 grid)
+- [ ] Foundation: Figma Styles created via `figma-tokens` Phase 2 (text, effect and grid styles)
 - [ ] Foundation: Documentation page component library built via `figma-docs` bootstrap
 - [ ] Icons & Illustrations DLS created and Foundation enabled
 - [ ] Components DLS created and Foundation enabled
