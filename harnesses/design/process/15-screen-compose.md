@@ -258,8 +258,8 @@ handshake whichever path built the screen — and that field, not the log, is wh
 
 ## Wireframe review gate
 
-Before Phase A for a screen, check whether wireframe review has completed for it (the
-`design-wireframe` mode owns `product-context/design/wireframes/`). If a wireframe is absent or its
+Before Phase A for a screen, check whether wireframe review has completed for it (its row in
+`product-context/design/wireframes/manifest.md`, which `design-wireframe` keeps). If a wireframe is absent or its
 review is pending, **warn** that structural validation hasn't happened — soft gate, the designer may
 proceed with a conscious decision.
 

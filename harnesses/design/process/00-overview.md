@@ -89,11 +89,10 @@ Craft modes are largely parallel and re-enterable; the Develop loop is strictly 
    `design-canvas` (spec) → `design-wireframe` → `design-screen-compose` → `design-prototype`.
    A screen reaches Figma by **either of two peer paths** — a designer builds it directly (Figma-first,
    which `design-canvas` indexes via its readiness handshake), or `design-screen-compose` assembles it
-   from the spec. Neither is privileged; the designer chooses per screen. Two spec granularities meet
-   here: the per-slice **sprint manifest** (a frozen transitive closure over the requirement FK graph
-   — see [13-canvas](13-canvas.md); produced by [`/spec-now`](../commands/spec-now.md))
-   *selects and freezes*; the per-screen **specs** are its leaves. `design-screen-compose`'s unit of
-   work is the sprint, so the manifest is the object that unit consumes.
+   from the spec. Neither is privileged; the designer chooses per screen. The per-slice **sprint
+   manifest**, produced by [`/spec-now`](../commands/spec-now.md), selects and freezes the per-screen
+   specs; it is what `design-screen-compose` works through, one sprint at a time
+   ([13-canvas](13-canvas.md) explains the two granularities).
 4. **Evaluate & learn** — `design-validation` and `design-research` Phase B feed findings back;
    `design-governance` Phase B elevates recurring patterns to principles.
 
@@ -120,27 +119,13 @@ screen). Missing components never block: drop a `[MISSING]` placeholder + file a
 (mechanical health check) · `figma-docs` (DLS documentation) · `figma-library-mode` (migration to
 published library files).
 
-### AC tag vocabulary (shared with Definition)
+### AC tag vocabulary and register edges
 
-One vocabulary across the seam. Story-origin AC bullets carried from the story map stay **untagged**.
-Bullets added or enriched here **append** an origin tag: `[BR-NN]`/`[EXC-NN]`/`[NOTIF-NNN]` originate
-in Definition; `[STATE]`, `[BEHAVIOR]`, `[A11Y]`, `[SPEC]` (gap surfaced during spec synthesis), and
-`[CANVAS]` (decision captured during a canvas-first sketch) are appended here. Tags are in-line
-references resolved by reading the owning file — never copies of its text.
-
-> **Cardinality across the register seam.** These register FKs attach to a story at different
-> altitudes — only one becomes an AC: an **exception**'s user-visible outcome → an acceptance
-> criterion, keyed `[EXC-NN]` (mechanics stay in the exception register); an **integration** → a
-> *dependency edge* (`depends-on INT-NN`), never an AC; a **data-flow** → an *entity reference*
-> (`moves-data DF-NN`), never an AC. This keeps the story spine tech-agnostic while making a story's
-> real dependencies walkable for the sprint snapshot.
->
-> **Resolving a register FK.** Each edge resolves to its owning analysis — a **dedicated register
-> where one exists**, else the **inline carrier** (`[EXC]` → the process-flow *Decision nodes &
-> exception paths* table; `moves-data(DF)` → the data-dictionary `FLD-` rows + `architecture/data.md`),
-> else an explicit **`INT: none`** where the product has no external edge. The readiness gate is on
-> the *analysis*, not on a file of a given name; a declared `N/A` is a resolution, a silent absence
-> is not. A declaration is exactly one line, `N/A — <reason>`.
+The acceptance-criterion tags are one vocabulary shared with Definition, listed in the spec
+scaffold's acceptance-criteria comment: `[BR]`, `[EXC]` and `[NOTIF]` come from Definition, and
+`[STATE]`, `[BEHAVIOR]`, `[A11Y]`, `[SPEC]` and `[CANVAS]` are added here. Which register edges
+become acceptance criteria and which stay edges is Definition's cardinality rule; how each edge
+resolves at the sprint gate is in [`/spec-now`](../commands/spec-now.md).
 
 ## Where outputs land
 
@@ -171,10 +156,10 @@ references resolved by reading the owning file — never copies of its text.
 
 | Gate | Kind | Rule |
 |---|---|---|
-| Canvas dependencies | soft | Only the **requirement citation** is non-negotiable (see *Spec traceability*). Interaction model, content terminology, and visual **enrich** the spec and are noted-if-thin, never a block — visual truth is Figma (the spec points to the frame), values are code. When built Figma frames realise the screens (`figma-readiness: ready`), the interaction/content/a11y contract is **reverse-derived** from the realised design (honour the variance log). Only a genuinely un-realised *and* un-prototyped screen with a thin input is a real gap — flag it, don't fabricate. |
+| Canvas dependencies | soft | Only the requirement citation blocks a spec. Every other input enriches it and is noted when thin; a screen already built in Figma has its contract reverse-derived (`design-canvas`). |
 | Spec traceability | hard | Every spec cites its upstream requirement(s); untraceable screen → flag the gap, classify with the depth-of-reach matrix. |
 | Human approval of specs | hard | A human approves a new/changed spec; drafts stay `status: draft`; the agent never self-ratifies a contract. |
-| Sprint-snapshot coverage | hard | A frozen sprint closure flags a pulled story **not build-ready** when either its EXC/INT/DF analysis cannot be **resolved** — register row, inline process-flow exception table, data-dictionary coverage, or a declared `INT: none` — **or** a screen it renders on is not `figma-readiness: ready`; absence must be declared, not merely missing. Later-slice fixes are excluded, not silently pulled. |
+| Sprint-snapshot coverage | hard | A pulled story is not build-ready while its EXC/INT/DF analysis is unresolved or a screen it renders on is not `figma-readiness: ready`; later-slice fixes stay out (`/spec-now`). |
 | Offline-write classification | hard | Every mutating operation a spec sanctions is classed unconditional (queue) / refusable (block); idempotency of side-effecting writes is required regardless (status-gate else client key). |
 | Architecture family stays clean | soft | `design-architecture`: each concern file owns only doctrine, concrete bindings, the offline/idempotency contracts and status-tagged unshipped design; schema/endpoint/decision **mirrors** are evicted to their richer SSOT via `/handoff`. Route each fact by the question it answers — **partition by concern, never by feature**; a subsystem is never a file (it gets a status-tagged `§` in each concern it touches). Split a concern only when it outgrows its file, and say so in the INDEX concern map. `design-lint` flags sprawl and positional anchors. |
 | `figma-connect` healthy | hard | No composition until the plugin connection is confirmed healthy. |

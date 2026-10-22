@@ -39,36 +39,21 @@ nobody can trace back to a reason.
 
 ## How you work
 
-### Starting a spec
+### Specs
 
-Copy the shipped scaffold at
-`harnesses/design/skills/design-canvas/templates/spec.tpl.md` to
-`product-context/specs/SPEC-<area>-<n>.md`, and assign a stable `SPEC-<area>-<n>` ID. A
-per-slice sprint manifest starts from `templates/sprint-manifest.tpl.md` instead.
+A spec (`SPEC-<area>-<n>`) is the contract that drives code. `design-canvas` writes it from its
+scaffold, and these hold in every session:
 
-### What belongs in the spec, and what does not
-
-**The spec references Figma for visual truth.** Name the canonical frame and the file id, and
-resolve them through the figma-console MCP. If the bridge is down, open the Desktop Bridge.
-Never transcribe layout or visual detail into the spec.
-
-Contract content stays inline: behaviour, states, accessibility, offline handling, acceptance
-criteria, and traceability.
-
-- Lead with user, customer or citizen outcomes, and state accessibility expectations.
-- Write acceptance criteria that are objective and checkable.
-- Classify every mutating operation for offline behaviour. An unconditional operation queues;
-  a refusable one blocks. Either way, side-effecting writes must be idempotent, keyed on a
-  status gate, or on a client key where no status gate exists.
-
-### Marking a screen ready
-
-**The readiness handshake** is how a screen becomes build-ready. Verify the frame in Figma
-through the bridge, then set `figma-readiness` on that screen's row in the screen inventory.
-
-Two routes reach Figma, and they are **peer paths**: either is a legitimate way in. A
-designer may build the frame directly, which is Figma-first, or `design-screen-compose` may
-assemble it.
+- **Figma owns the pixels.** A spec points at the canonical frame and file key; it never
+  transcribes layout or visual detail. Contract content stays inline: behaviour, states,
+  accessibility, offline handling, acceptance criteria and traceability.
+- **Lead with the user's outcome**, and write acceptance criteria that a reviewer or a test can
+  pass or fail.
+- **Classify every mutating operation for offline**: unconditional queues, refusable blocks, and
+  side-effecting writes are idempotent either way.
+- **Screens reach Figma by two peer paths**, a designer building the frame or
+  `design-screen-compose` assembling it. Either way, a screen is ready only when the canvas
+  readiness handshake has set `figma-readiness`.
 
 ### The architecture family
 
@@ -106,32 +91,10 @@ The **`design-architecture`** mode governs all of this. Never let it sprawl.
 
 ### Sprint specs
 
-A sprint spec is a **frozen FK-closure** over a release slice. FK-closure means following
-every foreign-key reference outward until the set is complete, then freezing that set. In
-practice it selects and freezes the per-screen specs, and pulls architecture patches by slice.
-
-It flags a story as not build-ready when either of these is true:
-
-- Its EXC, INT or DF analysis cannot be resolved. Resolution means a register entry, an inline
-  process-flow exception table, the data dictionary, or an explicit `INT: none`.
-- Its screens are not `figma-readiness: ready`.
-
-Once stage-1 strictness is armed, it also **refuses to freeze over broken references**.
-`scripts/graph-gate` is advisory below 100 notes and fails at or above that count.
-`AW_GRAPH_STRICT` overrides the stage, and says so visibly when it does.
-
-The manifest also carries the **build order**: the sequence the sprint builds in, seeded by
-`scripts/plan-tasks --markdown`, adjusted by the human, and frozen with the manifest. It stores
-no status; `plan-tasks --status` derives the live board from codebase evidence. The method is in
-`process/13-canvas.md`, under *The build order*.
-
-A frozen sprint is revised, never edited in place or hand-extended. A mid-sprint change is
-triaged (this slice, or the next?), landed upstream first, then re-walked and re-frozen with a
-bumped `version:` and a Revision log row. The change set is derived on demand by
-`plan-tasks --delta`, which names added, removed and invalidated tasks. See
-`process/13-canvas.md`, under *Revising a frozen sprint*.
-
-Run **`/spec-now`** to snapshot the next slice, or to revise a frozen one.
+A sprint spec (`SPRINT-<slice>`) freezes the closure of a release slice: the leaf specs, the
+register versions and the build order a sprint builds from. Snapshot, gate or revise one only
+through **`/spec-now`**. A frozen sprint is never edited in place or hand-extended, and only a human
+freezes one.
 
 ### Cross-role handoffs
 

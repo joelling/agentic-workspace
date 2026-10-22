@@ -104,8 +104,8 @@ the per-sprint surface owned by this mode. They are clients of the libraries, ne
 
 ## Wireframe review gate (soft)
 
-Before Phase A for a screen, check whether wireframe review has completed for it. The
-`design-wireframe` craft mode owns `product-context/design/wireframes/`. If no wireframe exists
+Before Phase A for a screen, check whether wireframe review has completed for it: its row in
+`product-context/design/wireframes/manifest.md`, which `design-wireframe` keeps. If no wireframe exists
 or its review is pending, **warn** that structural validation hasn't happened. This is a soft gate,
 so the designer may proceed with a conscious decision.
 
