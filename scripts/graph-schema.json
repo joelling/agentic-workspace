@@ -129,6 +129,10 @@
     "ac_key": "^[*_~`\\[\\s]*(AC-\\d+)\\b",
     "needs_creation": "needs[- ]creation"
   },
+  "edge_label_qualifier": {
+    "comment": "An edge label may carry a parenthesised qualifier after whitespace, which is read past and never part of the label: `**renders-on (screens):**` and `**depends-on (integrations):**` (the story template's spelling) resolve to the same edge_labels keys as `**renders-on:**` and `**depends-on:**`. The leading whitespace is required, so `**Persona(s):**` stays a plain unmapped label. An unknown label stays unmapped whatever its qualifier.",
+    "pattern": "\\s+\\([^()*\\n]*\\)"
+  },
   "edge_labels": {
     "depends on": "depends-on",
     "moves data": "moves-data",

@@ -12,6 +12,8 @@
 #      pulls the research neighbourhood)
 #   4. the readiness-index TABLE row works as the figma-readiness fallback
 #      (both verdict directions), and the temp key never leaks into graph.json
+#   5. a template-shaped story (`**renders-on (screens):**`) still pulls its screen when the
+#      inventory does not list the story under `**Stories served:**`
 # Exits 0 when all pass.
 set -u
 
@@ -97,6 +99,29 @@ if grep -q '_row_figma_readiness' "$tmp/vault/.graph/graph.json"; then
   bad "temp _row_figma_readiness key leaked into graph.json"
 else
   ok "readiness temp key folded and never reaches graph.json"
+fi
+
+# 5. qualified edge label: rewrite DS-001's Edges in the story template's spelling and drop it
+#    from the inventory's `**Stories served:**`, so `renders-on` is the screen's only way in.
+#    Before the qualifier was read past, the line compiled to `mentions` and SCR-001 silently
+#    left the closure, so its figma-readiness was never checked.
+rm -rf "$tmp/vault" && cp -R "$fixture" "$tmp/vault"
+story="$tmp/vault/requirements/stories/DS-001.md"
+inv="$tmp/vault/requirements/ia/screen-inventory.md"
+sed -i.bak -e 's/^\*\*Depends on:\*\*/- **depends-on (integrations):**/' \
+           -e 's/^\*\*Moves data:\*\*/- **moves-data:**/' \
+           -e 's/^\*\*Renders on:\*\*/- **renders-on (screens):**/' "$story" && rm -f "$story.bak"
+sed -i.bak 's/^\*\*Stories served:\*\* DS-001 \[\[DS-001\]\], /**Stories served:** /' "$inv" &&
+  rm -f "$inv.bak"
+if grep -q 'renders-on (screens)' "$story" && ! grep -q 'DS-001' "$inv"; then
+  out="$("$ss" 0 --json --vault "$tmp/vault")"
+  if printf '%s' "$out" | python3 -c "import json,sys; d=json.load(sys.stdin); sys.exit(0 if d['closure']['SCR']==['SCR-001'] and d['closure']['INT']==['INT-01'] else 1)"; then
+    ok "template-shaped renders-on (screens) pulls SCR-001 into slice 0 without a serves edge"
+  else
+    bad "template-shaped story's screen left the slice closure (qualified label not typed)"
+  fi
+else
+  bad "fixture rewrite for the qualified-label case did not apply"
 fi
 
 if [ "$fail" -eq 0 ]; then

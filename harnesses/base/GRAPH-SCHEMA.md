@@ -116,6 +116,17 @@ its prose form, and the kinds are called `renders-on` and `depends-on` everywher
 separator are the only freedom: an unrecognised label still yields no edge, so accepting a second
 spelling never invents one.
 
+**A label may carry a parenthesised qualifier, which is read past.** The story template writes
+`**depends-on (stories):**`, `**depends-on (integrations):**` and `**renders-on (screens):**` to
+tell the author which kind of ID belongs on the line. The qualifier, a `(…)` after whitespace and
+before the colon, is not part of the label: `**renders-on (screens):**` is the `renders-on` anchor,
+exactly as `**Renders on:**` is. The whitespace is required, so `**Persona(s):**` stays an ordinary
+unmapped label, and the qualifier never changes the kind: an unrecognised label stays unrecognised
+whatever it is qualified with. The machine form is `edge_label_qualifier` in
+`scripts/graph-schema.json`. Before this, a qualified label fell through to `mentions`, so a
+template-shaped story's screen reached a sprint closure only if the screen inventory listed the
+story under `**Stories served:**`.
+
 `mentions` is deliberate: prose the schema doesn't model degrades to an *untyped* edge, never to
 an invisible one. New conventions can be promoted from `mentions` to a typed kind later without
 losing history.

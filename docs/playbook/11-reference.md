@@ -79,8 +79,9 @@ copying its text.
 `supersedes`, and `mentions` (untyped fallback).
 
 **Label spelling is forgiving; label wording is not.** A trigger label folds case and separators,
-so `**Renders on:**` and `**renders-on:**` are the same anchor. A label the schema does not list
-still produces no typed edge. Screen readiness is read from the inventory column whose header
+so `**Renders on:**` and `**renders-on:**` are the same anchor. A parenthesised qualifier after
+the label is read past, so the story template's `**renders-on (screens):**` is that anchor too.
+A label the schema does not list still produces no typed edge. Screen readiness is read from the inventory column whose header
 names *readiness*, not from a fixed column number.
 
 **Diagnostics:** `dangling-target`, `fk-without-wikilink`, `wikilink-without-fk`, `unknown-token`,

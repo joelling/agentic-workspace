@@ -50,7 +50,18 @@ UPDATED = re.compile(r"updated:\s*(\d{4}-\d{2}-\d{2})")
 # space, because authors reach for the edge's own name (`**renders-on:**`) as often as its prose
 # form — the kinds are called `renders-on` and `depends-on` everywhere else. `_norm_label` below
 # folds the separators together, so both spellings resolve to one `edge_labels` key.
-LABEL_LINE = re.compile(r"\*\*([A-Za-z][A-Za-z _-]+?):?\*\*")
+# A label may also carry a parenthesised qualifier naming its target kind: the story template
+# writes `**depends-on (integrations):**` and `**renders-on (screens):**`. The qualifier pattern
+# (schema `edge_label_qualifier`) sits outside the capture group, so the qualifier is read past,
+# never matched: `**renders-on (screens):**` resolves exactly as `**renders-on:**` does.
+_LABEL_HEAD = r"\*\*([A-Za-z][A-Za-z _-]+?)"
+_LABEL_TAIL = r":?\*\*"
+
+
+def label_line_re(qualifier):
+    return re.compile(_LABEL_HEAD + "(?:" + qualifier + ")?" + _LABEL_TAIL)
+
+
 RETIRED_MARK = re.compile(r"\[retired\]|\(retired\)", re.I)  # heading `[retired]` or row `*(retired)*`
 # A register row retiring itself in favour of a named successor, in the rolling-register
 # vocabulary: `**superseded** by RC-046`. Distinct from the `superseded_by:` frontmatter field
@@ -128,6 +139,7 @@ class Compiler:
         self.ignore_prefixes = set(schema["ignore_prefixes"])
         self.spec_re = {k: re.compile(v) for k, v in schema["spec_attrs"].items()
                         if k != "comment"}
+        self.label_line = label_line_re(schema["edge_label_qualifier"]["pattern"])
         self.files = md_files(vault)
         self.nodes = {}        # id -> node dict
         self.edges = []
@@ -487,7 +499,7 @@ class Compiler:
         return re.sub(r"[\s_-]+", " ", raw).strip().lower()
 
     def label_kind(self, line):
-        m = LABEL_LINE.search(line)
+        m = self.label_line.search(line)
         if m:
             mapped = self.schema["edge_labels"].get(self._norm_label(m.group(1)))
             if mapped:

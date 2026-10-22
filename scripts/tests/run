@@ -12,6 +12,7 @@
 #   5. --index rewrites only between the markers and is idempotent
 #   6. a requirement citing RC-NNN gets a typed cites edge
 #   7. node_modules under a coded prototype never enters the graph
+#   8. a template-shaped story's qualified labels (`**renders-on (screens):**`) compile to typed edges
 # Exits 0 when all pass.
 set -u
 
@@ -139,6 +140,31 @@ sys.exit(0 if "design/prototype/manifest" in ids
 ' "$rcv/.graph/graph.json"
 then ok "node_modules under a coded prototype stays out of the graph"
 else bad "node_modules content entered the graph (or the prototype manifest went missing)"; fi
+
+# 8. a story written from the design-stories template carries qualified edge labels
+#    (`**renders-on (screens):**`). The qualifier is read past, so each line compiles to its typed
+#    edge rather than falling back to `mentions`. An unqualified `**Persona(s):**` stays unmapped.
+#    The Edges block is copied from the template itself, so drift in either one shows up here.
+tv="$tmp/template-vault"
+mkdir -p "$tv/requirements/stories"
+template="$root/harnesses/definition/skills/design-stories/templates/story.md"
+{
+  printf '<!-- artifact: story | mode: design-stories | updated: 2026-10-22 -->\n'
+  printf '# DS-010 — Template-shaped story\n\n**Persona(s):** PER-01 [[PER-01]]\n\n'
+  sed -n '/^## Edges/,/^$/p' "$template" |
+    sed -e 's/DS-00N/DS-011/g' -e 's/INT-NN/INT-01/g' -e 's/DF-NN/DF-01/g' -e 's/SCR-NNN/SCR-001/g'
+} > "$tv/requirements/stories/DS-010.md"
+GRAPH_COMPILE_STAMP=fixture "$compile" --vault "$tv" >/dev/null 2>&1
+if python3 -c '
+import json, sys
+edges = {(e["target"], e["kind"]) for e in json.load(open(sys.argv[1]))["edges"]
+         if e["source"] == "DS-010"}
+want = {("SCR-001", "renders-on"), ("INT-01", "depends-on"),
+        ("DS-011", "depends-on"), ("DF-01", "moves-data"), ("PER-01", "mentions")}
+sys.exit(0 if edges == want else (print(sorted(edges), file=sys.stderr) or 1))
+' "$tv/.graph/graph.json"
+then ok "template-shaped qualified labels (renders-on (screens), …) compile to typed edges"
+else bad "a template-shaped story's qualified edge label fell back to mentions"; fi
 
 if [ "$fail" -eq 0 ]; then
   echo "tests/run: OK — graph-compile matches the fixture expectations"
