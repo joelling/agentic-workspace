@@ -12,7 +12,9 @@
 #   5. --index rewrites only between the markers and is idempotent
 #   6. a requirement citing RC-NNN gets a typed cites edge
 #   7. node_modules under a coded prototype never enters the graph
-#   8. a story written from the design-stories template, whose edge labels carry a
+#   8. a multi-segment ID in wikilink or path form raises no unknown-token for its tail,
+#      while a genuinely unknown wikilinked ID still does
+#   9. a story written from the design-stories template, whose edge labels carry a
 #      parenthesised qualifier (`**renders-on (screens):**`), still compiles to typed edges
 # Exits 0 when all pass.
 set -u
@@ -142,7 +144,28 @@ sys.exit(0 if "design/prototype/manifest" in ids
 then ok "node_modules under a coded prototype stays out of the graph"
 else bad "node_modules content entered the graph (or the prototype manifest went missing)"; fi
 
-# 8. the design-stories template qualifies its edge labels — `**renders-on (screens):**`,
+# 8. a multi-segment schema ID (SPEC-CLM-1) written in its overlay-required wikilink form must
+#    not leak its `CLM-1` tail into the generic unknown-token scan; same for its file-path form.
+#    An unknown ID inside a wikilink is still reported. Separate vault, fixture untouched.
+skv="$tmp/spec-vault"
+mkdir -p "$skv/specs" "$skv/design"
+printf -- '---\nspec_id: SPEC-CLM-1\n---\n<!-- artifact: specs/SPEC-CLM-1.md | mode: design-canvas | updated: 2026-10-22 -->\n# SPEC-CLM-1\n' \
+  > "$skv/specs/SPEC-CLM-1.md"
+printf '<!-- artifact: design/a.md | mode: m | updated: 2026-10-22 -->\nSee SPEC-CLM-1 [[SPEC-CLM-1]] here.\nPath [x](../specs/SPEC-CLM-1.md).\nAlso [[FOO-12]].\n' \
+  > "$skv/design/a.md"
+skout="$("$compile" --vault "$skv" --check 2>&1)"
+if printf '%s\n' "$skout" | grep -q "unknown-token.*'CLM-1'"; then
+  bad "wikilinked/path SPEC-CLM-1 raised a false unknown-token for its CLM-1 tail"
+else
+  ok "a multi-segment ID in wikilink or path form raises no unknown-token"
+fi
+if printf '%s\n' "$skout" | grep -q "unknown-token.*design/a.md:4.*'FOO-12'"; then
+  ok "an unknown ID inside a wikilink is still reported"
+else
+  bad "an unknown wikilinked ID (FOO-12) was not reported"
+fi
+
+# 9. the design-stories template qualifies its edge labels — `**renders-on (screens):**`,
 #    `**depends-on (integrations):**`. The qualifier must not demote those lines to `mentions`:
 #    snapshot-slice pulls a screen into the sprint closure only through `renders-on`. A separate
 #    copy of the fixture keeps the blessed vault (and expected-graph.json) unchanged.
