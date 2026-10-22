@@ -162,3 +162,4 @@
 {"role": "design", "utterance": "check the button set for detached instances and unbound fills before we publish", "expect": "figma-audit", "mode": "paraphrase"}
 {"role": "design", "utterance": "we need three new components for the next sprint, grow the library", "expect": "design-foundation-library", "mode": "paraphrase"}
 {"role": "design", "utterance": "export the brand guidelines as a PDF for marketing", "expect": "none", "mode": "none"}
+{"role": "design", "utterance": "what are the rules for writing figma_execute plugin code?", "expect": "figma-plugin-api", "mode": "verbatim"}

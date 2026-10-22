@@ -1,5 +1,4 @@
 <!-- artifact: product-context/specs/SPEC-<area>-<n>.md | mode: design-canvas | updated: [DATE] | evidence: screen-inventory.md@vN (canonical frame + figma-readiness), interaction-model.md@vN, terminology.md@vN -->
-<!-- sync-hash: [HASH; stamped on create, updated after every Develop-loop resolution] -->
 
 <!--
   How to use this template: copy this canonical per-screen spec scaffold to

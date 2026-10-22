@@ -22,7 +22,7 @@ README. The deltas here are the write-scope (`specs/` + `design/`), the sub-agen
   `design-prototype` → `product-context/design/{figma,prototype}/`.
 - **Figma library**: `design-foundation-library` (umbrella) + `figma-tokens/-component/-inventory/-parking-lot/-audit/-docs/-library-mode`,
   and the composition sub-skills `figma-connect/-handoff/-file-setup/-page-setup/-screen-compose`
-  → `product-context/design/foundation-library/`. Shared Figma reference: `skills/_figma-api-rules.md`.
+  → `product-context/design/foundation-library/`. Plugin API rules every Figma script follows: `figma-plugin-api`.
 
 Process chapters: [`00-overview`](process/00-overview.md) (method index) ·
 [`07-interaction`](process/07-interaction.md) · [`08-visual`](process/08-visual.md) ·
@@ -37,10 +37,11 @@ Cross-cutting `design-lint` / `design-conformance` / `design-query` / `grilling`
 ## MCP
 
 - `github` — via `${GITHUB_TOKEN}`.
-- `figma` — via `${FIGMA_TOKEN}`.
-  **Prefer the local Figma Dev Mode MCP server for sensitive client data**; a remote/cloud Figma
-  server is data egress, which matters on regulated
-  (regulated / high-assurance) accounts. Swap the `figma` entry for the local server when
-  handling client-confidential material.
+- `figma-console` — launched by `scripts/mcp/figma-console-mcp`; drives Figma Desktop over the local
+  Desktop Bridge plugin. `${FIGMA_TOKEN}` is optional, used only for its REST fallback. Keeping the
+  bridge local means client files never pass through a cloud server, which matters on regulated
+  accounts.
+
+Figma's official MCP server (tools from a server named `Figma`) can also read and write files and ships its own skills, but no harness wires it; the `figma-*` skills are written for figma-console's tools.
 
 Credentials are per-harness and never committed (see workspace-root `.env.example`).

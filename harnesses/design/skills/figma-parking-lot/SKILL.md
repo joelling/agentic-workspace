@@ -1,19 +1,16 @@
 ---
 name: figma-parking-lot
 description: >
-  Moves and organizes completed components from the working page into the Parking Lot staging page,
-  and acts as the intake queue for components requested but not yet built. Use when finishing a
-  page/screen, before starting the next, or whenever the staging area is cluttered. Triggers on:
-  "move to parking lot", "sort components", "done with this page", "organize components", "clean up
-  page", "stage components", "parking lot", "finished page", "wrap up page", or at the natural end
-  of working on any screen. Also trigger proactively when components pile up in the left staging
-  area. Sub-skill of design-foundation-library; Phase B triages each intake entry (promote / defer /
-  reject).
+  Moves finished components from a working page into the Parking Lot by category, updates their
+  inventory status, and surfaces components screens requested but nobody has built. Triggers on:
+  "parking lot", "move to parking lot", "done with this page", "clean up page", "stage
+  components".
 ---
 
 # Parking Lot — Component Staging
 
-> **Required reading:** before any `figma_execute` call, follow `_figma-api-rules.md`.
+> **Before the first `figma_execute`:** load the `figma-plugin-api` skill
+> (`harnesses/design/skills/figma-plugin-api/SKILL.md`) and follow it.
 > **Write-scope:** inventory status updates land in
 > `product-context/design/foundation-library/inventory.md`. Components live in Figma.
 

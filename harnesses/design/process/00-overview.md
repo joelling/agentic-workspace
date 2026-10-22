@@ -116,7 +116,7 @@ screen). Missing components never block: drop a `[MISSING]` placeholder + file a
 `figma-tokens` (3-level token system) · `figma-component` (component creation workflow) ·
 `figma-inventory` (the lifecycle ledger) · `figma-parking-lot` (intake staging) · `figma-audit`
 (mechanical health check) · `figma-docs` (DLS documentation) · `figma-library-mode` (migration to
-published library files).
+published library files). Every Figma skill that runs Plugin API code loads `figma-plugin-api` first.
 
 ### AC tag vocabulary and register edges
 
@@ -187,7 +187,7 @@ Two Figma servers exist; this harness wires one of them:
   `scripts/mcp/figma-console-mcp`, and drives Figma Desktop over the Desktop Bridge plugin. The
   `figma-connect` skill is always-first in any Figma session: it confirms the server is up before
   any write.
-- **Official Figma MCP** — REST-based, read-only, and **not wired** by any harness. Its optional use
-  is Code Connect generation in Develop's `design-component-library`. Prefer the **local** Figma
-  Dev-Mode server for sensitive client data — a remote/cloud server is data egress on regulated
-  accounts.
+- **Official Figma MCP** — can read and write files and ships its own skills, but is **not wired**
+  by any harness; the `figma-*` skills are written for figma-console. Its optional use is Code Connect
+  in Develop's `design-component-library`. A remote or cloud server is data egress, which matters on
+  regulated accounts; figma-console's bridge is local.

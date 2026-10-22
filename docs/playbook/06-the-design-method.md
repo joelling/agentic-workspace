@@ -116,8 +116,8 @@ Figma work uses two complementary MCP servers ([`harnesses/design/CLAUDE.md`](..
   `figma-*` execution skill needs, driving Figma Desktop over the Desktop Bridge plugin. It is wired
   in the Design harness `.mcp.json`; `FIGMA_TOKEN` is optional (REST fallback only — local
   Desktop-Bridge operations need no token).
-- **Official Figma MCP** — REST-based, read-only; used for Dev-Mode reads and Code Connect generation
-  (the latter in Develop's `design-component-library`).
+- **Official Figma MCP** — can read and write files and ships its own skills, but is not wired by any
+  harness; its optional use is Code Connect generation in Develop's `design-component-library`.
 
 The **`figma-connect` skill is always first** in any Figma session — a hard gate that confirms the
 connection is healthy and which file is active before any write. The per-sprint composition order is

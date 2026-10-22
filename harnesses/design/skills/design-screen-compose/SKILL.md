@@ -177,13 +177,9 @@ requirement and to research, so the workspace chain stays walkable. Every stable
 composition log (`SPEC-<area>-<n>`, `CMP-NNN`, story `DS-NNN`) also appears as an Obsidian
 `[[wikilink]]` on the same line. The plain ID is the foreign key for `scripts/sync-traceability`,
 and the wikilink is the edge `scripts/graph-compile` walks. Run `scripts/sync-composition` to
-validate that every composition log references a real spec/brief, that every `[MISSING]`
-placeholder has a matching inventory `draft` row, and that every brief-edit proposal is still
-commented.
-
-> `scripts/sync-composition` is the re-pathed successor to the source's `sync-composition.js`.
-> The central scripts pass must create it (see the port ledger flag). Until it exists, perform the
-> same four checks by hand.
+check that every composition log names a spec that exists, that every `CMP-NNN` it cites has an
+inventory row, that every spec-edit proposal is still commented, and that each recorded spec commit
+is real; it also reports specs committed since their screen was composed.
 
 ## Designer review checkpoints
 

@@ -1,13 +1,9 @@
 ---
 name: figma-connect
 description: >
-  Manages the figma-console plugin MCP connection. Use at the start of every Figma work session
-  to confirm the connection is live, and whenever it is stuck, stale, unresponsive, or needs a
-  reset. Triggers on: "figma not responding", "connection stuck", "plugin not connecting",
-  "restart figma", "figma MCP issue", "reconnect figma", "kill channels", "figma session", or
-  whenever any figma_ tool call fails or returns an unexpected error. Also use proactively before
-  any design work to confirm which file is active and the connection is healthy. First sub-skill
-  of both the design-foundation-library and design-screen-compose umbrellas — always invoked first.
+  Checks and repairs the figma-console bridge to Figma Desktop, and confirms which file is active.
+  Runs first in every Figma session, and whenever a figma_ tool fails. Triggers on: "reconnect
+  figma", "figma not responding", "plugin not connecting", "figma froze", "figma session".
 ---
 
 # figma-console MCP — Connection Management
@@ -15,10 +11,10 @@ description: >
 > ⚠️ This skill covers the figma-console plugin MCP only.
 > It uses tools from the `figma-console` MCP server and connects via WebSocket on ports
 > 9223–9232. That is the write-capable Plugin API path the whole Figma pipeline depends on.
-> It is NOT the official Figma Dev Mode MCP. That one is REST-based, does read-only cloud
-> extraction, and its tools come from an MCP server named `Figma` or `figma-developer-mcp`.
-> If you see tools from an MCP server named `Figma` but none from `figma-console`, you are
-> on the wrong MCP. Go to Step 0.
+> It is NOT Figma's official MCP server, whose tools come from a server named `Figma` (or
+> `figma-developer-mcp`). That server can also edit files, but the `figma-*` skills are written for
+> figma-console's tools and its local Desktop Bridge. If you see tools from `Figma` but none from
+> `figma-console`, you are on the wrong MCP. Go to Step 0.
 
 ---
 

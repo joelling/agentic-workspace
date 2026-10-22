@@ -16,8 +16,8 @@ description: >
 
 # Screen Composition — Spec → Figma screens
 
-> **Required reading:** before any `figma_execute` call, follow `_figma-api-rules.md`. It carries the
-> pre-flight checklist, the error table, HUG enforcement, and the variable-binding patterns.
+> **Before the first `figma_execute`:** load the `figma-plugin-api` skill
+> (`harnesses/design/skills/figma-plugin-api/SKILL.md`) and follow it.
 
 > **Write-scope.** This skill writes the composition log into
 > `product-context/design/figma/composition-logs/`, appends missing-component `draft` rows to
@@ -77,7 +77,7 @@ and [Bitovi](https://www.bitovi.com/blog/figma-just-opened-the-canvas-to-agents.
     Neither of those is a tier.
   - Distribution is grow + align, never spacer frames.
 
-  Canonical definition: `process/15-screen-compose.md`. Binding mechanics: `_figma-api-rules.md` ›
+  Canonical definition: `process/15-screen-compose.md`. Binding mechanics: `figma-plugin-api` ›
   *Parent/child layout binding*.
 - Discover tokens across linked libraries. Query linked-library variable collections, not just local
   ones. Calling `getLocalVariableCollectionsAsync()` alone is the canonical trap: agents conclude
@@ -115,11 +115,11 @@ and [Bitovi](https://www.bitovi.com/blog/figma-just-opened-the-canvas-to-agents.
 
 ## Step 0 — Staleness check
 
-Before either phase, verify upstream sync hashes:
+Before either phase, check that upstream is current:
 
 | Artifact | Check |
 |---|---|
-| Spec (`product-context/specs/SPEC-<area>-<n>.md`) | Sync hash present, spec version current |
+| Spec (`product-context/specs/SPEC-<area>-<n>.md`) | Committed; note its commit with `git -C product-context log -1 --format=%h -- specs/SPEC-<area>-<n>.md`. If this screen has a composition log, the spec has no commits since the one it records |
 | Inventory (`product-context/design/foundation-library/inventory.md`) | Last-updated newer than last composition for this screen |
 | Page setup (target Figma page) | Header/Content/Footer sub-frames exist, [STAGING] frame present |
 | Token catalogue (linked-library variables) | `figma_get_variables` returns expected collections (Foundation DLS) |
@@ -236,7 +236,7 @@ section's instances must exist first.
 ```
 
 Bind gap and all four paddings on each `child`. Set `layoutAlign='STRETCH'`, `layoutGrow` and the
-bindings **after** appending into `parent`. See `_figma-api-rules.md` › *Parent/child layout binding*.
+bindings **after** appending into `parent`. See `figma-plugin-api` › *Parent/child layout binding*.
 
 Distribution, meaning centring or pinning to the bottom, is grow + align on a content `child`,
 **never** a spacer frame.
@@ -266,7 +266,7 @@ If the spec's traceability block is populated and the project hasn't opted out:
   Contents:
   - "Stories: DS-NNN, DS-NNN" (from the spec traceability block)
   - "Spec: <one-line excerpt of the spec purpose>"
-  - "Spec sync-hash: {hash}"
+  - "Spec commit: {hash}"
 ```
 
 This is a designer review aid. It is the **only artifact** this skill creates outside the Content
@@ -285,7 +285,7 @@ For each `[SECTION]` in the plan, in hierarchy order:
 4. **Apply sizing per the breakpoint section**, using `layoutSizingHorizontal` and
    `layoutSizingVertical`. The default is hug on both axes unless the spec specifies fill.
 5. **Verify token inheritance.** Confirm that no raw value overrides leaked in. On a variable mode
-   mismatch, call `setExplicitVariableModeForCollection` recursively (see `_figma-api-rules.md`).
+   mismatch, call `setExplicitVariableModeForCollection` recursively (see `figma-plugin-api`).
 6. **`figma_take_screenshot`** of the section just composed (not the full page).
 7. **Designer review.** The exits are accept, nudge, re-plan-section, and abort. The hard cap is
    **3 iterations per section**, after which review is forced.
@@ -309,7 +309,7 @@ If a planned component is no longer `published` (or never was):
    ```
 2. **Append to `product-context/design/foundation-library/inventory.md`**:
    ```
-   | CMP-NNN | Category/ComponentName | component | draft | Working / <Page Name> | Needed for {ScreenID} — <one-line desc from spec> | triggering_screen: {ScreenID} | requested_by: figma-screen-compose | requested_at: {sync-hash} |
+   | CMP-NNN | Category/ComponentName | component | <tier> | draft | Working / <Page Name> | {ScreenID} | figma-screen-compose | YYYY-MM-DD | Needed for {ScreenID}: <one-line desc from spec> |
    ```
    The `triggering_screen` and `requested_by` fields let `design-foundation-library` Phase B
    aggregate "what is the design system being asked for, and for which screens". That aggregate is
@@ -340,8 +340,7 @@ After each frame is composed, append to
 ## Frame 1.1 — {Frame name = SCR-NNN · <descriptor> …, per process/15 › Frame naming}
 
 **Composed at:** YYYY-MM-DD HH:MM
-**Spec sync-hash at composition:** {hash}
-**Composition sync-hash:** {hash}
+**Spec commit at composition:** {hash}
 **Wrapper node:** {nodeId}
 
 ### Sections placed
@@ -370,7 +369,6 @@ After each frame is composed, append to
 
 ---
 
-<!-- composition-sync-hash: {hash} -->
 ```
 
 The log is **append-only**. Re-running composition for this screen appends a new "Frame 1.X" block,
@@ -404,15 +402,10 @@ scripts/sync-traceability    # research → requirement → spec → code chain 
 scripts/sync-composition     # validate composition ↔ spec ↔ inventory
 ```
 
-> `scripts/sync-composition` is the re-pathed successor to the source's `sync-composition.js`. The
-> central scripts pass must create it; see the port ledger. Until it exists, run the four checks by
-> hand:
->
-> 1. Every composition log references a real spec.
-> 2. Every `[MISSING]` placeholder has a matching inventory `draft` row.
-> 3. Every spec-edit proposal is still commented.
-> 4. The spec sync-hash at composition matches a real spec revision.
-
+`scripts/sync-composition` checks that every composition log names a spec that exists, that every
+`CMP-NNN` it cites has an inventory row, that every composition proposal in a spec is still inside a
+comment, and that the spec commit each log records is a real commit; it also reports specs committed
+since their screen was composed.
 ---
 
 ## Develop-loop sync — asymmetric direction rules
