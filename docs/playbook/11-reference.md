@@ -142,7 +142,7 @@ something it must add. Don't file when the graph would surface the change anyway
 | Role | Sub-agents |
 |---|---|
 | Discovery | `research-synthesiser`, `interview-coder` |
-| Definition | `requirement-mapper` |
+| Definition | — (retired `requirement-mapper`; the four modes author requirements) |
 | Design | `spec-writer`, `design-critic` |
 | Develop | `code-reviewer`, `test-author` |
 
