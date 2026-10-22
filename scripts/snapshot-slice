@@ -20,13 +20,19 @@ typed nodes and edges — it re-parses nothing:
      field and the readiness-index table row).
   4. The freeze set pins the compiler's `updated:` dates; the ARCHITECTURE version is read from
      its title line (metadata, not graph structure).
+  5. A declared N/A is the story node's `declared_na` attr (`INT: none`, `EXC: N/A — <reason>`;
+     the compiler captures it) — it resolves that dimension exactly as an edge would.
 
 Sprint policy is deliberately NARROWER than `graph-compile --closure` (which walks every edge kind
 transitively, research included): a build manifest freezes the story verticals, not the whole
 knowledge neighbourhood. The policy lives here; the parsing lives there.
 
-Audit doctrine (unchanged): a story with no EXC/INT/DF edges is *unanalysed*, not "clean"; a screen
-without `figma-readiness: ready` is not build-ready; slices are CUMULATIVE.
+Audit doctrine: a story with no EXC/INT/DF edge AND no declared N/A for any of them is *unanalysed*,
+not "clean" — absence must be declared, never merely missing; a screen without
+`figma-readiness: ready` is not build-ready; slices are CUMULATIVE.
+
+JSON contract: unchanged, plus `declared_na` ({DS: {dimension: value}}) — emitted only when a seed
+story declares something, so a corpus without declarations reads exactly as before.
 
 Usage:
   scripts/snapshot-slice [slice] [--json] [--vault DIR]   # slice: "0" | "Slice 1" | DS-NNN
@@ -51,6 +57,7 @@ FREEZE_RELS = (
     "requirements/ia/notifications.md",
 )
 TYPES = "DS BR EXC INT DF SCR FLD NOTIF".split()
+VERTICALS = ("EXC", "INT", "DF")   # the dimensions a story's analysis must resolve
 
 
 def load_compiler(vault):
@@ -125,7 +132,9 @@ def walk_closure(c, seeds):
         prov = (node["path"].replace("requirements/", "", 1)
                 if node and node.get("path") else "(MISSING story file)")
         refs = story_refs(c, ds, out_by_src, serves_by_target)
-        per_story[ds] = {"prov": prov, "refs": refs}
+        declared = {d: v for d, v in (node or {}).get("attrs", {}).get("declared_na", {}).items()
+                    if d in VERTICALS}
+        per_story[ds] = {"prov": prov, "refs": refs, "declared": declared}
         for t, ids in refs.items():
             closure[t] |= ids
     closure["DS"] = set(seeds)
@@ -133,10 +142,11 @@ def walk_closure(c, seeds):
 
 
 def audit(c, vault, seeds, closure, per_story):
-    """Build-readiness audit (doctrine unchanged) -> (analysed, happy_only, not_ready, freeze)."""
+    """Build-readiness audit -> (analysed, happy_only, not_ready, freeze). A vertical dimension
+    is resolved by an edge of that type or by a declared N/A for it."""
     analysed = [ds for ds in seeds
-                if per_story[ds]["refs"]["EXC"] or per_story[ds]["refs"]["INT"]
-                or per_story[ds]["refs"]["DF"]]
+                if any(per_story[ds]["refs"][d] or d in per_story[ds]["declared"]
+                       for d in VERTICALS)]
     happy_only = [ds for ds in seeds if ds not in analysed]
 
     def readiness(scr):
@@ -173,7 +183,7 @@ def render_text(slice_name, seeds, closure, per_story, analysed, happy_only,
     if not build_ready:
         L.append("\n  ⚠ NOT build-ready — reasons:")
     if happy_only:
-        L.append(f"    • {len(happy_only)}/{len(seeds)} stories are happy-path-only (no EXC/INT/DF vertical walked): {_ids_line(happy_only)}")
+        L.append(f"    • {len(happy_only)}/{len(seeds)} stories are happy-path-only (no EXC/INT/DF edge, no declared N/A): {_ids_line(happy_only)}")
         L.append("      → hand each unwalked story's vertical to Definition before the slice can freeze.")
     if not_ready:
         L.append(f"    • {len(not_ready)} screens are not `figma-readiness: ready`: {_ids_line(not_ready)}")
@@ -185,8 +195,12 @@ def render_text(slice_name, seeds, closure, per_story, analysed, happy_only,
         L.append(f"    {ds}{tag}  ({per_story[ds]['prov']})")
         for t, lab in [("BR", "rules"), ("EXC", "exc"), ("INT", "int"), ("DF", "df"),
                        ("SCR", "scr"), ("FLD", "fld"), ("NOTIF", "notif")]:
+            decl = per_story[ds]["declared"].get(t)
             if r[t]:
-                L.append(f"        {lab}: {_ids_line(r[t])}")
+                stale = f"  ⚠ also declared `{decl}` — stale?" if decl else ""
+                L.append(f"        {lab}: {_ids_line(r[t])}{stale}")
+            elif decl:
+                L.append(f"        {lab}: {decl} (declared)")
     L.append("\n  freeze set (pinned versions — the closure is frozen against these):")
     for name, v in sorted(freeze.items()):
         L.append(f"    {name} @ {v}")
@@ -211,14 +225,18 @@ def main(argv):
     analysed, happy_only, not_ready, freeze = audit(c, vault, seeds, closure, per_story)
     build_ready = not happy_only and not not_ready
 
-    # ---- emit (contract unchanged — /spec-now consumes this) -----------------
+    # ---- emit (additive contract — /spec-now consumes this) -----------------
     if as_json:
-        print(json.dumps({
+        doc = {
             "slice": slice_name, "seeds": seeds, "build_ready": build_ready,
             "closure": {t: sorted(v, key=_key) for t, v in closure.items()},
             "happy_path_only": happy_only, "screens_not_ready": not_ready,
-            "freeze": freeze,
-        }, indent=2))
+        }
+        declared = {ds: per_story[ds]["declared"] for ds in seeds if per_story[ds]["declared"]}
+        if declared:
+            doc["declared_na"] = declared
+        doc["freeze"] = freeze
+        print(json.dumps(doc, indent=2))
         return 0
     print(render_text(slice_name, seeds, closure, per_story, analysed, happy_only,
                       not_ready, freeze, build_ready))

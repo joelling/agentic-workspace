@@ -75,7 +75,9 @@ construction.
 decision table they guard, and a local-first product may have no external integrations at all. So
 an edge resolves to a dedicated register where one exists, else the inline table that holds the same
 analysis, else an explicit one-line `N/A — <reason>`. A declared absence is a resolution; a silent one
-reads as covered when it is not, and a declaration longer than a line is ceremony.
+reads as covered when it is not, and a declaration longer than a line is ceremony. The line names its
+dimension (`INT: none`, `EXC: N/A — <reason>`), so `graph-compile` can capture it and `snapshot-slice`
+can count it: the tool and the gate agree on what resolved means.
 
 **Why it freezes.** Recording the register versions and readiness states means a later edit shows up
 as drift against the snapshot instead of quietly changing a sprint mid-flight. Fixes gated to a later

@@ -64,7 +64,10 @@ job's emotional dimension becomes non-functional AC; its social dimension a cons
    `- **DS-001** [[DS-001]] — <title> · slice 0 · status ready → [DS-001.md](DS-001.md)`.
 4. **Write each story file** from [`templates/story.md`](templates/story.md): statement,
    acceptance criteria with their tags, edges (`depends-on`, `moves-data`, `renders-on`), INVEST
-   audit and provenance. Status is a per-story judgement and may differ between stories of one flow.
+   audit and provenance. An EXC, INT or DF dimension the story has none of gets one whole-line
+   declaration in place of its edge (`INT: none`, `EXC: N/A — <reason>`): the sprint gate reads a
+   missing edge as an unwalked vertical. Status is a per-story judgement and may differ between
+   stories of one flow.
 5. **Walking skeleton** in `requirements/stories/walking-skeleton.md`, from
    [`templates/walking-skeleton.md`](templates/walking-skeleton.md): one story per backbone activity.
 6. **Release slices and the MVP boundary** in `requirements/stories/release-slices.md`, from
@@ -84,7 +87,7 @@ already imposes. Judge it at the story, never at an activity or task.
 | Independent | the dependency structure | `depends-on` edges are explicit and acyclic, and the story adds a distinct increment. A story bundled into a skeleton or slice is `⚠ partial`, never a fail: the map creates that ordering on purpose. |
 | Negotiable | the cardinality rule | AC state outcomes; mechanics live in the registers |
 | Valuable | no enabler stories | it is a user goal, not a schema folded into AC |
-| Estimable | the per-flow vertical | the vertical is walked: its `[EXC]`, `INT` and `DF` edges are complete and no `OH-` or `AP-` item is open |
+| Estimable | the per-flow vertical | the vertical is walked: its `[EXC]`, `INT` and `DF` edges are complete, or declared N/A, and no `OH-` or `AP-` item is open |
 | Small | backbone → task → story | one user goal at the leaf |
 | Testable | AC with foreign keys | every AC is checkable, and its `[BR]`, `[EXC]` and `[NOTIF]` resolve |
 

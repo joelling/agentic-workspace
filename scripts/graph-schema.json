@@ -1,5 +1,5 @@
 {
-  "schema_version": 10,
+  "schema_version": 11,
   "comment": "Machine twin of harnesses/base/GRAPH-SCHEMA.md. Loaded by scripts/graph-compile — the ONLY consumer of these regexes. Evolve by aliasing, never by removing; bump schema_version on any shape change.",
   "node_kinds": {
     "DS": {
@@ -158,6 +158,10 @@
     "ac_bullet": "^\\s*-\\s*\\[[ xX]\\]\\s*(.*)$",
     "ac_key": "^[*_~`\\[\\s]*(AC-\\d+)\\b",
     "needs_creation": "needs[- ]creation"
+  },
+  "story_attrs": {
+    "comment": "Story-node vertical declarations, captured as attrs.declared_na so the sprint gate (scripts/snapshot-slice) reads the compiled graph instead of re-parsing stories. A declaration is a WHOLE line in the story file naming one dimension: `INT: none`, `INT: none — <reason>` or `EXC: N/A — <reason>` (an optional list bullet and **bold** label are tolerated). Group 1 is the dimension, group 2 the declared value. A prose mention mid-sentence never matches.",
+    "declaration": "^\\s*(?:[-*+]\\s+)?(?:\\*\\*)?(EXC|INT|DF)(?:\\*\\*)?\\s*:\\s*(?:\\*\\*)?\\s*((?i:none)(?:\\s*(?:—|–|--?)\\s*\\S.*?)?|(?i:n/a)\\s*(?:—|–|--?)\\s*\\S.*?)\\s*$"
   },
   "edge_labels": {
     "depends on": "depends-on",
