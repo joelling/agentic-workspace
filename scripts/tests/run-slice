@@ -12,6 +12,9 @@
 #      pulls the research neighbourhood)
 #   4. the readiness-index TABLE row works as the figma-readiness fallback
 #      (both verdict directions), and the temp key never leaks into graph.json
+#   5. a declared N/A (`INT: none`, `EXC: N/A — <reason>`) resolves its dimension:
+#      graph-compile captures it as the story attr declared_na, snapshot-slice counts
+#      it, prose mentions don't, and a declaration an edge contradicts is flagged
 # Exits 0 when all pass.
 set -u
 
@@ -97,6 +100,89 @@ if grep -q '_row_figma_readiness' "$tmp/vault/.graph/graph.json"; then
   bad "temp _row_figma_readiness key leaked into graph.json"
 else
   ok "readiness temp key folded and never reaches graph.json"
+fi
+
+# 5. declared N/A resolves a vertical dimension (the /spec-now gate's `INT: none` /
+#    `N/A — <reason>` line). On a temp copy: DS-004 walks EXC + DF and declares only
+#    `INT: none`; DS-005 declares all three; DS-006 declares `INT: none` but also cites
+#    INT-01 (stale — an advisory diagnostic, the edge still counts). A prose mention of
+#    the form added to DS-002 must NOT count as a declaration.
+cp -R "$fixture" "$tmp/decl"
+st="$tmp/decl/requirements/stories"
+cat > "$st/DS-004.md" <<'EOF'
+<!-- artifact: story | mode: design-stories | updated: 2026-06-06 | evidence: STU-001@v1 -->
+
+# DS-004 — Sign out everywhere
+
+## Acceptance criteria
+
+- AC1: a revoked session follows the recovery path [EXC-01] [[EXC-01]]
+
+## Edges
+
+**Moves data:** DF-01 [[DF-01]]
+**Renders on:** SCR-001 [[SCR-001]]
+- **INT:** none — local-first, no external edge this slice
+EOF
+cat > "$st/DS-005.md" <<'EOF'
+<!-- artifact: story | mode: design-stories | updated: 2026-06-06 | evidence: STU-001@v1 -->
+
+# DS-005 — Read the sign-in help text
+
+## Edges
+
+**Renders on:** SCR-001 [[SCR-001]]
+EXC: N/A — static copy, nothing can fail
+INT: none
+- **DF:** N/A — no data moves
+EOF
+cat > "$st/DS-006.md" <<'EOF'
+<!-- artifact: story | mode: design-stories | updated: 2026-06-06 | evidence: STU-001@v1 -->
+
+# DS-006 — Stale declaration
+
+## Edges
+
+**Depends on:** INT-01 [[INT-01]]
+**Renders on:** SCR-001 [[SCR-001]]
+INT: none
+EOF
+printf '\nINT: none is not declared for this story — prose, not a declaration.\n' >> "$st/DS-002.md"
+
+check_ready() {  # $1 seed, $2 label, $3 python assertion over d (the JSON)
+  out="$("$ss" "$1" --json --vault "$tmp/decl")"
+  if printf '%s' "$out" | python3 -c "import json,sys; d=json.load(sys.stdin); sys.exit(0 if ($3) else 1)" 2>/dev/null; then
+    ok "$2"
+  else
+    bad "$2"
+  fi
+}
+check_ready DS-004 "EXC + DF edges with only \`INT: none\` declared → build-ready" \
+  "d['build_ready'] and not d['happy_path_only'] and d['declared_na']=={'DS-004':{'INT':'none — local-first, no external edge this slice'}}"
+check_ready DS-005 "every dimension declared N/A → build-ready" \
+  "d['build_ready'] and not d['happy_path_only'] and sorted(d['declared_na']['DS-005'])==['DF','EXC','INT']"
+check_ready 1 "a prose mention of \`INT: none\` is not a declaration (DS-002 stays happy-path-only)" \
+  "d['happy_path_only']==['DS-002'] and 'declared_na' not in d"
+if "$ss" DS-004 --vault "$tmp/decl" | grep -q 'int: none — local-first, no external edge this slice (declared)'; then
+  ok "text report shows the declared dimension"
+else
+  bad "text report does not show the declared INT dimension"
+fi
+"$gc" --vault "$tmp/decl" >/dev/null 2>&1
+if python3 - "$tmp/decl/.graph/graph.json" <<'EOF'
+import json, sys
+nodes = {n["id"]: n for n in json.load(open(sys.argv[1]))["nodes"]}
+ok = (nodes["DS-005"]["attrs"].get("declared_na") ==
+      {"EXC": "N/A — static copy, nothing can fail", "INT": "none", "DF": "N/A — no data moves"}
+      and "declared_na" not in nodes["DS-002"]["attrs"])
+sys.exit(0 if ok else 1)
+EOF
+then ok "graph-compile captures declarations as the story attr declared_na"
+else bad "declared_na attr missing or wrong on the compiled story nodes"; fi
+if "$gc" --vault "$tmp/decl" --check 2>&1 | grep -q 'advisory  declared-na-with-edge.*DS-006.md'; then
+  ok "a declaration contradicted by an edge raises an advisory diagnostic"
+else
+  bad "declared-na-with-edge not raised for DS-006"
 fi
 
 if [ "$fail" -eq 0 ]; then

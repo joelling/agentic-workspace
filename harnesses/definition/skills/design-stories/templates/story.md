@@ -15,6 +15,10 @@
 - **depends-on (integrations):** INT-NN [[INT-NN]]
 - **moves-data:** DF-NN [[DF-NN]]
 - **renders-on (screens):** SCR-NNN [[SCR-NNN]]
+- **INT:** none — <reason>
+  <!-- Declared N/A: when a story has no edge for a dimension, write ONE whole line
+       `EXC: N/A — <reason>`, `INT: none` or `DF: N/A — <reason>` in place of that edge line.
+       graph-compile reads it; the sprint gate counts it as resolved. Absence is declared, never missing. -->
 
 ## INVEST audit
 | | Verdict | Note |

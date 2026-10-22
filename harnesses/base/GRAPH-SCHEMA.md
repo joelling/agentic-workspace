@@ -80,6 +80,14 @@ positional fallback key with `explicit: false`, and **no diagnostic**: arming a 
 strict `specs/` directory would fail every corpus whose specs predate the `AC-NN` convention.
 Consumers surface it as a note instead.
 
+**Story nodes** carry `attrs.declared_na`, a `{dimension: value}` map of the story's declared
+N/A verticals, extracted by the `story_attrs.declaration` regex. A declaration is a **whole line**
+in the story file naming one of `EXC`, `INT` or `DF`: `INT: none`, `INT: none — <reason>` or
+`EXC: N/A — <reason>` (a list bullet and a **bold** label are tolerated; `N/A` needs its reason).
+A mid-sentence mention never matches, and the first declaration of a dimension wins.
+`scripts/snapshot-slice` is the consumer: the sprint gate counts a declaration as resolving its
+dimension, exactly as an edge would, and re-parses no story.
+
 **A defining heading/row may emphasise its ID.** The registers' house style wraps the defining
 ID in inline markdown — `| **BR-01** [[BR-01]] |`, `### **SCR-012**` — and strikes it through
 when a row is retired (`~~**EXC-07**~~ *(retired)*`). The compiler reads through a leading run of
@@ -156,6 +164,7 @@ The invariant **binds once per file, in prose only** — two scopes keep it from
 | `missing-updated` | provenance header without an `updated: YYYY-MM-DD` field |
 | `retired-still-cited` | non-`supersedes` edge pointing at a retired node |
 | `superseded-without-successor` | citation of an entity superseded by a **named** successor, where the successor is not named nearby |
+| `declared-na-with-edge` | a story declares a dimension N/A (`INT: none`) yet cites an entity of it (`INT-01`): one of the two is stale. Always advisory — the edge still resolves the dimension |
 
 **Severity is directory-scoped** so drafting stays cheap: in `requirements/` and `specs/`
 (canonical registers), the reference-integrity codes (`dangling-target`, `fk-without-wikilink`,

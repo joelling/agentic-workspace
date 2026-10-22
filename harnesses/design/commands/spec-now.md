@@ -45,9 +45,10 @@ hand-picked, you produced an inventory, not a manifest.
   | `depends-on(INT-NN)` | an integration register, else a declared `INT: none` |
 
   Absence must be **declared**, as exactly one line `N/A — <reason>`, never merely missing: a silent
-  gap reads as covered. `snapshot-slice` reports a story with no EXC, INT or DF edge as
-  unanalysed and does not read declarations, so check its story file for `INT: none` or an `N/A`
-  line before routing it back to Definition.
+  gap reads as covered. The line stands alone in the story file and names its dimension (`INT: none`,
+  `EXC: N/A — <reason>`). `snapshot-slice` counts it as resolving that dimension (`declared_na` in
+  the JSON, `int: none (declared)` in the report), so a story it lists under `happy_path_only` has
+  neither an edge nor a declaration.
 - **Reference integrity.** Run **`scripts/graph-gate`**.
   **Armed (stage 1) and failing → the slice is NOT ready**: a manifest must not be frozen over
   dangling references, FK↔wikilink drift, or retired
@@ -78,7 +79,8 @@ spine screens as not yet `ready`.)
   drift.
 - **Selected leaf specs** — the per-screen `SPEC-<area>-<n>` files this sprint builds.
 - **Transitive closure** — one row per pulled story with the edges it dragged in.
-- **Build-readiness audit** — per story: EXC/INT/DF resolved + all screens `ready` → build-ready yes/NO.
+- **Build-readiness audit** — per story: EXC/INT/DF resolved (edge or declared N/A) + all screens
+  `ready` → build-ready yes/NO.
 - **Build order** — run **`scripts/plan-tasks <slice> --markdown`** and paste the output into the
   `## Build order` section: library tasks first, screens in walking-skeleton order, `∥` rows safe to
   parallelise. The human may reorder before freezing — the frozen section is then the decision of
