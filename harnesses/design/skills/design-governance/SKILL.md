@@ -20,7 +20,10 @@ explicit principles.
 ## Hard rules
 
 - **Phase A runs once.** Never regenerate a template whose output exists.
-- **No principle on fewer than three independent sources.**
+- **No principle on fewer than three independent sources.** That rule is for earned `GP-NNN`
+  principles. Composition principles declared up front in `FOUNDATION.md` are a different kind:
+  Phase B tests them against evidence, and confirms one, proposes a refinement through
+  `design-visual`, or flags it as contradicted; it never deletes one itself.
 - **`GP-NNN` and `PA-NNN` IDs are stable.** A retired principle keeps its ID, gains `[RETIRED]` and
   a reason, and is never deleted or reused.
 - **A one-off decision with a rationale is an ADR, not a principle**: a naming ruling, a
@@ -60,6 +63,7 @@ explicit principles.
    | Develop's component changelog | what keeps changing |
    | a pattern report a composition run hands over | a template worth promoting |
    | clusters of `draft` inventory entries asking for one component | a roadmap signal |
+   | the composition principles in `FOUNDATION.md` | each declared principle the evidence supports or contradicts |
 
    Research says whether a pattern works; a study says why it exists. Both count.
 3. **Classify each candidate:** ready to codify, needs more evidence, already codified (add the

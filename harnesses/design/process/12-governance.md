@@ -26,6 +26,15 @@ A principle written from one observation is an opinion. Requiring three independ
 the principles grounded in what the project actually does, and makes each one traceable to its
 evidence.
 
+## Declared and earned principles
+
+Drafting screens cannot wait for evidence to accumulate, so a product's composition principles
+(density, hierarchy, where actions sit, domain conventions) are **declared** up front in
+`FOUNDATION.md`, with the designer. Governance's principles are **earned**: codified from three or more
+sources once the project has history. The two meet in Phase B, which tests each declared principle
+against what screens and research show, and confirms, refines or flags it. A declared principle is a
+bet; evidence settles it.
+
 ## Where decisions land
 
 Principles (`GP-NNN`) and patterns (`PA-NNN`) are method scaffolding under the workspace's `SPEC-`

@@ -121,7 +121,7 @@ Figma work uses two complementary MCP servers ([`harnesses/design/CLAUDE.md`](..
 
 The **`figma-connect` skill is always first** in any Figma session — a hard gate that confirms the
 connection is healthy and which file is active before any write. The per-sprint composition order is
-fixed: `figma-connect` → `figma-handoff` → `figma-file-setup` → `figma-page-setup` →
+fixed: `figma-connect` → `figma-handoff` → `figma-file-setup` →
 `figma-screen-compose`, with the foundation-library sub-skills (`figma-tokens`, `figma-component`,
 `figma-inventory`, `figma-parking-lot`, `figma-audit`, `figma-docs`, `figma-library-mode`) building
 the durable design system underneath.

@@ -60,7 +60,7 @@
 {"role": "design", "utterance": "bind variable for the button fill", "expect": "figma-tokens", "mode": "verbatim"}
 {"role": "design", "utterance": "make this a component with variants", "expect": "figma-component", "mode": "verbatim"}
 {"role": "design", "utterance": "reconnect figma, the plugin is stuck", "expect": "figma-connect", "mode": "verbatim"}
-{"role": "design", "utterance": "add page for the checkout flow", "expect": "figma-page-setup", "mode": "verbatim"}
+{"role": "design", "utterance": "add page for the checkout flow", "expect": "figma-screen-compose", "mode": "verbatim"}
 {"role": "design", "utterance": "move the finished components into the parking lot", "expect": "figma-parking-lot", "mode": "verbatim"}
 {"role": "design", "utterance": "fill the page with library components per the spec", "expect": "figma-screen-compose", "mode": "verbatim"}
 {"role": "design", "utterance": "run a figma audit for hardcoded values", "expect": "figma-audit", "mode": "verbatim"}
@@ -149,7 +149,7 @@
 {"role": "design", "utterance": "the client wants an extra step added to the sprint we already froze", "expect": "design-canvas", "mode": "paraphrase"}
 {"role": "design", "utterance": "write the spec for the claims list screen", "expect": "design-canvas", "mode": "paraphrase"}
 {"role": "design", "utterance": "should marking a habit done queue or block when the phone is offline?", "expect": "design-canvas", "mode": "paraphrase"}
-{"role": "design", "utterance": "assemble SCR-007 in figma from the published components", "expect": "design-screen-compose", "mode": "paraphrase"}
+{"role": "design", "utterance": "assemble SCR-007 in figma from the published components", "expect": "figma-screen-compose", "mode": "paraphrase"}
 {"role": "design", "utterance": "merge the release branch into main", "expect": "none", "mode": "none"}
 {"role": "design", "utterance": "the primary blue needs a darker hover shade in the variables", "expect": "figma-tokens", "mode": "paraphrase"}
 {"role": "design", "utterance": "turn this card I drew into something reusable with a swappable image area", "expect": "figma-component", "mode": "paraphrase"}

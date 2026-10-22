@@ -164,7 +164,7 @@ something it must add. Don't file when the graph would surface the change anyway
 - **Design (synthesis / Develop loop):** `design-canvas`, `design-screen-compose`,
   `design-prototype`.
 - **Design (Figma library):** `design-foundation-library` umbrella over `figma-connect`,
-  `figma-handoff`, `figma-file-setup`, `figma-page-setup`, `figma-screen-compose`, `figma-tokens`,
+  `figma-handoff`, `figma-file-setup`, `figma-screen-compose`, `figma-tokens`,
   `figma-component`, `figma-inventory`, `figma-parking-lot`, `figma-audit`, `figma-docs`,
   `figma-library-mode`; every one that runs Figma code loads `figma-plugin-api` first.
 - **Develop:** `design-component-library`, `implement-screen`, `codebase-design`, `tdd`,

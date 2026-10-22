@@ -30,6 +30,13 @@ never contradict Figma.
 `design/visual/` is retired as an output location; its four rationale files became the one
 `FOUNDATION.md`.
 
+## Why composition principles live here too
+
+A first draft is only as specific as what guides it. Without stated rules for density, hierarchy,
+action placement, navigation and the domain's own conventions, an agent drafting a screen falls back
+on generic patterns. Writing those rules beside the brand attributes they follow from gives the
+drafting step one place to read, and gives the designer one place to correct.
+
 ## Feeds into
 
 - **Figma variables and Develop's token build**: the rationale gives them their intent

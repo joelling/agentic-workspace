@@ -3,7 +3,7 @@
 The Design harness builds every frame as a strict `parent → child → grandchild` auto-layout tree in
 which all spacing binds to a token, including zero. Its canonical definition, with the token table,
 is in
-[`design/process/15-screen-compose.md` → *The parent/child layout model*](../../../design/process/15-screen-compose.md#the-parentchild-layout-model).
+[`design/skills/figma-screen-compose/layout-model.md`](../../../design/skills/figma-screen-compose/layout-model.md).
 Read it there; this file only translates it into code.
 
 The geometry must be a function of the same tokens, so the whole app re-spaces when a base value

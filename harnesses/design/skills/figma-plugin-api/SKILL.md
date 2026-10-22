@@ -115,7 +115,7 @@ Run through before submitting any `figma_execute` code:
 
 ## Parent/child layout binding (screen composition)
 
-Screens follow the **parent/child layout model** (canonical definition: `process/15-screen-compose.md`).
+Screens follow the **parent/child layout model** (canonical definition: `harnesses/design/skills/figma-screen-compose/layout-model.md`).
 The mechanics an agent must honour when creating or retrofitting a screen frame tree:
 
 1.
@@ -150,8 +150,7 @@ The mechanics an agent must honour when creating or retrofitting a screen frame 
    **Do not wrap** either of the two non-tier shapes: a frame with **its own padding** is a
    component (componentise it — its internals are outside L3), and a frame with
    **≤1 child and no gap/padding** is a crop frame (leave it unnamed and unbound). See
-   `process/15-screen-compose.md`
-   › *Not a tier*.
+   `harnesses/design/skills/figma-screen-compose/layout-model.md` › *Not a tier*.
 
 ```js
 // Reusable bind — variable objects fetched once by id.

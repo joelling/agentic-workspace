@@ -105,11 +105,11 @@ commented-out block at the end of the spec, never auto-applied. Rationale: the c
 
 ### Per-sprint Figma composition order (`design-screen-compose` umbrella)
 
-`figma-connect` (always first — **hard gate**, connection must be healthy) → `figma-handoff` (detect
-designer changes; route new components to the foundation-library parking lot) → `figma-file-setup`
-(one file per sprint, pages per requirement area) → `figma-page-setup` (auto-layout
-Header/Content/Footer frames) → `figma-screen-compose` (Plan → designer review → Execute, per
-screen). Missing components never block: drop a `[MISSING]` placeholder + file a `draft` intake entry.
+`figma-connect` (always first, a **hard gate**) → `figma-handoff` (pick up the designer's edits) →
+`figma-file-setup` (one working file per sprint) → `figma-screen-compose` per screen, in
+walking-skeleton order (generation brief from the declared principles and example screens, page
+setup, plan, designer review, build, log). Missing components never block: a `[MISSING]`
+placeholder and a `draft` inventory row.
 
 ### Foundation-library sub-skills
 
