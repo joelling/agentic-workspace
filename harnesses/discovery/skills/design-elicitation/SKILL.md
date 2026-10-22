@@ -252,8 +252,8 @@ scripts/handoff file --to definition \
 `decisions/`.
 
 Definition cannot write `research/`, so it does not edit this register. When it authors an
-artefact from a candidate, it cites the `RC-NNN` there and files a `context` handoff back to this
-role naming the new ID. On that handoff, set the candidate's `Promoted to` (a foreign key, written
+artefact from a candidate, it cites the `RC-NNN` there and files an `action` handoff back to this
+role naming the new ID, so it shows in this role's queue. On that handoff, set the candidate's `Promoted to` (a foreign key, written
 FK below) and its status to `promoted`, then close the handoff. `scripts/graph-compile` reads
 `Promoted to` as the `promotes` edge, which closes the loop.
 

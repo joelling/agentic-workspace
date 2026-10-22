@@ -10,7 +10,7 @@ description: >
 # Story Mapping — what to build, in what order
 
 > **Definition role.** Writes `requirements/stories/`. Run **Before you write** and **Close out**
-> from `harnesses/definition/skills/_definition-steps.md`. Why story mapping: chapter
+> in the Definition role rules (always loaded). Why story mapping: chapter
 > [`05-stories.md`](../../process/05-stories.md).
 
 Picture a wall of sticky notes. The top row is the **backbone**: the major user activities, left to

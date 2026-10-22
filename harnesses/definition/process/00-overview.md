@@ -3,7 +3,7 @@
 > **Definition role** · the converge half of the **problem** diamond. This index covers the modes,
 > how to tell their outputs apart, how a job routes through them, their order, and the gates
 > between them. Each mode's steps live in its skill under [`../skills/`](../skills/), the steps all
-> four share in [`_definition-steps.md`](../skills/_definition-steps.md), and each chapter explains
+> four share in the role brain [`../CLAUDE.md`](../CLAUDE.md), which every session loads, and each chapter explains
 > why its mode is shaped that way. Change any of them through the `workflow-update` skill.
 
 ## Place in the double-diamond

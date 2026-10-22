@@ -10,9 +10,9 @@ description: >
 # Journey Mapping — the experience, before any structure
 
 > **Definition role.** Writes `requirements/journeys/`, `requirements/journeys/task-flows/` and
-> `requirements/service-blueprints/`. Run **Before you write** and **Close out** from
-> `harnesses/definition/skills/_definition-steps.md`, which also holds the agnostic-language table
-> this mode depends on. Why this mode exists: chapter
+> `requirements/service-blueprints/`. Run **Before you write** and **Close out** in
+> the Definition role rules (always loaded), which also hold the agnostic-language table this mode
+> depends on. Why this mode exists: chapter
 > [`03-journeys.md`](../../process/03-journeys.md).
 
 ## Hard rules

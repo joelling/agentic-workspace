@@ -10,7 +10,7 @@ description: >
 # Process Flows — the logic layer under the experience
 
 > **Definition role.** Writes `requirements/process-flows/`. Run **Before you write** and
-> **Close out** from `harnesses/definition/skills/_definition-steps.md`. Why this layer exists:
+> **Close out** in the Definition role rules (always loaded). Why this layer exists:
 > chapter [`04-process-flows.md`](../../process/04-process-flows.md).
 
 A process flow is the logical twin of a task flow: the same single activity, seen from the delivery

@@ -307,8 +307,8 @@ Stage C is the *actionable* half; Stage B′ is the *advisory* half. They are co
 run: Definition gets told what to author, every other constrained role gets told what was settled.
 
 Definition cannot write `research/`, so the loop closes through a handoff: Definition cites the
-`RC-NNN` in the artefact it authors and files a `context` handoff back to Discovery naming the new
-ID, and Discovery then sets `Promoted to` and the `promoted` status. `scripts/graph-compile` reads
+`RC-NNN` in the artefact it authors and files an `action` handoff back to Discovery naming the new
+ID (an action ticket, so it is counted in Discovery's queue), and Discovery then sets `Promoted to` and the `promoted` status. `scripts/graph-compile` reads
 `Promoted to` as the `promotes` edge.
 
 ### Tier 3 — what elicitation contributes to project context

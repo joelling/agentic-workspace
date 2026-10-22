@@ -10,8 +10,8 @@ description: >
 
 # Information Architecture — the floor plan
 
-> **Definition role.** Writes `requirements/ia/`. Run **Before you write** and **Close out** from
-> `harnesses/definition/skills/_definition-steps.md`. Each artefact's entry format is in
+> **Definition role.** Writes `requirements/ia/`. Run **Before you write** and **Close out** in the
+> Definition role rules (always loaded). Each artefact's entry format is in
 > [`ia-artefacts.md`](ia-artefacts.md); read the section for the one you are writing. Why IA sits
 > here: chapter [`06-ia.md`](../../process/06-ia.md).
 

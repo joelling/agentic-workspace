@@ -29,7 +29,9 @@ to trust.
 | Skill `description` | What the skill does and when to use it, plus a few quoted trigger phrases, one per distinct use. Under ~500 characters. Add a "Not for …" clause where a neighbour's requests could be mistaken for this skill's. |
 
 Base, Develop and Definition follow this layout. Definition's modes share their opening and
-close-out steps through `harnesses/definition/skills/_definition-steps.md`. Discovery and Design
+close-out steps through the Definition role brain, which loads in every session. Steps every mode of
+a role runs belong there; only a skill's own SKILL.md loads when it runs, and a loose file beside the
+skills is never loaded. Discovery and Design
 still carry overlapping copies; when you edit one of their modes, remove the overlap you touch rather than syncing both
 copies.
 

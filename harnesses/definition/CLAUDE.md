@@ -65,11 +65,65 @@ These three mappings are what keep the story spine independent of technology:
 
 Integrations and data-flows are never acceptance criteria.
 
-### Shared steps
+## Every mode: before you write
 
-Every mode starts with **Before you write** and ends with **Close out** in
-`harnesses/definition/skills/_definition-steps.md`: candidate intake, value alignment, staleness,
-provenance, the chain check, and the handoffs to Discovery and Design.
+1. **Take in requirement candidates.** Read `research/elicitation/requirement-candidates.md` if it
+   exists. A candidate that is `confirmed` with an empty `Blocked by` is ready. Author the ones whose
+   `Type` belongs to the mode you are running:
+
+   | Candidate type | Mode |
+   |---|---|
+   | `story`, `non-functional` (as a non-functional AC) | `design-stories` |
+   | `business-rule`, `exception` | `design-process-flows` |
+   | `screen/IA`, `integration`, `data-flow` | `design-ia` |
+   | `scope-decision`, `governance` | none: an `ADR-<n>` proposal for a human |
+
+   Cite it as `RC-NNN [[RC-NNN]]`, with its session `ELI-NNN [[ELI-NNN]]`.
+2. **Check value alignment.** If `research/value-framework.md` exists, each output traces to a
+   vision element, driver or value lever in it; flag any that does not.
+3. **Sweep for staleness** with `scripts/sync-status`. If an upstream artefact changed since this
+   mode last ran, classify the change (additive, corrective, structural), ask whether to
+   re-process it, and re-process only the delta.
+
+Inputs are soft: a missing one is noted, never a blocker.
+
+## Every mode: close out
+
+1. **Provenance:** every changed file opens with
+   `<!-- artifact: … | mode: <skill> | updated: <YYYY-MM-DD> | evidence: <upstream>@vN -->`.
+2. **Overlay:** every stable ID carries its wikilink beside it, `DS-017 [[DS-017]]`. The plain ID
+   is what scripts match; the wikilink is the edge the graph and Obsidian follow.
+3. **Check the chain:** `scripts/graph-compile --check` reports references that resolve to
+   nothing; `scripts/sync-traceability` reports requirements and specs that cite no upstream.
+4. **Hand each authored candidate back** with an `action` handoff, since Discovery owns the
+   register and must update it:
+   `scripts/handoff file --ref RC-NNN --what "set Promoted to: RC-NNN → <new ID>"`.
+5. **Hand changes to Design:** when you change the meaning of a row Design already uses (a spec
+   cites it, or its screen's `figma-readiness` is past `not-started`), file
+   `scripts/handoff file --to design --ref <stale SPEC or SCR>,<changed ID> --what "<what changed>"`
+   as you make the change. A new or changed condition, outcome, trigger, AC, edge, field, copy,
+   screen name or a retirement counts; a wording fix or a wikilink does not. A new row nothing
+   uses yet needs none. When Design files a gap ticket with its interim choice, author the row,
+   confirm or overturn the choice, and close it with `--resolved-by <new ID>`.
+6. **Report** which downstream modes may now be stale.
+
+## Stable IDs and agnostic language
+
+IDs (`DS`, `BR`, `EXC`, `SCR`, `NOTIF`, `INT`, `DF`, `FLD`) are permanent. On a split, retire the
+original with a pointer to its successors; on a merge, keep the survivor. A retired entry keeps its
+heading with `[retired — see <ID>]`.
+
+Journeys, flows and stories describe what people do and what the system enables, never an
+interface; IA is where interface structure begins.
+
+| Instead of… | Write… |
+|---|---|
+| "clicks the button", "click submit" | "initiates / completes the action" |
+| "sees the dashboard", "view the table" | "reviews the current status / the information" |
+| "fills in the form" | "provides the required information" |
+| "navigates to the page", "the page loads" | "moves to the next activity", "the information becomes available" |
+| "dropdown menu", "modal dialog" | "selects from the available options", "is prompted for confirmation" |
+| "display error toast" | "informs the user of the error, with corrective guidance" |
 
 ## Method index
 

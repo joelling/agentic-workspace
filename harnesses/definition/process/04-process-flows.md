@@ -4,7 +4,7 @@
 
 This chapter explains why the mode exists and how it connects to the others. The steps, rules and
 formats the agent follows live in the skill, and the steps all Definition modes share live in
-[`_definition-steps.md`](../skills/_definition-steps.md).
+the role brain, [`CLAUDE.md`](../CLAUDE.md), which every Definition session loads.
 
 ## Why this matters
 
