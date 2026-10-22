@@ -395,7 +395,7 @@ the wikilink is the traversable graph edge:
 - In evidence bullets: `- Grounded in RF-011 [[RF-011]]`.
 
 `design-query` Phase A, inherited from base, builds the per-entity persona view on the ClawVault
-graph via `scripts/clawvault-index`. Source persona files never write a separate wiki tree. Use
+graph via `scripts/graph-compile`. Source persona files never write a separate wiki tree. Use
 `[[target|alias]]` where you want a readable label.
 
 ## Output checklist

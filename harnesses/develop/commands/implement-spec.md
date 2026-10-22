@@ -21,45 +21,18 @@ imagination. Building UI from the spec markdown alone is the exact mistake this 
    wording), and clean up after **removed**. A manifest without a `## Build order` section
    (pre-revision vintage) falls back to walking-skeleton order as before.
 2. **Branch:** `git -C product-codebase switch -c spec/$ARGUMENTS`.
-3. **For every screen the spec builds, run `implement-screen`** (chapter
-   [`process/19-implement-screen.md`](../process/19-implement-screen.md)) — **do not** hand-write
-   screen markup from the ACs:
-   1. **Resolve + screenshot the Figma frame** (canonical name + `node-id` from the spec /
-      `screen-inventory.md` `figma-readiness` row) via figma-console.
-      **No resolvable frame pointer → STOP and switch to Design** to set it (asymmetry rule). This
-      screenshot is what you build and
-      diff against.
-   2. **Bottom-up: confirm the code library covers the frame.** Every part the frame uses — atom/
-      molecule **and illustration/custom graphic** — must exist in the code library first
-      (`src/design-system/components/`, `src/design-system/assets/`). Missing one →
-      **grow the library via `design-component-library`** (add the component, or
-      **export the graphic from Figma as SVG**;
-      never fabricate or inline-redraw), then continue.
-   3. **Compose the screen** from library components + assets to match the frame — with
-      **construction parity**: same tokens (every value token-bound, no raw hex/px), same
-      components, the same
-      `parent → child → grandchild` container model (spacing bound to the six semantic spacing tokens;
-      distribution by `flex-grow` + align, never spacer elements), same exported illustrations.
-   4. **Parity check (mandatory to produce, advisory verdict):** serve the screen (`/dev` or
-      `/s/SCR-xxx`), screenshot it at the frame's device size, diff it
-      **against the frame screenshot**, log a `src/screens/parity-ledger.md` entry, and attach both
-      screenshots to the
-      PR. Resolve drift consciously (fix in code; token drift → `design-component-library` re-sync;
-      frame wrong → flag to Design). Never ship drift silently.
-4. **Implement only what the spec sanctions — test-first.** Work the red→green loop of
-   [`process/21-tdd.md`](../process/21-tdd.md): for each AC, a failing test at a pre-agreed seam
-   (seams confirmed against the ACs; vocabulary from
-   [`process/20-codebase-design.md`](../process/20-codebase-design.md)) → the minimal
-   implementation to green, one vertical slice at a time; refactoring waits for review. For
-   server-mutating ops, consume the spec's offline-write class + RPC-idempotency guard — don't
-   reinvent them. If the spec is wrong or incomplete (including a missing frame pointer, or a red
-   test that reveals the spec itself is wrong),
-   **stop and switch to the Design harness to amend it** — do not silently diverge in code.
-5. **Tests close, they don't start.** By here every AC already has its legibly-named test from
-   the red→green loop (`test-author` sub-agent assists); verify the AC→test mapping is complete
-   and run the full project suite. An unexplained failure — or step-3.4 parity drift the standard
-   routes don't account for — runs the diagnosis loop
-   ([`process/22-diagnosing-bugs.md`](../process/22-diagnosing-bugs.md)).
+3. **Build each screen with the `implement-screen` skill.** It opens the Figma frame first (no
+   resolvable frame pointer → stop and switch to Design), grows the code library through
+   `design-component-library` for any missing part, composes the screen from the library, and
+   produces the parity diff. Never hand-write screen markup from the ACs.
+4. **Implement only what the spec sanctions, test-first, with the `tdd` skill:** seams agreed
+   against the ACs (`codebase-design` for the module shape), then one failing test and the
+   minimal code to pass it, slice by slice. For server-mutating operations, consume the spec's
+   offline-write class and idempotency guard. If the spec is wrong or incomplete, including a red
+   test that shows the spec itself is wrong, stop and switch to the Design harness to amend it.
+5. **Verify.** Every AC has a legibly named test (`test-author` helps) and the full suite is
+   green. A failure you cannot explain, or parity drift that neither a token re-sync nor a frame
+   fix accounts for, goes to the `diagnosing-bugs` skill.
 6. **Commit** to the codebase repo with Conventional Commits that **reference $ARGUMENTS** in the body.
 7. **PR** linking $ARGUMENTS, with the per-screen frame-vs-running-screen parity diffs attached
    (`code-reviewer` sub-agent can pre-review — two-axis: Spec ∥ Standards).

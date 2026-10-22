@@ -1,15 +1,11 @@
 ---
 name: design-query
 description: >
-  Two-phase compounding query mode over the product context. Phase A (graph bootstrap): ensure
-  the [[wikilink]] overlay across product-context artefacts and build the ClawVault graph index,
-  optionally generating per-entity synthesis pages. Phase B (ongoing query): answer
-  natural-language questions with cited answers drawn from the corpus + graph, and file insights
-  back (gaps → spec acceptance criteria, contradictions → lint queue, recurring patterns →
-  governance) — always with confirmation. Triggers on: "design-query", "what do we know about",
-  "which screens are affected by", "find all references to", "what have we decided about",
-  "build the graph", "index the project", "search the artefacts", "who are our personas",
-  "what rules apply to", "are there gaps in", or any cross-artefact knowledge question.
+  Answers questions about the product context with cited sources, using the compiled knowledge
+  graph: what research found, what was decided, which specs or screens an entity touches, and
+  where the gaps are. Also rebuilds the graph and its wikilink overlay on request. Triggers on:
+  "what do we know about", "what have we decided about", "which screens are affected by", "find
+  all references to", "build the graph".
 ---
 
 # Design Query — corpus search over the product context (ClawVault-backed)

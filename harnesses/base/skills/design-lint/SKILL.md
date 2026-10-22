@@ -1,14 +1,11 @@
 ---
 name: design-lint
 description: >
-  Cross-role health check over the product context. Combines structural scripts
-  (scripts/sync-status, scripts/sync-traceability) with LLM semantic checks to produce a
-  severity-classified findings report — persona confidence vs. evidence, orphaned business
-  rules, uncovered interaction states, accessibility gaps, research propagation, principle
-  drift, and broken research→requirement→spec→code links. Advisory only: it reports, it never
-  auto-fixes. Triggers on: "design-lint", "health check", "what's out of sync", "orphaned
-  artifacts", "are we ready to build", "anything broken", "check the project", "run an audit",
-  "what gaps exist", "validate traceability", or before starting specs or a Figma session.
+  Health check of the product context. Runs the sync scripts and the graph check, then reads for
+  broken research → requirement → spec → code links, orphaned business rules, uncovered states,
+  over-claimed personas and principle drift, and reports findings by severity without fixing
+  anything. Use before specs, a Figma session or a build. Triggers on: "health check", "what's out
+  of sync", "are we ready to build", "validate traceability". Not for failing builds or code bugs.
 ---
 
 # Design Lint — health check across the product context
@@ -20,8 +17,7 @@ by severity and offers a fix for it. It never edits an artefact on its own. That
 **advisory** means here: lint reports, and the human decides what to change.
 
 Persisting a report is optional. Where you do persist one, it lands only inside the active
-role's write-scope. **Write-scope** is the set of paths the current role is allowed to write
-to. Otherwise the findings are presented in chat.
+role's write-scope. Otherwise the findings are presented in chat.
 
 Three modes divide this work between them. Leave each other mode's checks to it rather than
 repeating them here.
@@ -39,8 +35,7 @@ whatever exists. The more of the product context that exists, the richer the run
 
 Everything in the table below is a **soft input**, meaning a file lint reads when it is
 present and skips when it is not. Paths sit under `product-context/` unless stated
-otherwise. One term appears in the table. **SSOT** means single source of truth: the one
-place a given fact is authoritative.
+otherwise.
 
 | Path | What lint checks with it |
 |---|---|

@@ -372,11 +372,10 @@ on the same line.
 ## Figma MCP options
 
 This mode uses the **figma-console plugin MCP** (full Plugin API, write access) for all composition
-work. The harness `.mcp.json` currently wires the read-only official Figma MCP (`figma-developer-mcp`,
-REST-based, code-extraction) — sufficient for reads, not for the composition writes here. The
-figma-console plugin MCP is added at the MCP-host level (see `figma-connect` Step 0). The official
-Figma MCP's role is in `design-component-library` Code Connect workflows (Develop harness) — see
-chapter 17.
+work. The Design harness wires it in both agent adapters through `scripts/mcp/figma-console-mcp`;
+`figma-connect` Step 0 diagnoses a server that did not start. The official Figma MCP (REST-based,
+read-only) is not wired by any harness; its optional role is Code Connect in Develop's
+`design-component-library` — see chapter 17.
 
 ## Shared Figma API constraints
 

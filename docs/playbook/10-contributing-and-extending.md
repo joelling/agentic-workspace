@@ -1,4 +1,4 @@
-<!-- artifact: playbook ch.10 | mode: enablement | updated: 2026-07-21 | evidence: README.md, harnesses/base/process/00-cross-cutting.md, harnesses/base/ROLE.md, scripts/harness, harnesses/base/skills/workflow-update/SKILL.md, harnesses/base/CLAUDE.md -->
+<!-- artifact: playbook ch.10 | mode: enablement | updated: 2026-10-22 | evidence: README.md, harnesses/base/process/00-cross-cutting.md, harnesses/base/ROLE.md, scripts/harness, harnesses/base/skills/workflow-update/SKILL.md, harnesses/base/CLAUDE.md -->
 
 # 10 · Contributing & Extending
 
@@ -53,9 +53,9 @@ process", "add a mode", "change dependencies", "fix the process".
 
 The uniform anatomy of a harness makes extension mechanical:
 
-- **A skill** is a `harnesses/<role>/skills/<name>/SKILL.md` (plus any `templates/`), with a
-  process chapter as its SSOT. Add role-specific skills through `workflow-update` so the chapter and
-  skill stay in lockstep. Skills are agent-portable (name+description frontmatter) and are composed
+- **A skill** is a `harnesses/<role>/skills/<name>/SKILL.md` (plus any `templates/` and reference
+  files), with a process chapter beside it for the why. Each fact lives in one of the two, never
+  both. Add role-specific skills through `workflow-update`, which keeps it that way. Skills are agent-portable (name+description frontmatter) and are composed
   into both agents' surfaces at activation. **Every skill keeps ≥ 1 verbatim trigger-fixture row**
   (`scripts/evals/fixtures/triggers.jsonl`) — `scripts/evals/run` gates the routing surface in CI,
   so a description edit that drops documented trigger vocabulary fails the build.
@@ -76,7 +76,8 @@ the same checks (plus the fixture suites and the ISO 5055 gate) on every PR.
 
 ### Writing a skill well
 
-The authoring doctrine (adapted from an external MIT-licensed skills library — attribution in
+The authoring doctrine (adapted from an external MIT-licensed skills library — attribution and
+license in [`THIRD_PARTY_NOTICES.md`](../../THIRD_PARTY_NOTICES.md), dispositions in
 [`harnesses/SKILLS-PORT.md`](../../harnesses/SKILLS-PORT.md); the working checklist also
 lives in the `workflow-update` skill):
 

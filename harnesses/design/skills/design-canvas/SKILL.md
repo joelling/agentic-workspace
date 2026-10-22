@@ -404,7 +404,7 @@ Design owns `specs/`, so the edit is in-scope but gated.
 Specs are the densest site of stable-ID aggregation. They cite `DS-NNN`, `BR-NN`, `PER-NNN`, screens,
 `NOTIF-NNN`, `RF-NNN` and component ids. Per the ClawVault convention, every id keeps its plain form,
 which is the foreign key for `scripts/sync-traceability`, and gains an adjacent `[[wikilink]]`, which
-is the edge `scripts/clawvault-index` walks.
+is the edge `scripts/graph-compile` walks.
 
 In practice, traceability tables get a `Link` column. Narrative and acceptance-criteria bullets carry
 `[BR-14] [[BR-14]]` and `served by PER-03 [[PER-03]]`. Optional frontmatter `see_also:` uses wikilinks

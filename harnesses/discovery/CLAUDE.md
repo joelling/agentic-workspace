@@ -35,10 +35,12 @@ evidence.
 
 ### Route before you write
 
-Every new input passes a three-way routing gate: elicitation, discovery, or research. Apply
-the three in order, and the first match wins.
+Every new input passes a routing gate with three destinations: elicitation, discovery, or
+research. Its tests run in order and the first match wins: the reference test (is the input
+evaluating something already designed? → research), then the speech-act test, then the question
+tests. The full table is in `design-discovery`.
 
-The **speech-act test** comes before the question test. Judge which speech acts dominate the
+The **speech-act test** comes before the question tests. Judge which speech acts dominate the
 text:
 
 | Dominant speech acts | Route to |

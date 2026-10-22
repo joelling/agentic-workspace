@@ -4,8 +4,8 @@ The **Definition** role harness — converge half of the problem diamond. Writes
 `product-context/requirements/`; reads `research/` (read-only).
 
 Layout and inheritance model follow the harness template documented in **harness-discovery**'s
-README (base machinery is copied into each role; behaviour is inherited via the composed
-root `CLAUDE.md`). The only differences here are the write-scope (`requirements/`), the
+README (base machinery lives once in `harnesses/base/` and is composed into the workspace root
+alongside the role's own; behaviour is inherited via the composed root `CLAUDE.md`). The only differences here are the write-scope (`requirements/`), the
 sub-agent (`requirement-mapper`), and the command (`/draft-requirement`).
 
 ## Skills & process

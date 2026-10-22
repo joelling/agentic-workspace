@@ -31,7 +31,7 @@ see_also: []             # ClawVault wikilinks only, e.g. [[PER-001]], [[DS-011]
 <!-- [GATE] A spec must cite its upstream requirement(s). If you cannot trace this screen to a
      requirement, flag the gap; do not invent one. Ungrounded specs are epistemic debt.
      Every id keeps its plain form (the FK for scripts/sync-traceability) plus an adjacent
-     [[wikilink]] (the edge for scripts/clawvault-index). -->
+     [[wikilink]] (the edge for scripts/graph-compile). -->
 
 - **Requirement(s):** `requirements/[area]/[file].md` — [what it asks for] · [[DS-NNN]]
 - **Research:** `research/[topic]/[file].md` — [the evidence] · [[STU-NNN]] / [[RF-NNN]]

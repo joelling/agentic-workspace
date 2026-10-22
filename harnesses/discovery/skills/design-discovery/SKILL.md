@@ -204,7 +204,8 @@ For a single meeting note, hallway chat, or one document where no multi-input st
 
 For each new input:
 
-1. Apply the routing gate (Reference test + Question test). If research, hand off; stop.
+1. Apply the routing gate: the five tests in the table above, in order. Research → hand off,
+   stop. Elicitation → `design-elicitation`. Mixed → split.
 2. "This new [interview/survey/document] arrived. Does it belong to STU-NNN (<name>) or a different study?"
 3. Apply the project-relevance filter.
 4. Clean the input per the Tier 1 templates below. Create at
@@ -404,7 +405,7 @@ confirmed at Step 0, or *"conclude STU-NNN"* invoked directly.
     was built on is the most important thing a study produces. The roles that built on it will not
     discover it from a registry row.
 16. If part of a series, `design-query` Phase A will refresh the series view on the ClawVault
-    graph (`scripts/clawvault-index`) on its next run. There is no separate wiki tree to write.
+    graph (`scripts/graph-compile`) on its next run. There is no separate wiki tree to write.
 
 ### Tier 3: cross-study assembly (project-level, created at `research/`)
 
@@ -455,7 +456,7 @@ After producing or updating artefacts, run the workspace scripts and report:
 scripts/sync-status          # provenance/version staleness sweep over product-context
 scripts/sync-traceability    # validates the research → requirement → spec → code chain + study folder structure
 scripts/sync-retirement      # retire-don't-delete pointer integrity (superseded studies keep incoming refs intact)
-scripts/clawvault-index      # refresh the [[wikilink]] graph (STU-NNN / PER-NNN backlinks)
+scripts/graph-compile      # refresh the [[wikilink]] graph (STU-NNN / PER-NNN backlinks)
 ```
 
 Then report which downstream consumers are now potentially stale. Two examples are user models
@@ -493,7 +494,7 @@ brief. Discovery flags them; it does not edit downstream artefacts.
 - Every input belongs to exactly one study (or sits in `product-context/inbox/` awaiting
   triage). No final input lives in a global pool.
 - No input has zero declared purpose. Even a single meeting note triggers Stage A (light variant). RQ1 is the minimum.
-- Apply the routing gate before assigning to a study. Reference test → Question test → if both inconclusive, ask one clarifying question. Log the decision as `source_mode:`.
+- Apply the routing gate before assigning to a study: the five tests in order, first match wins (reference, speech-act, then the two question tests). A mixed or low-confidence input is split or asked about, never picked. Log the decision as `source_mode:`.
 - Hypotheses are study-scoped (H1, H2…). Never globally registered.
 - TBD answers are acceptable for any Stage A question except RQ1. They go into `pending_elicitation:` and are re-asked one per session.
 - Concluded studies require `study-outcome.md` before downstream modes may cite them.

@@ -1,4 +1,4 @@
-<!-- artifact: playbook ch.01 | mode: enablement | updated: 2026-07-10 | evidence: README.md, harnesses/base/CLAUDE.md -->
+<!-- artifact: playbook ch.01 | mode: enablement | updated: 2026-10-22 | evidence: README.md, harnesses/base/CLAUDE.md -->
 
 # 1 · What the Agentic Workspace Is
 
@@ -83,7 +83,7 @@ read the whole corpus but may only *write* research; a Develop agent may only wr
 Even before you bring any content, the forked repo is a fully worked example:
 
 - **Five harnesses** — `base` (shared machinery every role inherits) plus the four roles.
-- **~50 skills** — the embedded design-craft method, invoked by natural language (see
+- **44 skills** — the embedded design-craft method, invoked by natural language (see
   [Chapter 6](06-the-design-method.md)).
 - **A dozen scripts** — role switching, health checks, content bootstrap, and corpus maintenance
   (see [Chapter 7](07-using-it-daily.md)).

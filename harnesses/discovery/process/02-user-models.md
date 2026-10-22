@@ -247,7 +247,7 @@ the traversable graph edge:
 - In evidence bullets: `- Grounded in RF-011 [[RF-011]]`.
 
 `design-query` Phase A (base) builds the per-entity persona view on the ClawVault graph via
-`scripts/clawvault-index`; source persona files never write a separate wiki tree — the artefacts
+`scripts/graph-compile`; source persona files never write a separate wiki tree — the artefacts
 *are* the graph nodes (no parallel wiki, no separate reverse-index file).
 
 ## Rules

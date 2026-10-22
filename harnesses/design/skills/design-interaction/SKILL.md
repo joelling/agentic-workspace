@@ -158,7 +158,7 @@ Interaction specs reference screens, business rules (`BR-NN`), and notifications
 The **ClawVault overlay** is the workspace convention that every stable-ID reference also
 appears as an Obsidian `[[wikilink]]` on the same line. The two forms do different jobs. The
 plain ID is the foreign key for `scripts/sync-traceability`. The wikilink is the traversable
-edge that `scripts/clawvault-index` walks.
+edge that `scripts/graph-compile` walks.
 
 - Host line: `**Host:** SCR-002 [[SCR-002 Profile View]]`
 - Behavioural trigger: `... BR-14 [[BR-14]] gates the upload.`

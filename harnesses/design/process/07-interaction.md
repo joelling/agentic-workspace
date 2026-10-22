@@ -89,7 +89,7 @@ Every interaction spec file carries: `**Story references:** DS-NNN`, `**Business
 Interaction specs reference screens, business rules (`BR-NN`), and notifications (`NOTIF-NNN`). Per
 the ClawVault convention, every stable id appears in both plain and `[[wikilink]]` form on the same
 line — the plain id is the foreign key for `scripts/sync-traceability`; the wikilink is the edge
-`scripts/clawvault-index` walks (Host: `SCR-002 [[SCR-002 Profile View]]`; trigger: `BR-14 [[BR-14]]`;
+`scripts/graph-compile` walks (Host: `SCR-002 [[SCR-002 Profile View]]`; trigger: `BR-14 [[BR-14]]`;
 mapping: `→ NOTIF-021 [[NOTIF-021]]`). State ids are local and need no wikilink.
 
 ## Rules

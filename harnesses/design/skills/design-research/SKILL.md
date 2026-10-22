@@ -219,7 +219,7 @@ Findings emit `RF-NNN` ids, and reference personas as `PER-NNN` and stories as `
 
 The ClawVault convention is that every id appears twice on the same line, once in plain form and
 once in `[[wikilink]]` form. The plain id stays the foreign key. The wikilink is the graph edge
-that `scripts/clawvault-index` traverses. Three examples:
+that `scripts/graph-compile` traverses. Three examples:
 
 - A finding heading is plain: `### RF-011 — {headline}`. Its body then opens with `RF-011 [[RF-011]]`.
 - A persona link reads `Observed in: PER-03 [[PER-03]]`.

@@ -1,69 +1,110 @@
 ---
 name: diagnosing-bugs
 description: >
-  Diagnosis loop for hard bugs and performance regressions: build a tight red-capable
-  feedback loop first, reproduce and minimise, rank 3-5 falsifiable hypotheses, instrument
-  one variable at a time, regression-test before the fix at a correct seam, clean up and
-  post-mortem. Triggers on: "diagnose", "debug this", "diagnosing bugs", "hard bug",
-  "reproduce the bug", "build a feedback loop", "performance regression".
+  Diagnosis loop for hard bugs, flaky failures and performance regressions: build a fast,
+  red-capable feedback loop first, reproduce and minimise, rank falsifiable hypotheses, instrument
+  one variable at a time, regression-test before the fix, clean up. Use when something is broken,
+  throwing, failing or slow and the cause is not obvious. Triggers on: "diagnose", "debug this",
+  "performance regression", "it only fails sometimes".
 ---
 
 # Diagnosing Bugs — the feedback-loop discipline
 
-> **Role: Develop** | Write-scope: `product-codebase/` — instrumentation, fixes, regression
-> tests; throwaway harnesses under `product-codebase/scripts/debug/`, deleted at cleanup.
-> Deep method: [`process/22-diagnosing-bugs.md`](../../process/22-diagnosing-bugs.md).
+> **Develop role.** Writes instrumentation, fixes and regression tests in `product-codebase/`;
+> throwaway harnesses go under `product-codebase/scripts/debug/` and are deleted at cleanup.
+> Six phases; skip one only when you can say why. How this connects to `/implement-spec`:
+> chapter [`22-diagnosing-bugs.md`](../../process/22-diagnosing-bugs.md).
 
-Six phases; skip one only when explicitly justified.
+Build the mental model from `product-context/INDEX.md`, the driving `SPEC-<area>-<n>` and
+`product-codebase/CLAUDE.md` before theorising.
 
-## Dependency check
+## Phase 1 — Build a feedback loop
 
-A report of the exact symptom, such as an error, wrong output or slow timing, plus access to
-run the reproduction.
+**This is the skill.** If you have a tight pass/fail signal that goes red on *this* bug, you will
+find the cause; bisection, hypotheses and instrumentation all just consume it. Spend
+disproportionate effort here. Be aggressive and creative, and refuse to give up.
 
-Build the mental model from `product-context/INDEX.md` and the driving spec. Read them rather
-than theorising from them.
+Ways to build one, roughly in this order:
 
-## Workflow
+1. A **failing test** at whatever seam reaches the bug: unit, integration, end-to-end.
+2. A **curl or HTTP script** against a running dev server.
+3. A **CLI invocation** with a fixture input, diffing stdout against a known-good snapshot.
+4. A **headless browser script** (Playwright, Puppeteer) asserting on DOM, console or network.
+5. **Replay a captured trace:** save a real payload or event log and replay it through the code path.
+6. A **throwaway harness:** a minimal subset of the system (one service, mocked dependencies) that
+   reaches the bug path in one call.
+7. A **property or fuzz loop** for "sometimes wrong output": 1000 random inputs, look for the failure.
+8. A **bisection harness** when the bug appeared between two known states: automate "boot at state
+   X, check" so `git bisect run` drives it.
+9. A **differential loop:** the same input through old and new versions, or two configs, diffing
+   the outputs.
+10. A **human-in-the-loop script**, last resort: copy
+    [`templates/hitl-loop.template.sh`](templates/hitl-loop.template.sh) to
+    `product-codebase/scripts/debug/hitl-<bug>.sh` so even a human click stays structured.
 
-1. **Build a feedback loop.** This is the skill. Name one command, already run once, that is
-   red-capable, deterministic, fast and agent-runnable. **Red-capable** means it asserts the
-   user's exact symptom. Deterministic allows a pinned high rate for flaky bugs, and fast
-   means seconds.
+**Tighten it.** Make it faster (cache setup, narrow the scope), sharper (assert the exact symptom,
+not "didn't crash") and more deterministic (pin time, seed randomness, isolate the filesystem,
+freeze the network). A 2-second deterministic loop beats a 30-second flaky one.
 
-   The chapter lists ten construction routes. A human enters the loop only through the HITL
-   template, [`templates/hitl-loop.template.sh`](templates/hitl-loop.template.sh), copied to
-   `product-codebase/scripts/debug/hitl-<bug>.sh`. Phase 2 does not start until that
-   red-capable command exists. Reading code to build a theory first is the exact failure this
-   prevents.
+**Flaky bugs:** aim for a higher reproduction rate, not a clean repro. Loop the trigger 100 times,
+parallelise, add stress, narrow timing windows. A 50% flake is debuggable; 1% is not.
 
-2. **Reproduce + minimise.** Watch the loop go red on the user's bug, because the wrong bug
-   gets the wrong fix. Then cut elements one at a time until every survivor is load-bearing.
+**If you cannot build a loop,** stop and say so, listing what you tried. Ask for access to the
+environment that reproduces it, a captured artefact (HAR file, log dump, timestamped recording), or
+permission for temporary instrumentation. Do not hypothesise without a loop.
 
-3. **Hypothesise.** Rank 3–5 hypotheses before testing any. Each must be **falsifiable**,
-   meaning it states a prediction a probe could prove wrong. Show the ranking to the human
-   with a recommended starting point, and proceed with your ranking if they are away.
+*Done when* you can name one command, already run at least once (paste it and its output), that is
+**red-capable** (drives the real bug path and asserts the user's exact symptom), **deterministic**
+(or pinned at a high rate), **fast** (seconds) and **agent-runnable** (unattended; a human only via
+the template). Reading code to build a theory before this command exists is the exact failure this
+skill prevents.
 
-4. **Instrument.** Change one variable per probe, and map each probe to a prediction. Prefer
-   the debugger over logs, and tag every log `[DEBUG-<id>]`. For performance regressions,
-   measure a baseline first, then bisect.
+## Phase 2 — Reproduce and minimise
 
-5. **Fix + regression test.** Write the regression test before the fix, at a **correct seam**,
-   the term chapter 20 defines. Where none exists, "no correct seam exists" is itself a
-   finding, routed to `codebase-design`. Watch the test fail, apply the fix, watch it pass,
-   then re-run the original scenario.
+Run the loop and watch it go red. Confirm it shows the failure the *user* described, not a nearby
+one: the wrong bug gets the wrong fix. Capture the exact symptom. Then cut inputs, callers, config,
+data and steps one at a time, re-running after each cut.
 
-6. **Cleanup + post-mortem.** Before declaring it done: the repro is dead; the regression
-   test is in, or its absence is recorded; `[DEBUG-…]` is grep-clean; `scripts/debug/`
-   harnesses are deleted; and the confirmed hypothesis sits in the commit or PR with the
-   `SPEC-<area>-<n>`.
+*Done when* every remaining element is load-bearing: removing any one turns the loop green.
 
-   Then ask what would have prevented this. An architectural answer routes to
-   `codebase-design`. A spec-implicated one routes to Design, under the asymmetry rule.
-   Another role's surface routes to `/handoff`.
+## Phase 3 — Hypothesise
 
-## Rules
+Write 3–5 ranked hypotheses before testing any; a single hypothesis anchors on the first plausible
+idea. Each must be falsifiable: "If X is the cause, changing Y makes the bug disappear." A
+hypothesis with no prediction is a vibe; sharpen it or drop it. Show the ranking to the human with
+your recommended starting point, since they often re-rank instantly. If they are away, proceed.
 
-- The loop precedes the theory, always.
-- Never bend the test to the code or the code away from the spec.
-- Instrumentation never survives the PR.
+## Phase 4 — Instrument
+
+Map each probe to one prediction and change one variable at a time. Prefer a debugger or REPL to
+logs, and targeted logs at the boundaries that separate hypotheses to "log everything and grep".
+Tag every debug log with a unique prefix such as `[DEBUG-a4f2]`, so cleanup is one grep. For a
+performance regression, logs are usually the wrong tool: measure a baseline (timing harness,
+profiler, query plan), then bisect.
+
+## Phase 5 — Fix and regression test
+
+Write the regression test before the fix, at a **correct seam**: one where the test exercises the
+real bug pattern as it happens at the call site (vocabulary in `codebase-design`). If the only seam
+is too shallow to reproduce the triggering chain, a test there is false confidence. "No correct seam
+exists" is then the finding: record it and route it to `codebase-design`.
+
+With a correct seam: turn the minimised repro into a failing test, watch it fail, fix, watch it
+pass, then re-run the Phase 1 loop on the original scenario.
+
+## Phase 6 — Clean up and post-mortem
+
+*Done when* all of these hold:
+
+- The Phase 1 loop no longer reproduces the bug.
+- The regression test passes, or the missing-seam finding is recorded.
+- `grep` finds no `[DEBUG-…]` tag.
+- Harnesses under `scripts/debug/` are deleted.
+- The confirmed hypothesis is in the commit or PR message, with the driving `SPEC-<area>-<n>`.
+
+Then ask what would have prevented the bug, now that the fix is in and you know most:
+
+- An architectural cause (no good seam, tangled callers, hidden coupling) → record it through
+  `codebase-design`.
+- A wrong or missing spec → the asymmetry rule: amend it in the Design harness.
+- Another role's surface → `/handoff`.

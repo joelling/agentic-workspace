@@ -86,58 +86,23 @@ the richer SSOT, and live-query what a tool already owns.
   what it names `added`, re-verify what it names `invalidated` (the existing test proves the
   old wording), and clean up after what it names `removed`.
 - Implement only what the spec sanctions, and cover its acceptance criteria with tests.
-- Test fixtures assign disjoint ID ranges per entity type, described in chapter 21. A
+- Test fixtures assign disjoint ID ranges per entity type, as the `tdd` skill describes. A
   mis-joined key must fail red, never match by coincidence.
 
 After every codebase edit, the harness's post-edit hook runs the product's declared fast
-check, `verify:fast`, and feeds failures back. That makes the TDD close mechanical: tests
-close a slice, they do not start it.
+check, `verify:fast`, and feeds failures back. That is fast feedback, not a substitute for
+writing each acceptance criterion's failing test first.
 
-### Design the seam, test-drive the slice, diagnose with a feedback loop
+### The build loop
 
-Chapters 20 to 22 carry the method. In short:
+For each slice of a spec: design the module's seams first (`codebase-design`), test-drive each
+acceptance criterion (`tdd`), and diagnose any failure you cannot explain with a feedback loop
+(`diagnosing-bugs`) rather than by reading code.
 
-- Module shape is designed before code, using `codebase-design`.
-- Each acceptance criterion's failing test precedes its implementation, using `tdd`.
-- Unexplained failures run the diagnosis loop, `diagnosing-bugs`, rather than theory-first
-  code reading.
-
-### Build UI Figma-first and bottom-up
-
-Mirror the design phase's own order: atoms → molecules → organisms → screen.
-
-`design-component-library` builds the code atoms and molecules, plus the exported asset
-library, from live Figma. `implement-screen` then composes each screen from that library,
-never from fabricated markup, to match its Figma frame.
-
-Prove the match with `scripts/parity-diff`, which computes a frame-versus-running-screen
-comparison: a diff image plus numeric pixel drift. Exclude the frame's OS chrome with
-`--ignore-top` and `--ignore-bottom`; the excluded region is visibly tinted.
-
-Opening the frame and producing the diff are mandatory; the diff's verdict is advisory,
-because a human decides. Drift is resolved consciously, never shipped silently.
-
-### Construction parity
-
-**Construction parity** means Develop constructs UI the same granular way Design constructs it
-in Figma. The two must not diverge. Four dimensions, none of them re-invented in code:
-
-| Dimension | What parity requires |
-|---|---|
-| Tokens | The same design tokens, bound everywhere. No raw values. |
-| Components | Compose from the code library that mirrors the Figma components. |
-| Layout model | The same `parent → child → grandchild` container tree, with spacing bound to the six semantic spacing tokens. Grow and align, never spacer elements. This is the design harness's house layout contract. |
-| Assets | Illustrations and custom graphics exported from Figma and kept as a code asset library, then reused, never inline-redrawn. Icons may come from an icon library; bespoke graphics may not. |
-
-### Never reproduce OS device chrome
-
-A Figma frame mocks a screen *inside* a device. The iOS status bar, meaning the "9:41" clock
-and the signal and battery indicators, and the home-indicator bar, are mockup furniture rather
-than product UI.
-
-Do not build either in code, even behind a gated "dev-only" flag. That exact mistake shipped a
-fake "9:41" clock to the PWA. The OS draws the real chrome, and the app shell reserves its
-space with `env(safe-area-inset-*)`. The parity check ignores the frame's chrome region.
+UI is built Figma-first and bottom-up: the code library mirrors the Figma library
+(`design-component-library`), then each screen is composed from it to match its frame and
+proven with a parity diff (`implement-screen`). Never fabricate a library part in a screen, and
+never build the OS status bar or home indicator a frame draws around the screen.
 
 ### Ship it
 
@@ -158,71 +123,8 @@ rows, and it prevents a double-apply on retry or offline replay.
 
 If the spec is silent on either, flag the gap and switch to Design to amend it.
 
-## Pipeline & triggers
+## Method index
 
-Method index: [`process/00-overview.md`](process/00-overview.md) covers the place in the
-diamond, the modes, the Figma-first build loop, Phase A and Phase B ordering, where outputs
-land, and the gates. Per-mode SSOTs:
-[`18-component-library`](process/18-component-library.md),
-[`19-implement-screen`](process/19-implement-screen.md),
-[`20-codebase-design`](process/20-codebase-design.md), [`21-tdd`](process/21-tdd.md),
-[`22-diagnosing-bugs`](process/22-diagnosing-bugs.md),
-[`23-quality-conformance`](process/23-quality-conformance.md).
-
-Skills, invoked by natural language:
-
-- **`design-component-library`** — "build the code tokens", "sync the design system to code",
-  "Style Dictionary build", "generate component code", "code tokens drifted",
-  "export illustrations from figma", "asset library".
-
-  The code-side mirror of the Figma library, across three legs: tokens, components (atoms
-  and molecules), and the asset library of illustrations and custom graphics exported from
-  Figma as SVG. Phase A bootstraps once and is gated on a spec; Phase B syncs deltas with
-  drift detection. Tokens are re-pulled from live Figma with a parity report, and assets
-  are re-exported on drift. Writes only under `product-codebase/src/design-system/`.
-
-- **`implement-screen`** — "build the screen", "build the UI from figma",
-  "match the figma frame", "screenshot diff", "screen doesn't match figma".
-
-  Builds a screen, which is an organism, one-to-one from its Figma frame with construction
-  parity: the same tokens, the same components, the same `parent → child → grandchild` layout
-  model, and the same exported assets. Resolve and screenshot the frame first, compose from the
-  code library rather than fabricating or redrawing, then diff the running screen against the
-  frame. This is the code twin of the design harness's `design-screen-compose`. Writes screens
-  under `product-codebase/src/screens/`.
-
-- **`codebase-design`** — "codebase design", "deep module", "design the interface",
-  "where should the seam go", "module boundaries", "design it twice",
-  "make this more testable".
-
-  Deep modules at clean seams. Carries the shared vocabulary of module, interface, seam, depth
-  and adapter, the deletion test, and parallel design-it-twice comparisons for contested
-  interfaces. The design lands as the shape of the code, with decisions recorded in the PR or
-  spec thread.
-
-- **`tdd`** — "tdd", "red-green-refactor", "test-drive", "write the failing test first",
-  "test-first".
-
-  Red-to-green vertical slices at pre-agreed seams, confirmed against the spec's acceptance
-  criteria. Each AC gets at least one legibly-named test. Refactoring waits for review by
-  `code-reviewer`. Tests live only in `product-codebase/`, co-located with the code.
-
-- **`diagnosing-bugs`** — "diagnose", "debug this", "hard bug", "reproduce the bug",
-  "build a feedback loop", "performance regression".
-
-  A six-phase diagnosis loop: build a tight red-capable feedback loop first, reproduce and
-  minimise, rank falsifiable hypotheses, instrument one variable at a time, write the
-  regression test before the fix at a correct seam, then clean up and post-mortem in the commit
-  or PR.
-
-- **`quality-conformance`** — "quality conformance", "audit:code",
-  "iso 5055 for the product code", "wire the code audit into ci", "mapping manifest",
-  "analyzer drift".
-
-  Provisions the product-plane ISO 5055 gate: stack-native analyzers across the four
-  characteristics, the rule-to-CWE-to-characteristic manifest at
-  `docs/quality/iso5055-map.md`, and a blocking `audit:code` in product CI beside
-  `lint:design`, staged to warn before it blocks. Writes only `product-codebase/`.
-
-Cross-cutting, inherited from base by every role: `design-lint`, `design-conformance`,
-`design-query`, `grilling`, `quality-loop`, `workflow-update`, plus the `handoff` queue.
+[`process/00-overview.md`](process/00-overview.md) lists the modes in order and the gates
+between them. Each mode's chapter explains why it is shaped the way it is; the steps live in the
+skills, whose descriptions say when to use each.

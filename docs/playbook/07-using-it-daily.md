@@ -245,8 +245,9 @@ feedback loop, it doesn't replace the close. Claude surface only, like the sound
 
 **When to run the sweep:** after any synthesis pass or build, the process chapters prescribe running
 `sync-status`, `sync-traceability`, `sync-retirement`, and a graph rebuild "to keep the chain
-walkable" (e.g. [`harnesses/develop/process/00-overview.md`](../../harnesses/develop/process/00-overview.md):96–103) —
-`graph-compile` now covers the graph refresh those chapters attribute to `clawvault-index`.
+walkable" (e.g. [`harnesses/develop/process/00-overview.md`](../../harnesses/develop/process/00-overview.md):96–103).
+That rebuild is `scripts/graph-compile`, which refreshes both the typed graph and the ClawVault
+projection; the old `clawvault-index` shim refreshes only the projection.
 
 ## Commits: single-repo, conventional, spec-referenced
 

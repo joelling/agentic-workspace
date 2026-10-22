@@ -1,5 +1,10 @@
 # External skills port — disposition ledger
 
+> The audit trail for material brought in from an external MIT-licensed skills library, one row
+> per upstream skill, including every skip with its rationale. The source, the pinned commit and
+> the license text are in [`THIRD_PARTY_NOTICES.md`](../THIRD_PARTY_NOTICES.md) at the repository
+> root, which ships with every install.
+
 
 ## Conventions applied on every port
 
@@ -29,7 +34,7 @@
 | engineering/diagnosing-bugs (+ scripts/hitl-loop.template.sh) | port-and-adapt | `harnesses/develop/skills/diagnosing-bugs/` + `process/22-diagnosing-bugs.md` | Six phases kept intact (feedback loop first; regression test before fix at a correct seam). Template POSIX-rewritten (see remap table); usage = copy into `product-codebase/scripts/debug/`, delete at Phase 6 cleanup. Hooks: `/implement-spec` step-5 failures + unattributable parity drift. |
 | engineering/codebase-design (+ DEEPENING.md, DESIGN-IT-TWICE.md) | port-and-adapt | `harnesses/develop/skills/codebase-design/` + `process/20-codebase-design.md` | The seam vocabulary tdd/diagnosing-bugs consume; companion docs kept under their upstream names as in-skill reference; design-it-twice's parallel sub-agents sanctioned (main-thread skill). ISO 5055 Maintainability tie-in. |
 | engineering/code-review | graft (no new skill) | `harnesses/develop/agents/code-reviewer.md` | Two-axis structure (Spec ∥ Standards, reported under separate headings so neither masks the other) + the Fowler smell baseline grafted into the existing agent; read-only tools, critique-not-rewrite, ISO 5055 characteristic checklist, and the asymmetry closer preserved. Tracker-based spec discovery replaced by the driving `SPEC-<area>-<n>`. |
-| productivity/writing-great-skills (+ GLOSSARY.md) | doctrine-merge (no new skill) | `harnesses/base/skills/workflow-update/SKILL.md` + `docs/playbook/10-contributing-and-extending.md` | Predictability-as-root-virtue, description-as-routing-surface, information hierarchy, pruning discipline folded into the authoring doctrine. Upstream's user-invoked/`disable-model-invocation` axis noted, not adopted — this house routes on descriptions gated by `scripts/evals/run`. |
+| productivity/writing-great-skills (+ GLOSSARY.md) | doctrine-merge (no new skill) | `harnesses/base/skills/workflow-update/SKILL.md` + `docs/playbook/10-contributing-and-extending.md` | Predictability-as-root-virtue, description-as-routing-surface, information hierarchy, pruning discipline folded into the authoring doctrine. Upstream's user-invoked/`disable-model-invocation` axis considered and declined: every house skill stays model-invoked, so the agent decides when a skill applies. Reconfirmed by the owner on 2026-10-22. The cost is that every description loads in every session, so menus are kept small and descriptions sharp, with routing checked by `scripts/evals/run`. |
 | — (upstream-inspired, not ported) | authored | `harnesses/develop/skills/quality-conformance/` + `process/23-quality-conformance.md` | code-review's standards-axis idea mechanized for the product plane, on the house `iso5055-scan` doctrine (rule→CWE→characteristic manifest, blocking `audit:code`, reasoned waivers). |
 | engineering/wayfinder | skip | — | External issue tracker as the planning SSOT breaks the `research → requirement → spec → code` chain; its blocked decision tickets ≈ the existing `handoff --blocked-by`. |
 | engineering/triage | skip | — | Tracker-coupled; intake here is `inbox/` + `/triage-inbox` (Discovery) and the handoff queue. |

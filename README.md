@@ -295,14 +295,16 @@ inside the role's write-scope.
 
 | Role | Skills (invoked by natural language) |
 |---|---|
-| **Discovery** | `design-discovery`, `design-user-models` |
+| **Discovery** | `design-discovery`, `design-elicitation`, `design-user-models` |
 | **Definition** | `design-journeys`, `design-process-flows`, `design-stories`, `design-ia` |
-| **Design** | `design-interaction/-visual/-content/-accessibility/-research/-validation/-governance/-canvas/-wireframe`, `design-screen-compose` + `figma-*`, `design-foundation-library`, `design-prototype` |
+| **Design** | `design-interaction/-visual/-content/-accessibility/-research/-validation/-governance/-canvas/-wireframe`, `design-architecture`, `design-screen-compose` + `figma-*`, `design-foundation-library`, `design-prototype` |
 | **Develop** | `design-component-library` · `implement-screen` · `codebase-design` · `tdd` · `diagnosing-bugs` · `quality-conformance` |
 | **All roles** (from base) | `design-lint` · `design-conformance` · `design-query` · `grilling` · `quality-loop` · `workflow-update` |
 
-Each role's `process/00-overview.md` is its method index; the per-mode chapters under `process/` are
-the SSOT that the `workflow-update` skill keeps in lockstep with the skills.
+Each role's `process/00-overview.md` is its method index. Each fact about a mode lives in one
+place: the skill holds the steps and rules the agent runs, and the mode's chapter under `process/`
+holds why it is shaped that way and how it connects to the others. The `workflow-update` skill keeps
+it that way. Base and Develop follow this layout; the other roles are being moved to it.
 
 ---
 

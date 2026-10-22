@@ -27,35 +27,22 @@ description: >
 Before calling any tool, check whether the figma-console MCP tool `figma_get_status` is available in the
 tool list.
 
-If tools from the `figma-console` MCP server are NOT available, the figma-console plugin MCP
-is not registered with the plugin host. Fix it:
+If tools from the `figma-console` MCP server are NOT available, the server did not start for
+this session. The harness wires it already: the Design and Develop adapters
+(`adapters/claude/mcp.json`, `adapters/codex/config.toml`) launch
+`scripts/mcp/figma-console-mcp`, which runs a pinned `figma-console-mcp` release through `npx`.
+Do not install it globally or add it to the host config by hand. Check, in order:
 
-1. Check the MCP host's config (the file that lists `mcpServers` for your client).
-2. If the `figma-console` entry is missing, locate the install path:
-   ```bash
-   which figma-console-mcp
-   ```
-3. If installed, add it to the config:
-   ```json
-   {
-     "mcpServers": {
-       "figma-console": {
-         "command": "/path/from/which/figma-console-mcp"
-       }
-     }
-   }
-   ```
-4. If NOT installed:
-   ```bash
-   npm install -g figma-console-mcp
-   ```
-5. Fully quit and relaunch the MCP host. A refresh is not enough.
-6. After relaunch, confirm the `figma-console` MCP tools appear before proceeding.
-
-> Note: this harness's `.mcp.json` wires the read-only official Figma MCP, not figma-console.
-> The figma-console plugin MCP is what the composition and library sub-skills need for
-> writes. It is added at the MCP-host level, above this harness, rather than in the harness
-> `.mcp.json`.
+1. **Active role.** Run `scripts/harness status`. The role must be `design` or `develop`, and
+   the root `.mcp.json` must list `figma-console`. If not, the human runs
+   `scripts/harness use design` and starts a new session.
+2. **Server approval.** Claude Code asks once before starting servers from a project
+   `.mcp.json`. Ask the human to run `/mcp` and approve `figma-console` if it shows as pending
+   or failed.
+3. **Launcher.** The launcher needs Node (`npx`). If `/mcp` shows the server failing, ask the
+   human to run `scripts/mcp/figma-console-mcp` in a terminal and report the error.
+4. **Restart.** MCP servers load at session start, so after any fix the human starts a new
+   session. Then confirm the `figma-console` MCP tools appear before proceeding.
 
 If tools from the `figma-console` MCP server ARE available, proceed to Step 1.
 

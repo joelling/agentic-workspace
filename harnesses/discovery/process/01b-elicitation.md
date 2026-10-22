@@ -354,7 +354,7 @@ After a session, run and report:
 scripts/graph-compile        # ELI-/RC-/OQ- nodes and their edges
 scripts/sync-status          # provenance/version staleness sweep
 scripts/sync-traceability    # elicitation → requirement → spec → code chain
-scripts/clawvault-index      # refresh the [[wikilink]] graph
+scripts/graph-compile      # refresh the [[wikilink]] graph
 ```
 
 Then report which downstream consumers are potentially stale. Elicitation **flags**; it does not edit

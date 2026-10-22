@@ -98,3 +98,20 @@
 {"role": "discovery", "utterance": "who owes an answer on the open questions?", "expect": "design-elicitation", "mode": "verbatim"}
 {"role": "discovery", "utterance": "let's walk through the open questions from the last session", "expect": "design-elicitation", "mode": "verbatim"}
 {"role": "definition", "utterance": "rotate the api keys for staging", "expect": "none", "mode": "none"}
+// Develop menu, harder rows (2026-10-22): natural phrasing, requests no skill should take, and
+// pairs that the base descriptions used to blur (a failing build is diagnosis, not a health
+// check; product-code quality is quality-conformance, framework scripts are quality-loop).
+{"role": "develop", "utterance": "the build fails with a type error in the sync module and I can't see why", "expect": "diagnosing-bugs", "mode": "paraphrase"}
+{"role": "develop", "utterance": "the checkout test passes locally but fails in CI about one run in five", "expect": "diagnosing-bugs", "mode": "paraphrase"}
+{"role": "develop", "utterance": "before I start on SPEC-auth-2, how should I split the token refresh logic into modules?", "expect": "codebase-design", "mode": "paraphrase"}
+{"role": "develop", "utterance": "write the failing tests for SPEC-auth-2's acceptance criteria first, then make them pass one by one", "expect": "tdd", "mode": "paraphrase"}
+{"role": "develop", "utterance": "the login screen still draws a fake 9:41 status bar at the top", "expect": "implement-screen", "mode": "paraphrase"}
+{"role": "develop", "utterance": "which specs and stories mention offline sync? cite the sources", "expect": "design-query", "mode": "paraphrase"}
+{"role": "develop", "utterance": "are there dangling references or stale specs in the product context?", "expect": "design-lint", "mode": "paraphrase"}
+{"role": "develop", "utterance": "change the develop harness so implement-screen always runs the parity diff twice", "expect": "workflow-update", "mode": "paraphrase"}
+{"role": "develop", "utterance": "scan our own framework scripts and hooks for weaknesses", "expect": "quality-loop", "mode": "paraphrase"}
+{"role": "develop", "utterance": "audit the product code against iso 5055 in CI", "expect": "quality-conformance", "mode": "paraphrase"}
+{"role": "develop", "utterance": "pressure-test my migration plan before we start, one decision at a time", "expect": "grilling", "mode": "paraphrase"}
+{"role": "develop", "utterance": "rename the variable userId to accountId in the auth module", "expect": "none", "mode": "none"}
+{"role": "develop", "utterance": "bump the react version in package.json to the latest patch", "expect": "none", "mode": "none"}
+{"role": "develop", "utterance": "explain what this regular expression matches", "expect": "none", "mode": "none"}

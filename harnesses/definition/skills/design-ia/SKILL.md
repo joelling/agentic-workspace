@@ -250,7 +250,7 @@ categorisation scheme, and label conventions. Keep it alongside the IA files, ei
    `Depended on by:` or `read/mutated by` back-link. Then report downstream staleness to Design,
    covering specs, interaction and content.
 3. Apply the ClawVault `[[wikilink]]` overlay to every `SCR-NNN`/`INT-NN`/`DF-NN`.
-   `scripts/clawvault-index` indexes the new edges.
+   `scripts/graph-compile` indexes the new edges.
 4. Confirm every changed `SCR`, `FLD` or `NOTIF` row that a spec or a composed frame already uses
    has an `action` handoff to Design citing the stale `SPEC` or `SCR` (see Cross-role handoffs).
 
@@ -357,6 +357,6 @@ into a spreadsheet.
   `[retired — see …]` note on its heading. The ID is never reused.
 - **ClawVault overlay.** Every `SCR-NNN`/`DS-NNN`/`BR-NN`/`EXC-NN`/`INT-NN`/`DF-NN`/`NOTIF-NNN`/
   `PER-NNN` mention also appears adjacent as `[[ID]]`. The plain ID is the foreign key for
-  `scripts/sync-traceability`, and the wikilink is the edge `scripts/clawvault-index` indexes.
+  `scripts/sync-traceability`, and the wikilink is the edge `scripts/graph-compile` indexes.
 - **Traceability chain.** The IA is the requirement layer that Design's `SPEC-<area>-<n>` specs
   cite. Keep the chain research → requirement → spec → code walkable backward.

@@ -1,79 +1,64 @@
 ---
 name: workflow-update
 description: >
-  Control-plane maintenance. Edits a role's process specification and propagates the change to
-  every affected harness file so the skill surface never drifts from the spec. Each role's
-  process/ directory (harnesses/<role>/process/) is the single source of truth for that role's
-  modes; humans describe the change, this skill makes the edit plus full propagation to
-  harnesses/<role>/skills/<name>/SKILL.md, the role's CLAUDE.md, and the trigger-eval
-  fixtures (scripts/evals/fixtures/triggers.jsonl). Triggers on: "update
-  the workflow", "change the process", "edit the playbook", "update a mode", "add a mode",
-  "change dependencies", "update triggers", "fix the process", "process improvement", or when any
-  change to how a role works is requested.
+  Changes how a role works by editing the framework itself: a role's skills, process chapters,
+  rules file and trigger fixtures under harnesses/, kept consistent with each other. Use only when
+  the user asks to change the harness or method, never for product research, requirements, specs
+  or code. Triggers on: "update the workflow", "change the process for", "add a mode", "update
+  triggers".
 ---
 
-# Workflow Update — process edit + propagation (control plane)
+# Workflow Update — change how a role works
 
-## Purpose
+> Control-plane authoring: this skill writes `harnesses/**` and the trigger fixtures, never
+> `product-context/` or `product-codebase/`. It is the sanctioned way to change a role's behaviour.
 
-Keep a role's **method spec** and its **runtime skill surface** in lockstep. The method spec is
-the role's `process/` chapter, which states how that role works. The runtime skill surface is the
-set of files the agent actually loads at runtime: the role's `skills/*/SKILL.md` files and its
-`CLAUDE.md`.
+## One home per fact
 
-The human says what should change. This skill edits the authoritative `process/` chapter, then
-immediately propagates that change to every downstream file. The agent's behaviour then matches
-the documented process.
+A role's method is spread over a few files, and each fact lives in exactly one of them. The
+others point at it. Two copies of the same rule drift apart, and the agent cannot tell which one
+to trust.
 
-> This is control-plane authoring: it writes `harnesses/<role>/**`, never `product-context/` or
-> `product-codebase/`. It is the one sanctioned way to change a role's behaviour by hand.
+| File | Holds |
+|---|---|
+| `skills/<name>/SKILL.md` | What the agent does when the skill runs: the steps, their completion criteria, and the hard rules, critical rules first. Under ~200 lines. |
+| `skills/<name>/` reference files | Detail only some runs need, such as templates, long checklists or worked examples, each reached by an explicit pointer from a step. |
+| `process/NN-*.md` | Why the method is shaped this way, how the mode connects to the others, and history. Written for humans and for this skill. It does not repeat the steps. |
+| `process/00-overview.md` | The role's modes in order and the gates between them. |
+| Role `CLAUDE.md` | Only what must hold in every session: write-scope, the role's non-negotiable rules, the pipeline order and its gates. It never re-lists skill triggers, because skill descriptions already load in every session. |
+| Skill `description` | What the skill does and when to use it, plus a few quoted trigger phrases, one per distinct use. Under ~500 characters. Add a "Not for …" clause where a neighbour's requests could be mistaken for this skill's. |
 
-## Where the process lives
-
-- `harnesses/<role>/process/NN-*.md` — one numbered chapter per mode, plus `00-overview.md`,
-  which carries the pipeline, the triggers, and the role's modes. This is the SSOT, meaning the
-  single source of truth for how the role works.
-- `harnesses/base/process/` — cross-cutting chapters, covering lint, query and workflow-update.
-- The chapter is the authority. The SKILL.md projects that chapter into the runtime, and it
-  reports the chapter faithfully rather than adding to it.
+Base and Develop follow this layout. Discovery, Definition and Design still carry overlapping
+copies; when you edit one of their modes, remove the overlap you touch rather than syncing both
+copies.
 
 ## Workflow
 
-1. **Understand the change.** Name the role, and name the chapter or chapters it touches. Say what
-   exactly changes: a process step, a rule, a dependency, an output path, a trigger, or an
-   ordering. Then list which downstream files are affected.
-2. **Read current state.** Read the affected `process/NN-*.md` and the corresponding
-   `skills/<name>/SKILL.md`. Also read the role `CLAUDE.md` when ordering, triggers or
-   cross-references move.
-3. **Edit the process chapter.** Make the change in `process/*.md`. Keep it consistent with the
-   rest of the process, and keep cross-chapter references valid. Where destinations changed,
-   update the "Feeds into" lines and the output-path lines. A structural change is one that adds
-   a mode, removes a mode, or reorders the modes; for those, also update
-   `process/00-overview.md`.
-4. **Propagate to the SKILL.md.** Update the matching section. That is the Workflow steps, the
-   Rules, the Dependency check, the Output checklist, the create-paths, or the frontmatter
-   `description`, which carries the triggers. Preserve hand-authored detail such as templates and
-   examples, and update only the section the change actually touches.
-5. **Propagate to the role CLAUDE.md.** When tiers, ordering, triggers or non-negotiables
-   changed, update the role brain's *Pipeline & triggers* pointer.
-6. **Propagate to the trigger fixtures.** When a mode was added or renamed, or when its triggers
-   or its description changed, update the matching rows in
-   `scripts/evals/fixtures/triggers.jsonl`. Every skill keeps ≥ 1 verbatim row there. Then run
-   `scripts/evals/run`. It must stay green, and CI gates it.
-7. **Summarise.** State which chapters changed, which SKILL.md files changed, whether the role
-   CLAUDE.md changed, and which fixture rows were touched. Then suggest reviewing `git diff` in
-   the root framework repo.
+1. **Understand the change.** Name the role and the mode. Say exactly what changes: a step, a
+   rule, a dependency, an output path, a trigger, or the order of modes.
+2. **Find the fact's home** using the table above, and read it plus anything that points at it:
+   the SKILL.md, its chapter, the role `CLAUDE.md`, and `process/00-overview.md` when the order
+   of modes moves.
+3. **Edit the home.** Change the fact once, where it lives. If you find the same fact written
+   out somewhere else, replace that copy with a pointer.
+4. **Fix the pointers.** Update links, "feeds into" lines and output paths that named the old
+   shape. Adding, removing or reordering a mode also updates `process/00-overview.md`.
+5. **Update the trigger fixtures** when a skill is added, renamed or removed, or its
+   description changes: the matching rows in `scripts/evals/fixtures/triggers.jsonl`. Every
+   skill keeps at least one verbatim row. Then run `scripts/evals/run`, which CI gates. For a
+   description change, also run `scripts/evals/run --model --role <role>` from a plain terminal
+   to check routing with a real model.
+6. **Summarise** which files changed and which fixture rows moved, and suggest reviewing
+   `git diff` in the framework repository.
 
 ## Rules
 
-- **Never skip propagation.** A process edit without SKILL.md + CLAUDE.md propagation creates drift.
-- **The process chapter is authority.** On any conflict, the chapter wins; bring the SKILL.md to match.
-- **One change, one propagation cycle.** Don't batch unrelated edits.
-- **New mode → full scaffolding:** new `process/NN-*.md`, update `process/00-overview.md`, create
-  `skills/<name>/SKILL.md`, update the role `CLAUDE.md`, add ≥ 1 verbatim trigger-fixture row,
-  and (if the mode emits artefacts) wire its create-path into the role's write-scope.
-- **Stay in the control plane.** This skill never writes product content — it shapes the harness
-  that produces it.
+- **One home per fact.** Never keep a second copy in sync; replace it with a pointer.
+- **One change, one cycle.** Do not batch unrelated edits.
+- **A new mode gets full scaffolding:** its SKILL.md, its chapter, a line in
+  `process/00-overview.md`, at least one verbatim fixture row, and, if it writes artefacts, its
+  output path in the role's write-scope.
+- **Stay in the control plane.** This skill never writes product content.
 
 ## Authoring doctrine (what makes a skill good)
 
@@ -87,15 +72,15 @@ Apply these when writing or propagating to any SKILL.md (fuller treatment:
   quoted phrase per genuinely distinct branch (synonym phrases are duplication — collapse them);
   remember `scripts/evals/run` gates exactly this text, and a phrase claimed by two skills in
   one role menu is a collision.
-- **Chapter deep, SKILL.md narrow.** The process chapter carries the full method. The SKILL.md
-  covers the steps the agent actually runs, and it carries the reason for each one. Plain is
-  distinct from terse: keep every step's reason, in ordinary sentences, and cut ornament
-  (glossed headings, contrast pairs, restatement), which is decoration rather than reasoning.
-  A step with its reasoning squeezed out is a step the agent cannot apply to a case you did not
-  foresee. The agent writes in the voice its instructions model, so every skill file follows the
-  house writing standard in `harnesses/base/output-styles/plain.md`, and
-  `scripts/prose-lint` measures the drift. Steps end on *checkable* completion criteria,
-  because a vague criterion invites premature completion.
+- **Steps in the skill, reasons in the chapter.** The SKILL.md carries the steps the agent
+  runs, each with the one-line reason that lets the agent apply it to a case you did not foresee.
+  The chapter carries the longer why. Plain is distinct from terse: keep every step's reason, in
+  ordinary sentences, and cut ornament (glossed headings, contrast pairs, restatement). The agent
+  writes in the voice its instructions model, so every skill file follows the house writing
+  standard in `harnesses/base/output-styles/plain.md`, and `scripts/prose-lint` measures the
+  drift. Steps end on *checkable* completion criteria, because a vague criterion invites
+  premature completion. Put the critical rules near the top: after a long session is compacted,
+  only the start of a skill is re-attached.
 - **A skill that defines a deliverable names its genre standard.** One line in the SKILL.md or
   its template saying which established practice the artifact's shape follows (BLUF for
   decision-support notes, the EARS shall-statement for requirements, the Nielsen finding format

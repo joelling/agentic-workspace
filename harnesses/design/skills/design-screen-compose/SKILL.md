@@ -24,10 +24,8 @@ description: >
 
 > **MCP note.** Every sub-skill under this umbrella executes Figma **writes** through the
 > figma-console plugin MCP, which supplies the full Plugin API through tools from the
-> `figma-console` MCP server. The harness `.mcp.json` currently wires the read-only official Figma
-> MCP (`figma-developer-mcp`). That is sufficient for reading and extracting, but **not** for the
-> composition writes these skills perform. If the figma-console tools are absent, run
-> `figma-connect` Step 0 first. It diagnoses and fixes the wiring.
+> `figma-console` MCP server. The Design harness wires that server in its adapters. If its
+> tools are absent, run `figma-connect` Step 0 first. It diagnoses why the server did not start.
 
 ## Mental model
 
@@ -185,7 +183,7 @@ A composed screen traces back to its **spec** (`SPEC-<area>-<n>`), and through t
 requirement and to research, so the workspace chain stays walkable. Every stable-ID reference in a
 composition log (`SPEC-<area>-<n>`, `CMP-NNN`, story `DS-NNN`) also appears as an Obsidian
 `[[wikilink]]` on the same line. The plain ID is the foreign key for `scripts/sync-traceability`,
-and the wikilink is the edge `scripts/clawvault-index` walks. Run `scripts/sync-composition` to
+and the wikilink is the edge `scripts/graph-compile` walks. Run `scripts/sync-composition` to
 validate that every composition log references a real spec/brief, that every `[MISSING]`
 placeholder has a matching inventory `draft` row, and that every brief-edit proposal is still
 commented.

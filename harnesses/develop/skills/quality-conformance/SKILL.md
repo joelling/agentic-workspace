@@ -1,12 +1,11 @@
 ---
 name: quality-conformance
 description: >
-  Provision and hold the ISO 5055 gate inside the product codebase: detect the stack, wire its
-  native analyzers across the four quality characteristics, record the rule-to-CWE mapping
-  manifest, and land a blocking audit:code script in product CI (warn-before-block staging for
-  existing codebases; analyzer-vs-manifest drift checks after). Triggers on: "quality
-  conformance", "audit:code", "iso 5055 for the product code", "wire the code audit into ci",
-  "mapping manifest", "analyzer drift", "gate the product code".
+  Sets up the ISO 5055 quality gate for the product code: stack-native analyzers mapped to CWE
+  weaknesses and quality characteristics, a blocking audit:code script in product CI next to
+  lint:design, staged to warn before it blocks. One-time setup per codebase; this framework's own
+  scripts use quality-loop instead. Triggers on: "quality conformance", "iso 5055 for the product
+  code", "audit:code".
 ---
 
 # Quality Conformance — the ISO 5055 gate inside the product codebase
