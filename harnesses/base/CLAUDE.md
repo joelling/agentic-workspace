@@ -34,6 +34,10 @@ Code lives only in `product-codebase`. Never copy application code into
 JavaScript form. The two planes inform each other but must not overlap. A value that can
 live in code lives in code and nowhere else.
 
+One exception: Design's coded validation prototype, under `product-context/design/prototype/`.
+It is throwaway code that tests the experience. `product-codebase` never imports it, and it
+never becomes the production build.
+
 ### Reference the richer SSOT; never mirror it
 
 **SSOT** means single source of truth: the one place a given fact is authoritative. Point at

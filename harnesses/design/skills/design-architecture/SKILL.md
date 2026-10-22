@@ -1,18 +1,12 @@
 ---
 name: design-architecture
 description: >
-  Owns the product's concrete technical layer, product-context/specs/architecture/, sharded by
-  concern from day 0 (INDEX + stack, data, runtime, security, operations, quality) and grown file
-  by file, never a single doc that must later be split. Author/maintain (the normal mode): route
-  each fact by the question it answers, recording concrete provider bindings the integration
-  register points at, concurrency/idempotency/offline contracts with no richer home, security
-  posture, ops and the NFR matrix — plus designed-but-unshipped subsystem design, status-tagged,
-  since no richer SSOT exists for it yet. Evict anything a tool or register already owns (shipped
-  schema → migrations + data-dictionary; integration/data-flow detail → INT/DF registers; decisions
-  → ADRs) via the handoff queue. Triggers
-  on: "system architecture", "architecture doc", "ARCHITECTURE.md", "provider bindings", "concrete
-  provider", "offline-write policy", "refactor the architecture doc", "thin the architecture doc",
-  "shard the architecture by concern", "concern file".
+  Owns the concrete technical layer in specs/architecture/: an INDEX plus stack, data, runtime,
+  security, operations and quality files, sharded by concern from day 0. Records provider
+  bindings, offline-write and idempotency contracts, security posture, operations, the NFR matrix
+  and status-tagged unshipped designs; evicts anything a richer home owns via the handoff queue.
+  Triggers on: "system architecture", "architecture doc", "provider bindings", "offline-write
+  policy", "shard the architecture by concern", "thin the architecture doc", "concern file".
 ---
 
 # Design Architecture — the concrete technical layer, sharded by concern

@@ -22,8 +22,9 @@ language ("build personas", "map the journey", "compose the screen"). Alongside 
 Two copies of the same rule drift apart, and the agent cannot tell which one to trust; that is why
 the split is strict. The `workflow-update` skill makes each change in the fact's one home and turns
 any other copy into a pointer (see [Chapter 10](10-contributing-and-extending.md)). Base, Develop and
-Definition follow this layout; Discovery and Design are being moved to it, and until then their
-chapters still overlap their skills.
+Definition follow this layout, as do Design's craft, evaluation and prototype modes. Discovery and
+Design's canvas and Figma modes are being moved to it, and until then their chapters still overlap
+their skills.
 
 ## The operational lens: Ingest / Query / Lint
 

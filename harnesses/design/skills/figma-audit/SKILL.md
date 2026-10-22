@@ -3,11 +3,10 @@ name: figma-audit
 description: >
   Figma-mechanical audit. Checks a Figma file for design-system violations: hardcoded values,
   missing variable bindings, non-auto-layout frames, detached components, inventory/lifecycle drift,
-  and publishing issues. Also runs a completeness audit (spec → screen verification). Use before
-  library migrations or for in-file QA. Triggers on: "figma audit", "design QA", "check file", "find
-  hardcoded values", "check for non-components", "check auto-layout", "design system check", "before
-  library mode", "validate tokens", "clean up", "screen completeness", "check screens against specs",
-  or any time a component is acting unexpectedly. Run before every library migration. Sub-skill of
+  and publishing issues. Use before library migrations or for in-file QA. Triggers on: "figma
+  audit", "check file", "find hardcoded values", "check for non-components", "check auto-layout",
+  "design system check", "before library mode", "validate tokens", "clean up", or any time a
+  component is acting unexpectedly. Not for checking a screen against its spec (design-validation). Run before every library migration. Sub-skill of
   design-foundation-library (Phase B health check across the DLS files).
 ---
 
@@ -16,8 +15,7 @@ description: >
 > **Required reading.** Before any `figma_execute` call, follow `_figma-api-rules.md`.
 >
 > **Write-scope.** Status corrections land in
-> `product-context/design/foundation-library/inventory.md`. Drift entries land in
-> `product-context/design/prototype/drift-log.md`.
+> `product-context/design/foundation-library/inventory.md`.
 
 Run this before library migrations, periodically during active design, or whenever something looks
 off. The goal is zero violations in a healthy Figma file.
@@ -26,7 +24,9 @@ off. The goal is zero violations in a healthy Figma file.
 > layer. This skill covers the Figma-mechanical checks: tokens, auto-layout, components and
 > inventory. The 10-heuristic UX evaluation lives in `design-validation`. Cross-role semantic health
 > lives in `design-lint`, which means orphans, staleness, principle violations and traceability. The
-> three complement each other, and their scopes do not overlap.
+> three complement each other, and their scopes do not overlap. Whether a built screen covers its
+> spec is `design-validation`'s post-build review; drift between Figma and the prototype is
+> `design-prototype`'s sync check.
 
 ---
 
@@ -109,42 +109,10 @@ for investigation instead.
 A composition log is an append-only record of the component instances placed on a screen. Each
 screen has one, at
 `product-context/design/figma/composition-logs/{ScreenID}_composition-log.md`. Audit the Figma
-screens against that log, and against the spec's acceptance criteria. For each screen, read its
+screens against that log. For each screen, read its
 composition log and diff it against the current Figma nodes. Flag two kinds of mismatch. An instance
 that is absent from the composition log is untracked composition. A log entry with no corresponding
 current node is a stale log.
-
-### Check 11 — Completeness Audit
-
-This check verifies, per screen, that the built Figma screen covers everything the spec specifies.
-For each screen, locate its spec in `product-context/specs/`. Then verify every row below.
-
-| Category | What to check |
-|---|---|
-| Information hierarchy | Primary content is visually dominant |
-| Information hierarchy | Secondary content is reachable within one interaction |
-| Information hierarchy | Tertiary content is placed deliberately |
-| Interaction completeness | All states from the state inventory are built, at minimum empty, loading, populated and error |
-| Interaction completeness | All behavioural actions have visible affordances |
-| Visual consistency | Zero hardcoded values |
-| Visual consistency | All component instances are used, with none detached and none re-created |
-| Visual consistency | Naming matches convention |
-| Content accuracy | Labels match the terminology guide |
-| Content accuracy | Error messages follow content strategy |
-| Content accuracy | Empty-state copy is present and correct |
-| Accessibility | Contrast passes WCAG AA |
-| Accessibility | Focus indicators are visible |
-| Accessibility | No state is signalled by colour alone |
-| Accessibility | Non-text content has accessible labels |
-| Story coverage | Every `DS-NNN` in the spec's traceability block is addressed by ≥1 element or interaction |
-| Story coverage | No features without a story trace |
-
-Document each gap as a completeness finding. Gaps between a spec and Figma must be reconciled before
-specs are marked final.
-
-Two conditions bound this check. If no spec exists for the current page, skip Check 11 and note that
-the completeness audit cannot run. UX heuristic evaluation is not part of this skill, so route that
-work to `design-validation`.
 
 ---
 
@@ -171,9 +139,6 @@ work to `design-validation`.
 
 ### Remaining Issues (requires manual attention)
 - [anything not fixed automatically]
-
-### Completeness Gaps (N found)
-- [Category — Screen name] → [gap description] → [story reference if applicable]
 ```
 
 ---
@@ -186,8 +151,7 @@ work to `design-validation`.
 | 2 | Hardcoded colours | Most visible in theming and dark mode |
 | 3 | Non-auto-layout frames | Breaks responsive resizing |
 | 4 | Hardcoded spacing and radius | Affects consistency |
-| 5 | Completeness gaps | Reconcile with specs before marking screens final |
-| 6 | Missing component properties | Affects usability |
+| 5 | Missing component properties | Affects usability |
 
 ---
 
@@ -195,25 +159,9 @@ work to `design-validation`.
 
 Before a library migration, the audit runs to a stricter standard. Every item below must hold.
 
-- All 11 checks pass before migration starts.
+- Every check above passes before migration starts.
 - No hardcoded values remain. Every value has a token.
 - No detached components remain. Each one is relinked or recreated.
-- All completeness gaps are reconciled with specs.
 - Intentional exceptions are documented with an annotation component.
-- Run `design-validation` separately for the heuristic evaluation before migration. Resolve the
-  violations it reports, or explicitly accept them.
-
----
-
-## Develop-loop drift check
-
-While auditing, also check for drift between the Figma screens and both their specs and the
-prototype. Drift here means the two have diverged since they were last in step.
-
-1. **Spec → Figma alignment.** For each screen that has a spec, verify that its components, states
-   and content strings match. Flag any mismatch.
-2. **Figma → Prototype alignment.** Where a prototype exists at
-   `product-context/design/prototype/manifest.md`, check that the Figma screens and the prototype
-   screens are in sync, using the manifest's sync hashes.
-3. **Log drifts.** Add every drift you detect to `product-context/design/prototype/drift-log.md` for
-   resolution.
+- Run `design-validation` separately, for the heuristic evaluation and the post-build review of the
+  screens in scope. Resolve what it reports, or explicitly accept it.

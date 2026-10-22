@@ -139,9 +139,9 @@ section of at least one spec.
 
 #### Research propagation
 
-Check that each finding's increment flag has landed. An **increment flag** is the note a
-research finding writes when a downstream artefact has to change because of it. A persona or
-story that a finding flagged should show a version bump dated after the finding.
+Check that each research finding that challenged a persona or a story has landed. Design files
+those as `action` handoffs citing the finding (`scripts/handoff list --from design --all`). Each
+should be closed, or its persona or story should show a version bump dated after the finding.
 
 #### Principle drift
 

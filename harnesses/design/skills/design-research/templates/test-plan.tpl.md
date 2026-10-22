@@ -48,7 +48,7 @@ What specific questions does this research answer?
 |---|---|---|---|
 | 1 | SCN-001 | DS-NNN | [archetype] |
 | 2 | SCN-002 | DS-NNN | [archetype] |
-| E1 | SCN-E01 (error recovery) | DS-NNN | [archetype] |
+| 3 | SCN-003 (error recovery) | DS-NNN | [archetype] |
 
 ---
 
@@ -92,4 +92,4 @@ What specific questions does this research answer?
 
 **Review process:** [Who reviews, format, timeline]
 
-**Increment flags:** Findings that challenge persona assumptions or reveal story gaps → flagged in `design-research` Phase B synthesis (a hand-off to Discovery / Definition).
+**Handoffs:** Findings that challenge a persona or reveal a story gap become `action` handoffs to Discovery or Definition in `design-research` Phase B.

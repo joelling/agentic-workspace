@@ -45,7 +45,7 @@ to widen scope ([`harnesses/base/CLAUDE.md`](../../harnesses/base/CLAUDE.md)).
 | Make approved screens interactive | Design | `design-prototype` |
 | Codify design principles / patterns | Design | `design-governance` |
 | Plan or synthesise usability research | Design | `design-research` |
-| Heuristically evaluate / review the design | Design | `design-validation` |
+| Heuristically evaluate / review the design, or check built screens against their spec | Design | `design-validation` |
 | Mirror the Figma design system into code | Develop | `design-component-library` |
 | Implement an approved spec in code | Develop | `/implement-spec` |
 | Ask a cross-artefact question | any | `design-query` |
