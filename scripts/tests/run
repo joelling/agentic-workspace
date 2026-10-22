@@ -12,6 +12,7 @@
 #   5. --index rewrites only between the markers and is idempotent
 #   6. a requirement citing RC-NNN gets a typed cites edge
 #   7. node_modules under a coded prototype never enters the graph
+#   8. inventory IDs (CMP-NNN …) are nodes defined in the inventory, and citations link to them
 # Exits 0 when all pass.
 set -u
 
@@ -139,6 +140,33 @@ sys.exit(0 if "design/prototype/manifest" in ids
 ' "$rcv/.graph/graph.json"
 then ok "node_modules under a coded prototype stays out of the graph"
 else bad "node_modules content entered the graph (or the prototype manifest went missing)"; fi
+
+# 8. inventory IDs are graph nodes: a row in the foundation-library inventory defines CMP-NNN, and a
+#    composition log citing it gets an edge instead of an unknown-token advisory.
+mkdir -p "$rcv/design/foundation-library" "$rcv/design/figma/composition-logs"
+cat > "$rcv/design/foundation-library/inventory.md" <<'MD'
+<!-- artifact: design/foundation-library/inventory.md | mode: figma-inventory | updated: 2026-10-22 -->
+| ID | Name | Type | Category | Status |
+|---|---|---|---|---|
+| CMP-004 | Button/Primary | component | Atom | published |
+MD
+cat > "$rcv/design/figma/composition-logs/SCR-001_composition-log.md" <<'MD'
+<!-- artifact: design/figma/composition-logs/SCR-001_composition-log.md | mode: figma-screen-compose | updated: 2026-10-22 -->
+Placed CMP-004 [[CMP-004]] in the header.
+MD
+inv_out="$("$compile" --vault "$rcv" --check 2>&1)"
+GRAPH_COMPILE_STAMP=fixture "$compile" --vault "$rcv" >/dev/null 2>&1
+if printf '%s' "$inv_out" | grep -q "unknown-token.*CMP-004"; then
+  bad "an inventory ID (CMP-NNN) is still an unknown token"
+elif python3 -c '
+import json, sys
+g = json.load(open(sys.argv[1]))
+node = {n["id"]: n for n in g["nodes"]}.get("CMP-004", {})
+sys.exit(0 if node.get("path") == "design/foundation-library/inventory.md"
+         and any(e["target"] == "CMP-004" for e in g["edges"]) else 1)
+' "$rcv/.graph/graph.json"
+then ok "inventory IDs are nodes defined in the inventory, and citations link to them"
+else bad "CMP-004 is not a node at the inventory, or the log has no edge to it"; fi
 
 if [ "$fail" -eq 0 ]; then
   echo "tests/run: OK — graph-compile matches the fixture expectations"

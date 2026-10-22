@@ -1,19 +1,105 @@
-#!/bin/sh
-# sync-composition — validate Figma composition logs against their spec.
-#
-# Each log under product-context/design/figma/composition-logs/ is per-screen append-only evidence
-# of a screen-composition run; it should reference the spec (canvas brief) it was composed from.
-# Report-only; safe before any logs exist.
-set -u
+#!/usr/bin/env python3
+"""sync-composition — check Figma composition logs against their specs and the inventory.
 
-script_dir="$(cd "$(dirname "$0")" && pwd)"
-root="$(cd "$script_dir/.." && pwd)"
-logs="$root/product-context/design/figma/composition-logs"
-[ -d "$logs" ] || { echo "sync-composition: no composition logs yet"; exit 0; }
+Each log under product-context/design/figma/composition-logs/ is per-screen, append-only evidence of
+a screen-composition run. Report-only: prints one line per finding and always exits 0.
 
-find "$logs" -name '*.md' 2>/dev/null | while IFS= read -r f; do
-  grep -qiE 'SPEC-|specs/' "$f" || echo "  composition log without a spec reference: ${f#"$root"/}"
-done
+Checks:
+  1. every log names a spec (SPEC-<area>-<n>) whose file exists under specs/
+  2. every CMP-NNN a log cites has a row in design/foundation-library/inventory.md
+  3. every composition proposal in a spec is still inside an HTML comment (never applied)
+  4. every "Spec commit at composition" a log records is a real commit in the product-context repo,
+     and the spec has no commits since (else: re-run composition Phase A for that screen)
 
-echo "sync-composition: done (report-only; flag any lines above)"
-exit 0
+Usage: scripts/sync-composition [--vault DIR]     (default: ./product-context)
+"""
+import os
+import re
+import subprocess
+import sys
+
+ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+SPEC_ID = re.compile(r"\bSPEC-[A-Za-z][A-Za-z0-9]*-\d+\b")
+CMP_ID = re.compile(r"\bCMP-\d+\b")
+SPEC_COMMIT = re.compile(r"Spec commit at composition:\**\s*`?([0-9a-f]{7,40})`?")
+HTML_COMMENT = re.compile(r"<!--.*?-->", re.S)
+
+
+def read(path):
+    try:
+        with open(path, encoding="utf-8") as f:
+            return f.read()
+    except OSError:
+        return ""
+
+
+def git(vault, *args):
+    r = subprocess.run(["git", "-C", vault, *args], capture_output=True, text=True)
+    return r.returncode, r.stdout.strip()
+
+
+def main(argv):
+    vault = os.path.join(ROOT, "product-context")
+    if "--vault" in argv:
+        vault = os.path.abspath(argv[argv.index("--vault") + 1])
+    logs_dir = os.path.join(vault, "design", "figma", "composition-logs")
+    specs_dir = os.path.join(vault, "specs")
+    findings = []
+
+    # 3. proposals in specs must stay commented
+    if os.path.isdir(specs_dir):
+        for name in sorted(os.listdir(specs_dir)):
+            if name.endswith(".md"):
+                text = HTML_COMMENT.sub("", read(os.path.join(specs_dir, name)))
+                if "COMPOSITION PROPOSAL" in text:
+                    findings.append(f"composition proposal applied outside a comment: specs/{name}")
+
+    if not os.path.isdir(logs_dir):
+        for f in findings:
+            print("  " + f)
+        print("sync-composition: no composition logs yet")
+        return 0
+
+    inventory = read(os.path.join(vault, "design", "foundation-library", "inventory.md"))
+    inventory_ids = set(re.findall(r"^\|\s*[*_~`\[]*(CMP-\d+)\b", inventory, re.M))
+    is_repo = git(vault, "rev-parse", "--git-dir")[0] == 0
+
+    for name in sorted(os.listdir(logs_dir)):
+        if not name.endswith(".md"):
+            continue
+        rel = f"design/figma/composition-logs/{name}"
+        text = read(os.path.join(logs_dir, name))
+
+        # 1. the spec it was composed from exists
+        specs = sorted(set(SPEC_ID.findall(text)))
+        if not specs:
+            findings.append(f"composition log names no spec: {rel}")
+        for spec in specs:
+            if not os.path.isfile(os.path.join(specs_dir, spec + ".md")):
+                findings.append(f"composition log cites a spec that does not exist ({spec}): {rel}")
+
+        # 2. every cited component has an inventory row
+        for cmp_id in sorted(set(CMP_ID.findall(text)) - inventory_ids):
+            findings.append(f"{cmp_id} cited but has no inventory row: {rel}")
+
+        # 4. the recorded spec commit is real, and the spec has not moved since
+        commits = SPEC_COMMIT.findall(text)
+        if commits and is_repo and len(specs) == 1:
+            last = commits[-1]
+            if git(vault, "cat-file", "-e", last + "^{commit}")[0] != 0:
+                findings.append(f"recorded spec commit {last} is not a commit: {rel}")
+            else:
+                _, newer = git(vault, "log", "--format=%h", f"{last}..HEAD", "--",
+                               f"specs/{specs[0]}.md")
+                if newer:
+                    findings.append(f"{specs[0]} has commits since composition ({last}); "
+                                    f"re-run Phase A: {rel}")
+
+    for f in findings:
+        print("  " + f)
+    print("sync-composition: done (report-only; flag any lines above)")
+    return 0
+
+
+if __name__ == "__main__":
+    sys.exit(main(sys.argv[1:]))

@@ -71,6 +71,7 @@ copying its text.
 | `tests/run-quality` | test | Fixture tests for `iso5055-scan` + `quality-gate` (seeded weak/clean specimens, waiver semantics, live-tree regression) |
 | `tests/run-handoff` | test | Fixture tests for `handoff`: a filed record is committed alone, and anything already staged stays staged |
 | `tests/run-audit` | test | Fixture tests for the audit hook: credentials masked, long bodies cut, log file mode 600 |
+| `tests/run-composition` | test | Fixture tests for `sync-composition`: missing specs, unlisted components, applied proposals, stale spec commits |
 
 ## Graph layer
 
@@ -165,7 +166,7 @@ something it must add. Don't file when the graph would surface the change anyway
 - **Design (Figma library):** `design-foundation-library` umbrella over `figma-connect`,
   `figma-handoff`, `figma-file-setup`, `figma-page-setup`, `figma-screen-compose`, `figma-tokens`,
   `figma-component`, `figma-inventory`, `figma-parking-lot`, `figma-audit`, `figma-docs`,
-  `figma-library-mode`.
+  `figma-library-mode`; every one that runs Figma code loads `figma-plugin-api` first.
 - **Develop:** `design-component-library`, `implement-screen`, `codebase-design`, `tdd`,
   `diagnosing-bugs` (the ported method trio — dispositions in
   [`harnesses/SKILLS-PORT.md`](../../harnesses/SKILLS-PORT.md)), `quality-conformance`

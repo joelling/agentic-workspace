@@ -92,6 +92,36 @@
       "pattern": "PA-\\d+",
       "home": "design/governance/"
     },
+    "CMP": {
+      "kind": "component",
+      "pattern": "CMP-\\d+",
+      "home": "design/foundation-library/inventory.md"
+    },
+    "TKC": {
+      "kind": "token-collection",
+      "pattern": "TKC-\\d+",
+      "home": "design/foundation-library/inventory.md"
+    },
+    "TKN": {
+      "kind": "token",
+      "pattern": "TKN-\\d+",
+      "home": "design/foundation-library/inventory.md"
+    },
+    "STY": {
+      "kind": "style",
+      "pattern": "STY-\\d+",
+      "home": "design/foundation-library/inventory.md"
+    },
+    "ICN": {
+      "kind": "icon",
+      "pattern": "ICN-\\d+",
+      "home": "design/foundation-library/inventory.md"
+    },
+    "ILL": {
+      "kind": "illustration",
+      "pattern": "ILL-\\d+",
+      "home": "design/foundation-library/inventory.md"
+    },
     "SPEC": {
       "kind": "spec",
       "pattern": "SPEC-[A-Za-z][A-Za-z0-9]*-\\d+",
