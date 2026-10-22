@@ -123,7 +123,11 @@ diagnostics from inside a fence.
 and `**Renders_On:**` are one anchor, because authors reach for the edge's own name as readily as
 its prose form, and the kinds are called `renders-on` and `depends-on` everywhere else. Case and
 separator are the only freedom: an unrecognised label still yields no edge, so accepting a second
-spelling never invents one.
+spelling never invents one. A parenthesised qualifier after the label is dropped before the
+lookup, so the story template's `**depends-on (integrations):**` and `**renders-on (screens):**`
+resolve to `depends-on` and `renders-on`. The qualifier tells the author which targets belong on
+the line; the target IDs already carry their type, so the compiler does not read it. A qualified
+unknown label (`**not-a-label (screens):**`) still yields no edge.
 
 `mentions` is deliberate: prose the schema doesn't model degrades to an *untyped* edge, never to
 an invisible one. New conventions can be promoted from `mentions` to a typed kind later without

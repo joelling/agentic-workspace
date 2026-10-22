@@ -15,6 +15,8 @@
 #   8. a multi-segment ID in wikilink or path form raises no unknown-token for its tail,
 #      while a genuinely unknown wikilinked ID still does
 #   9. inventory IDs (CMP-NNN …) are nodes defined in the inventory, and citations link to them
+#  10. a story written from the design-stories template, whose edge labels carry a
+#      parenthesised qualifier (`**renders-on (screens):**`), still compiles to typed edges
 # Exits 0 when all pass.
 set -u
 
@@ -163,7 +165,6 @@ if printf '%s\n' "$skout" | grep -q "unknown-token.*design/a.md:4.*'FOO-12'"; th
 else
   bad "an unknown wikilinked ID (FOO-12) was not reported"
 fi
-
 # 9. inventory IDs are graph nodes: a row in the foundation-library inventory defines CMP-NNN, and a
 #    composition log citing it gets an edge instead of an unknown-token advisory.
 mkdir -p "$rcv/design/foundation-library" "$rcv/design/figma/composition-logs"
@@ -190,6 +191,38 @@ sys.exit(0 if node.get("path") == "design/foundation-library/inventory.md"
 ' "$rcv/.graph/graph.json"
 then ok "inventory IDs are nodes defined in the inventory, and citations link to them"
 else bad "CMP-004 is not a node at the inventory, or the log has no edge to it"; fi
+
+# 10. the design-stories template qualifies its edge labels — `**renders-on (screens):**`,
+#     `**depends-on (integrations):**`. The qualifier must not demote those lines to `mentions`:
+#     snapshot-slice pulls a screen into the sprint closure only through `renders-on`. A separate
+#     copy of the fixture keeps the blessed vault (and expected-graph.json) unchanged.
+tpl="$tmp/tpl-vault"
+cp -R "$fixture" "$tpl"
+cat > "$tpl/requirements/stories/DS-004.md" <<'MD'
+<!-- artifact: story | mode: design-stories | updated: 2026-10-22 -->
+# DS-004 — Template-shaped story
+
+## Edges  *(not AC — dependency and reference, for the snapshot closure)*
+- **depends-on (stories):** DS-001 [[DS-001]]
+- **depends-on (integrations):** INT-01 [[INT-01]]
+- **renders-on (screens):** SCR-001 [[SCR-001]]
+- **not-a-label (screens):** DS-002 [[DS-002]]
+MD
+GRAPH_COMPILE_STAMP=fixture "$compile" --vault "$tpl" >/dev/null 2>&1
+if python3 -c '
+import json, sys
+edges = json.load(open(sys.argv[1]))["edges"]
+kinds = {(e["target"], e["kind"]) for e in edges if e["source"] == "DS-004"}
+want = {("DS-001", "depends-on"), ("INT-01", "depends-on"), ("SCR-001", "renders-on")}
+missing = want - kinds
+# an unrecognised label keeps its qualifier-free behaviour: no typed edge
+typed_ds002 = {k for t, k in kinds if t == "DS-002" and k != "mentions"}
+if missing or typed_ds002:
+    print("missing:", sorted(missing), "unexpected:", sorted(typed_ds002), file=sys.stderr)
+    sys.exit(1)
+' "$tpl/.graph/graph.json"
+then ok "template-qualified labels (renders-on (screens), depends-on (integrations)) compile typed"
+else bad "a template-shaped story's qualified edge labels degraded to mentions"; fi
 
 if [ "$fail" -eq 0 ]; then
   echo "tests/run: OK — graph-compile matches the fixture expectations"

@@ -50,7 +50,11 @@ UPDATED = re.compile(r"updated:\s*(\d{4}-\d{2}-\d{2})")
 # space, because authors reach for the edge's own name (`**renders-on:**`) as often as its prose
 # form — the kinds are called `renders-on` and `depends-on` everywhere else. `_norm_label` below
 # folds the separators together, so both spellings resolve to one `edge_labels` key.
-LABEL_LINE = re.compile(r"\*\*([A-Za-z][A-Za-z _-]+?):?\*\*")
+# An optional parenthesised qualifier after the label is matched and discarded: the
+# design-stories template writes `**depends-on (integrations):**` and `**renders-on (screens):**`,
+# and corpora written from it carry those labels. The qualifier is a note to the author — the
+# target IDs already say what they are — so only group 1 is looked up.
+LABEL_LINE = re.compile(r"\*\*([A-Za-z][A-Za-z _-]+?)(?:\s*\([^()*]*\))?:?\*\*")
 RETIRED_MARK = re.compile(r"\[retired\]|\(retired\)", re.I)  # heading `[retired]` or row `*(retired)*`
 # A register row retiring itself in favour of a named successor, in the rolling-register
 # vocabulary: `**superseded** by RC-046`. Distinct from the `superseded_by:` frontmatter field
@@ -507,7 +511,8 @@ class Compiler:
     def _norm_label(raw):
         """Fold a label to its `edge_labels` key: lowercase, separators to single spaces.
 
-        `**Renders on:**`, `**renders-on:**` and `**Renders_On:**` are one trigger. An unknown
+        `**Renders on:**`, `**renders-on:**` and `**Renders_On:**` are one trigger (and LABEL_LINE
+        has already dropped a `(screens)`-style qualifier, so it never reaches here). An unknown
         label still resolves to nothing, so widening the accepted spelling never invents an edge.
         """
         return re.sub(r"[\s_-]+", " ", raw).strip().lower()
