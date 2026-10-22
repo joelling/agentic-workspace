@@ -19,7 +19,7 @@ while IFS= read -r f; do
   total=$((total + 1))
   grep -qE '<!-- artifact:.*mode:.*-->' "$f" || { echo "  no provenance header: ${f#"$root"/}"; missing=$((missing + 1)); }
 done <<EOF
-$(find "$pc" -name '*.md' -not -path '*/.*' \
+$(find "$pc" -name '*.md' -not -path '*/.*' -not -path '*/node_modules/*' \
     ! -name 'INDEX.md' ! -name 'README.md' ! -name 'CLAWVAULT.md' ! -name 'Board.md' ! -name '_*' 2>/dev/null)
 EOF
 
