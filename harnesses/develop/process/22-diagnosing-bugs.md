@@ -5,8 +5,8 @@
 > `product-codebase/scripts/debug/`, deleted at cleanup)
 > This chapter is the deep method behind the `diagnosing-bugs` skill. Six phases; skip one
 > only when explicitly justified. (Ported and adapted from an external MIT-licensed skills
-> library — dispositions and attribution in
-> [`harnesses/SKILLS-PORT.md`](../../SKILLS-PORT.md).)
+> library — dispositions in [`harnesses/SKILLS-PORT.md`](../../SKILLS-PORT.md), attribution and
+> license in [`THIRD_PARTY_NOTICES.md`](../../../THIRD_PARTY_NOTICES.md).)
 
 Build the mental model from the corpus first — `product-context/INDEX.md`, the relevant
 `SPEC-<area>-<n>`, `product-codebase/CLAUDE.md` — and respect decisions in

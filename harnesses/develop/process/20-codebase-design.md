@@ -10,7 +10,8 @@ Design **deep modules**: a lot of behaviour behind a small interface, placed at 
 testable through that interface. Use this language and these principles wherever code is being
 designed or restructured. The aim is leverage for callers, locality for maintainers, and
 testability for everyone. (Ported and adapted from an external MIT-licensed skills library —
-dispositions and attribution in [`harnesses/SKILLS-PORT.md`](../../SKILLS-PORT.md).)
+dispositions in [`harnesses/SKILLS-PORT.md`](../../SKILLS-PORT.md), attribution and license in
+[`THIRD_PARTY_NOTICES.md`](../../../THIRD_PARTY_NOTICES.md).)
 
 ## Glossary — use these terms exactly
 

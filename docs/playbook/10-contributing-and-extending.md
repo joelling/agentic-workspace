@@ -1,4 +1,4 @@
-<!-- artifact: playbook ch.10 | mode: enablement | updated: 2026-07-21 | evidence: README.md, harnesses/base/process/00-cross-cutting.md, harnesses/base/ROLE.md, scripts/harness, harnesses/base/skills/workflow-update/SKILL.md, harnesses/base/CLAUDE.md -->
+<!-- artifact: playbook ch.10 | mode: enablement | updated: 2026-10-22 | evidence: README.md, harnesses/base/process/00-cross-cutting.md, harnesses/base/ROLE.md, scripts/harness, harnesses/base/skills/workflow-update/SKILL.md, harnesses/base/CLAUDE.md -->
 
 # 10 · Contributing & Extending
 
@@ -76,7 +76,8 @@ the same checks (plus the fixture suites and the ISO 5055 gate) on every PR.
 
 ### Writing a skill well
 
-The authoring doctrine (adapted from an external MIT-licensed skills library — attribution in
+The authoring doctrine (adapted from an external MIT-licensed skills library — attribution and
+license in [`THIRD_PARTY_NOTICES.md`](../../THIRD_PARTY_NOTICES.md), dispositions in
 [`harnesses/SKILLS-PORT.md`](../../harnesses/SKILLS-PORT.md); the working checklist also
 lives in the `workflow-update` skill):
 
