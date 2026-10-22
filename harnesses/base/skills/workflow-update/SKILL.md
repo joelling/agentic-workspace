@@ -28,12 +28,12 @@ to trust.
 | Role `CLAUDE.md` | Only what must hold in every session: write-scope, the role's non-negotiable rules, the pipeline order and its gates. It never re-lists skill triggers, because skill descriptions already load in every session. |
 | Skill `description` | What the skill does and when to use it, plus a few quoted trigger phrases, one per distinct use. Under ~500 characters. Add a "Not for …" clause where a neighbour's requests could be mistaken for this skill's. |
 
-Base, Develop and Definition follow this layout. Definition's modes share their opening and
-close-out steps through the Definition role brain, which loads in every session. Steps every mode of
-a role runs belong there; only a skill's own SKILL.md loads when it runs, and a loose file beside the
-skills is never loaded. Discovery and Design
-still carry overlapping copies; when you edit one of their modes, remove the overlap you touch rather than syncing both
-copies.
+Base, Develop and Definition follow this layout, as do Design's craft, evaluation and prototype
+modes. Definition's and Design's modes share their opening and close-out steps through their role
+brain, which loads in every session. Steps every mode of a role runs belong there; only a skill's own
+SKILL.md loads when it runs, and a loose file beside the skills is never loaded. Discovery and
+Design's canvas and Figma modes still carry overlapping copies; when you edit one of them, remove the
+overlap you touch rather than syncing both copies.
 
 ## Workflow
 

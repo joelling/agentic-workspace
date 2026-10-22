@@ -73,10 +73,13 @@ def read(path):
         return ""
 
 
+# Never part of the corpus: dot-dirs (caches, tool state) and installed dependencies. A coded
+# prototype under design/prototype/ may carry a node_modules tree full of package READMEs.
 def md_files(vault):
     out = []
     for dirpath, dirnames, filenames in os.walk(vault):
-        dirnames[:] = sorted(d for d in dirnames if not d.startswith("."))
+        dirnames[:] = sorted(d for d in dirnames
+                             if not d.startswith(".") and d != "node_modules")
         for fn in filenames:
             if fn.endswith(".md"):
                 out.append(os.path.relpath(os.path.join(dirpath, fn), vault))

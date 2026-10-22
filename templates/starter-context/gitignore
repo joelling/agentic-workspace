@@ -10,7 +10,7 @@
 /.graph/
 
 # --- Graph-index projection — machine-local, derived, regenerated on demand ----------
-# `scripts/clawvault-index` (or the optional `clawvault` CLI). Contains ABSOLUTE paths,
+# `scripts/graph-compile` (or the optional `clawvault` CLI). Contains ABSOLUTE paths,
 # so it is meaningless on any other machine — do not commit.
 /.clawvault/
 /.clawvault-index.json

@@ -1,78 +1,32 @@
 # Accessibility
 
-> **Design role** | Mode: `design-accessibility` | Method SSOT — change it through `workflow-update`.
+> **Design role** | Skill: [`design-accessibility`](../skills/design-accessibility/SKILL.md) | Write-scope: `product-context/design/accessibility/`
+
+This chapter explains why the mode exists and how it connects to the others. The steps, rules and
+formats the agent follows live in the skill, and the steps every Design mode shares live in the role
+brain, [`CLAUDE.md`](../CLAUDE.md), which every Design session loads.
 
 ## Why this matters
 
-Accessibility is not a layer you add at the end. It is a set of requirements that shape component
-design, colour choices, keyboard behaviour, and content structure from the start. Retrofitting it is
-expensive and often results in poor experiences for assistive-technology users.
-**WCAG AA is a workspace non-negotiable** — every role honours it.
+Accessibility is not a layer added at the end. It is a set of requirements that shape component
+design, colour, keyboard behaviour and content structure from the start. Retrofitting it is expensive
+and usually leaves a poorer experience for the people who rely on assistive technology. **WCAG AA is
+a workspace non-negotiable**: every role honours it.
 
 ## The mental model
 
-For every design decision, ask: "Can someone use this if they can't see it? Can't hear it? Can't use
-a mouse? Can't process information quickly?" Accessibility means ensuring the answer is yes — through
-semantic structure, keyboard operability, screen-reader announcements, and contrast.
+For every design decision, ask: can someone use this if they cannot see it, cannot hear it, cannot
+use a mouse, or cannot process information quickly? Accessibility means the answer is yes, through
+semantic structure, keyboard operation, screen-reader announcements and contrast.
 
-## Inputs
+## Why contrast failures go back to visual design
 
-- `product-context/design/foundation-library/FOUNDATION.md` (+ Figma variables) — colour roles to audit for contrast
-- `product-context/design/interaction/interaction-model.md` — interactions need keyboard equivalents
-- `requirements/ia/navigation-model.md` — navigation needs a keyboard plan (read-only)
-
-## Upstream sync
-
-**On entry:** run `scripts/sync-status`; report and classify changes; re-process the delta.
-**On completion:** bump provenance; report stale downstream (canvas, token build, figma-component).
-
-## Process
-
-**0. Check upstream + grounding.** Each requirement traces to the WCAG target and the
-interactions/visuals it covers.
-
-**1. Define requirements.** Copy the `a11y-requirements` template to
-`product-context/design/accessibility/accessibility-requirements.md` if absent. It pre-seeds the WCAG
-2.1 AA target, AT support matrix, keyboard requirements, focus-management standards, contrast
-minimums, and motion rules. Fill domain/regulatory additions (e.g. EN 301 549, Section 508).
-
-**2. Audit colour contrast.** Test every combination: text on background (4.5:1 normal, 3:1 large), UI
-on background (3:1). Flag failures with fixes. Verify the colour-independence rule — no information by
-colour alone. If the audit reveals failures, **hand them back to `design-visual`** before the spec proceeds.
-
-**3. Define ARIA patterns.** Copy the `aria-reference` template (static, no customization) to
-`product-context/design/accessibility/aria-reference.md`. Then create `aria-application.md` mapping
-each component to role, states, properties, keyboard, focus management, and SR announcement.
-
-**4. Plan keyboard navigation.** Global shortcuts; per-screen tab order; focus-management rules (modal
-open/close, inline error on submit, new content loaded, page navigation, toast).
-
-**5. Screen-reader specs.** Per screen: navigation order, landmarks, dynamic announcements (`aria-live`
-+ timing), touch-target sizes (44×44px min) → `screen-reader-specs/<screen>-sr-spec.md`.
-
-## Outputs
-
-| File | Type | Contains |
-|---|---|---|
-| `product-context/design/accessibility/accessibility-requirements.md` | pure template | WCAG target, AT matrix, focus standards; domain additions filled |
-| `product-context/design/accessibility/color-contrast-audit.md` | synthesis | all combos tested, failures flagged |
-| `product-context/design/accessibility/aria-reference.md` | pure template | static ARIA role reference |
-| `product-context/design/accessibility/aria-application.md` | synthesis | per-component ARIA mapping |
-| `product-context/design/accessibility/keyboard-nav-plan.md` | synthesis | tab order, focus, shortcuts |
-| `product-context/design/accessibility/screen-reader-specs/` | synthesis | per-screen SR specs |
-
-## Rules
-
-- WCAG AA is the minimum. Never lower without explicit approval.
-- Colour is never the only indicator of meaning.
-- Every interactive element is keyboard-operable.
-- Focus is visible at all times.
-- Modal dialogs trap focus.
-- Dynamic-content announcements use `aria-live="polite"` by default, `assertive` only for errors or time-sensitive alerts.
-- Contrast failures go back to visual design before the spec proceeds.
+A failing combination is a colour decision, not an accessibility decision. Fixing it in the audit
+would leave `FOUNDATION.md` and the Figma variables saying something else, so the failure returns to
+`design-visual`, and the fix flows down from there.
 
 ## Feeds into
 
-- **Token build (Develop)** — may require adjusting colour values
-- **Figma Components** — ARIA roles, focus states, keyboard behaviour
-- **[Canvas → Spec](13-canvas.md)** — tab order and ARIA landmarks per screen
+- **Develop's token build**: a contrast fix may change a colour value
+- **Figma components**: ARIA roles, focus states and keyboard behaviour
+- **[Canvas → Spec](13-canvas.md)**: tab order and landmarks per screen

@@ -2,8 +2,8 @@
 
 # Prototype Drift Log
 
-> Records drift detected between Figma screens and the prototype. Managed by `design-prototype` and
-> `figma-audit`. Do not edit manually.
+> Records drift detected between Figma screens, the spec and the prototype. Written by
+> `design-prototype`'s sync check. Do not edit manually.
 
 ## Event schema
 

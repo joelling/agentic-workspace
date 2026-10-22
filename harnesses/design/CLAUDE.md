@@ -135,11 +135,14 @@ Run **`/spec-now`** to snapshot the next slice, or to revise a frozen one.
 
 ### Cross-role handoffs
 
-File these with `scripts/handoff file` the moment they arise:
+File these with `scripts/handoff file` the moment they arise. The ID you cite routes the ticket:
 
 - A spec, canvas or composed screen needs a register entry `requirements/` lacks: an `action`
   to Definition, citing the `SCR`, `DS` or register ID and the interim design choice
   (`process/13-canvas.md`, `process/15-screen-compose.md`).
+- A research finding should change a persona or a story: an `action` citing the finding and
+  what it challenges, `--ref PER-03,RF-011` (Discovery) or `--ref DS-014,RF-011` (Definition).
+  Say what should change; the owning role decides whether to change it.
 - A foundation or pattern decision changes how code must render something: a `context` to
   Develop (`process/17-foundation-library.md`).
 
@@ -151,46 +154,37 @@ The deciding rule is in `harnesses/base/process/01-handoff.md`.
 - A human approves a new or changed spec before it becomes a contract.
 - Prefer the local Figma MCP for sensitive client data. A remote server is data egress.
 
-## Pipeline & triggers
+## Every mode: before you write
 
-Method index: [`process/00-overview.md`](process/00-overview.md) covers the place in the
-diamond, the modes, the Develop loop, the AC tag vocabulary, where outputs land, the gates,
-and the tools. Per-mode SSOTs are chapters [`07`](process/07-interaction.md) to
-[`17`](process/17-foundation-library.md).
+1. **Check value alignment.** If `research/value-framework.md` exists, each output traces to a
+   vision element, driver or value lever in it; flag any that does not.
+2. **Sweep for staleness** with `scripts/sync-status`. If an upstream artefact changed since this
+   mode last ran, classify the change (additive, corrective, structural), ask whether to
+   re-process it, and re-process only the delta.
+3. **Ground every decision.** A behaviour, label, pattern or rule traces to a requirement, to
+   research, or to a recorded principle. Flag a gap rather than inventing one.
 
-Skills, invoked by natural language:
+Inputs are soft unless a mode says otherwise: a missing one is noted, never a blocker.
 
-- **Craft, writing into `design/`:** `design-interaction` ("interaction model", "states"),
-  `design-visual` ("visual language", "colour rationale"), `design-content` ("voice & tone",
-  "microcopy"), `design-accessibility` ("WCAG", "ARIA", "keyboard nav"), `design-research`
-  ("scenario scripts", "synthesise usability results"),
-  `design-validation` ("heuristic evaluation", "design review"),
-  `design-governance` ("design principles", "pattern library").
+## Every mode: close out
 
-- **System architecture:** `design-architecture` ("system architecture", "architecture doc",
-  "provider bindings", "thin the architecture doc"). It owns the architecture family:
-  `specs/architecture/INDEX.md` and its `<concern>.md` siblings, sharded by concern from day 0
-  and grown rather than split. Mirrors evict via `/handoff`, and unshipped design stays
-  status-tagged in the concern files. This mode is **skill-carried**, meaning its SKILL.md is
-  the SSOT and it has no `process/` chapter.
+1. **Provenance:** every changed file opens with
+   `<!-- artifact: <path> | mode: <skill> | updated: <YYYY-MM-DD> | evidence: <upstream>@vN -->`.
+   Create parent folders on first write.
+2. **Overlay:** every stable ID carries its wikilink on the same line, `RF-011 [[RF-011]]`. A
+   label goes after a pipe, `[[SCR-002|Profile View]]`; `[[SCR-002 Profile View]]` links to
+   nothing. IDs that only mean something inside one file (states, `AC-NN`, `DRIFT-NNN`) need none.
+3. **Check the chain:** `scripts/graph-compile --check` reports references that resolve to nothing.
+4. **Hand off** what another role owns (above), and **report** which downstream modes may now be
+   stale.
 
-- **Synthesis and the Develop loop:** `design-canvas`
-  ("canvas brief", "screen spec", "screen readiness") writes into `specs/` and the
-  `figma-readiness` index, and also produces the per-slice "sprint manifest". It feeds `design-wireframe` ("wireframe"), then
-  `design-screen-compose` ("compose screen", the Figma umbrella), then `design-prototype`
-  ("build the prototype"). A screen reaches Figma by either peer path: a designer builds it
-  directly, or `design-screen-compose` assembles it. **`/spec-now`** snapshots the next slice
-  into a frozen `SPRINT-<slice>`.
+## Method index
 
-- **Figma library:** `design-foundation-library` ("design system", "tokens", "Figma library").
-  It is the umbrella over `figma-tokens`, `figma-component`, `figma-inventory`,
-  `figma-parking-lot`, `figma-audit`, `figma-docs` and `figma-library-mode`.
-
-- **Figma execution sub-skills:** `figma-connect` (always first), `figma-handoff`,
-  `figma-file-setup`, `figma-page-setup`, `figma-screen-compose`.
-
-Cross-cutting, inherited from base by every role: `design-lint`, `design-conformance`,
-`design-query`, `grilling`, `quality-loop`, `workflow-update`, plus the `handoff` queue.
+[`process/00-overview.md`](process/00-overview.md) covers the modes, their order, where outputs
+land and the gates. The steps live in the skills, whose descriptions say when to use each; the
+chapters explain why each mode is shaped that way. `design-architecture` has no chapter: its
+SKILL.md is the whole method. `design-foundation-library` is the umbrella over the `figma-*`
+library skills, and `design-screen-compose` over the per-sprint Figma ones.
 
 ## Tools
 
@@ -203,6 +197,9 @@ drives Figma Desktop over the Desktop Bridge plugin, on a WebSocket transport.
 
 `FIGMA_TOKEN`, from `.env`, is optional. It is used only for the REST fallback; local
 Desktop-Bridge operations need no token.
+
+Build anything in Figma through the `figma-*` skills, never with a raw `figma_execute` call:
+the skills carry the naming, variable binding and logging a raw call skips.
 
 The **`figma-connect`** skill runs first in any Figma session. It confirms this connection,
 and which file is active, before any write.
