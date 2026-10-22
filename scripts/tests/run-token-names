@@ -1,0 +1,207 @@
+#!/usr/bin/env python3
+"""tests/run-token-names — every token name the harness writes follows the figma-tokens schema.
+
+The schema has one home, harnesses/design/skills/figma-tokens/SKILL.md. This test reads the
+primitive/ and semantic/ paths its "The name tree" section declares (brace lists expanded, placeholders as wildcards) and
+checks every other Markdown file in harnesses/ and docs/ (plus README.md):
+
+  1. a tier path (`primitive/…`, `semantic/…`, `component/…`) is lowercase kebab segments with no
+     spaces or dots;
+  2. a primitive/ or semantic/ path matches one the schema declares;
+  3. no legacy name survives (numbered collections, snake_case groups, spaced layout tokens…).
+
+Port ledgers and PORT-AUDIT record the old names on purpose and are skipped. Fixture cases at the
+top prove each check fires. Exits 0 when all pass.
+"""
+import pathlib
+import re
+import sys
+
+ROOT = pathlib.Path(__file__).resolve().parents[2]
+SCHEMA = ROOT / "harnesses/design/skills/figma-tokens/SKILL.md"
+SKIP = re.compile(r"(\.port-ledger|PORT-AUDIT|node_modules)")
+
+LEGACY = [
+    (r"\bcolor_[a-z]", "snake_case colour group (color_…)"),
+    (r"\bspacing_size_", "spacing_size_N"),
+    (r"\b(spacing|radius|stroke)[_/ -]?(tokens|semantic|size)/", "old radius/stroke/spacing group"),
+    (r"\bstroke_(width|component)", "stroke_width / stroke_component group"),
+    (r"\bColour (Styles|Tokens)/", "old colour collection path"),
+    (r"\b(0[1-9]|1[01])_ ?[A-Z][a-z]", "numbered collection (03_Spacing)"),
+    (r"\bspacing/(parent|child|grandchild) (gap|padding)", "spaced layout token"),
+    (r"\bspacing/0\b", "spacing/0 (now semantic/spacing/none)"),
+    (r"--spacing-(parent|child|grandchild)-", "old layout CSS name (now --spacing-layout-…)"),
+    (r"--spacing-0\b", "--spacing-0 (now --spacing-none)"),
+    (r"\b(typeface|font-header|font-body|motion-duration)/", "old type or motion group"),
+    (r"\bLine height [A-Z][a-z]+/", "old line-height collection path"),
+    (r"\bline-height-density/", "density bound as a token"),
+]
+
+TIER_PATH = re.compile(r"(?<![\w/.-])(primitive|semantic|component)/[^\s`'\"|<>(),]*")
+KEBAB = re.compile(r"^[a-z0-9]+(-[a-z0-9]+)*$")
+WILD = object()   # matches one segment
+REST = object()   # matches the rest of the path
+
+
+def paths_in(text):
+    """Tier paths in backticks and in fenced code, with their line numbers."""
+    out, fenced = [], False
+    for n, line in enumerate(text.splitlines(), 1):
+        if line.lstrip().startswith("```"):
+            fenced = not fenced
+            continue
+        chunks = [line] if fenced else re.findall(r"`([^`]+)`", line)
+        for chunk in chunks:
+            if not fenced and re.match(r"(primitive|semantic|component)/", chunk):
+                out.append((n, chunk.strip()))  # a backticked path is whole, brace lists included
+                continue
+            for m in TIER_PATH.finditer(chunk):
+                out.append((n, m.group(0).rstrip(".,;:")))
+    return out
+
+
+def split(path):
+    """Segments, keeping a brace group whole even when it holds a slash-free list."""
+    segs, cur, depth = [], "", 0
+    for ch in path.replace("[", "").replace("]", ""):
+        depth += ch == "{"
+        depth -= ch == "}"
+        if ch == "/" and depth == 0:
+            segs.append(cur)
+            cur = ""
+        else:
+            cur += ch
+    segs.append(cur)
+    return segs
+
+
+def is_placeholder(seg):
+    return seg in ("…", "*", "") or "…" in seg or re.fullmatch(r"[a-z-]*(\{[a-z ]+\}[a-z-]*)+", seg) is not None
+
+
+def grammar_errors(path):
+    errs = []
+    for seg in split(path):
+        if seg in ("…", "*", ""):
+            continue
+        for item in (re.findall(r"\{([^}]*)\}", seg) or [None]):
+            if item is not None and "," in item:
+                for v in item.split(","):
+                    v = v.strip()
+                    if "…" not in v and not KEBAB.match(v):
+                        errs.append(f"'{v}' in {seg}")
+        bare = re.sub(r"\{[^}]*\}", "x", seg).replace("…", "x").replace("*", "x")
+        if not KEBAB.match(bare):
+            errs.append(f"segment '{seg}'")
+    return errs
+
+
+def pattern(path):
+    """A declared path as a list of literal-sets / WILD / REST."""
+    pat = []
+    for seg in split(path):
+        if seg in ("…", "*"):
+            pat.append(REST)
+            break
+        if seg == "":
+            continue
+        lists = re.fullmatch(r"\{([^}]*,[^}]*)\}", seg)
+        if lists:
+            items = [v.strip() for v in lists.group(1).split(",")]
+            pat.append(WILD if any("…" in v for v in items) else set(items))
+        elif is_placeholder(seg):
+            pat.append(WILD)
+        else:
+            pat.append({seg})
+    return pat
+
+
+def expand(path):
+    """One path per combination of a checked path's brace lists ({a, b} → a, b)."""
+    out = [[]]
+    for seg in split(path):
+        lists = re.fullmatch(r"\{([^}]*,[^}]*)\}", seg)
+        vals = [v.strip() for v in lists.group(1).split(",")] if lists else [seg]
+        out = [o + [v] for o in out for v in vals]
+    return ["/".join(o) for o in out]
+
+
+def matches(path, pats):
+    return all(matches_one(p, pats) for p in expand(path))
+
+
+def seg_ok(seg, p):
+    """None: the rest of the path matches; True/False: this segment does or does not."""
+    if p is REST or "…" in seg or seg == "*":
+        return None
+    return p is WILD or is_placeholder(seg) or seg in p
+
+
+def fits(segs, prefix, pat):
+    for i, seg in enumerate(segs):
+        if i >= len(pat):
+            return False
+        ok = seg_ok(seg, pat[i])
+        if ok is None:
+            return True
+        if not ok:
+            return False
+    return len(segs) >= len(pat) or prefix or pat[len(segs)] is REST
+
+
+def matches_one(path, pats):
+    """Brace lists are already expanded by expand(), so each segment is one value or a placeholder."""
+    segs = split(path)
+    prefix = bool(segs) and segs[-1] == ""
+    segs = [s for s in segs if s != ""]
+    return any(fits(segs, prefix, pat) for pat in pats)
+
+
+def check(text, pats, where):
+    problems = []
+    for n, line in enumerate(text.splitlines(), 1):
+        for rx, why in LEGACY:
+            if re.search(rx, line):
+                problems.append(f"{where}:{n}: legacy name, {why}: {line.strip()[:90]}")
+    for n, path in paths_in(text):
+        for e in grammar_errors(path):
+            problems.append(f"{where}:{n}: `{path}` breaks the name grammar ({e})")
+        if path.startswith(("primitive/", "semantic/")) and not matches(path, pats):
+            problems.append(f"{where}:{n}: `{path}` is not in the figma-tokens name tree")
+    return problems
+
+
+def main():
+    fail = False
+    schema = SCHEMA.read_text()
+    tree = schema.split("### The name tree", 1)[1].split("\n### ", 1)[0]  # only the tree declares names
+    pats = [pattern(p) for _, p in paths_in(tree) if p.startswith(("primitive/", "semantic/"))]
+
+    def case(label, cond):
+        nonlocal fail
+        print(f"  {'ok  ' if cond else 'FAIL'}  {label}")
+        fail |= not cond
+
+    case("the schema itself follows its grammar and has no legacy names", not check(schema, pats, "schema"))
+    case("a declared path passes", not check("bind `semantic/spacing/layout/parent-gap`", pats, "t"))
+    case("a placeholder path passes", not check("`semantic/color/icon/…` and `semantic/font-size/body-md`", pats, "t"))
+    case("a legacy name is caught", bool(check("bind `spacing_size_16` from 03_Spacing", pats, "t")))
+    case("a spaced or capitalised segment is caught", bool(check("`semantic/spacing/Parent Gap`", pats, "t")))
+    case("an undeclared role is caught", bool(check("`semantic/color/surface/glowing`", pats, "t")))
+    case("an old layout CSS name is caught", bool(check("`--spacing-parent-gap`", pats, "t")))
+
+    files = [ROOT / "README.md", *sorted((ROOT / "harnesses").rglob("*.md")), *sorted((ROOT / "docs").rglob("*.md"))]
+    problems = []
+    for f in files:
+        rel = f.relative_to(ROOT).as_posix()
+        if f == SCHEMA or SKIP.search(rel):
+            continue
+        problems += check(f.read_text(), pats, rel)
+    case(f"{len(files)} harness and doc files use only schema token names", not problems)
+    for p in problems:
+        print(f"        {p}")
+    return 1 if fail else 0
+
+
+if __name__ == "__main__":
+    sys.exit(main())

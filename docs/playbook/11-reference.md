@@ -72,6 +72,7 @@ copying its text.
 | `tests/run-handoff` | test | Fixture tests for `handoff`: a filed record is committed alone, and anything already staged stays staged |
 | `tests/run-audit` | test | Fixture tests for the audit hook: credentials masked, long bodies cut, log file mode 600 |
 | `tests/run-composition` | test | Fixture tests for `sync-composition`: missing specs, unlisted components, applied proposals, stale spec commits |
+| `tests/run-token-names` | test | Every token name in `harnesses/` and `docs/` follows the `figma-tokens` grammar and name tree; no legacy names |
 
 ## Graph layer
 

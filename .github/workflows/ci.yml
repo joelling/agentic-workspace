@@ -17,6 +17,8 @@
 #   quality tests scripts/tests/run-quality  — iso5055-scan/quality-gate vs seeded fixtures
 #   handoff tests scripts/tests/run-handoff  — a handoff commits only its own record
 #   audit tests   scripts/tests/run-audit    — audit lines are redacted, trimmed, private
+#   composition   scripts/tests/run-composition — composition logs vs specs and inventory
+#   token names   scripts/tests/run-token-names — token names follow the figma-tokens schema
 #   quality gate  scripts/quality-gate       — the ISO 5055 weakness gate over the sh+python
 #                 surface (shebang-discovered, so new scripts are covered automatically).
 #                 Subsumes the retired ad-hoc shellcheck step at a stricter bar: shellcheck
@@ -84,6 +86,9 @@ jobs:
 
       - name: composition-log checks (spec, inventory, proposals, spec commit)
         run: scripts/tests/run-composition
+
+      - name: token names follow the figma-tokens schema
+        run: scripts/tests/run-token-names
 
       - name: ISO 5055 quality gate (armed — sh+python surface weakness-free)
         run: scripts/quality-gate

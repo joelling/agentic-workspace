@@ -24,6 +24,10 @@ description: >
   variables through figma-console into `tokens/source/`, then runs Style Dictionary into
   `tokens/build/`. Both folders are generated; hand edits are reverted on the next build. To
   change a token, change the Figma variable in the Design harness, then rebuild.
+- **CSS names come from each variable's Web code syntax**, never re-derived from its path by a
+  transform. A `semantic/` or `component/` variable with no code syntax is a gap: file a handoff to
+  Design rather than inventing the name. When Design migrates the token schema, rename every use in
+  code per the mapping table in `product-context/design/foundation-library/token-notes.md`.
 - **Every token build emits a parity report:** each built value beside its live Figma value,
   font families included, recorded in the manifest's *Token build status* and the PR. Producing
   it is mandatory; a human reads the verdict. The fix for any mismatch is to rebuild from Figma,

@@ -70,11 +70,10 @@ Work through these in order every time:
 - [ ] No absolute-positioned elements unless intentional overlays (tooltips, badges)
 
 ### 2. Variables
-- [ ] Every colour fill/stroke references a `color_{context}/{role}` token (**02_Colour Tokens**)
-- [ ] Every spacing value references a `spacing_size_{N}` token (**03_Spacing**)
-- [ ] Every border radius references a `radius-tokens/radius_{component}` or `radius-semantic/{role}` token (**09_Radius**)
-- [ ] Every stroke references a `stroke_component_tokens/stroke_{component}` token (**10_Stroke**)
-- [ ] Every opacity references an `opacity/{role}` token (**11_Elevation**)
+- [ ] Every fill, stroke, gap, padding, radius, stroke weight and opacity is bound to a
+      `component/{component}/…` token if one exists, else a `semantic/…` token (names and
+      collections: the `figma-tokens` schema); never a `primitive/…` one
+- [ ] A zero gap or padding is bound to `semantic/spacing/none`, not left unset
 - [ ] Zero hardcoded values anywhere in the component
 
 ### 3. Component properties

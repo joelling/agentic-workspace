@@ -47,7 +47,7 @@ Dark) = 4 variants.
 
 **Large variant** (VERTICAL, padding T:480 R:320 B:320 L:320): `Title + Icon` (HORIZONTAL, FILL,
 SPACE_BETWEEN, gap 320) → Title text (display) + themed icon square (~150×150); `Project` text;
-`token` frame (VERTICAL, padding T:64 B:64) showing the token prefix (e.g. `color_light__`).
+`token` frame (VERTICAL, padding T:64 B:64) showing the token prefix (e.g. `semantic/color/`).
 **Small variant** (VERTICAL, compact bar ~274px): project + title + type single-line, description below.
 
 #### 2. Section Header
@@ -200,23 +200,24 @@ scale); Usage guidelines (do's and don'ts); Accessibility notes (contrast ratios
 
 Two separate artboards: primitives and semantic tokens.
 
-**Artboard 1: Colour Styles (primitives).** Sections per category (Primary, Neutral, Secondary with
+**Artboard 1: Colour primitives** (`primitive/color/…`). Sections per category (Primary, Neutral, Secondary with
 per-hue sub-sections, Semantic with Danger/Warning/Success). Each hue scale shown in rows of 4
 `_Colour Details` (Size=Large) instances: steps 100→70 row 1, 60→30 row 2, 20→10 row 3; below each
 row a `Dimension` (Variant=Bottom) annotation showing the token-reference name or "NYI". `Shade=Dark`
 for steps 60+, `Shade=Light` for 50 and below. Write **project-specific** rationale per category. Do
 NOT copy reference text verbatim.
 
-**Artboard 2: Colour Tokens (semantic).** Header (Title="Colour Tokens", Desc="Light"/"Dark",
-token="color_light__"); Parent (HORIZONTAL, FILL, gap 80) with columns per context (Text, Link,
+**Artboard 2: Semantic colour** (`semantic/color/…`). Header (Title="Semantic colour",
+Desc="Light"/"Dark", token="semantic/color/"); Parent (HORIZONTAL, FILL, gap 80) with columns per context (Text, Link,
 Button…). Each Section (VERTICAL, gap 40): section header (`_Text Description` + ✅/🚧) + table (header
-row Token | Role | Value; data rows: code block | role text | `_Colour tokens` instance Small).
+row Token | Role | Value; data rows: code block with the token name and its CSS name | role text |
+`_Colour tokens` instance Small).
 Create both Light and Dark artboards, with the same token names and different resolved values.
 
 ### Icon documentation page (Icon Fundamentals)
 
 Grid & keyline reference (24px canvas, active-area zones, key shapes); size-scale table (16–48px, use
-cases, Foundation token refs); style guide (Line vs Fill vs Graphic); colour-token map (`color_icon/*`
+cases, Foundation token refs); style guide (Line vs Fill vs Graphic); colour-token map (`semantic/color/icon/…`
 with light/dark swatches); category index (categories with counts + example icons); naming convention
 (`Icon/{Category}/{Name}`). Each section follows the standard Child Section template.
 

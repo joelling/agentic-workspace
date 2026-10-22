@@ -22,13 +22,32 @@ composition assembles them. Phase A builds the supply chain once, from the visua
 direction. Phase B keeps it stocked as sprints ask for parts it does not have yet, which arrive as
 `draft` inventory rows, parked components or designer overrides that `figma-handoff` classifies.
 
-## Why three levels of tokens
+## Why three tiers of tokens
 
 Primitives hold the only raw values; semantic tokens give them a purpose; component tokens tie them to
-a part. A change at the right level then reaches exactly what it should: re-tune a primitive and
+a part. A change at the right tier then reaches exactly what it should: re-tune a primitive and
 every role that aliases it moves; re-point a semantic role and every component that uses it follows.
-A raw value anywhere above the primitive level breaks that chain silently, which is why the rule is
+A raw value anywhere above the primitive tier breaks that chain silently, which is why the rule is
 zero hardcoded values in any library component.
+
+## Why one name grammar, collections by mode, and code names on the variable
+
+A token name is read by three audiences: a designer in the variable picker, an agent binding it
+through the Plugin API, and a developer typing a CSS custom property. One grammar
+(`tier/category/role/variant/state`, lowercase kebab) lets each of them guess a name correctly, lets
+a test reject a malformed one, and keeps names inside the design-tokens format, so the pull into
+code never has to escape anything.
+
+Collections group tokens by what changes them (light and dark, large to small screens, or nothing)
+rather than by topic, because a mode belongs to a collection: a topic-based collection either carries
+modes most of its tokens ignore or splits one topic's dark-mode values from their light ones.
+
+The CSS name is stored on each variable, as its Web code syntax, instead of being derived by a
+transform on the code side. Figma's Dev Mode then shows designers the name developers use, the pull
+reads one field instead of re-deriving a rule, and a rename in Figma is a deliberate, visible change
+to that field. Because a variable cannot move between collections, a reorganisation is a migration
+(new variable, alias the old one to it, rebind, retire a publish later) rather than a rename, which
+is why `figma-tokens` keeps a procedure for it.
 
 ## Why the library is the Figma side only
 

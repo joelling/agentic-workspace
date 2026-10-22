@@ -130,8 +130,8 @@ the durable design system underneath.
 
 The design system exists twice, mirrored:
 
-- **Figma side (Design role)** — `design-foundation-library` builds the 3-file DLS and the 3-level
-  token system. This is the durable surface every sprint consumes from.
+- **Figma side (Design role)** — `design-foundation-library` builds the 3-file DLS and the token
+  schema (three tiers, collections by mode, CSS names stored on each variable). This is the durable surface every sprint consumes from.
 - **Code side (Develop role)** — `design-component-library` mirrors the published Figma library into
   `product-codebase/src/design-system/`: Style Dictionary tokens **generated from Figma variables**
   (never authored — manual edits to `tokens/build/` are reverted at the next build), framework

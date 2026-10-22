@@ -79,8 +79,8 @@ other files consume it as an enabled library.
 
 1. **`figma-connect`** — establish the bridge.
 2. **`figma-file-setup`** (DLS variant) — create the 3 DLS files if absent, with the page structure.
-3. **`figma-tokens`** — build the full 3-level token system (Primitives → Semantic → Component)
-   across the numbered variable collections, from the visual-language rationale.
+3. **`figma-tokens`** — build the token schema (primitive, semantic and component tiers, in
+   collections by mode axis), from the visual-language rationale.
 4. **`figma-component`** (initial seed) — create the foundational component set (typography, button,
    input, layout primitives) needed for the first sprint.
 5. **`figma-parking-lot`** — scaffold the intake area: the Parking Lot page, last in the working file.
@@ -171,8 +171,8 @@ code-side library is Develop's: signal it, do not write it.
 - **Zero hardcoded values** in any library component.
 - **All library frames use auto-layout.**
 - **All components bind only to tokens published in `Foundation – <Project> DLS`.**
-- **Tokens follow `figma-tokens`**: its numbered collections and the 3-level alias chain
-  (Component → Semantic → Primitive), with raw values only at the primitive level.
+- **Tokens follow the `figma-tokens` schema**: its names, its collections and the alias chain
+  (component → semantic → primitive), with raw values only at the primitive tier.
 - **Only published-library instances propagate downstream.** Hidden components, meaning those
   with a `.` prefix, do not receive library updates.
 - **Library publication triggers the code mirror** (`design-component-library` Phase B). Figma is

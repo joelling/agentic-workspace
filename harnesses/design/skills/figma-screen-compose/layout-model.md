@@ -24,7 +24,7 @@ standardised nesting levels, tightest gap innermost.
 - **`grandchild`** (L3) — a tight cluster of **≥2 loose atoms** inside a `child` — text *or* placed
   instances (a title+subtitle header, a hero copy group, a two-button action row, a chip row). The
   tightest tier, and the only **axis-agnostic** one: a title+subtitle stack and a two-button row are
-  the *same* tier on different axes, both at `spacing/grandchild gap` with no inset. Component
+  the *same* tier on different axes, both at `semantic/spacing/layout/grandchild-gap` with no inset. Component
   internals are out of scope (a Card / Input owns its own spacing) — L3 governs only what the
   *screen* composes loosely. Applied where a cluster exists, **not** forced on every `child`.
 
@@ -67,29 +67,30 @@ it to any state frame it clones). Neither invents a name the `screen-inventory` 
 spec's `## Figma reference` pointer and `figma_frame` field MUST match the name **verbatim** — that is
 how the figma-console bridge resolves the frame by name.
 
-**Six semantic spacing tokens** (aliases onto the primitive scale, tuned per project):
+**Six layout tokens** under `semantic/spacing/layout/` (aliases onto the spacing scale, tuned per
+project; names and CSS names follow the `figma-tokens` schema):
 
 | Token | Governs |
 |---|---|
-| `spacing/parent gap` | gap between `child` blocks inside `parent` |
-| `spacing/parent padding` | `parent` padding (all sides) **and** every content `child`'s vertical (T/B) padding |
-| `spacing/child gap` | gap between items inside a `child` |
-| `spacing/child padding` | a content `child`'s horizontal (L/R) padding |
-| `spacing/grandchild gap` | gap between atoms inside a `grandchild` cluster (tightest tier) |
-| `spacing/grandchild padding` | a `grandchild`'s padding — aliases `spacing/0` (clusters add no inset) |
+| `…/layout/parent-gap` | gap between `child` blocks inside `parent` |
+| `…/layout/parent-padding` | `parent` padding (all sides) **and** every content `child`'s vertical (T/B) padding |
+| `…/layout/child-gap` | gap between items inside a `child` |
+| `…/layout/child-padding` | a content `child`'s horizontal (L/R) padding |
+| `…/layout/grandchild-gap` | gap between atoms inside a `grandchild` cluster (tightest tier) |
+| `…/layout/grandchild-padding` | a `grandchild`'s padding — aliases `semantic/spacing/none` (clusters add no inset) |
 
 **Role → token binding:**
 
-- **screen root** → gap + all four paddings = `spacing/0` (a *declared* zero, never an unset default).
-- **`parent`** → gap = `parent gap`; padding ×4 = `parent padding`.
-- **content `child`** → gap = `child gap`; L/R = `child padding`; **T/B = `parent padding`** — vertical
+- **screen root** → gap + all four paddings = `semantic/spacing/none` (a *declared* zero, never an unset default).
+- **`parent`** → gap = `parent-gap`; padding ×4 = `parent-padding`.
+- **content `child`** → gap = `child-gap`; L/R = `child-padding`; **T/B = `parent-padding`** — vertical
   rhythm stays governed by one token; horizontal inset is the child's own.
-- **`grandchild`** (tight cluster, either axis) → gap = `grandchild gap`; padding = `grandchild padding` (0).
+- **`grandchild`** (tight cluster, either axis) → gap = `grandchild-gap`; padding = `grandchild-padding` (0).
 
 This makes the geometry a function of a few base values: horizontal content inset =
-`parent padding + child padding`; vertical margins/between-block = `2 × parent padding`; and a
-**three-tier gap ladder** — `grandchild gap` (intra-cluster, tightest) < `child gap` (items in a
-block) < `2 × parent padding` (between blocks). Set the base primitives so those match the design's
+`parent-padding + child-padding`; vertical margins/between-block = `2 × parent-padding`; and a
+**three-tier gap ladder** — `grandchild-gap` (intra-cluster, tightest) < `child-gap` (items in a
+block) < `2 × parent-padding` (between blocks). Set the base primitives so those match the design's
 intended gutters; every screen re-breathes at once when they change.
 
 **Distribution is grow + align, never spacer frames.** Never insert empty frames to push content

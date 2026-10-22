@@ -85,7 +85,7 @@ The state file is `product-context/design/foundation-library/foundation-build-st
   "completedSteps": [1, 2],
   "entities": {
     "pages": { "Cover Page": "0:1", "Documentation": "4:3770" },
-    "collections": { "01_Colour Styles": "VariableCollectionId:..." },
+    "collections": { "Primitive": "VariableCollectionId:..." },
     "styles": { "textStyleCount": 0, "effectStyleCount": 0, "gridStyleCount": 0 },
     "docComponents": { "Artboard header": "5:355", "Section header": "84:6711" }
   },
@@ -193,8 +193,8 @@ illustration pages from scratch.
 
 #### Grid and keyline system
 
-All icons are drawn on a **24px canvas** (canonical size), aligned to `spacing_size_24` from
-Foundation 03_Spacing.
+All icons are drawn on a **24px canvas** (canonical size), the Foundation's
+`semantic/sizing/icon/lg`.
 
 | Zone | Size | Purpose |
 |---|---|---|
@@ -213,22 +213,23 @@ Key shape reference frames live on the Fundamentals page and are not published:
 
 #### Stroke weight
 
-A 24px icon binds to the Foundation token `stroke_width/stroke_width_medium`, which is 1px. At
-16px use `stroke_width/stroke_width_thin`, which is 0.5px. At 32px and above use
-`stroke_width/stroke_width_thick`, which is 2px.
+A 24px icon binds its outline to the Foundation token `semantic/stroke/medium`, which is 1px. At
+16px use `semantic/stroke/thin`, which is 0.5px. At 32px and above use `semantic/stroke/thick`, which
+is 2px.
 
 #### Size scale
 
-From the Foundation `05_Icon Sizes` collection (Sm/Md/Lg modes):
+From the Foundation's `semantic/sizing/icon/…` tokens (in `Semantic · Size`, so they follow its
+Lg/Md/Sm modes):
 
-| Size | Use case | Grid base |
+| Size | Use case | Token |
 |---|---|---|
-| 16px | Dense layouts, secondary indicators | `spacing_size_16` |
-| 20px | Secondary actions, mobile UI | `spacing_size_16` + `spacing_size_4` |
-| 24px | **Primary standard — all icons built here** | `spacing_size_24` |
-| 32px | Feature sections, display | `spacing_size_32` |
-| 40px | Large display, marketing | `spacing_size_40` |
-| 48px | Hero/headline icons | `spacing_size_40` + `spacing_size_8` |
+| 16px | Dense layouts, secondary indicators | `semantic/sizing/icon/sm` |
+| 20px | Secondary actions, mobile UI | `semantic/sizing/icon/md` |
+| 24px | **Primary standard — all icons built here** | `semantic/sizing/icon/lg` |
+| 32px | Feature sections, display | `semantic/sizing/icon/xl` |
+| 40px | Large display, marketing | `semantic/sizing/icon/2xl` |
+| 48px | Hero/headline icons | `semantic/sizing/icon/3xl` |
 
 #### Icon styles
 
@@ -263,15 +264,15 @@ carrying that prefix don't appear in Assets.
 | Property | Type | Values | Default |
 |---|---|---|---|
 | `size` | VARIANT | `sm` (16), `md` (20), `lg` (24), `xl` (32) | `lg` (24) |
-| `color` | INSTANCE_SWAP or fill variable | bound to `color_icon/*` token | `color_icon/default` |
+| `color` | fill variable | bound to a `semantic/color/icon/…` token | `semantic/color/icon/default` |
 
 Do NOT create separate components per size. Use the `size` variant on a single component instead.
-Icon frames resize via fixed width/height bound to `05_Icon Sizes` variables.
+Each `size` variant fixes its width and height bound to its `semantic/sizing/icon/…` token.
 
 #### Color tokens (icon-specific)
 
-Icons bind to `color_icon/*` tokens from Foundation 02_Colour Tokens. That set is default,
-secondary, disabled, interactive, inverse, success, warning and error. If these don't yet exist,
+Icons bind to the Foundation's `semantic/color/icon/…` tokens: default, secondary, disabled,
+interactive, inverse, success, warning and error. If these don't yet exist,
 run `figma-tokens` to add them before creating icon components.
 
 ### Illustration system
@@ -302,15 +303,18 @@ Examples: `Illustration/Spot/empty-state-search`, `Illustration/Spot/success-che
 | `colorMode` | VARIANT | `light`, `dark` | `light` |
 | `size` | VARIANT | tier-specific sizes | smallest |
 
-Each `colorMode` variant has fills bound to Foundation colour tokens.
+Each `colorMode` variant fills from Foundation `primitive/color/…` steps, bound as variables or
+applied through the paint styles named after them (primitives are hidden from the variable picker).
+Illustrations are the one place a primitive is used directly: the variant already chooses the step
+for its mode, so a semantic token would add nothing.
 
 #### Color strategy for illustrations
 
-A constrained palette from Foundation 01_Colour Styles:
+A constrained palette from the Foundation's colour primitives:
 
-- Full colour, for the Feature and Hero tiers: Primary `Colour Styles/Primary Colour/*` (2–3
-  steps), Neutral (2–3 steps for backgrounds/fills), one Secondary Colour accent (1–2 steps).
-- Spot, simplified: max 3 colours, being Primary 60 + Neutral 20 + white.
+- Full colour, for the Feature and Hero tiers: the primary hue's `primitive/color/{hue}/…` (2–3
+  steps), the neutral hue (2–3 steps for backgrounds/fills), one secondary accent (1–2 steps).
+- Spot, simplified: max 3 colours, being primary 60 + neutral 20 + white.
 - Light/Dark adaptation, which applies four adjustments:
   - Light backgrounds use darker fills (steps 60–100).
   - Dark backgrounds use lighter fills (20–50 for primary, 80–100 for backgrounds).
@@ -324,14 +328,14 @@ Name layers `background`, `primary-shape`, `accent`, `shadow`, `detail-*`.
 
 ### Foundation DLS dependency
 
-Icons & Illustrations consumes four Foundation collections:
+Icons & Illustrations consumes four groups of Foundation tokens:
 
-| Collection | What it supplies |
-|---|---|
-| 05_Icon Sizes | frame sizing |
-| 02_Colour Tokens | `color_icon/*` |
-| 01_Colour Styles | illustration palette |
-| 10_Stroke | outline weight |
+| Tokens | Collection | What they supply |
+|---|---|---|
+| `semantic/sizing/icon/…` | `Semantic · Size` | frame sizing |
+| `semantic/color/icon/…` | `Semantic · Colour` | icon fills |
+| `primitive/color/…` | `Primitive` | illustration palette |
+| `semantic/stroke/…` | `Semantic · Static` | outline weight |
 
 Enable Foundation DLS as a library before building any components.
 
@@ -343,12 +347,12 @@ Enable Foundation DLS as a library before building any components.
 - [ ] Cover Page populated
 - [ ] Documentation ✅ page set up with reusable doc components (from Foundation)
 - [ ] Icon Fundamentals page: grid frames, keyline reference, size-scale table
-- [ ] `color_icon/*` tokens confirmed in Foundation — run `figma-tokens` if missing
+- [ ] `semantic/color/icon/…` and `semantic/sizing/icon/…` tokens confirmed in Foundation — run `figma-tokens` if missing
 - [ ] Line icon components follow `Icon/{Category}/{Name}` naming
-- [ ] All icon fills bound to `color_icon/*` tokens (zero hardcoded fills)
-- [ ] Icon size controlled via `05_Icon Sizes` variables (zero hardcoded dimensions)
+- [ ] All icon fills bound to `semantic/color/icon/…` tokens (zero hardcoded fills)
+- [ ] Icon size bound to `semantic/sizing/icon/…` tokens (zero hardcoded dimensions)
 - [ ] Illustration components follow `Illustration/{Tier}/{Name}` naming
-- [ ] Illustration fills bound to Foundation colour tokens (zero hardcoded fills)
+- [ ] Illustration fills use Foundation colour primitives or their paint styles (zero hardcoded fills)
 - [ ] Published to working file and Components DLS
 
 ---

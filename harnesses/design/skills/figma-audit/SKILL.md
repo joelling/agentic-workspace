@@ -42,22 +42,24 @@ off. The goal is zero violations in a healthy Figma file.
 
 ### Check 1 — Hardcoded colours
 
-A fill or stroke is a violation when it is bound to neither a `color_{context}/{role}` variable in
-02_Colour Tokens nor a `Colour Styles/...` style in 01_Colour Styles. Fix one by rebinding it to the
-correct semantic token. Primitives are never applied directly. Reach them through a semantic token
-or a component token.
+A fill or stroke is a violation when it is not bound to a `semantic/color/…` or `component/…`
+variable (the `figma-tokens` schema). A raw hex, a `primitive/…` variable or a paint style counts as
+hardcoded. Fix one by rebinding it to the correct semantic token: primitives are reached only
+through a semantic or component token. The exception is an `Illustration/…` component, whose
+`colorMode` variants use primitives or their paint styles (`figma-file-setup`).
 
 ### Check 2 — Hardcoded spacing
 
-A padding or gap value is a violation when it does not reference a `spacing_size_{N}` variable in
-03_Spacing. Fix one by rebinding it to the closest spacing token. A value of `0` is acceptable where
-the zero is intentional.
+A padding or gap value is a violation when it is not bound to a `semantic/spacing/…` or
+`component/…` variable. Fix one by rebinding it to the closest spacing token; on a screen frame, to
+the layout token its role names. An unbound `0` is a violation too: a declared zero binds to
+`semantic/spacing/none`.
 
 ### Check 3 — Hardcoded border radius
 
-A corner radius is a violation when it does not reference `radius-tokens/radius_{component}` or
-`radius-semantic/{role}` in 09_Radius. Fix one by mapping the value to the correct radius token and
-rebinding it.
+A corner radius is a violation when it is not bound to `component/{component}/radius` or a
+`semantic/radius/…` variable. Fix one by mapping the value to the correct radius token and rebinding
+it.
 
 ### Check 4 — Non-auto-layout frames
 
