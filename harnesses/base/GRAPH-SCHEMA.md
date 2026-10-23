@@ -214,9 +214,11 @@ are freeze points — `/spec-now`'s `SPRINT-<slice>.md` manifests under `product
 
 1. Edit this file and `scripts/graph-schema.json` together; bump `schema_version` on any shape
    change.
-2. **Alias-deprecate, never remove**: an old token/label stays recognized (mapped to its
-   successor) and raises a migration diagnostic; IDs are never reused (retire-don't-delete).
+2. **Alias-deprecate, never remove**: keep an old token/label in the schema beside its
+   successor so files that use it still compile. `graph-compile` has no alias table and raises
+   no diagnostic for the old form. IDs are never reused (retire-don't-delete).
 3. Propagate with the `workflow-update` skill when a change touches role process chapters or
-   skills; run `scripts/sync-base` after editing base skills.
+   skills. Base skills are symlinked into the workspace, so edits are live; a new base skill
+   appears on the next `scripts/harness use <role>`.
 4. Downstream readers of `graph.json` are insulated: adding a node/edge kind changes these two
    files only.

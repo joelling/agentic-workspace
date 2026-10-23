@@ -1,5 +1,5 @@
 # harnesses/definition/adapters/codex/config.toml — project overlay, symlinked to
-# .codex/config.toml by `scripts/harness use definition --agent codex`.
+# .codex/config.toml by `scripts/harness use definition` (every use links both adapters).
 # NOTE: notify/model_provider/profile/otel/base-url keys are ignored at project
 # scope by codex — none are used here.
 #

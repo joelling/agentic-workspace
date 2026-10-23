@@ -21,7 +21,8 @@ owning role sees it via `scripts/handoff list` and the `harness use` nudge when 
 
 ## Verbs
 
-- **File** — `scripts/handoff file --what "<one line>" [--ref <IDs>] [--why "<consequence>"] [--needs "<what the fix unblocks>"] [--to <role>] [--blocked-by <IDs>]`
+- **File** — `scripts/handoff file --what "<one line>" [--ref <IDs>] [--why "<consequence>"] [--needs "<what the fix unblocks>"] [--to <role>] [--kind action|context] [--blocked-by <IDs>] [--no-commit]`
+  `--kind` defaults to `action`; `--no-commit` writes the record without committing it.
   The owning role is **auto-routed** from `--ref`: the prefix's home in the graph schema, matched
   against each role's scopes (`EXC-66` → definition, `SPEC-…` → design, `RC-…` → discovery,
   code/no-ref → develop). Pass `--to` only to override.

@@ -173,8 +173,10 @@ schedule. You are always growing files that are already the right shape.
    [`design-governance`](../design-governance/SKILL.md)'s propose-then-reference pattern.
 5. **Retire on ship.** When a slice lands the code for a `designed — not built` block, replace that
    block with a pointer at the migration. The file structure does not change.
-6. Bump the file's H1 `(vN.N)`, stamp the provenance delta, then re-run
-   `scripts/sync-traceability` so that every `Binds to` pointer still resolves.
+6. Bump the file's H1 `(vN.N)` and stamp the provenance delta. Then check by reading that
+   every `Binds to` pointer still names a `§INT-NN` section that exists. No script checks
+   these anchors: `scripts/graph-compile --check` only flags an `INT-NN` missing from the
+   integration register.
 
 ### Inheriting an unsharded corpus
 

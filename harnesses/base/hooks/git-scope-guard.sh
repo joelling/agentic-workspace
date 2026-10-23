@@ -24,8 +24,9 @@
 #   handoffs/**  (active role's OWN repo only)  written+committed by scripts/handoff;
 #                                               the other plane's handoffs/ stays blocked
 #                                               (repo-isolation invariant, process/01-handoff.md)
-#   product-context/INDEX.md                    generated graph block, rewritten by
-#                                               scripts/graph-compile --index at session start
+#   product-context/INDEX.md                    generated graph block, rewritten at session
+#                                               start by scripts/graph-compile --quiet (a full
+#                                               build); --index rewrites only the block
 #
 # Installed as <content-repo>/.git/hooks/pre-commit by scripts/install-git-hooks
 # (a relative symlink; scripts/bootstrap runs it after cloning). Fails open on a
@@ -89,7 +90,7 @@ while IFS= read -r path; do
       ;;
   esac
   case "$wpath" in
-    product-context/INDEX.md) continue ;;      # generated graph block (graph-compile --index)
+    product-context/INDEX.md) continue ;;      # generated graph block (any graph-compile write)
   esac
   scope_check "$wpath" "$scopes" && continue
   violations=$((violations + 1))

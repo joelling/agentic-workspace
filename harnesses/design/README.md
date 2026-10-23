@@ -36,12 +36,12 @@ Cross-cutting `design-lint` / `design-conformance` / `design-query` / `grilling`
 
 ## MCP
 
-- `github` — via `${GITHUB_TOKEN}`.
+- `github` — launched by `scripts/mcp/github-mcp`, which reads `GITHUB_TOKEN` from the workspace `.env`.
 - `figma-console` — launched by `scripts/mcp/figma-console-mcp`; drives Figma Desktop over the local
-  Desktop Bridge plugin. `${FIGMA_TOKEN}` is optional, used only for its REST fallback. Keeping the
+  Desktop Bridge plugin. `FIGMA_TOKEN` (read from `.env`) is optional, used only for its REST fallback. Keeping the
   bridge local means client files never pass through a cloud server, which matters on regulated
   accounts.
 
 Figma's official MCP server (tools from a server named `Figma`) can also read and write files and ships its own skills, but no harness wires it; the `figma-*` skills are written for figma-console's tools.
 
-Credentials are per-harness and never committed (see workspace-root `.env.example`).
+Credentials live in the one workspace `.env` that every role shares, and are never committed (see `.env.example`).

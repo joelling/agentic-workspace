@@ -46,8 +46,9 @@ scripts/tests/run-quality      # the scanner's own fixture suite (seeded weak/cl
 
 ## When to run the loop
 
-- After any edit under `scripts/` or `harnesses/*/hooks/`. The gate is armed in CI, so
-  finding the weakness locally is strictly cheaper.
+- After any edit to a python or POSIX-sh file. The scanner covers every such file outside its
+  excluded directories, mostly under `scripts/` and `harnesses/*/hooks/`. The gate is armed in
+  CI, so finding the weakness locally is strictly cheaper.
 - When CI's quality-gate step is red.
 - Periodically as hygiene, on a maintainer sweep. The loop is idempotent and read-only
   until you choose a fix.
@@ -90,7 +91,9 @@ locally.
    never silent.
 3. **Never** merge with `AW_QUALITY_STRICT=0`. That environment variable is a local triage
    hatch. Never raise `COMPLEXITY_LIMIT` to pass. Never seed test weaknesses outside
-   `scripts/tests/fixture-quality/`, which is the one directory the scanner exempts.
+   `scripts/tests/fixture-quality/`. The scanner skips that directory by name, along with the
+   others in `EXCLUDE_DIRS` in `scripts/iso5055-scan` and every hidden directory except
+   `.github`.
 
 ### Step 4 — prove behaviour held
 
