@@ -1,15 +1,32 @@
 #!/bin/sh
 # sync-retirement — retire-don't-delete pointer integrity.
 #
-# Every artefact marked retired (frontmatter `status: retired` or a `[retired]` heading) should
-# declare at least one superseded_by / merged_into / supersedes pointer so the trail stays walkable.
-# Report-only; safe on an empty/partial corpus.
+# Lists every artefact file marked retired or superseded that names no successor, so the trail
+# from a dead artefact to its replacement stays walkable. A file counts as retired or superseded
+# when its frontmatter says `status: retired` or `status: superseded`, or a heading carries
+# `[retired]`. It names a successor when it has a non-empty `superseded_by:` or `merged_into:`
+# field (an empty `[]` or `""` does not count), or says "superseded by <ID>" in its text.
+#
+# A plain retirement with nothing to replace it is legitimate, so a listed file is a prompt to
+# review, not an error. Citations of a retired or superseded ID elsewhere are graph-compile
+# --check's job (retired-still-cited, superseded-without-successor), not this script's.
+# Report-only: always exits 0. Safe on an empty or partial corpus.
+#
+# Usage: scripts/sync-retirement [--vault DIR]     (default: ./product-context)
 set -u
 
 script_dir="$(cd "$(dirname "$0")" && pwd)"
 root="$(cd "$script_dir/.." && pwd)"
 pc="$root/product-context"
+if [ "${1:-}" = "--vault" ] && [ -n "${2:-}" ]; then
+  pc="$2"
+fi
 [ -d "$pc" ] || { echo "sync-retirement: no product-context — nothing to check"; exit 0; }
+
+marked='^status:[[:space:]]*(retired|superseded)([[:space:]]|$)|\[retired\]'
+# A pointer field with a value: a list holding an item, or a scalar that is not empty or quoted-empty.
+field='^(superseded_by|merged_into):[[:space:]]*(\[[[:space:]]*[^][:space:]]|[^][[:space:]"'"'"'])'
+inline='superseded[^|]{0,20}[[:space:]]by[[:space:]]+[*_]*[A-Z]{2,6}-[0-9]+'
 
 n=0
 bad=0
@@ -18,14 +35,17 @@ bad=0
 while IFS= read -r f; do
   [ -n "$f" ] || continue
   n=$((n + 1))
-  grep -qE 'superseded_by|merged_into|supersedes' "$f" || { echo "  retired without pointer: ${f#"$root"/}"; bad=$((bad + 1)); }
+  if ! grep -qE "$field" "$f" && ! grep -qiE "$inline" "$f"; then
+    echo "  retired or superseded with no successor: ${f#"$root"/}"
+    bad=$((bad + 1))
+  fi
 done <<EOF
-$(grep -rilE 'status: retired|\[retired\]' "$pc" --include='*.md' 2>/dev/null)
+$(grep -rlE "$marked" "$pc" --include='*.md' 2>/dev/null)
 EOF
 
 if [ "$n" -eq 0 ]; then
-  echo "sync-retirement: no retired artefacts"
+  echo "sync-retirement: no retired or superseded artefacts"
 else
-  echo "sync-retirement: $n retired, $bad missing a pointer"
+  echo "sync-retirement: $n retired or superseded, $bad naming no successor"
 fi
 exit 0
