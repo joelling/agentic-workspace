@@ -1,21 +1,19 @@
 ---
-description: Turn raw research inputs into a structured synthesis note under research/
-argument-hint: [topic or source path]
-allowed-tools: Read, Grep, Glob, Write, Edit, Bash(git -C:*)
+description: Write or refresh a study's per-type synthesis and the project rollups through design-discovery
+argument-hint: [STU-NNN or study name]
+allowed-tools: Read, Grep, Glob, Write, Edit, Bash(git -C:*), Bash(scripts/graph-compile:*), Bash(scripts/sync-status:*), Bash(scripts/sync-retirement:*), Bash(scripts/handoff:*)
 ---
 
-Produce a research synthesis note in `product-context/research/`.
+Synthesise **$ARGUMENTS** in `product-context/research/studies/`.
 
-1. Read `product-context/INDEX.md` to orient.
-2. Gather the raw inputs for the topic ($ARGUMENTS): notes, transcripts, secondary sources.
-3. Synthesise with the answer first: open with a headline of 2–3 sentences saying what we
-   now know, then one finding per bullet carrying its claim, its evidence, and its citation
-   (file, interview, URL, date), then open questions. Name the method used. Default to one
-   or two pages; grow only with the volume of evidence.
-4. Write the note to `product-context/research/<topic>/<slug>.md` — **research/ only**.
-5. Record open questions and what the Definition role would need to turn this into a
-   requirement. Do **not** write requirements yourself.
-6. Commit to the product-context repo (`git -C product-context ...`) with a Conventional
-   Commit summarising the synthesis.
+1. Find the study in `research/studies/_registry.md`. Raw inputs that belong to no study are not
+   synthesised here: route them first (`/triage-inbox`, or `design-discovery` Stage A).
+2. Follow **Tier 2 synthesis** in the `design-discovery` skill
+   (`harnesses/discovery/skills/design-discovery/SKILL.md`): one synthesis per input type, citing
+   only this study's cleaned inputs, noting contradictions as well as agreements, then regenerate
+   the project rollups. The `research-synthesiser` sub-agent can draft each one.
+3. If the study is ready to conclude, offer Stage C rather than stopping at the synthesis.
+4. Run the role rules' close-out, then commit to the product-context repo with a Conventional
+   Commit naming the study.
 
 $ARGUMENTS

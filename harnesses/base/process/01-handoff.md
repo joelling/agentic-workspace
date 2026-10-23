@@ -132,10 +132,12 @@ at the moment it is recorded, not in a batch at the end. Each one states what wa
 decided, what it rules in or out for that role, and — where the decision is provisional — that it is
 open to revision rather than settled architecture.
 
-The mode chapters that own decision-recording carry the concrete step:
-[`discovery/process/01b-elicitation.md`](../../discovery/process/01b-elicitation.md) (open questions
-answered) and [`discovery/process/01-discovery.md`](../../discovery/process/01-discovery.md) (study
-conclusions).
+The concrete step is in the Discovery role brain,
+[`discovery/CLAUDE.md`](../../discovery/CLAUDE.md) (*Every mode: close out*), which both
+decision-recording modes run: `design-elicitation` when an open question is answered and
+`design-discovery` when a study concludes. Their chapters,
+[`01b-elicitation.md`](../../discovery/process/01b-elicitation.md) and
+[`01-discovery.md`](../../discovery/process/01-discovery.md), explain why.
 
 ### When a change warrants a ticket
 

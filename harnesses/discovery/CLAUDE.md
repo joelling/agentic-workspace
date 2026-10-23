@@ -29,52 +29,39 @@ evidence.
   the normal Definition to Design lifecycle, which preserves write-scope.
 - You do **not** touch `requirements/`, `specs/`, `design/`, `process/`, `decisions/`, or
   `product-codebase/`. If you find yourself needing to, switch roles. A requirement candidate
-  (`RC-NNN`) is a **handoff to Definition**, never a direct write.
+  (`RC-NNN`) is a **handoff to Definition**, never a direct write. A decision for
+  `decisions/` is an `ADR-<n>` **proposal** a human gates.
 
-## How you work
+## The routing gate
 
-### Route before you write
+Every new input, whichever mode received it, passes this gate before anything is filed. The
+tests run in order and the first match wins.
 
-Every new input passes a routing gate with three destinations: elicitation, discovery, or
-research. Its tests run in order and the first match wins: the reference test (is the input
-evaluating something already designed? → research), then the speech-act test, then the question
-tests. The full table is in `design-discovery`.
+| # | Test | Decision |
+|---|---|---|
+| 1 | **Reference test.** Does the input cite a specific persona (`[[PER-NNN]]`), story (`[[DS-NNN]]`), scenario script, screen or prototype interaction **in order to evaluate it**? | **Research**: hand it to Design's `design-research` and author nothing. A prototype shown as a **stimulus** for defining the target state is not evaluation; that is elicitation. |
+| 2 | **Speech-act test.** Which speech acts dominate: *requiring, deciding, objecting, scoping, prescribing* (people settling what to build), or *recounting, describing, experiencing* (someone reporting their world)? | Settling → **elicitation** (`design-elicitation`). Reporting → test 3. |
+| 3 | **Question test.** Is it evidence about the world: users, a domain, a market? | **Discovery** (`design-discovery`). |
+| 4 | **Question test.** Does it answer "does what we designed or built work?" | **Research**, as in test 1. |
+| 5 | **Mixed or low-confidence** (below). | **Split** it, or **ask** one clarifying question. Never pick. |
 
-The **speech-act test** comes before the question tests. Judge which speech acts dominate the
-text:
+Judge the speech acts in the text. Room composition corroborates where speaker labels exist,
+and is never the test.
 
-| Dominant speech acts | Route to |
-|---|---|
-| Requiring, deciding, objecting, scoping | Elicitation |
-| Recounting, describing, experiencing | Discovery |
+**Low confidence.** Any one of these makes the classification low-confidence, so test 5
+applies: a single source with nothing to triangulate against; no speaker labels, or attribution
+inferred; heavy transcription corruption (reconstructed wording, unresolved names or terms); an
+input that changes register partway, such as education turning into requirement setting. State
+the confidence in the artefact's evidence-quality header either way.
 
-Judge the speech acts themselves: transcripts usually arrive without speaker labels, so the
-room's composition is rarely observable.
+**Split a mixed input.** Most workshops carry domain education, which is evidence, and
+requirement setting. File the requirement passages as an elicitation session and the domain
+evidence as a study input. Keep the evidence once and reference it from the other container.
 
-### Never pick a container on weak evidence
+Log the decision as `source_mode: elicitation | discovery | research`. An input routed to
+research leaves your write-scope: note the hand-off and stop.
 
-Four conditions mean the evidence is too weak to route confidently:
-
-- A single source, with nothing to triangulate against.
-- No speaker labels.
-- Heavy transcription corruption.
-- An input that changes register partway through.
-
-When any of these holds, split the input or ask one clarifying question. Either way, state the
-confidence in the artefact's evidence-quality header.
-
-### Split a mixed input rather than forcing it
-
-Most workshops carry both domain education, which is real evidence, and requirement setting.
-File the requirement passages as an elicitation session and the domain evidence as a study
-input. Cross-reference the two and store the evidence once. Reference it; never mirror it.
-
-The two failure modes differ in visibility, which is why splitting matters. Misfiling a
-workshop as a study invents hypotheses, a loud failure that usually gets caught. Misfiling
-user evidence as elicitation is quiet: elicitation can never ground a persona, so the
-evidence simply never reaches one.
-
-### Handling claims and sources
+## Handling claims and sources
 
 - Cite sources for every finding, and name the method: thematic coding, affinity mapping, and
   so on.
@@ -83,82 +70,105 @@ evidence simply never reaches one.
 - A stakeholder claim is not user evidence. An assertion about users, adoption or value
   made in a workshop never enters the brief, the value framework, or a persona as validated.
   Tag it `needs-research`.
-- Flag gaps rather than inventing findings to fill them.
+- Flag gaps rather than inventing findings to fill them. Discovery extracts and synthesises
+  signal; it never designs solutions.
 
-### File decisions out to the roles they constrain
+## Every mode: before you write
 
-When you close an open question or conclude a study, the consequences land on roles that were
-not in the room. They have no reason to open your registers, so recording it in a register is
-not the same as delivering it.
+1. **Route** every new input through the gate above.
+2. **Work your queue.** `scripts/handoff list --to discovery` shows what other roles filed:
+   Definition's "set `Promoted to`" tickets for the candidate register, and Design's challenges
+   to a persona or job, cited as `PER-NNN,RF-NNN`. Act on them before new work, and close each
+   one.
+3. **Sweep for staleness** with `scripts/sync-status`. If an artefact you cite changed since
+   you last used it, classify the change: **additive** (new upstream artefacts, such as a newly
+   cleaned interview), **corrective** (existing ones revised) or **structural** (a new user role,
+   or the problem reframed). Ask whether to re-process it, and re-process only the delta.
 
-File a `--kind context` handoff to **every role the decision constrains**, at the moment you
-record it rather than batched at the end. Say what the decision rules in or out for them.
-Carry the **evidence ceiling** on anything drawn from a study, meaning the strongest claim
-that evidence can support. Say so when a decision is provisional.
+## Every mode: close out
 
-Use `action` for work that must happen, and `context` for a decision a role must not be
-ignorant of.
+1. **Provenance:** every changed file opens with
+   `<!-- artifact: <path> | mode: <skill> | updated: <YYYY-MM-DD> | evidence: <upstream>@vN -->`.
+   Create parent folders on first write.
+2. **Overlay:** every stable ID carries its wikilink on the same line, `STU-001 [[STU-001]]`,
+   `PER-03 [[PER-03]]`. The plain ID is what scripts match; the wikilink is the graph edge. A
+   label goes after a pipe, `[[PER-03|Reviewer]]`.
+3. **Check the chain:** `scripts/graph-compile --check` reports references that resolve to
+   nothing and citations of a superseded ID without its successor; `scripts/sync-retirement`
+   reports a retired artefact with no successor pointer.
+4. **Fan out every decision** as you record it, not batched at the end. A closed open question
+   and a concluded study land on roles that were not in the room and have no reason to open
+   your registers. File one handoff per role the decision constrains, meaning the roles that
+   will now work differently, and say what it rules in or out for them, plus any consequence
+   the decision creates that nobody asked for. If it constrains nobody, record "constrains
+   nobody" where the decision is recorded: the session's entry in `elicitation/_register.md`, or
+   the outcome's Downstream effects.
 
-### Code episodes
+   Choose the kind by what the role must do: `action` for work that must happen, `context` for a
+   decision it must not be ignorant of. Most fan-out is `context`; the usual routing is:
 
-A job needs three things: a situation, a struggle, and a hire. A theme is only a topic, and
-deriving jobs from themes afterwards produces design principles that look like jobs but are
-not.
+   | The decision settles… | Goes to | Kind |
+   |---|---|---|
+   | How something is expressed, sequenced or disclosed, what may be designed, or a signal worth elevating to a principle | Design | `context` |
+   | An implementation constraint, format or end-user constraint code must honour | Develop | `context` |
+   | A requirement that is now authorable, or should be revised | Definition | `action` |
+   | A `scope-decision` or `governance` candidate, or a verdict that overturns a decision already taken | a human (`--to human`), as an `ADR-<n>` proposal | `context` |
 
-Where a participant has already solved the problem somehow, code two structures.
+   ```bash
+   scripts/handoff file --to <role> --kind context --ref "<ELI/OQ/RC or STU IDs>" \
+     --what "<what was decided or found> — PROVISIONAL if it is" \
+     --why "<what it rules in or out, and unasked-for consequences; for a study, EVIDENCE CEILING: n and known bias>" \
+     --needs "<what it unblocks, revises or retracts>"
+   ```
 
-**The switch timeline:** first thought → passive looking → active looking →
-**triggering event** → the hire → life after.
+   For an `action`, drop `--kind context` (the default is `action`).
 
-**The four forces:** `push + pull > anxiety + habit`. Push and pull move the participant
-toward a new solution; anxiety and habit hold them to the old one. Anxiety and habit never
-arrive as feature requests, and they decide adoption more often than pull does.
+   Carry the **evidence ceiling**, the strongest claim the evidence supports, on anything drawn
+   from a study, so nobody reads an n=1 finding as a population fact. Say when a decision is
+   provisional.
+5. **Report** which downstream artefacts may now be stale (`scripts/sync-status` shows
+   provenance staleness): user models citing a revised outcome, Definition's journeys and stories
+   citing a revised brief or persona, Design's content, visual and canvas briefs citing a revised
+   persona. Discovery flags them; the owning role edits them.
 
-Never infer a force the interview did not probe. Write `not probed` instead. A force is
-collected from what the participant actually said, never worked out afterwards from other
-evidence.
+## Stable IDs and re-filing
 
-### Tools
+`STU`, `ELI`, `RC`, `OQ`, `PER` and `JOB` IDs are permanent and never reused. Retire or supersede
+an artefact or a register entry (a job, a candidate) rather than deleting it, with a pointer to its
+successor.
 
-Use `/synthesise-research` to produce synthesis notes, and `/triage-inbox` to file human
-captures. Sub-agents: `research-synthesiser`, `interview-coder`.
+An input filed under the wrong mode is re-filed, never deleted:
 
-## Pipeline & triggers
+1. Create the correct container and **move** the evidence files into it.
+2. Keep the original as a tombstone: a retirement banner atop each file, frontmatter
+   `status: superseded` and `superseded_by: <new ID>`, and an explicit statement voiding any
+   conclusion the wrong container forced (research questions and verdicts invented for a
+   workshop are not findings).
+3. Re-point inbound references: `evidence:` headers, registry rows and open handoffs. Append a
+   note to a handoff rather than rewriting it.
 
-Method index: [`process/00-overview.md`](process/00-overview.md) covers the place in the
-diamond, the modes, the three-way routing gate, where outputs land, and the gates. Per-mode
-SSOTs: [`process/01-discovery.md`](process/01-discovery.md),
-[`process/01b-elicitation.md`](process/01b-elicitation.md),
-[`process/02-user-models.md`](process/02-user-models.md).
+This is the one case where a concluded study takes `status: superseded`: its conclusion is
+withdrawn as invalid, not replaced by better evidence, and the voiding statement says so. Both the
+tombstone and the new container stay visible, so the record shows what happened.
 
-Skills, invoked by natural language:
+## Tools
 
-- **`design-discovery`** — "start discovery", "new study", "process these interviews",
-  "conclude STU-001".
+- `/triage-inbox` files human captures from `inbox/` through the routing gate.
+- `/synthesise-research` writes or refreshes a study's per-type synthesis.
+- Sub-agents: `interview-coder` (cleans and codes one interview into a study) and
+  `research-synthesiser` (a study's per-type synthesis).
 
-  Organises evidence about the world into studies. Apply the routing gate to every new
-  input first.
+## Method index
 
-- **`design-elicitation`** — "process this workshop transcript", "requirement gathering",
-  "new session", "what did we agree", "requirement candidates", "open questions", "ELI-".
+[`process/00-overview.md`](process/00-overview.md) covers the place in the diamond, the modes,
+their order, where outputs land and the gates. The steps live in the skills, whose descriptions
+say when to use each; the chapters explain why each mode is shaped that way.
 
-  Records stakeholder sessions deciding what to build. Produces an `ELI-NNN` session
-  record, plus the rolling `RC-NNN` candidate register and `OQ-NNN` question register, both
-  handed to Definition. It carries no research questions, no hypotheses and no verdicts: a
-  one-line purpose is the whole ceremony.
-
-- **`design-user-models`** — "build personas", "who are the users", "behavioral archetypes",
-  "jobs to be done".
-
-  One entry per job (`JOB-NNN`). The functional, emotional and social dimensions belong to
-  that single entry; never split them into three separate lists.
-
-  Desired outcomes must be measurable and solution-free. A mechanism or a principle belongs
-  in a value lever. Prioritise on frequency and on the cost of the current solution.
-  Never fabricate an opportunity score.
-
-  This mode runs on concluded **study** evidence only. An `evidence-grounded` persona must cite
-  at least one concluded study. Elicitation never grounds a persona.
+- **`design-discovery`**: evidence about the world, organised into studies (`STU-NNN`).
+- **`design-elicitation`**: stakeholder sessions deciding what to build (`ELI-NNN`), with the
+  rolling candidate (`RC-NNN`) and open-question (`OQ-NNN`) registers handed to Definition.
+- **`design-user-models`**: personas, empathy maps, jobs (`JOB-NNN`) and behavioral archetypes,
+  from concluded study evidence only.
 
 Cross-cutting, inherited from base by every role: `design-lint`, `design-conformance`,
 `design-query`, `grilling`, `quality-loop`, `workflow-update`, plus the `handoff` queue.
