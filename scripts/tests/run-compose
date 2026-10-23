@@ -1,13 +1,16 @@
 #!/bin/sh
-# tests/run-compose — composition smoke: every role × agent surface composes
-# and doctor stays green afterwards.
+# tests/run-compose — composition smoke: every role × agent surface composes,
+# doctor stays green afterwards, and the /setup gate, role switch and doctor
+# scope-parity behave.
 #
 # Clones the repo's committed HEAD into mktemp (`git clone` of the local repo),
 # so uncommitted changes are NOT exercised — commit first. This automates the
 # 4×2 matrix from harnesses/CODEX-PORT.md §Verification: any regression in
 # `scripts/harness use`, an adapter file, or a doctor invariant turns a row
 # red. Content repos are absent in the clone, which is doctor's supported
-# note-path. Exits 0 when all eight compose+doctor rows pass.
+# note-path. It asserts 17 checks: 8 compose+doctor rows, 5 /setup state-gate
+# checks, 3 role-switch checks (user files kept, managed entries and the agents
+# link recomposed), and 1 doctor scope-drift check. Exits 0 when all pass.
 set -u
 
 script_dir="$(cd "$(dirname "$0")" && pwd)"
@@ -138,7 +141,7 @@ fi
 cp "$tmp/settings.bak" "$dev_settings"
 
 if [ "$fail" -eq 0 ]; then
-  echo "tests/run-compose: OK — 8 role × agent surfaces compose green, /setup state gate holds"
+  echo "tests/run-compose: OK — 8 role × agent surfaces compose green; /setup gate, role switch and scope drift hold"
   exit 0
 fi
 echo "tests/run-compose: FAILED — see above" >&2

@@ -3,7 +3,8 @@
 #
 #   harness use <role> [--agent claude|codex]   recompose the workspace root
 #   harness agent <agent>                       swap agent, keep the active role
-#   harness refresh                             regenerate CLAUDE.md + AGENTS.md only
+#   harness refresh                             regenerate CLAUDE.md + AGENTS.md, rebuild
+#                                               .claude/commands + cmd-skills (/setup gate)
 #   harness status                              show the active role/agent and resolved glue
 #   harness list                                list available roles
 #
@@ -32,7 +33,9 @@ usage: harness <command>
 commands:
   use <role> [--agent <agent>]  activate a role (default agent: claude)
   agent <agent>                 swap agent for the currently active role
-  refresh                       regenerate CLAUDE.md + AGENTS.md for the active role
+  refresh                       for the active role: regenerate CLAUDE.md + AGENTS.md,
+                                rebuild .claude/commands and the cmd-* skills, and
+                                re-evaluate the /setup gate
   status                        show the active role/agent and resolved glue
   list                          list available roles
 
@@ -143,8 +146,9 @@ workspace_onboarded() {
 
 # gated_commands — basenames of base commands to leave OUT of the composed
 # surfaces given the current workspace state. /setup is a one-shot bootstrap:
-# once the workspace is wired up it can only cost context, and it returns by
-# itself if the workspace ever regresses (repo removed, .env lost).
+# once the workspace is wired up it can only cost context. If the workspace
+# regresses (repo removed, .env lost), it returns on the next `harness use` or
+# `harness refresh`; nothing re-evaluates the gate on its own.
 gated_commands() {
   if [ "${HARNESS_WITH_SETUP:-0}" != "1" ] && workspace_onboarded; then
     echo "setup.md"
@@ -251,7 +255,7 @@ gen_agents_md() {
   {
     printf '# Active role: %s\n\n' "$role"
     # shellcheck disable=SC2016  # the backticks are markdown code spans, not substitution
-    printf '<!--\n  Composed by `scripts/harness use %s --agent codex`. DO NOT hand-edit — this file\n  is regenerated on every role switch and session start (`scripts/harness refresh`).\n-->\n\n' "$role"
+    printf '<!--\n  Composed by `scripts/harness use %s` (every `use` composes both agent surfaces,\n  whatever --agent says). DO NOT hand-edit: `scripts/harness use`, `agent` and\n  `refresh` each regenerate this file.\n-->\n\n' "$role"
     cat "$root/harnesses/base/CLAUDE.md"
     printf '\n\n'
     # Codex has no output-style mechanism, so the house writing standard rides

@@ -52,7 +52,7 @@ cat > "$work/package/package.json" <<EOF
 {
   "name": "create-agentic-workspace",
   "version": "$version",
-  "description": "Agentic-workspace snapshot installer ($label, $stamp). Run: npx ./create-agentic-workspace-$version.tgz my-project",
+  "description": "Agentic-workspace snapshot installer ($label, $stamp). Run: npx -y file:./create-agentic-workspace-$version.tgz my-project",
   "license": "MIT",
   "private": false,
   "type": "module",

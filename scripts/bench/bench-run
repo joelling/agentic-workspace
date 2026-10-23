@@ -5,7 +5,8 @@ For each size it: generates a synthetic corpus, times the graph COMPILE
 (charged to the with-graph side), then times both query paths (graph-query vs
 grep-query) for two operations — reverse lookup and transitive closure —
 gating every answer against the generated oracle (and cross-checking closure
-against the real `graph-compile --closure`). It writes results.csv + a readable
+against the real `graph-compile --closure`, skipped for a probe where that
+command fails). It writes results.json (raw), results.csv and a readable
 results.md, then deletes the corpus so peak disk stays at one corpus.
 
 The headline number is the BREAK-EVEN query count:
@@ -16,6 +17,8 @@ grep is also faster per query, the graph never pays off ("never").
 Usage:
     scripts/bench/bench-run [--sizes 100,500,2000] [--reps 15]
                             [--compile-reps 3] [--probes 8] [--keep-corpora]
+    scripts/bench/bench-run --report-only   re-render results.md/.csv from the last
+                                            results.json without re-measuring
 """
 import json
 import os
@@ -224,8 +227,9 @@ def write_markdown(all_rows):
         "  nearly flat (ripgrep only touches matching files). So the graph's edge",
         "  shrinks — then reverses — as the corpus grows.",
         "- `never` means grep beat the graph per query too — the compile never pays.",
-        "- Correctness is gated: every answer equals the generated oracle **and** the",
-        "  real `graph-compile --closure`, or the row is marked ⚠️WRONG.", "",
+        "- Correctness is gated: every answer equals the generated oracle, or the row",
+        "  is marked ⚠️WRONG. Closure answers are also checked against the real",
+        "  `graph-compile --closure` wherever that command succeeds.", "",
         "> Caveat: this measures the shipped `graph.json` read pattern (parse the",
         "> whole file per query, as `design-query` does). A query-optimised store",
         "> would change the graph's per-query curve; the compile cost would not."]

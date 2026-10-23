@@ -4,8 +4,10 @@
 # Implements stage 1 of the documented growth ladder (ARCHITECTURE.md §6:
 # strictness arrives when the corpus can bear it, never speculatively):
 #
-#   stage 0 (advisory)  corpus below the threshold — `graph-compile --check`
-#                       findings are printed, exit 0.
+#   stage 0 (advisory)  corpus below the threshold. If `graph-compile --check`
+#                       has an error-severity finding, every finding is printed;
+#                       with advisories only it prints "reference integrity
+#                       clean". Exit 0 either way.
 #   stage 1 (armed)     corpus at/over 100 notes — error-severity findings in
 #                       the strict dirs (requirements/, specs/) FAIL: exit 1.
 #                       doctor turns red, and the /spec-now freeze gate refuses

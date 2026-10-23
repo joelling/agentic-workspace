@@ -15,9 +15,10 @@
 #   scripts/deploy-hosting --assemble   build + assemble only (prints the dir, no deploy)
 #   scripts/deploy-hosting --ref v0.1.0 snapshot a tag instead of HEAD
 #
-# Deploy needs the Vercel CLI (fetched via npx) and VERCEL_TOKEN in the env, plus
-# VERCEL_ORG_ID + VERCEL_PROJECT_ID to target your project. Missing token -> it
-# assembles the site and tells you how to finish, exit 0 (CI-safe, never blocks).
+# Deploy needs the Vercel CLI (fetched via npx) and credentials: VERCEL_TOKEN in the env
+# (CI), or else a cached `npx vercel login` (local). VERCEL_ORG_ID + VERCEL_PROJECT_ID in
+# the env target your project. With neither credential, it assembles the site, tells you
+# how to finish, and exits 0 (CI-safe, never blocks).
 set -eu
 
 script_dir="$(cd "$(dirname "$0")" && pwd)"

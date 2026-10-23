@@ -2,12 +2,13 @@
 # tests/run-parity — fixture harness for scripts/parity-diff.
 #
 # Generates synthetic PNGs in mktemp with a tiny stdlib writer that exercises
-# every decoder path parity-diff claims (filter types 0-4, colour types
-# 0/2/3/6, alpha compositing), then asserts the diff semantics: exact
-# differing-pixel counts, threshold behaviour in both directions, ignore
-# regions (incl. --ignore-top/--ignore-bottom), the dimension-mismatch exit
-# code, ledger seeding + append, and that the emitted diff image round-trips
-# through the tool's own decoder. Exits 0 when all pass.
+# every decoder path parity-diff claims: filter types 0-4, colour types
+# 0/2/3/4/6, and alpha compositing over white. It then asserts the diff
+# semantics: exact differing-pixel counts, threshold behaviour in both
+# directions, ignore regions (incl. --ignore-top/--ignore-bottom), the
+# dimension-mismatch exit code (2), the usage-error exit code (1), ledger
+# seeding + append, and that the emitted diff image round-trips through the
+# tool's own decoder. Exits 0 when all pass.
 set -u
 
 script_dir="$(cd "$(dirname "$0")" && pwd)"
@@ -122,6 +123,17 @@ for y in range(10):
     for x in range(10):
         rgbrows[y] += bytes((255, 255, 255) if (x + y) % 2 == 0 else (10, 20, 30))
 png(f"{out}/pal-rgb.png", 10, 10, rgbrows, 2, 3, [0])
+# gray+alpha (type 4): checkerboard of opaque gray 40 and fully transparent
+# pixels (composited over white) vs its RGB twin; Sub/Paeth use the 2-byte pixel
+garows = [bytearray() for _ in range(10)]
+gatwin = [bytearray() for _ in range(10)]
+for y in range(10):
+    for x in range(10):
+        opaque = (x + y) % 2 == 0
+        garows[y] += bytes((40, 255 if opaque else 0))
+        gatwin[y] += bytes((40, 40, 40) if opaque else (255, 255, 255))
+png(f"{out}/gray-alpha.png", 10, 10, garows, 4, 2, [1, 4])
+png(f"{out}/gray-alpha-rgb.png", 10, 10, gatwin, 2, 3, [0])
 EOF
 [ $? -eq 0 ] || { bad "fixture generation failed"; echo "tests/run-parity: FAILED" >&2; exit 1; }
 
@@ -148,6 +160,13 @@ if out="$("$pd" "$tmp/pal.png" "$tmp/pal-rgb.png" --out "$tmp" --json)" \
   ok "palette (type 3) expands to the same RGB as its truecolour twin"
 else
   bad "palette mismatch"
+fi
+
+if out="$("$pd" "$tmp/gray-alpha.png" "$tmp/gray-alpha-rgb.png" --out "$tmp" --json)" \
+   && [ "$(jfield "$out" differing_px)" = "0" ]; then
+  ok "gray+alpha (type 4) composites transparent px over white, matching its RGB twin"
+else
+  bad "gray+alpha mismatch"
 fi
 
 # 2. moved rect: exactly 2 × 10 × 20 = 400 px differ (the non-overlapping strips)
@@ -194,6 +213,14 @@ if [ $? -eq 2 ]; then
   ok "dimension mismatch exits 2 with no diff produced"
 else
   bad "dimension mismatch did not exit 2"
+fi
+
+# 5b. a usage error exits 1, so exit 2 keeps meaning only a size mismatch
+"$pd" "$tmp/frame.png" >/dev/null 2>&1
+if [ $? -eq 1 ]; then
+  ok "usage error exits 1 (2 is reserved for a dimension mismatch)"
+else
+  bad "usage error did not exit 1"
 fi
 
 # 6. the emitted diff image round-trips through the tool's own decoder

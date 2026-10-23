@@ -15,14 +15,16 @@ scripts/tests/run-evals           # meta-tests for the harness itself (synthetic
 ```
 
 Tier 2 shells the prompt into `claude -p` by default; point it elsewhere with
-`--model-cmd` / `AW_EVAL_MODEL_CMD` (the command reads the prompt on stdin and
-prints a JSON array — see `run --help`). Misses are advisory unless
-`--strict-model`: model routing is judgment, the deterministic tier is the gate.
+`--model-cmd` / `AW_EVAL_MODEL_CMD`. The command reads the prompt on stdin and
+prints a JSON array, `[{"i":1,"skill":"<name-or-none>"}, ...]`, as the docstring
+at the top of `scripts/evals/run` documents (`run --help` does not). Misses are
+advisory unless `--strict-model`: model routing is judgment, the deterministic
+tier is the gate.
 
 **Run tier 2 from a plain terminal.** The default `claude -p` refuses to launch
 inside an existing Claude Code session ("cannot be launched inside another Claude
-Code session"), so every role fails to route and the run reports `0/82 … 82 miss`.
-That is a launch failure, not a routing regression — the `FAIL [tier2:<role>] no
+Code session"), so every role fails to route and the run reports every row as a
+miss (`0/N … N miss`). That is a launch failure, not a routing regression — the `FAIL [tier2:<role>] no
 routing answer` line carries the underlying error. Tier 2 also runs silently for
 minutes per role; the `run [tier2:<role>] asking model` line says what it is
 waiting on (suppressed by `--quiet`).
@@ -49,7 +51,9 @@ lines are comments. Modes: `verbatim` (uses documented trigger vocabulary;
 tier-1-gated), `paraphrase` (natural phrasing, tier 2 only), `expect: "none"`
 (must trigger nothing). House rules:
 
-- **Every skill keeps ≥ 1 verbatim row** — the coverage note flags gaps.
+- **Every skill keeps ≥ 1 verbatim row.** The coverage note flags only a skill
+  with no fixture row of any mode. A skill whose only rows are `paraphrase` rows
+  is not flagged, so check for a verbatim row by hand.
 - **A fixture has one defensible answer.** If a reasonable model could route an
   utterance two ways, sharpen the utterance — ambiguous fixtures make noise,
   not signal.
@@ -57,9 +61,11 @@ tier-1-gated), `paraphrase` (natural phrasing, tier 2 only), `expect: "none"`
   `workflow-update` skill propagates it, and CI fails on a fixture pointing at
   a skill that no longer exists.
 
-Baseline (2026-08-06): tier 1 **70/70**; tier 2 **82/83** end-to-end through `claude -p`. Earlier:
-tier 1 59/59, tier 2 69/69 (2026-07-22, after the skills port and the attribution scrub); 58/58 at
-introduction.
+For the current tier-1 count, run `scripts/evals/run --quiet`; its summary line prints
+`tier 1 — N/N deterministic rows pass`. A tier-2 figure needs a `--model` run. Recorded
+baselines, kept as history (the fixture set has grown since): 2026-08-06, tier 1 70/70 and
+tier 2 82/83 end-to-end through `claude -p`; 2026-07-22, tier 1 59/59 and tier 2 69/69 (after
+the skills port and the attribution scrub); 58/58 at introduction.
 
 **A tier-2 figure is one sample, not a constant.** The harness asks the model once per role, so a
 row whose top two candidates are near-tied can flip between runs. It happened twice here: the
