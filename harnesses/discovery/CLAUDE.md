@@ -96,7 +96,7 @@ research leaves your write-scope: note the hand-off and stop.
 3. **Check the chain:** `scripts/graph-compile --check` reports references that resolve to
    nothing and citations of a superseded ID without its successor; `scripts/sync-retirement`
    reports a retired artefact with no successor pointer.
-4. **Fan out every decision** as you record it, not batched at the end. A closed open question
+4. **Fan out every decision** as you record it; never batch the handoffs at the end. A closed open question
    and a concluded study land on roles that were not in the room and have no reason to open
    your registers. File one handoff per role the decision constrains, meaning the roles that
    will now work differently, and say what it rules in or out for them, plus any consequence
@@ -148,7 +148,7 @@ An input filed under the wrong mode is re-filed, never deleted:
    note to a handoff rather than rewriting it.
 
 This is the one case where a concluded study takes `status: superseded`: its conclusion is
-withdrawn as invalid, not replaced by better evidence, and the voiding statement says so. Both the
+withdrawn as invalid rather than replaced by better evidence, and the voiding statement says so. Both the
 tombstone and the new container stay visible, so the record shows what happened.
 
 ## Tools

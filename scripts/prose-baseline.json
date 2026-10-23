@@ -1552,15 +1552,15 @@
    "words": 416
   },
   "harnesses/discovery/CLAUDE.md": {
-   "bold100": 1.52,
+   "bold100": 2.02,
    "candour": 0,
    "copula": 0,
-   "em100": 0.28,
+   "em100": 0.0,
    "gloss": 0,
    "negpar100": 0.0,
-   "sentlen": 12.3,
+   "sentlen": 13.6,
    "vocab": 0,
-   "words": 1055
+   "words": 1238
   },
   "harnesses/discovery/README.md": {
    "bold100": 3.72,
