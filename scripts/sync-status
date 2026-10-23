@@ -1,5 +1,5 @@
 #!/bin/sh
-# sync-status — provenance/version staleness sweep over the product context.
+# sync-status — provenance-header presence check over the product-context markdown.
 #
 # Lists artefacts missing a provenance header (<!-- artifact: ... | mode: ... -->). That header is
 # what makes staleness visible across the pipeline. Report-only; safe on an empty/partial corpus.

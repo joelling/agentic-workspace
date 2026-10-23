@@ -16,8 +16,9 @@ SSOT: harnesses/base/process/01-handoff.md
 
 Usage:
   scripts/handoff file  --what "<one line>" [--ref IDs] [--why ...] [--needs ...] \
-                        [--to ROLE] [--blocked-by IDs] [--no-commit]
-  scripts/handoff list  [--to ROLE] [--from ROLE] [--all] [--ready] [--count]
+                        [--to ROLE] [--kind action|context] [--blocked-by IDs] [--no-commit]
+  scripts/handoff list  [--to ROLE] [--from ROLE] [--all] [--ready] [--kind action|context]
+                        [--count]
   scripts/handoff claim <id> [--no-commit]
   scripts/handoff close <id> [--resolved-by REF] [--no-commit]
   scripts/handoff route --ref IDs

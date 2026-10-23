@@ -25,7 +25,7 @@ work, so they sit outside this triad; their `Kind` is `—`.)
 | `design-lint` | Lint | cross-role health check over `product-context` | advisory findings (chat by default; persisted only within the active role's scope) |
 | `design-conformance` | Lint | material lint across both planes — specs *reference* the token/Figma SSOT, code *uses* the token var | two toolchain-free canary reports (`scripts/sync-spec-conformance`, `scripts/sync-token-conformance`), folded into design-lint; the blocking `lint:design` gate lives inside each UI product-codebase |
 | `design-query` | Query | cited Q&A across the corpus, backed by the ClawVault graph | answers + gated file-backs; `.clawvault/graph-index.json` via `scripts/graph-compile` |
-| `quality-loop` | Lint | ISO 5055 weakness loop over the framework's own executable surface (`scripts/` + `harnesses/*/hooks/`): scan → fix or reasoned-waive → re-scan | findings from `scripts/quality-gate`; fixes/waivers on the control plane only (mapping: `docs/ISO-5055.md`) |
+| `quality-loop` | Lint | ISO 5055 weakness loop over the framework's own executable surface (every python and POSIX-sh file outside the scanner's excluded directories): scan → fix or reasoned-waive → re-scan | findings from `scripts/quality-gate`; fixes/waivers on the control plane only (mapping: `docs/ISO-5055.md`) |
 | `grilling` | — | recommendation-bearing interrogation of a plan/decision: dependency-ordered, one question per turn, every question paired with a recommended answer; act only after confirmed shared understanding | none — resolved decisions land in the active thread (and whatever artefact the active role normally records rationale in) |
 | `workflow-update` | — | changes how a role works: edits each fact in its one home (skill, chapter, role brain) and updates the trigger fixtures (`scripts/evals/fixtures/triggers.jsonl`) | harness files only (control plane) |
 | `handoff` | — | durable **any-role → any-role** queue for work a session finds but does not own; routes each finding to its owning role | append-only records in each actor's own content-repo `handoffs/`; status derived at read. See [`01-handoff.md`](01-handoff.md) |
@@ -38,8 +38,9 @@ work, so they sit outside this triad; their `Kind` is `—`.)
   (`lint:design`) is provisioned inside the product codebase — never the framework repo.
 - **Quality-loop** fixes land on the control plane (`scripts/`, `harnesses/*/hooks/`) — the one
   surface every role may repair; both content planes stay untouched.
-- **Query** reads the corpus + graph; its only durable side effect is the ClawVault index (a
-  script) and, on confirmation, synthesis pages or file-backs inside the active role's scope.
+- **Query** reads the corpus + graph. Its durable side effects are what `scripts/graph-compile`
+  writes (`.graph/graph.json`, the ClawVault index and the generated block of `INDEX.md`) and,
+  on confirmation, synthesis pages or file-backs inside the active role's scope.
 - **Grilling** writes nothing — it elicits decisions; recording them belongs to the active
   role's normal artefacts.
 - **Workflow-update** writes the control plane (`harnesses/<role>/**`) and nothing else.

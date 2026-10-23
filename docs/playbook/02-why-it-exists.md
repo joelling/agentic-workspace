@@ -1,4 +1,4 @@
-<!-- artifact: playbook ch.02 | mode: enablement | updated: 2026-07-10 | evidence: harnesses/base/CLAUDE.md, harnesses/base/ROLE.md, harnesses/design/CLAUDE.md, harnesses/PORT-AUDIT.md -->
+<!-- artifact: playbook ch.02 | mode: enablement | updated: 2026-10-23 | evidence: harnesses/base/CLAUDE.md, harnesses/base/ROLE.md, harnesses/design/CLAUDE.md, harnesses/PORT-AUDIT.md -->
 
 # 2 · Why It's Built This Way
 
@@ -92,15 +92,19 @@ index to prove why: two representations of the same knowledge always drift
 
 Traceability is worthless if links silently vanish. Two rules protect the graph over time:
 
-- **Retire, don't delete** — an artefact with incoming references is marked retired (via frontmatter
-  `status:`, a `[retired]` heading, or a registry row), never deleted, never ID-reused.
+- **Retire, don't delete** — an artefact with incoming references is marked retired, never
+  deleted, never ID-reused. A file is marked with frontmatter `status:` or a `[retired]` heading;
+  a register row is marked in its own cells, with `*(retired)*` or `**superseded** by <ID>`.
 - **Staleness is visible** — every output carries a provenance header
   `<!-- artifact: … | mode: … | updated: … | evidence: …@vN -->`; re-processing updates the delta.
   ([`harnesses/base/CLAUDE.md`](../../harnesses/base/CLAUDE.md))
 
-Together they mean a reader can always see how fresh an artefact is and follow every pointer to
-something that still exists. (The `scripts/sync-status` and `scripts/sync-retirement` passes check
-exactly these.)
+Together they mean a reader can see when an artefact was last processed, and no reference ever
+points at a deleted file. Three scripts check parts of this. `scripts/sync-status` lists files
+with no provenance header; it compares no dates. `scripts/sync-retirement` lists retired or
+superseded files that name no successor. `scripts/graph-compile --check` flags citations of
+retired IDs (`retired-still-cited`) and of superseded IDs that do not name the successor
+(`superseded-without-successor`).
 
 ### Thesis 4 — Stable IDs and foreign keys, not copied text
 

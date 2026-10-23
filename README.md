@@ -317,30 +317,32 @@ scripts/harness agent <agent>  # swap agent mid-project, keep the active role
 scripts/harness status         # show the active role/agent + resolved glue
 scripts/doctor                 # assert structural invariants + adapter parity (exits 0 when healthy)
 scripts/install-git-hooks      # (re)wire the git-layer write-scope hook into the content repos
-scripts/scaffold-context       # (optional) lay the destination taxonomy into your content repos
+scripts/scaffold-context       # (optional) lay folders + starter entry files into your content repos
 scripts/package-installer      # build the pass-around snapshot installer into dist/
-scripts/sync-status            # provenance/staleness sweep over product-context
-scripts/sync-traceability      # research → requirement → spec → code chain integrity
+scripts/sync-status            # list product-context files with no provenance header
+scripts/sync-traceability      # flag specs and requirements whose text cites no upstream
 scripts/parity-diff a.png b.png  # frame-vs-screen pixel diff (implement-screen evidence; stdlib-only)
 scripts/plan-tasks 0 --status  # sprint build-order board: --markdown seeds the freeze, --delta names a revision's changes
-scripts/graph-compile          # compile the typed knowledge-graph index (+ ClawVault projection)
+scripts/graph-compile          # compile the typed graph index (+ ClawVault projection, INDEX.md block)
 scripts/graph-compile --check  # graph health: dangling refs, FK/wikilink drift (non-zero on errors)
 scripts/graph-gate             # staged strictness: advisory < 100 notes, FAILING at ≥ 100 (stage 1)
 scripts/quality-gate           # ISO 5055 weakness gate over the framework's own sh+python code (docs/ISO-5055.md)
 scripts/iso5055-scan           # the scanner underneath (CWE × characteristic; --json; reasoned waivers)
 scripts/tests/run              # regression-test graph-compile against the fixture vault
 scripts/tests/run-quality      # fixture-test the weakness scanner + quality gate
-scripts/tests/run-handoff      # fixture-test that a handoff commits only its own record
+scripts/tests/run-handoff      # fixture-test handoff commits (own record only) and routing
 scripts/tests/run-audit        # fixture-test audit-log redaction, truncation, and file mode
 scripts/tests/run-composition  # fixture-test sync-composition against a temp product-context repo
-scripts/tests/run-token-names  # every token name in the harness follows the figma-tokens schema
+scripts/tests/run-retirement   # fixture-test sync-retirement against a temp vault
+scripts/tests/run-token-names  # every token name in harnesses/ and docs/ follows the figma-tokens schema
 scripts/tests/run-scope        # fixture-test both write-scope enforcement layers
-scripts/tests/run-compose      # smoke every role × agent composition (committed HEAD)
+scripts/tests/run-compose      # smoke every role × agent composition, the /setup gate, role switch, scope drift (committed HEAD)
 ```
 
-The graph index also rebuilds itself at session start (a `SessionStart` hook in every
-harness), so `graph-compile` rarely needs a manual run. `scripts/clawvault-index` remains as
-a shim for the ClawVault projection. The vocabulary lives in
+On Claude Code the graph index also rebuilds itself at session start (a `SessionStart` hook
+in every role's Claude adapter), so `graph-compile` rarely needs a manual run there. Codex has
+no `SessionStart` event, so on Codex run it yourself after editing the corpus.
+`scripts/clawvault-index` remains as a shim for the ClawVault projection. The vocabulary lives in
 [`harnesses/base/GRAPH-SCHEMA.md`](harnesses/base/GRAPH-SCHEMA.md); the architecture rationale
 in [`ARCHITECTURE.md`](ARCHITECTURE.md).
 
@@ -406,7 +408,9 @@ write-scopes are canonical in each role's `scopes` manifest — enforced in the 
 by the adapter's `settings.json` globs, at the **git layer for every runtime** by a content-repo
 pre-commit hook (`git-scope-guard.sh`: agents blocked, humans advised — installed by
 `scripts/install-git-hooks` via `bootstrap`), and declared for codex by the `scope-guard.sh`
-PreToolUse hook (active once codex loads project-scope hooks; see `harnesses/CODEX-PORT.md`) —
-and `scripts/doctor` fails on any drift between the two adapters (MCP servers, hooks, scopes).
-Credentials are per-harness via env vars mapped in the shared `scripts/mcp/*` launchers —
-prefer a **local** MCP server for sensitive client data, since a remote one is data egress.
+PreToolUse hook (active once codex loads project-scope hooks; see `harnesses/CODEX-PORT.md`).
+`scripts/doctor` fails when a role's `scopes` manifest and its Claude `settings.json` write globs
+disagree, when either adapter does not wire the shared hooks, or when the two adapters name
+different MCP servers (that last check needs `jq`). The `scripts/mcp/*` launchers read
+credentials from the workspace `.env`, and each role's adapters choose which launchers to run.
+Prefer a **local** MCP server for sensitive client data, since a remote one is data egress.

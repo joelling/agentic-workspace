@@ -1,4 +1,4 @@
-<!-- artifact: playbook ch.07 | mode: operating | updated: 2026-10-22 | evidence: README.md, scripts/*, harnesses/*/commands/*, harnesses/base/commands/*, harnesses/base/CLAUDE.md, harnesses/base/ROLE.md, harnesses/base/hooks/git-scope-guard.sh, harnesses/develop/hooks/verify-edit.sh -->
+<!-- artifact: playbook ch.07 | mode: operating | updated: 2026-10-23 | evidence: README.md, scripts/*, harnesses/*/commands/*, harnesses/base/commands/*, harnesses/base/CLAUDE.md, harnesses/base/ROLE.md, harnesses/base/hooks/git-scope-guard.sh, harnesses/develop/hooks/verify-edit.sh -->
 
 # 7 · Operating It Day-to-Day
 
@@ -25,8 +25,10 @@ scripts/sync-status && scripts/sync-traceability   # 5. keep the chain walkable
 
 | Command | Effect |
 |---|---|
-| `scripts/harness use <role>` | Recompose the workspace root for `<role>` (symlinks + regenerated `CLAUDE.md`). Your own files in `.claude/`, such as `settings.local.json` with its "always allow" grants, are kept |
-| `scripts/harness status` | Show the active role and the resolved symlink targets |
+| `scripts/harness use <role> [--agent claude\|codex]` | Recompose the workspace root for `<role>`: both the Claude and the Codex surfaces (symlinks, regenerated `CLAUDE.md` and `AGENTS.md`), whichever agent you name. Your own files in `.claude/`, such as `settings.local.json` with its "always allow" grants, are kept |
+| `scripts/harness agent <agent>` | Swap the agent and keep the active role (re-runs `use`) |
+| `scripts/harness refresh` | Regenerate `CLAUDE.md` and `AGENTS.md`, rebuild the composed commands, and re-evaluate the `/setup` gate, without a full switch |
+| `scripts/harness status` | Show the active role and agent, the open-handoff reminder, the link targets, and the onboarding state |
 | `scripts/harness list` | List the four roles |
 
 Switching is instant and reversible — nothing is built or merged. After switching, the agent (when
@@ -63,7 +65,7 @@ composed into **every** role, the rest are role-specific:
 
 | Command | Role(s) | When to reach for it |
 |---|---|---|
-| `/setup` | all (base), **until onboarded** | First run in a fresh scaffold — the guided onboarding conversation (env check, content repos, credentials walk-through, role choice, green doctor). Safely re-runnable; it resumes where it stopped. Composed out once onboarding is complete (see below); returns by itself if the workspace regresses. |
+| `/setup` | all (base), **until onboarded** | First run in a fresh scaffold — the guided onboarding conversation (env check, content repos, credentials walk-through, role choice, green doctor). Safely re-runnable; it resumes where it stopped. Composed out once onboarding is complete (see below); if the workspace regresses, it returns on the next `scripts/harness use` or `refresh`. |
 | `/commit` | all (base) | A unit of work is done — Conventional Commits, single-repo, never commits `.env`/`.audit/` |
 | `/handoff` | all (base) | You found work another role owns — file a durable ticket instead of switching roles mid-task (`file` / `list` / `claim` / `close`; auto-routes from the `--ref` id). `--kind context` files an advisory note instead of a task |
 | `/audio` | all (base) | Toggle/route the chiptune alert cues — `/audio off`, `/audio on`, `/audio status`, `/audio device <name>`, `/audio volume <0-100>` (Claude surface, macOS device pinning) |
@@ -168,9 +170,9 @@ the command is invoked. So a command that can no longer do anything useful is pu
 `/setup` is the one genuinely one-shot command, so `scripts/harness` gates it on workspace state:
 once `.env`, `workspace.manifest.local.yaml`, `product-context/` and `product-codebase/` are all
 present — the artefacts `/setup` itself creates — it is left out of both the Claude and codex
-surfaces. The gate is re-evaluated on every `scripts/harness use` / `refresh`, so `/setup` comes
-back on its own if the workspace regresses (a content repo goes missing, `.env` is lost). The
-`look` path counts as *not* onboarded, since those users still have repos to connect.
+surfaces. The gate is re-evaluated on every `scripts/harness use` / `refresh`, and only then. If the
+workspace regresses (a content repo goes missing, `.env` is lost), `/setup` comes back on the next
+`use` or `refresh`; nothing runs `refresh` at session start. The `look` path counts as *not* onboarded, since those users still have repos to connect.
 
 `scripts/harness status` reports which side of the gate you're on. To force it back on a finished
 workspace — say, to add `FIGMA_TOKEN` later or relink a repo:
@@ -181,48 +183,20 @@ HARNESS_WITH_SETUP=1 scripts/harness use <role>
 
 ## The maintenance scripts
 
-All of the `sync-*` scripts are lean, **report-only** passes over `product-context` — safe to run any
-time, including on an empty or partial corpus ([`README.md`](../../README.md):116–126):
+What each script does, its flags, and which ones write files are in the scripts table in
+[Chapter 11](11-reference.md#scripts-scripts). This chapter covers when to run them.
 
-| Script | What it checks / does |
-|---|---|
-| `scripts/doctor` | Structural invariants (repo isolation, symlink glue, no stray `.git`); exits 0 when healthy |
-| `scripts/sync-status` | Provenance-header staleness sweep over the corpus |
-| `scripts/sync-traceability` | research → requirement → spec → code chain integrity |
-| `scripts/sync-retirement` | "retire-don't-delete" pointer integrity (superseded artefacts) |
-| `scripts/sync-composition` | Figma composition-log ↔ spec ↔ inventory consistency (Design) |
-| `scripts/sync-templates` | Drift between `templates/starter-*` and the files `scaffold-context` seeded. Report-only by default; `--diff` shows the diffs; `--apply` refreshes **only** the *managed* templates listed in `templates/MANAGED` — starter content you have edited is reported and never rewritten |
-| `scripts/graph-compile` | Compile the corpus into the typed graph index (`.graph/graph.json`) + the ClawVault projection; `--check` reports diagnostics; `--closure DS-NNN` lists a story/slice closure |
-| `scripts/graph-gate` | The staged strictness switch over `--check` — advisory below 100 notes, **failing** at/over (doctor goes red; `/spec-now` refuses to freeze); `--status` names the stage; `AW_GRAPH_STRICT=1/0` forces/defers visibly |
-| `scripts/clawvault-index` | **Retired shim** — now calls `graph-compile --projection-only`; kept for old habits |
-| `scripts/harness use <role> [--agent <a>]` | Recompose the root for a role/agent (base ∪ role union; replaces `sync-base`) |
-| `scripts/scaffold-context` | (Optional) lay the destination taxonomy into content repos — folders, starter entry files, and each plane's `.gitignore` (what makes `.graph/` / `.clawvault/` actually ignored) |
-| `scripts/snapshot-slice` | FK-closure walker feeding `/spec-now` — **consumes the compiled graph** (sprint policy over typed edges; computes, never writes a manifest) |
-| `scripts/plan-tasks` | Build-order compiler over a sprint manifest — **consumes the compiled graph** for spec inputs (only the frozen manifest is read as a file). `--markdown` seeds the `## Build order` at freeze, `--status` derives the live board from codebase evidence (commits referencing task keys + the parity ledger; never stored), `--delta` names added/removed/**invalidated** tasks after a revision (computes, never writes) |
-| `scripts/install-git-hooks` | (Re)wire the write-scope pre-commit hook into both content repos — idempotent; `bootstrap` runs it for you |
-| `scripts/parity-diff` | Frame-vs-running-screen pixel diff for `implement-screen` — diff image + numeric drift, OS-chrome bands excluded visibly, `--ledger` appends the evidence row (stdlib-only, no installs) |
-| `scripts/tests/run` | Fixture-vault regression tests for `graph-compile` |
-| `scripts/tests/run-scope` | Fixture tests for both write-scope enforcement layers (tool payloads + real commits) |
-| `scripts/tests/run-compose` | Smoke every role × agent composition against committed HEAD (commit first) |
-| `scripts/evals/run` | Trigger evals over the skill routing surface — tier 1 deterministic (CI-gated); `--model` asks a real model to route every fixture (advisory) |
-| `scripts/tests/run-evals` | Meta-tests for the eval harness itself (synthetic skills, mock model) |
-| `scripts/tests/run-parity` | Fixture tests for `parity-diff` (synthetic PNGs, exact-count assertions) |
-| `scripts/tests/run-gate` | Fixture tests for the stage-1 strictness ladder (arms, holds, fixes) |
-| `scripts/tests/run-slice` | Golden tests for `snapshot-slice` (legacy-equivalent output, policy-subset, readiness fallback) |
-| `scripts/tests/run-plan` | Fixture tests for `plan-tasks` (ordering + ∥ markers, markdown emission, status evidence, revision delta) |
-| `scripts/quality-gate` | The **ISO 5055 gate** over the framework's own sh+python surface — armed by default, exit 1 on any error-severity weakness; `--status` names the stage; `AW_QUALITY_STRICT=0` holds it advisory during a triage ([`docs/ISO-5055.md`](../ISO-5055.md)) |
-| `scripts/iso5055-scan` | The scanner underneath the gate — shellcheck (info severity) + stdlib-AST python checks, findings tagged CWE × quality characteristic; `--json` for tooling; reasoned waivers via `# iso5055: allow CWE-<n> <reason>` |
-| `scripts/tests/run-quality` | Fixture tests for the scanner + gate (seeded weak/clean files, waiver semantics, the live-tree regression) |
-| `scripts/tests/run-handoff` | Fixture tests that a filed handoff commits only its own record |
-| `scripts/tests/run-audit` | Fixture tests for audit-log redaction, truncation, and file mode |
-| `scripts/tests/run-composition` | Fixture tests for `sync-composition` (spec, inventory, proposals, spec commit) |
-| `scripts/tests/run-token-names` | Token names in the harness follow the `figma-tokens` schema |
+The checks change nothing, so run them any time, including on an empty or partial corpus. That
+covers every `sync-*` script without `--apply`, plus `doctor`, `graph-compile --check` and
+`graph-gate`. A few scripts do write: `sync-templates --apply` overwrites managed template files, a plain `graph-compile` rewrites the graph caches and the
+`INDEX.md` block, and `scaffold-context` and `install-git-hooks` add files to the content repos.
+Run `scripts/tests/run-compose` only after committing, because it composes from committed HEAD.
 
 **The routing surface is tested.** The agent picks a skill from each skill's frontmatter
 name+description — `scripts/evals/run` keeps that surface honest against a fixture set of
 utterances ([`scripts/evals/README.md`](../../scripts/evals/README.md)). Editing a skill's
 `description` and losing a documented trigger phrase turns CI red; run `scripts/evals/run --model`
-occasionally to hear what a real model does with the same menu (58/58 at introduction) —
+occasionally to hear what a real model does with the same menu,
 **from a plain terminal**, since the default `claude -p` will not launch inside a Claude Code
 session.
 
@@ -231,11 +205,12 @@ session.
 scan → fix/waive → re-scan cycle). CI runs the same gate blocking, so a weakness found locally
 is strictly cheaper than one found at the PR ([`docs/ISO-5055.md`](../ISO-5055.md)).
 
-**The graph rebuilds itself.** A `SessionStart` hook runs `graph-compile --quiet` when the agent
-boots, so every session starts on a fresh index and a refreshed generated block in `INDEX.md` — you
-rarely run it by hand ([`harnesses/base/GRAPH-SCHEMA.md`](../../harnesses/base/GRAPH-SCHEMA.md),
+**The graph rebuilds itself on Claude Code.** A `SessionStart` hook in each role's Claude adapter
+runs `graph-compile --quiet` when the agent boots, so every session starts on a fresh index and a
+refreshed generated block in `INDEX.md`. You rarely run it by hand ([`harnesses/base/GRAPH-SCHEMA.md`](../../harnesses/base/GRAPH-SCHEMA.md),
 [`ARCHITECTURE.md`](../../ARCHITECTURE.md)). Run `graph-compile --check` when you want to *see* the
-diagnostics (dangling references, FK↔wikilink drift, retired-still-cited).
+diagnostics (dangling references, FK↔wikilink drift, retired-still-cited). Codex has no
+`SessionStart` event, so on Codex run `scripts/graph-compile` yourself after editing the corpus.
 
 **Codebase edits verify themselves (Develop, opt-in by convention).** In the Develop harness a
 `PostToolUse` hook ([`harnesses/develop/hooks/verify-edit.sh`](../../harnesses/develop/hooks/verify-edit.sh))
@@ -245,11 +220,13 @@ straight back to the agent. Nothing declared, nothing enforced; keep it seconds-
 lint / affected tests). The full suite still closes `/implement-spec` — the hook narrows the
 feedback loop, it doesn't replace the close. Claude surface only, like the sound cues.
 
-**When to run the sweep:** after any synthesis pass or build, the process chapters prescribe running
-`sync-status`, `sync-traceability`, `sync-retirement`, and a graph rebuild "to keep the chain
-walkable" (e.g. [`harnesses/develop/process/00-overview.md`](../../harnesses/develop/process/00-overview.md):96–103).
-That rebuild is `scripts/graph-compile`, which refreshes both the typed graph and the ClawVault
-projection; the old `clawvault-index` shim refreshes only the projection.
+**When to run the sweep:** after any synthesis pass or build. Design's method index lists the
+scripts to run after producing or updating artefacts: `sync-status`, `sync-traceability`,
+`sync-composition`, `graph-compile --check` and `snapshot-slice`
+([`harnesses/design/process/00-overview.md`](../../harnesses/design/process/00-overview.md)).
+The Discovery, Definition and Design brains end every mode with `graph-compile --check`. A plain
+`scripts/graph-compile` run refreshes the typed graph, the ClawVault projection and the `INDEX.md`
+block; the old `clawvault-index` shim refreshes only the projection.
 
 ## Commits: single-repo, conventional, spec-referenced
 

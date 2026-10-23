@@ -199,9 +199,9 @@ non-negotiable: a role may not trade one away for convenience.
   exemptions and the gate setup.
 
 - The knowledge graph is a cache, and the markdown is the source. `scripts/graph-compile`
-  derives `product-context/.graph/graph.json`, which is typed, and its projection at
-  `.clawvault/graph-index.json`, from the markdown. Both are git-ignored and rebuilt at
-  session start. Never hand-edit them and never cite them as authority. Where the graph and
+  derives the typed `product-context/.graph/graph.json` and its projection at
+  `.clawvault/graph-index.json` from the markdown. Both are git-ignored and rebuilt at
+  Claude session start. Never hand-edit them and never cite them as authority. Where the graph and
   the markdown disagree, the markdown is right. The vocabulary is in
   `harnesses/base/GRAPH-SCHEMA.md`.
 

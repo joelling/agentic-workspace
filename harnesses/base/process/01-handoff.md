@@ -97,6 +97,7 @@ today's schema and scopes the result is:
 | `DS`, `BR`, `EXC`, `INT`, `DF`, `NOTIF`, `FLD` | `requirements/` | Definition |
 | `SCR` | `requirements/ia/screen-inventory.md` | Definition, flagged shared-write with Design (which sets `figma-readiness`) |
 | `SPEC`, `RF`, `SCN`, `GP`, `PA` | `specs/` · `design/` | Design |
+| `CMP`, `TKC`, `TKN`, `STY`, `ICN`, `ILL` | `design/foundation-library/inventory.md` | Design |
 | `ADR` | `decisions/` | **human** — propose-only sink; `decisions/` is denied to every role, so this is never an actionable role ticket |
 | _no ref, a code path, or an unknown prefix_ | `product-codebase/` | Develop |
 

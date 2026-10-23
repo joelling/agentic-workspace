@@ -75,7 +75,7 @@ scripts/bench/bench-run --keep-corpora
 | `--compile-reps` | timed repetitions of the compile | `3` |
 | `--probes` | how many different ids to probe per size | `8` |
 | `--keep-corpora` | don't delete corpora after measuring | off |
-| `--report-only` | just re-render `results.md` from `results.json` | off |
+| `--report-only` | re-render `results.md` and `results.csv` from the last `results.json` | off |
 
 Outputs land in `scripts/bench/generated/results/`:
 `results.md` (human), `results.csv` (spreadsheet), `results.json` (raw).
@@ -128,19 +128,24 @@ the timings on that row are meaningless (see next section).
 ## Why you can trust the numbers (the correctness gate)
 
 A speed comparison is worthless if the two methods return different answers. So
-before timing anything, for every probe the runner checks that:
+for every probe, the runner checks each method's answer against the oracle:
 
 ```
-graph-query result  ==  grep-query result  ==  oracle  ==  graph-compile --closure
+graph-query result  ==  oracle      (closure and reverse probes)
+grep-query result   ==  oracle      (closure and reverse probes)
+graph-compile --closure  ==  oracle (closure probes only)
 ```
 
 - **oracle** = the ground-truth answer, written by the generator itself from its
   own bookkeeping (it knows exactly what it wrote).
 - **graph-compile --closure** = the real shipped tool, used as an independent
-  cross-check that our fast in-memory walk matches it.
+  cross-check that our fast in-memory walk matches it. Reverse probes have no
+  such cross-check. If `graph-compile --closure` exits non-zero for a probe, the
+  cross-check is skipped for that probe without a message.
 
 Any mismatch prints a diff and marks the row ⚠️WRONG, and `bench-run` exits
-non-zero. A clean run means all four agreed on every probe.
+non-zero. A clean run means both query tools matched the oracle on every probe,
+and `graph-compile --closure` matched it on every closure probe where it ran.
 
 ---
 

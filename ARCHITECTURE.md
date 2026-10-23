@@ -75,10 +75,12 @@ actually pointed at something.
 
 ### The decision: compile it, don't store it elsewhere
 
-`scripts/graph-compile` reads the whole vault and writes the graph out as one derived file,
+`scripts/graph-compile` reads the whole vault and writes the graph out as a derived file,
 `product-context/.graph/graph.json`: typed nodes, typed edges (`depends-on`, `renders-on`,
 `cites`, …), and a diagnostics list (dangling references, drift between an ID and its
-`[[wikilink]]` twin, citations of retired artefacts). Think of it as a **search index** or a
+`[[wikilink]]` twin, citations of retired artefacts). The same run also writes the untyped
+ClawVault projection (`product-context/.clawvault/graph-index.json`) and rewrites the generated
+block of `product-context/INDEX.md`. Think of it as a **search index** or a
 **compiled binary**: the markdown is the source nobody bypasses; the graph file is a build
 artefact nobody edits, rebuilt from scratch in seconds. It is deliberately *not* committed to
 git — a derived file in version control invites hand-edits and drift.
@@ -191,7 +193,7 @@ Project memory is the git-tracked content planes, never an agent's chat history.
 | Shell-redirect writes bypass tool-path checks | caught at commit time by the git-layer scope hook (both agents); approvals cover the working tree (gap partially exists on Claude too) |
 | No subagent isolation | `agents/*.md` listed in `AGENTS.md` as read-and-follow playbooks |
 | Command `allowed-tools` pre-authorization lost | commands surface as generated `cmd-<name>` skills; approvals prompt instead |
-| `AGENTS.md` has no `@import` | stable brains inlined; volatile maps directive-read; `scripts/harness refresh` re-generates at session start |
+| `AGENTS.md` has no `@import` | stable brains inlined; volatile maps directive-read; `harness use`, `agent` and `refresh` regenerate it (nothing runs at Codex session start) |
 
 Port dispositions per surface are recorded in `harnesses/CODEX-PORT.md`.
 

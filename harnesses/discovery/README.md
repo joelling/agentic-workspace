@@ -40,11 +40,11 @@ harnesses/<role>/
   the workspace-root `CLAUDE.md`, which `@`-imports `harnesses/base/CLAUDE.md` **before** this
   role's `CLAUDE.md` (see `scripts/harness`).
 - **Machinery** is composed at activation: `scripts/harness use <role> [--agent claude|codex]`
-  assembles the workspace root from base + role content plus the chosen adapter, so shared
+  assembles the workspace root from base + role content plus both agents' adapters, so shared
   skills, commands, and hooks exist exactly once (in `harnesses/base/`) — no copy-syncing.
 
 ## Credentials
 
-MCP credentials are per-harness, supplied via `${GITHUB_TOKEN}` (see workspace-root
-`.env.example`) — never committed. Prefer a **local** MCP server for sensitive client data;
+The `github` MCP server reads `GITHUB_TOKEN` from the workspace `.env` (see `.env.example`)
+through `scripts/mcp/github-mcp`; the token is never committed. Prefer a **local** MCP server for sensitive client data;
 a remote server is data egress, which matters on regulated accounts.

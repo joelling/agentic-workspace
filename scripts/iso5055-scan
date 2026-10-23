@@ -5,10 +5,15 @@ iso5055-scan — ISO/IEC 5055-aligned weakness scan over the framework's own exe
 ISO/IEC 5055:2021 measures software quality by detecting and counting CWE-catalogued
 structural weaknesses in source code, bucketed into four characteristics: Security,
 Reliability, Performance Efficiency, Maintainability. This tool applies that method to the
-code this repo actually ships — the POSIX-sh scripts and stdlib-python tools under scripts/
-and harnesses/*/hooks/ — with the applicable subset of the 5055 weakness catalogue (the full
+code this repo ships, with the applicable subset of the 5055 weakness catalogue. The full
 standard spans 138 CWE patterns, most of which target languages and layers this codebase
-does not contain; docs/ISO-5055.md records the mapping and the scope honestly).
+does not contain; docs/ISO-5055.md records the mapping and the scope.
+
+The scan covers every python and POSIX-sh file in the tree, wherever it lives. A file is
+python when it ends in .py or its first line is `#!/usr/bin/env python3`. It is sh when its
+first line starts `#!/bin/sh` or `#!/usr/bin/env sh`, or its first two lines carry
+`# shellcheck shell=sh`. The directories
+in EXCLUDE_DIRS and hidden directories other than .github are skipped.
 
 Two engines, one report:
   sh surface       shellcheck at info severity (the reinforced bar — CI's old step ran at
@@ -18,6 +23,8 @@ Two engines, one report:
                    says so — CI always has it, so the bar still holds where it matters.
   python surface   stdlib ast checks: no analyzer install stands between a fresh fork and
                    its first scan (same doctrine as parity-diff's stdlib PNG codec).
+                   A python file that does not parse is reported as py-parse (CWE-710) and
+                   cannot be waived.
 
 Waivers: a finding on a line carrying (or directly under) a comment of the form
     # iso5055: allow CWE-<n> <reason>
@@ -29,6 +36,7 @@ Usage:
   iso5055-scan            scan the repo; exit 1 on any error-severity finding
   iso5055-scan --json     machine-readable report (findings, waivers, coverage)
   iso5055-scan --root DIR scan a different tree (used by scripts/tests/run-quality)
+A missing --root value prints usage and exits 2.
 """
 import ast
 import json
@@ -67,6 +75,7 @@ CHECKS = {
     "py-open-leak": ("CWE-772", "Reliability", "error", "open(...) chained without close (handle leaks)"),
     "py-spawn-loop": ("CWE-1050", "Performance Efficiency", "error", "process spawned inside a loop"),
     "py-complexity": ("CWE-1121", "Maintainability", "error", f"cyclomatic complexity over {COMPLEXITY_LIMIT}"),
+    "py-parse": ("CWE-710", "Reliability", "error", "file does not parse as python"),
     "sh-tmp-predictable": ("CWE-377", "Security", "error", "predictable /tmp path (use mktemp)"),
     "sh-eval": ("CWE-95", "Security", "error", "eval of constructed shell code"),
     "shellcheck": (None, None, "error", "shellcheck finding at info severity or above"),
@@ -195,7 +204,7 @@ def scan_python(root, rel):
     try:
         tree = ast.parse(source, filename=rel)
     except SyntaxError as exc:
-        return [finding("py-bare-except", rel, exc.lineno or 1,
+        return [finding("py-parse", rel, exc.lineno or 1,
                         f"file does not parse: {exc.msg}")]
     parents = {}
     for parent in ast.walk(tree):
@@ -284,6 +293,9 @@ def apply_waivers(root, findings):
         if f["check"] == "shellcheck":       # sh waivers are shellcheck disables
             kept.append(f)
             continue
+        if f["check"] == "py-parse":         # a file that does not parse is never waived
+            kept.append(f)
+            continue
         if f["file"] not in line_cache:
             with open(os.path.join(root, f["file"]), encoding="utf-8",
                       errors="replace") as fh:
@@ -345,7 +357,11 @@ def main(argv):
     args = argv[1:]
     root = ROOT
     if "--root" in args:
-        root = os.path.abspath(args[args.index("--root") + 1])
+        i = args.index("--root") + 1
+        if i >= len(args) or args[i].startswith("--"):
+            print("usage: iso5055-scan [--json] [--root DIR]", file=sys.stderr)
+            return 2
+        root = os.path.abspath(args[i])
     report = scan(root)
     if "--json" in args:
         print(json.dumps(report, indent=2))

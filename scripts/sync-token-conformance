@@ -1,6 +1,14 @@
 #!/bin/sh
-# sync-token-conformance — code plane: no hardcoded design values outside the sanctioned
-# var(--token, <fallback>) idiom.
+# sync-token-conformance — code plane: report two kinds of hardcoded design value under
+# product-codebase/src.
+#
+# It checks only these two patterns, skipping files with an auto-generated header:
+#   - a hex colour in a .css file, after every var(...) span is stripped from the line, so the
+#     sanctioned var(--token, #fallback) idiom passes;
+#   - a Tailwind arbitrary value in a .ts or .tsx file, for these prefixes only: rounded,
+#     px py pt pb pl pr, mx my mt mb ml mr, gap, bg, text, border, shadow (e.g. bg-[#fff]).
+#     Bare p-[ and m-[ are not matched.
+# Other raw values, such as px sizes in CSS, are not checked.
 #
 # Report-only structural canary (design-conformance, code arm). Toolchain-free: works in any
 # fork before the stack-coupled blocking gate (Stylelint `lint:design`) is installed. The
@@ -30,7 +38,7 @@ find "$cb" -name '*.css' 2>/dev/null | while IFS= read -r f; do
   done
 done
 
-# Arbitrary Tailwind values in components (guard — e.g. rounded-[13px], bg-[#fff], p-[18px]).
+# Arbitrary Tailwind values in components (guard — e.g. rounded-[13px], bg-[#fff], px-[18px]).
 find "$cb" \( -name '*.tsx' -o -name '*.ts' \) 2>/dev/null | while IFS= read -r f; do
   is_generated "$f" && continue
   grep -nE '(^|[^a-z])(rounded|px|py|pt|pb|pl|pr|mx|my|mt|mb|ml|mr|gap|bg|text|border|shadow)-\[' "$f" \

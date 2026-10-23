@@ -50,8 +50,8 @@ otherwise.
 | `design/governance/design-principles.md` | principle-violation checks |
 | `specs/` | spec (canvas-brief) coverage, plus traceability to requirements |
 | `specs/architecture/` | architecture-family sprawl and positional-anchor checks |
-| `specs/` and `design/` | specs reference the SSOT and never transcribe it, via `scripts/sync-spec-conformance` |
-| `product-codebase/**/*.css` | code material conformance, via `scripts/sync-token-conformance` |
+| `specs/` and `design/` | colour literals (hex, `rgb()`, `hsl()`) written into markdown, via `scripts/sync-spec-conformance` |
+| `product-codebase/src` (`.css`, `.ts`, `.tsx`) | code material conformance, via `scripts/sync-token-conformance` |
 
 ## Workflow
 
@@ -60,10 +60,11 @@ otherwise.
 Run the workspace sync scripts and collect their issues:
 
 ```bash
-scripts/sync-status          # provenance/version staleness sweep over product-context
-scripts/sync-traceability    # research → requirement → spec → code chain integrity
-scripts/sync-spec-conformance   # material: specs reference the SSOT, never transcribe values
-scripts/sync-token-conformance  # material: no hardcoded design values outside var() fallbacks
+scripts/sync-status          # product-context artefacts missing a provenance header
+scripts/sync-traceability    # specs citing no requirement; requirements citing no research (loose text match)
+scripts/sync-spec-conformance   # material: colour literals (hex, rgb[a], hsl[a]) in specs/ and design/
+scripts/sync-token-conformance  # material: hex colours in CSS outside var() fallbacks; Tailwind
+                                #   arbitrary values in .ts/.tsx (under product-codebase/src)
 scripts/graph-compile --check  # typed-graph health: dangling targets, FK/wikilink drift,
                                # unknown tokens, retired-still-cited (see GRAPH-SCHEMA.md)
 ```
@@ -81,7 +82,7 @@ named. It applies to both planes: the markdown in `product-context/` and the cod
 
 Fold the two conformance canaries into the report by severity. A **canary** here is a check
 that needs no build tooling, so it works before the blocking gate is installed, and it
-reports rather than blocking. `sync-spec-conformance` finds a value transcribed into a spec.
+reports rather than blocking. `sync-spec-conformance` finds a colour value transcribed into a spec.
 `sync-token-conformance` finds a value hardcoded in code. Either finding is 🟡, or 🔴 once
 build has started.
 

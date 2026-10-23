@@ -111,7 +111,9 @@ Inputs are soft: a missing one is noted, never a blocker.
 
 IDs (`DS`, `BR`, `EXC`, `SCR`, `NOTIF`, `INT`, `DF`, `FLD`) are permanent. On a split, retire the
 original with a pointer to its successors; on a merge, keep the survivor. A retired entry keeps its
-heading with `[retired — see <ID>]`.
+heading or row, marked `[retired]` on a heading or `*(retired)*` on a row, and names its successor on
+the same line: `## DS-005 — <title> [retired] superseded by DS-009 [[DS-009]]`. That is the form
+`graph-compile` reads as a supersession; a bare `[retired]` with no successor is a plain retirement.
 
 Journeys, flows and stories describe what people do and what the system enables, never an
 interface; IA is where interface structure begins.

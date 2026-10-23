@@ -20,7 +20,7 @@ echo "doctor: checking agentic-workspace at $root"
 if [ -d "$root/.git" ]; then
   ok "root is the agentic-workspace git repo"
 else
-  bad "root is not a git repo (scaffold with 'npm create agentic-workspace', or clone agentic-workspace)"
+  bad "root is not a git repo (scaffold with 'npm create @joelling/agentic-workspace', or clone agentic-workspace)"
 fi
 
 # 1b. Setup hygiene (advisory): credentials file and scaffold provenance.

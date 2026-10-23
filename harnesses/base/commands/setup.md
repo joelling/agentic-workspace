@@ -88,7 +88,8 @@ Ask only what the detected state leaves open:
      leaves this command out of the composed surfaces so it stops costing context on
      every session. Say so plainly, and give the way back:
      `HARNESS_WITH_SETUP=1 scripts/harness use <role>` (also in `scripts/harness status`
-     and `scripts/doctor`). It returns on its own if the workspace ever regresses.
+     and `scripts/doctor`). If the workspace regresses, it returns on the next
+     `scripts/harness use` or `scripts/harness refresh`.
    - **first move for the role** — discovery: drop raw inputs in
      `product-context/inbox/` and say "triage the inbox"; definition: "draft a
      requirement"; design: "start a canvas brief"; develop: "implement SPEC-…".

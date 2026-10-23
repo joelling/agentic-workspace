@@ -1,7 +1,10 @@
 #!/bin/sh
-# sync-traceability — assert the research -> requirement -> spec -> code chain stays walkable.
+# sync-traceability — loose text check that specs and requirements mention their upstream.
 #
-# Report-only structural pass: lists artefacts that do not cite their upstream. The richer
+# Report-only. Lists each spec whose text matches none of the requirement-citation patterns
+# (requirements/, DS-<n>, story, REQ-) and each requirement whose text matches none of the
+# research-citation patterns (research/, PER-, STU-, RC-, ELI-, finding). The match is a
+# case-insensitive grep: no cited id is resolved to a file, and code is never read. The richer
 # semantic check runs in the design-lint skill on top of this. Safe on an empty/partial corpus.
 set -u
 

@@ -1,4 +1,4 @@
-<!-- artifact: playbook ch.03 | mode: enablement | updated: 2026-10-22 | evidence: scripts/harness, scripts/doctor, scripts/snapshot-slice, scripts/graph-compile, harnesses/base/GRAPH-SCHEMA.md, ARCHITECTURE.md, CLAUDE.root.template.md, harnesses/*/adapters/*, harnesses/*/scopes -->
+<!-- artifact: playbook ch.03 | mode: enablement | updated: 2026-10-23 | evidence: scripts/harness, scripts/doctor, scripts/snapshot-slice, scripts/graph-compile, harnesses/base/GRAPH-SCHEMA.md, ARCHITECTURE.md, CLAUDE.root.template.md, harnesses/*/adapters/*, harnesses/*/scopes -->
 
 # 3 · Architecture Deep-Dive
 
@@ -24,7 +24,7 @@ agentic-workspace/              ← THIS repo (the shared framework you fork)
 ├── product-context/            ← YOUR knowledge base (research → requirements → specs)
 └── product-codebase/           ← YOUR code
 ```
-— [`README.md`](../../README.md):155–167
+— [`README.md`](../../README.md#topology)
 
 **Three repos may be present**: the framework root, `product-context`, and `product-codebase`. The
 base rules call repo confusion "the most dangerous mistake" and give three hard rules:
@@ -43,17 +43,19 @@ Role switching is not a build step; it is symlinks plus text generation.
 `scripts/harness use <role> [--agent claude|codex]` composes **both agent surfaces** on every run
 ([`scripts/harness`](../../scripts/harness)):
 
-1. Assemble root `.claude/` — symlink the role's `adapters/claude/settings.json`, the shared
-   `harnesses/base/hooks`, the role's `agents/`, and a per-entry union of base ∪ role `skills/`
-   and `commands/` (role wins on a name clash).
+1. Assemble root `.claude/`. It symlinks the role's `adapters/claude/settings.json`, the shared
+   `harnesses/base/hooks`, the base `output-styles/` (with the role's own styles unioned in when
+   it has any), the role's `agents/`, and a per-entry union of base ∪ role `skills/` and
+   `commands/` (role wins on a name clash). `/setup` is left out once the workspace is onboarded.
 2. Symlink `adapters/claude/mcp.json` → root `.mcp.json`; regenerate root `CLAUDE.md` from
    `CLAUDE.root.template.md` (via `sed "s/__ROLE__/$role/g"`).
 3. Assemble root `.codex/` (symlinks to `adapters/codex/config.toml` + `hooks.json`) and
-   `.agents/skills` (same base ∪ role union, plus generated `cmd-<name>` skills from the role's
-   commands); generate root `AGENTS.md` by concatenation (base brain + role brain inlined,
-   volatile maps directive-read, sub-agent playbook footer).
-4. Write `role agent` to `.harness`. A mid-project agent swap is just
-   `scripts/harness agent codex` — both surfaces already exist; only the record changes.
+   `.agents/skills`. The skills are the same base ∪ role union, plus a generated `cmd-<name>`
+   skill for each base ∪ role command (role wins on a name clash). Generate root `AGENTS.md` by
+   concatenation: base brain, the `plain` output style and role brain inlined, volatile maps
+   directive-read, and a sub-agent playbook footer.
+4. Write `role agent` to `.harness`. A mid-project agent swap is
+   `scripts/harness agent codex`, which re-runs `use` for the active role with the new agent.
 
 The composed `CLAUDE.md` is built from `@`-imports in a fixed order
 ([`CLAUDE.root.template.md`](../../CLAUDE.root.template.md):10–13):
@@ -78,8 +80,11 @@ O(1) and reversible — switch roles any time; nothing is merged or rebuilt.
         └── echo "design claude" > ./.harness
 ```
 
-`scripts/harness status` prints the active role and the resolved symlink targets;
-`scripts/harness list` prints the four roles.
+`scripts/harness status` prints the active role and agent, the open-handoff reminder, the
+symlink targets of `.mcp.json`, `.claude/settings.json` and `.codex/config.toml`, the first line
+of `CLAUDE.md` and `AGENTS.md`, and the onboarding state. `scripts/harness list` prints the four
+roles. `scripts/harness refresh` regenerates `CLAUDE.md` and `AGENTS.md`, rebuilds
+`.claude/commands` and the `cmd-*` skills, and re-evaluates the `/setup` gate.
 
 ### Base is canonical; composition replaces propagation
 
@@ -198,10 +203,11 @@ text-matchers into one parser means a convention change touches one place, not f
 This is a base house rule added with the graph layer
 ([`harnesses/base/CLAUDE.md`](../../harnesses/base/CLAUDE.md)):
 
-> "**The graph is a cache, never a source.** `scripts/graph-compile` derives
-> `product-context/.graph/graph.json` (typed) and `.clawvault/graph-index.json` (projection) from the
-> markdown; both are git-ignored and rebuilt at session start. Never hand-edit or cite them as
-> authority — when the graph and the markdown disagree, the markdown wins."
+> "The knowledge graph is a cache, and the markdown is the source. `scripts/graph-compile`
+> derives the typed `product-context/.graph/graph.json` and its projection at
+> `.clawvault/graph-index.json` from the markdown. Both are git-ignored and rebuilt at
+> Claude session start. Never hand-edit them and never cite them as authority. Where the graph and
+> the markdown disagree, the markdown is right."
 
 Think of `graph.json` like a search index or a compiled binary: the markdown is the source nobody
 bypasses; the graph is a build artefact nobody edits, regenerated from scratch in seconds. Committing
@@ -224,9 +230,10 @@ Node kinds, edge kinds, diagnostics, and severity are declared once, in a human/
 | `constrained-by` | a `[BR-NN]` acceptance-criteria tag | story → business-rule |
 | `handles-exception` | an `[EXC-NN]` tag | story → exception |
 | `serves` | `**Stories served:**` in a `SCR-NNN` block | screen → story |
+| `serves-job` | a `**Serves job:**` line | process-flow / story → job |
 | `collects` | a screen ID on a `FLD-NN` data-dictionary row | screen → field |
-| `cites` | any `STU-`/`RF-` reference or a link into `research/` | requirement/spec → research |
-| `supersedes` | `superseded_by` / `merged_into` pointers | successor → retired |
+| `cites` | any `STU-`/`RF-`/`ELI-`/`RC-` reference, or a link into `research/`, from `requirements/` or `specs/` | requirement/spec → research |
+| `supersedes` | `superseded_by` / `merged_into` / `supersedes` pointers | successor → retired |
 | `mentions` | **fallback** — any other ID reference | anything → anything |
 
 The `mentions` fallback is deliberate: prose the schema doesn't model degrades to an *untyped* edge,
@@ -234,26 +241,30 @@ never an invisible one.
 
 ### The dual-representation rule is now machine-checked
 
-Every stable-ID reference appears **twice on the same line**: the plain ID (`DS-017`) is the foreign
-key scripts read; the adjacent `[[DS-017]]` wikilink is the edge Obsidian traverses. `graph-compile`
-records which forms it saw (`rep: fk | wikilink | both`) and raises `fk-without-wikilink` /
-`wikilink-without-fk` diagnostics when they drift — the first mechanical enforcement this invariant
-has had. Other diagnostics include `dangling-target` (a reference to an ID nothing defines),
-`unknown-token`, `missing-provenance`, `missing-updated`, and `retired-still-cited`.
+A stable-ID reference carries two forms, usually side by side: the plain ID (`DS-017`) is the
+foreign key scripts read, and the `[[DS-017]]` wikilink is the edge Obsidian traverses.
+`graph-compile` records which forms each line used (`rep: fk | wikilink | both`) and checks the
+pairing once per file, in prose only. A plain ID raises `fk-without-wikilink` only when the file
+never wikilinks that entity, and a wikilink raises `wikilink-without-fk` only when the file never
+cites it as a plain ID. Table rows are exempt, and so is a reference to an entity the file itself
+defines. The other diagnostics are `dangling-target` (a reference to an ID nothing defines),
+`unknown-token`, `missing-provenance`, `missing-updated`, `retired-still-cited`,
+`superseded-without-successor` and `declared-na-with-edge`.
 
 ### Severity is directory-scoped
 
-So drafting stays cheap, strictness applies only where artefacts become canonical: in `requirements/`
-and `specs/`, the reference-integrity diagnostics are **errors** and `graph-compile --check` exits
-non-zero; everywhere else (`research/`, `inbox/`, `decisions/`, `design/`) every finding is advisory
+So drafting stays cheap, strictness applies only where artefacts become canonical. In `requirements/`
+and `specs/`, five codes are **errors** (`dangling-target`, `fk-without-wikilink`,
+`wikilink-without-fk`, `unknown-token`, `superseded-without-successor`) and `graph-compile --check`
+exits non-zero on any of them; everywhere else (`research/`, `inbox/`, `decisions/`, `design/`) every finding is advisory
 ([`harnesses/base/GRAPH-SCHEMA.md`](../../harnesses/base/GRAPH-SCHEMA.md)).
 
 ### Auto-build at session start
 
-A **`SessionStart` hook** in every harness runs `graph-compile --quiet` when the agent boots, so every
-session begins on a fresh index and a fresh generated block inside `product-context/INDEX.md` (between
-`<!-- graph:begin -->` / `<!-- graph:end -->` markers) — the map the agent reads first. Nobody has to
-remember to rebuild.
+On Claude Code, a **`SessionStart` hook** in every role's Claude adapter runs `graph-compile --quiet`
+when the agent boots, so every session begins on a fresh index and a fresh generated block inside `product-context/INDEX.md` (between
+`<!-- graph:begin -->` / `<!-- graph:end -->` markers) — the map the agent reads first. Codex has no
+`SessionStart` event, so on Codex run `scripts/graph-compile` yourself after editing the corpus.
 
 That block carries the whole **Current artifacts** section, including its heading. It used to be
 hand-authored prose above the markers, which meant it kept asserting "None yet" long after the first
@@ -324,27 +335,42 @@ for structure.
 
 ## Invariants: `scripts/doctor`
 
-[`scripts/doctor`](../../scripts/doctor) asserts the structural invariants and exits 0 when healthy.
-It checks that:
+[`scripts/doctor`](../../scripts/doctor) asserts the structural invariants. It exits 1 if any
+check prints `FAIL`, and 0 otherwise; a `note` never fails it. It **fails** when:
 
-1. the root is a git repo (the bundled framework);
-2. each harness is a **folder**, not a nested repo (fails on any `harnesses/<role>/.git`);
-3. content repos, if present, are git clones (absent is a `note`, not a failure);
-4. **no stray `.git`** exists anywhere except root + the two content repos;
-5. when a role is active, both agent surfaces resolve to that role's adapters, `CLAUDE.md`/`AGENTS.md` name it, and the two adapters agree (MCP ids, hooks, scopes parity);
-6. `product-context/INDEX.md` is present (if the corpus is cloned);
-7. `product-codebase/CLAUDE.md` is present when the code repo is (advisory —
-   `scaffold-context` seeds it from `templates/starter-codebase/`), so Develop sessions never
-   boot blind to stack, commands, and identifier conventions;
-8. no stray empty scaffold dirs clutter the corpus (advisory only);
-9. the compiled graph index exists and is **no older than the newest artefact** (a stale index is a
-   `note` prompting `graph-compile`), and `INDEX.md` carries the `graph:begin` markers;
-10. the `graph-compile` fixture tests pass, if present.
+1. the root is not a git repo (the bundled framework);
+2. a harness is missing its `skills/`, has its own `.git`, or still carries a legacy
+   `.claude/` or `.mcp.json`;
+3. a role lacks one of its adapter files (`adapters/claude/settings.json`, `adapters/claude/mcp.json`,
+   `adapters/codex/config.toml`, `adapters/codex/hooks.json`) or its `scopes` manifest, or a shared
+   base hook is missing or not executable;
+4. a content repo that is present is not a git clone, or has no pre-commit scope hook at all;
+5. a stray `.git` sits anywhere within three levels of the root, other than the root and the two
+   content repos;
+6. a role is active and its composed surfaces are wrong: `.claude/` not assembled, a symlink
+   broken or pointing at another role, `.claude/skills` or `.agents/skills` empty, or
+   `CLAUDE.md`/`AGENTS.md` not naming the role;
+7. for every role, active or not: the role's `scopes` manifest and its Claude `settings.json` write
+   globs disagree, either adapter does not wire the shared hooks, or the two adapters name
+   different MCP servers (this last check is skipped, with a note, when `jq` is missing);
+8. `product-context/INDEX.md` is missing while the corpus is cloned;
+9. `scripts/graph-gate` fails, which happens only once the gate is armed (stage 1, at 100 notes
+   or with `AW_GRAPH_STRICT=1`);
+10. one of `sync-spec-conformance`, `sync-token-conformance`, `handoff` or `parity-diff` is
+    missing or not executable.
 
-The graph checks (9–10) are **advisory at this stage** — the ARCHITECTURE explainer's growth ladder has
-`doctor` *fail* on broken references only once the corpus crosses ~100 notes
-([`ARCHITECTURE.md`](../../ARCHITECTURE.md)). Run `doctor` any time; it is safe and read-only. It is
-the workspace's self-test in the absence of a conventional CI suite.
+It prints a **note**, and carries on, for: no `.env`, `/setup` not composed, no
+`.framework-version`, an absent content repo, a hook managed through `core.hooksPath` or a
+foreign pre-commit hook, no active role, a missing `product-codebase/CLAUDE.md`, stray empty
+dirs in the corpus, a missing or stale graph index, `INDEX.md` without `graph:begin` markers,
+and a product codebase without `lint:design` or `audit:code`. It also runs the fixture suites
+(`tests/run`, `run-scope`, `run-parity`, `run-gate`, `run-slice`, `run-quality`, `run-handoff`,
+`run-audit`), the tier-1 trigger evals and `scripts/quality-gate`, and reports a failure in any of
+them as a note.
+
+Run `doctor` any time; it leaves the workspace unchanged. The framework repo's CI
+([`.github/workflows/ci.yml`](../../.github/workflows/ci.yml)) runs `doctor` and then runs each
+suite and the quality gate as blocking steps.
 
 ---
 

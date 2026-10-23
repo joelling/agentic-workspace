@@ -6,18 +6,23 @@
 #
 #   doctor        structural invariants + adapter parity (+ advisory suites)
 #   graph tests   scripts/tests/run          — graph-compile vs the fixture vault
-#   scope tests   scripts/tests/run-scope    — both enforcement layers vs the manifests
-#   compose smoke scripts/tests/run-compose  — 4 roles × 2 agents compose green
+#   scope tests   scripts/tests/run-scope    — tool and git enforcement layers vs the manifests,
+#                 incl. path normalisation, carve-outs and install-git-hooks
+#   compose smoke scripts/tests/run-compose  — 4 roles × 2 agents compose with doctor green,
+#                 plus the /setup gate, role-switch file safety and doctor scope drift
 #   trigger evals scripts/evals/run          — the skill routing surface vs its fixtures
 #                 + scripts/tests/run-evals  — meta-tests for the eval harness itself
 #   parity tests  scripts/tests/run-parity   — parity-diff vs synthetic PNG fixtures
 #   gate tests    scripts/tests/run-gate     — the stage-1 strictness ladder arms/holds
-#   slice tests   scripts/tests/run-slice    — snapshot-slice vs its legacy-equivalent goldens
+#   slice tests   scripts/tests/run-slice    — snapshot-slice goldens, closure seeds, sprint
+#                 policy, readiness fallback and declared N/A
 #   plan tests    scripts/tests/run-plan     — plan-tasks vs a synthetic sprint (order/status/delta)
 #   quality tests scripts/tests/run-quality  — iso5055-scan/quality-gate vs seeded fixtures
-#   handoff tests scripts/tests/run-handoff  — a handoff commits only its own record
+#   handoff tests scripts/tests/run-handoff  — a handoff commits only its own record, and
+#                 every graph-schema kind routes to an owning role
 #   audit tests   scripts/tests/run-audit    — audit lines are redacted, trimmed, private
 #   composition   scripts/tests/run-composition — composition logs vs specs and inventory
+#   retirement    scripts/tests/run-retirement  — sync-retirement vs a temp vault
 #   token names   scripts/tests/run-token-names — token names follow the figma-tokens schema
 #   quality gate  scripts/quality-gate       — the ISO 5055 weakness gate over the sh+python
 #                 surface (shebang-discovered, so new scripts are covered automatically).
@@ -25,8 +30,9 @@
 #                 runs INSIDE the scanner at info severity (was: warning), plus the python
 #                 AST checks and curated sh patterns. Mapping: docs/ISO-5055.md.
 #   prose report  scripts/prose-lint         — register drift over the instruction corpus,
-#                 advisory: reports em-dash density, gloss headings, negative parallelism
-#                 and word growth against scripts/prose-baseline.json without blocking.
+#                 advisory: reports em-dash density, gloss headings, negative parallelism,
+#                 bold density, copula avoidance, AI vocabulary and candour comments, plus
+#                 per-file word growth against scripts/prose-baseline.json, without blocking.
 #
 # ubuntu-latest ships jq, python3, git, and shellcheck — no setup steps needed
 # (shellcheck present ⇒ the gate runs at full sh+python coverage).
@@ -55,7 +61,7 @@ jobs:
       - name: scope-enforcement fixture tests
         run: scripts/tests/run-scope
 
-      - name: composition smoke (4 roles × 2 agents)
+      - name: composition smoke (4 roles × 2 agents, /setup gate, role switch, scope drift)
         run: scripts/tests/run-compose
 
       - name: trigger evals (tier 1, deterministic) + harness meta-tests
@@ -69,7 +75,7 @@ jobs:
       - name: graph-gate fixture tests (staged strictness ladder)
         run: scripts/tests/run-gate
 
-      - name: snapshot-slice fixture tests (graph-consumer goldens)
+      - name: snapshot-slice fixture tests (goldens, closure seeds, readiness, declared N/A)
         run: scripts/tests/run-slice
 
       - name: plan-tasks fixture tests (build order, status evidence, revision delta)
@@ -78,7 +84,7 @@ jobs:
       - name: quality-gate fixture tests (scanner + gate vs seeded weaknesses)
         run: scripts/tests/run-quality
 
-      - name: handoff fixture tests (commit carries only the record)
+      - name: handoff fixture tests (commit isolation, routing)
         run: scripts/tests/run-handoff
 
       - name: audit-log fixture tests (redaction, truncation, file mode)
@@ -86,6 +92,9 @@ jobs:
 
       - name: composition-log checks (spec, inventory, proposals, spec commit)
         run: scripts/tests/run-composition
+
+      - name: retirement checks (retired/superseded files name a successor)
+        run: scripts/tests/run-retirement
 
       - name: token names follow the figma-tokens schema
         run: scripts/tests/run-token-names

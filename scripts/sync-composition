@@ -2,7 +2,8 @@
 """sync-composition — check Figma composition logs against their specs and the inventory.
 
 Each log under product-context/design/figma/composition-logs/ is per-screen, append-only evidence of
-a screen-composition run. Report-only: prints one line per finding and always exits 0.
+a screen-composition run. Report-only: prints one line per finding and exits 0. The one
+exception is a bare --vault with no directory, which prints usage and exits 2.
 
 Checks:
   1. every log names a spec (SPEC-<area>-<n>) whose file exists under specs/
@@ -38,10 +39,22 @@ def git(vault, *args):
     return r.returncode, r.stdout.strip()
 
 
+def vault_arg(argv):
+    """The vault path from argv, the default when --vault is absent, or None when
+    --vault has no directory after it."""
+    if "--vault" not in argv:
+        return os.path.join(ROOT, "product-context")
+    i = argv.index("--vault") + 1
+    if i >= len(argv) or argv[i].startswith("--"):
+        return None
+    return os.path.abspath(argv[i])
+
+
 def main(argv):
-    vault = os.path.join(ROOT, "product-context")
-    if "--vault" in argv:
-        vault = os.path.abspath(argv[argv.index("--vault") + 1])
+    vault = vault_arg(argv)
+    if vault is None:
+        print("usage: scripts/sync-composition [--vault DIR]", file=sys.stderr)
+        return 2
     logs_dir = os.path.join(vault, "design", "figma", "composition-logs")
     specs_dir = os.path.join(vault, "specs")
     findings = []

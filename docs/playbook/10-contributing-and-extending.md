@@ -1,4 +1,4 @@
-<!-- artifact: playbook ch.10 | mode: enablement | updated: 2026-10-22 | evidence: README.md, harnesses/base/process/00-cross-cutting.md, harnesses/base/ROLE.md, scripts/harness, harnesses/base/skills/workflow-update/SKILL.md, harnesses/base/CLAUDE.md -->
+<!-- artifact: playbook ch.10 | mode: enablement | updated: 2026-10-23 | evidence: README.md, harnesses/base/process/00-cross-cutting.md, harnesses/base/ROLE.md, scripts/harness, harnesses/base/skills/workflow-update/SKILL.md, harnesses/base/CLAUDE.md -->
 
 # 10 · Contributing & Extending
 
@@ -11,7 +11,7 @@ role's process, and how the framework is designed to extend beyond one agent.
 ## The contribution loop: fork, improve, PR upstream
 
 Because your credentials, content, and runtime glue are all git-ignored, your fork's `main` stays
-*just the framework* — so it always merges cleanly with upstream ([`README.md`](../../README.md):130–149):
+*just the framework* — so it always merges cleanly with upstream ([`README.md`](../../README.md#contribute-a-harness-improvement-back)):
 
 ```sh
 # one-time: track the upstream you forked from
@@ -31,7 +31,7 @@ git fetch upstream && git merge upstream/main
 commands, hooks, permissions, scripts, templates. **What never goes upstream:** your content
 (`product-context` / `product-codebase`), your `.env`, your `workspace.manifest.local.yaml`, and the
 runtime glue (`.claude`, `.mcp.json`, `CLAUDE.md`, `.codex`, `.agents`, `AGENTS.md`, `.harness`, `.audit/`) — all git-ignored by design
-([`README.md`](../../README.md):169–172).
+([`README.md`](../../README.md#topology)).
 
 ## Changing how a role works: `workflow-update`
 

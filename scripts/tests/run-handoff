@@ -1,10 +1,13 @@
 #!/bin/sh
-# tests/run-handoff — fixture tests for scripts/handoff's git behaviour.
+# tests/run-handoff — fixture tests for scripts/handoff's commit isolation and routing.
 #
 # Builds a throwaway workspace under mktemp (a copy of scripts/handoff plus two
-# git-init'ed fixture content repos; never the real planes) and checks that
-# filing a handoff commits ONLY the new record. Anything the user or agent had
-# already staged in that repo must stay staged and out of the handoff commit.
+# git-init'ed fixture content repos; never the real planes). It checks:
+#   1. filing a handoff commits ONLY the new record; anything already staged in
+#      that repo stays staged and out of the handoff commit
+#   2. `handoff route` sends 12 sample ref prefixes to their owning role, and
+#      SCR-001 to definition with its shared-write note (design)
+#   3. drift guard: every node kind in graph-schema.json routes to an owning role
 # Exits 0 when all pass.
 set -u
 

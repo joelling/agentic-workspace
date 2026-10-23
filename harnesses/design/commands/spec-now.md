@@ -51,8 +51,8 @@ hand-picked, you produced an inventory, not a manifest.
   neither an edge nor a declaration.
 - **Reference integrity.** Run **`scripts/graph-gate`**.
   **Armed (stage 1) and failing → the slice is NOT ready**: a manifest must not be frozen over
-  dangling references, FK↔wikilink drift, or retired
-  artefacts still cited — list each finding with its file and owning role. Stage 0 (advisory) → record
+  dangling references, FK↔wikilink drift, unknown tokens, or a superseded
+  artefact cited without its successor. List each finding with its file and owning role. Stage 0 (advisory) → record
   the findings in the manifest's build-readiness audit as advisory blockers; they do not block the
   freeze yet.
 

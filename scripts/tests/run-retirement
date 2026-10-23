@@ -1,0 +1,62 @@
+#!/bin/sh
+# tests/run-retirement — scripts/sync-retirement against a temp vault.
+#
+# Checks:
+#   1. a retired or superseded file naming its successor (a list, a scalar, or an inline
+#      "superseded by <ID>") is not reported
+#   2. a superseded file with an empty `superseded_by: []` is reported
+#   3. a quoted-empty `superseded_by: ""` is reported
+#   4. a bare `[retired]` heading with no successor is reported
+#   5. `supersedes:` alone does not count, since it points backwards
+#   6. an active file and a register row are not considered at all
+#   7. a missing vault reports nothing to check
+# Exits 0 when all pass.
+set -u
+
+script_dir="$(cd "$(dirname "$0")" && pwd)"
+sync="$script_dir/../sync-retirement"
+
+tmp="$(mktemp -d)"
+trap 'rm -rf "$tmp"' EXIT
+v="$tmp/vault"
+mkdir -p "$v"
+
+fail=0
+ok()  { printf '  ok    %s\n' "$1"; }
+bad() { printf '  FAIL  %s\n' "$1"; fail=1; }
+
+printf -- '---\nstatus: retired\nsuperseded_by: [DS-009]\n---\n# DS-001\n' > "$v/ok-list.md"
+printf -- '---\nstatus: superseded\nsuperseded_by: STU-004\n---\n' > "$v/ok-scalar.md"
+printf '# DS-005 — Old [retired] superseded by DS-009 [[DS-009]]\n' > "$v/ok-inline.md"
+printf -- '---\nstatus: superseded\nsuperseded_by: []\n---\n# STU-001\n' > "$v/bad-empty.md"
+printf -- '---\nstatus: superseded\nsuperseded_by: ""\n---\n' > "$v/bad-quoted.md"
+printf '# DS-006 — Old [retired]\n' > "$v/bad-plain.md"
+printf -- '---\nstatus: retired\nsupersedes: [DS-001]\n---\n' > "$v/bad-backward.md"
+printf -- '---\nstatus: active\n---\n# fine\n' > "$v/ignore-active.md"
+printf '| RC-008 | ~~x~~ | **superseded** by RC-046 |\n' > "$v/ignore-register.md"
+
+out="$("$sync" --vault "$v")"
+reported() { printf '%s\n' "$out" | grep -q "no successor: .*$1"; }
+
+if reported ok-list || reported ok-scalar || reported ok-inline; then
+  bad "a file naming its successor was reported"
+else
+  ok "a successor as a list, a scalar or inline text is accepted"
+fi
+if reported bad-empty; then ok "an empty superseded_by: [] is reported"; else bad "empty list not reported"; fi
+if reported bad-quoted; then ok "a quoted-empty superseded_by is reported"; else bad "quoted-empty not reported"; fi
+if reported bad-plain; then ok "a bare [retired] heading is reported"; else bad "bare [retired] not reported"; fi
+if reported bad-backward; then ok "supersedes: alone does not count as a successor"; else bad "supersedes: counted"; fi
+case "$out" in
+  *"7 retired or superseded, 4 naming no successor"*) ok "active files and register rows are not considered" ;;
+  *) bad "unexpected totals: $out" ;;
+esac
+case "$("$sync" --vault "$tmp/missing")" in
+  *"nothing to check"*) ok "a missing vault reports nothing to check" ;;
+  *) bad "missing vault not handled" ;;
+esac
+
+if [ "$fail" -eq 0 ]; then
+  echo "tests/run-retirement: OK — sync-retirement reports what it should"
+fi
+exit "$fail"

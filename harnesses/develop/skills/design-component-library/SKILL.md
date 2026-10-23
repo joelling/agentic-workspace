@@ -89,5 +89,6 @@ harness, and gates the PR. Never self-merge.
 
 ## After a build
 
-Run `scripts/sync-status`, `scripts/sync-traceability` and `scripts/sync-retirement` to keep the
-chain walkable, then `scripts/graph-compile` so the library joins the queryable corpus.
+Run `scripts/sync-token-conformance`, which reports hex colours and Tailwind arbitrary values
+hardcoded under `product-codebase/src`. The other sync scripts and `scripts/graph-compile` read
+only `product-context/`, so they do not see the library.
