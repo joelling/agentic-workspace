@@ -1,4 +1,4 @@
-<!-- artifact: playbook ch.11 | mode: reference | updated: 2026-10-22 | evidence: harnesses/**, scripts/**, README.md, .github/workflows/ci.yml -->
+<!-- artifact: playbook ch.11 | mode: reference | updated: 2026-10-23 | evidence: harnesses/**, scripts/**, README.md, .github/workflows/ci.yml -->
 
 # 11 · Reference & Glossary
 
@@ -37,48 +37,65 @@ copying its text.
 
 ## Scripts (`scripts/`)
 
+This table is the reference description of every script. Report-only scripts print findings and
+exit 0, even on an empty or partial corpus.
+
 | Script | Kind | Purpose |
 |---|---|---|
-| `harness` | control | `use` / `status` / `list` — activate a role, show/list wiring |
-| `doctor` | check | Assert structural invariants; exit 0 when healthy |
-| `bootstrap` | setup | Clone content repos from the manifest, new empty repos included (`--check` = dry run) |
-| `scaffold-context` | setup | Lay the destination taxonomy into content repos: folders, starter entry files, and each plane's `.gitignore` (optional, idempotent) |
-| `harness use <role> [--agent <a>]` | control | Compose the workspace root (replaces the retired `sync-base` copy propagation) |
-| `sync-status` | check | Provenance-header staleness sweep |
-| `sync-traceability` | check | research → requirement → spec → code chain integrity |
-| `sync-retirement` | check | Retire-don't-delete pointer integrity |
-| `sync-composition` | check | Figma composition-log ↔ spec ↔ inventory consistency |
-| `sync-templates` | check | Drift between `templates/starter-*` and the seeded content-plane files; `--diff` to see it, `--apply` to refresh the *managed* set (`templates/MANAGED`) — starter files are never rewritten |
-| `graph-compile` | index | Compile the corpus into the typed graph (`.graph/graph.json`) + ClawVault projection; `--check` diagnostics; `--closure` walks a story/slice |
-| `graph-gate` | gate | Staged strictness over `--check`: stage 0 advisory < 100 notes, stage 1 failing at ≥ 100 (doctor + `/spec-now` freeze refusal); `AW_GRAPH_STRICT` overrides |
+| `harness use <role> [--agent <a>]` | control | Compose both the Claude and the Codex surfaces at the root for `<role>` and record `role agent` in `.harness` (replaces the retired `sync-base` copy propagation) |
+| `harness agent <a>` | control | Re-run `use` for the active role with a different agent |
+| `harness refresh` | control | Regenerate `CLAUDE.md` and `AGENTS.md`, rebuild `.claude/commands` and the `cmd-*` skills, and re-evaluate the `/setup` gate. Nothing runs it automatically |
+| `harness status` | control | Show the active role and agent, the open-handoff reminder, the link targets, and the onboarding state |
+| `harness list` | control | List the four roles |
+| `doctor` | check | Assert structural invariants and adapter parity; exit 1 on any `FAIL`. Also runs most fixture suites, the evals and `quality-gate` as advisory notes. Full list: [Chapter 3](03-architecture.md#invariants-scriptsdoctor) |
+| `bootstrap` | setup | Clone the content repos from the manifest at their pinned `ref`, empty new repos included, then run `install-git-hooks`. `--check` lists what it would clone without touching the network |
+| `scaffold-context` | setup | (Optional, idempotent) create the content repos' folder skeleton and seed starter files where absent: `INDEX.md`, `README.md`, the seven architecture files, `product-codebase/CLAUDE.md`, and each plane's `.gitignore`, which is what makes `.graph/` and `.clawvault/` git-ignored. Never overwrites |
+| `install-git-hooks` | setup | (Re)wire the write-scope pre-commit guard into both content repos (idempotent; never overwrites a foreign hook; run by `bootstrap`) |
+| `env-check` | setup | Report which `.env` credentials are set, without printing their values |
+| `mcp/github-mcp`, `mcp/figma-console-mcp` | launcher | Start a pinned MCP server version with credentials read from the workspace `.env`. Both adapters call these; neither config interpolates variables |
+| `sync-status` | check | List `product-context` markdown files that have no `<!-- artifact: … mode: … -->` provenance header, and print how many carry one. Compares no dates or versions. Report-only |
+| `sync-traceability` | check | Flag specs whose text matches no requirement-citation pattern and requirements whose text matches no research-citation pattern. A loose text match: it resolves no ID and never reads code. Report-only |
+| `sync-retirement` | check | List files marked `status: retired`, `status: superseded` or with a `[retired]` heading that name no successor (a non-empty `superseded_by:` or `merged_into:`, or "superseded by <ID>" in the text). It does not resolve the pointer; citations of retired IDs are `graph-compile --check`'s job. Report-only; `--vault DIR` |
+| `sync-composition` | check | Check each Figma composition log: its spec exists, each cited `CMP-` has an inventory row, spec proposals are still commented out, and the recorded spec commit is real with no later spec commits. Report-only; `--vault DIR` |
+| `sync-spec-conformance` | check | Flag colour literals (hex, `rgb()`/`rgba()`, `hsl()`/`hsla()`) in `specs/` and `design/` markdown, skipping auto-generated files. Report-only |
+| `sync-token-conformance` | check | Under `product-codebase/src`, flag hex colours in `.css` outside `var(--token, …)` and Tailwind arbitrary values (`bg-[…]`, `rounded-[…]`, …) in `.ts`/`.tsx`. Report-only canary; the blocking gate is the product's `lint:design` |
+| `sync-templates` | check | Report drift between `templates/starter-*` and the files `scaffold-context` seeded; `--diff` shows it. `--apply` writes: it overwrites drifted *managed* files (`templates/MANAGED`) and never starter files |
+| `graph-compile` | index | Compile the corpus. A default run writes `.graph/graph.json` and the ClawVault projection and rewrites the `INDEX.md` generated block. `--check` builds in memory only and exits 1 on an error-severity finding; `--closure` walks a story or slice; `--quiet` is the session-start mode |
+| `graph-gate` | gate | Staged strictness over `--check`. Stage 0 (below 100 notes) exits 0 and prints the findings only when an error-severity one exists; stage 1 (at or over 100) exits 1 on error-severity findings, which turns `doctor` red and makes `/spec-now` refuse to freeze. `AW_GRAPH_STRICT=1/0` forces either stage; `--status` names it |
 | `graph-schema.json` | schema | Machine twin of `GRAPH-SCHEMA.md` (loaded by `graph-compile`) |
-| `clawvault-index` | shim | Retired — calls `graph-compile --projection-only` |
-| `snapshot-slice` | compute | FK-closure walker feeding `/spec-now` — consumes the compiled graph, sprint policy over typed edges (computes, never writes) |
-| `plan-tasks` | compute | Build-order compiler over a sprint manifest — consumes the compiled graph for spec inputs (acceptance criteria, needs-creation flags, frame pointer as spec-node attrs); only the frozen manifest is read as a file. `--markdown` seeds the frozen `## Build order`, `--status` derives the live board from codebase evidence, `--delta` classifies a revision's added/removed/invalidated tasks (computes, never writes) |
-| `install-git-hooks` | setup | (Re)wire the write-scope pre-commit guard into both content repos (idempotent; run by `bootstrap`) |
-| `parity-diff` | evidence | Frame-vs-screen pixel diff for `implement-screen` — diff image + numeric drift + ledger row; verdict stays human/advisory |
+| `clawvault-index` | shim | Retired; calls `graph-compile --projection-only` |
+| `snapshot-slice` | compute | Release-slice walker feeding `/spec-now`. From each seed story's edges in the compiled graph it collects BR/EXC/INT/DF/FLD/NOTIF, screens via `renders-on` or the inventory's `serves`, and those screens' fields. It flags stories with no EXC/INT/DF edge or declared N/A and screens not `ready`, and pins the freeze set. Computes, never writes |
+| `plan-tasks` | compute | Build-order compiler over a sprint manifest; reads spec inputs from the compiled graph and only the frozen manifest as a file. `--markdown` seeds the frozen `## Build order`; `--status` derives each task's state from codebase evidence (commits naming a task key, the parity ledger; never stored); `--delta` classifies a revision's added, removed and invalidated tasks. Computes, never writes |
+| `handoff` | control | The cross-role finding queue: `file`, `list`, `claim`, `close`, and `route`, which names the owning role for an ID |
+| `parity-diff` | evidence | Frame-vs-screen pixel diff for `implement-screen`. Writes `<screen-stem>.parity-diff.png` and prints numeric drift, with OS-chrome bands excluded visibly; `--ledger` appends the evidence row. Stdlib-only; the verdict stays human |
+| `iso5055-scan` | check | ISO 5055 weakness scan over every python and POSIX-sh file outside its excluded dirs: shellcheck at info severity plus stdlib-AST checks, tagged CWE × characteristic. `--json` for tooling; waive with `# iso5055: allow CWE-<n> <reason>` ([`docs/ISO-5055.md`](../ISO-5055.md)) |
+| `quality-gate` | gate | Armed wrapper over `iso5055-scan`: exit 1 on any error-severity weakness. `--status`; `AW_QUALITY_STRICT=0` holds it advisory. CI runs it blocking |
+| `prose-lint` | check | Measure the writing register (em-dashes, gloss headings, sentence length, bold density and more) against `scripts/prose-baseline.json`. Report mode always exits 0; `--check` exits 1 when an always-loaded brain or the output style breaks a threshold or outgrows its baseline; `--baseline` rewrites the baseline |
+| `bench/bench-run` | evidence | Manual benchmark of graph versus grep queries over synthetic corpora, reporting the break-even query count ([`scripts/bench/README.md`](../../scripts/bench/README.md)). Not run by CI |
+| `package-installer` | release | Build `dist/create-agentic-workspace-<version>.tgz` from committed content (`package-installer.command` is the macOS double-click wrapper) |
+| `deploy-hosting` | release | Publish that tarball and a landing page to Vercel; `--assemble` builds the site without deploying |
+| `evals/run` | eval | Trigger evals over the skill routing surface (tier 1 deterministic, CI-gated; `--model` advisory) |
 | `tests/run` | test | Fixture-vault regression tests for `graph-compile` |
 | `tests/run-scope` | test | Fixture tests for both write-scope enforcement layers (tool payloads + real commits) |
-| `tests/run-compose` | test | 4 roles × 2 agents composition smoke against committed HEAD |
-| `evals/run` | eval | Trigger evals over the skill routing surface (tier 1 deterministic, CI-gated; `--model` advisory) |
+| `tests/run-compose` | test | 17 checks against committed HEAD (commit first): 4 roles × 2 agents compose with `doctor` green, the `/setup` gate, role-switch file safety, and `doctor`'s scope-drift check |
 | `tests/run-evals` | test | Meta-tests for the trigger-eval harness (synthetic skills, mock model) |
-| `tests/run-parity` | test | Fixture tests for `parity-diff` (synthetic PNGs, all decoder paths, exact counts) |
+| `tests/run-parity` | test | Fixture tests for `parity-diff`: synthetic PNGs for filter types 0-4 and colour types 0/2/3/4/6, exact counts, exit codes |
 | `tests/run-gate` | test | Fixture tests for `graph-gate` (stage 0/1, auto-arm threshold, overrides) |
-| `tests/run-slice` | test | Golden tests for `snapshot-slice` (legacy-equivalent goldens, seed agreement, readiness fallback) |
+| `tests/run-slice` | test | Golden tests for `snapshot-slice`: legacy-equivalent goldens, seed agreement with `--closure`, the narrower policy, readiness fallback, declared N/A |
 | `tests/run-plan` | test | Fixture tests for `plan-tasks` (ordering + ∥ markers, markdown emission, status evidence, revision delta) |
-| `iso5055-scan` | check | ISO 5055 weakness scan over the framework's sh+python surface — shellcheck (info) + stdlib-AST checks, CWE × characteristic tagging, reasoned waivers ([`docs/ISO-5055.md`](../ISO-5055.md)) |
-| `quality-gate` | gate | Armed wrapper over `iso5055-scan` — exit 1 on any error-severity weakness; `--status`; `AW_QUALITY_STRICT=0` holds advisory (CI runs it blocking) |
 | `tests/run-quality` | test | Fixture tests for `iso5055-scan` + `quality-gate` (seeded weak/clean specimens, waiver semantics, live-tree regression) |
-| `tests/run-handoff` | test | Fixture tests for `handoff`: a filed record is committed alone, and anything already staged stays staged |
+| `tests/run-handoff` | test | Fixture tests for `handoff`: a filed record is committed alone, anything already staged stays staged, and every schema node kind routes to an owning role |
 | `tests/run-audit` | test | Fixture tests for the audit hook: credentials masked, long bodies cut, log file mode 600 |
 | `tests/run-composition` | test | Fixture tests for `sync-composition`: missing specs, unlisted components, applied proposals, stale spec commits |
-| `tests/run-token-names` | test | Every token name in `harnesses/` and `docs/` follows the `figma-tokens` grammar and name tree; no legacy names |
+| `tests/run-retirement` | test | Fixture tests for `sync-retirement`: successor forms accepted, empty pointers and bare `[retired]` reported, `supersedes:` alone not counted |
+| `tests/run-token-names` | test | Every token name in `harnesses/`, `docs/` and `README.md` follows the `figma-tokens` grammar and name tree; no legacy names |
 
 ## Graph layer
 
 **Edge kinds** (typed by `graph-compile`): `depends-on`, `moves-data`, `renders-on`,
-`constrained-by` (`[BR-NN]`), `handles-exception` (`[EXC-NN]`), `serves`, `collects`, `cites`,
-`supersedes`, and `mentions` (untyped fallback).
+`constrained-by` (`[BR-NN]`), `handles-exception` (`[EXC-NN]`), `serves`, `serves-job`,
+`collects`, `cites` (a `STU-`/`RF-`/`ELI-`/`RC-` ID or a `research/` link, cited from
+`requirements/` or `specs/`), `supersedes`, and `mentions` (untyped fallback).
 
 **Label spelling is forgiving; label wording is not.** A trigger label folds case and separators,
 so `**Renders on:**` and `**renders-on:**` are the same anchor. A label the schema does not list
@@ -86,9 +103,11 @@ still produces no typed edge. Screen readiness is read from the inventory column
 names *readiness*, not from a fixed column number.
 
 **Diagnostics:** `dangling-target`, `fk-without-wikilink`, `wikilink-without-fk`, `unknown-token`,
-`missing-provenance`, `missing-updated`, `retired-still-cited`, `superseded-without-successor`.
-Reference-integrity codes are **errors** in `requirements/` + `specs/` (where `graph-compile --check`
-exits non-zero) and advisory elsewhere.
+`missing-provenance`, `missing-updated`, `retired-still-cited`, `superseded-without-successor`,
+`declared-na-with-edge`. In `requirements/` + `specs/` the first four and
+`superseded-without-successor` are **errors**, and `graph-compile --check` exits non-zero on them.
+Every other finding, and every finding elsewhere, is advisory. The FK/wikilink pairing is checked
+once per file, in prose only; table rows are exempt.
 
 **Supersession:** a register that retires a row in place — `**superseded** by RC-046` — makes that id
 navigable. Citing it elsewhere passes only if the successor is named within one line; otherwise
@@ -96,8 +115,9 @@ navigable. Citing it elsewhere passes only if the successor is named within one 
 (`handoffs/`, `research/elicitation/sessions/`, `research/studies/`) — append-only or historical
 artefacts that were correct when written and are never rewritten.
 
-**Outputs (both derived, git-ignored, rebuilt at session start):** `product-context/.graph/graph.json`
-(typed) and `product-context/.clawvault/graph-index.json` (untyped projection). Vocabulary SSOT:
+**Outputs (both derived, git-ignored, rebuilt at Claude session start):**
+`product-context/.graph/graph.json` (typed) and `product-context/.clawvault/graph-index.json`
+(untyped projection). A default run also rewrites the generated block of `INDEX.md`. Vocabulary SSOT:
 [`harnesses/base/GRAPH-SCHEMA.md`](../../harnesses/base/GRAPH-SCHEMA.md). Rule:
 **the graph is a cache, never a source — when it disagrees with the markdown, the markdown wins.**
 
@@ -190,7 +210,7 @@ something it must add. Don't file when the graph would surface the change anyway
 | `harnesses/<role>/CLAUDE.md` | The role brain (delta on base) |
 | `harnesses/<role>/process/00-overview.md` | The role's method index (SSOT) |
 | `harnesses/<role>/scopes` + `adapters/claude/settings.json` + `base/hooks/git-scope-guard.sh` | Write-scope (canonical manifest; claude globs; git pre-commit hook, every runtime) |
-| `harnesses/<role>/.mcp.json` | Per-harness MCP wiring |
+| `harnesses/<role>/adapters/claude/mcp.json` + `adapters/codex/config.toml` | Per-role MCP wiring (both call the `scripts/mcp/` launchers) |
 | `harnesses/base/GRAPH-SCHEMA.md` | Knowledge-graph vocabulary SSOT (node/edge/diagnostic types) |
 | `harnesses/PORT-AUDIT.md` | Lineage / port audit ledger |
 | `product-context/.graph/graph.json` | Compiled typed graph index (derived, git-ignored — the rule is seeded by `scaffold-context` from `templates/starter-context/gitignore`) |
@@ -302,8 +322,10 @@ file-native (permissions, git review, Obsidian, fork-and-go). The graph is *deri
 and rebuilt in seconds. See [Chapter 3](03-architecture.md) and
 [`ARCHITECTURE.md`](../../ARCHITECTURE.md).
 
-**Do I need to rebuild the graph manually?** No — a `SessionStart` hook runs `graph-compile --quiet`
-every time the agent boots. Run `graph-compile --check` only when you want to see diagnostics.
+**Do I need to rebuild the graph manually?** On Claude Code, no: a `SessionStart` hook runs
+`graph-compile --quiet` every time the agent boots. Codex has no `SessionStart` event, so there you
+run `scripts/graph-compile` after editing the corpus. Run `graph-compile --check` when you want to
+see diagnostics.
 
 **Which "RBAC" do you mean?** Harness roles (the agent's write-scope) or product RBAC (a requirements
 artefact from `design-ia`) — they share only the word. See [Chapter 9](09-operating-and-management.md).

@@ -139,11 +139,11 @@ doctor: OK — all invariants hold
 | `Permission denied` naming the `.tgz` | The `file:` prefix was dropped (variant B) | Re-copy the command with `file:` included |
 | `npm: command not found` | Node isn't installed | `brew install node`, then retry |
 | A macOS permission window pops up | The OS, not an error | Approve it and re-run the command |
-| **`/setup` isn't offered** in Claude Code | You opened the wrong folder, the workspace folder was moved/renamed after creating it, **or** onboarding already finished (`/setup` is composed out once it has nothing left to do, so it stops costing context every session) | Open Claude Code on the `my-project` folder itself. If you moved it, run `scripts/harness use discovery` inside it once, then reopen. Run `scripts/harness status` to see which case you're in — to get `/setup` back on a finished workspace: `HARNESS_WITH_SETUP=1 scripts/harness use <role>` |
+| **`/setup` isn't offered** in Claude Code | You opened the wrong folder, **or** onboarding already finished (`/setup` is composed out once it has nothing left to do, so it stops costing context every session). Moving or renaming the folder is not a cause: the composed links are relative | Open Claude Code on the `my-project` folder itself. Run `scripts/harness status` to see which case you're in — to get `/setup` back on a finished workspace: `HARNESS_WITH_SETUP=1 scripts/harness use <role>` |
 | Anything else | — | Run `scripts/doctor` inside the workspace folder — its messages name the exact fix |
 
 > **Golden rule:** if anything looks off, run `scripts/doctor` from inside your workspace
-> folder. It's safe, read-only, and tells you what to do.
+> folder. It's safe, leaves the workspace unchanged, and tells you what to do.
 
 ---
 

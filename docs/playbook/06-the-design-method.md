@@ -1,4 +1,4 @@
-<!-- artifact: playbook ch.06 | mode: enablement | updated: 2026-10-22 | evidence: harnesses/*/process/*.md, harnesses/base/process/00-cross-cutting.md, harnesses/design/CLAUDE.md, harnesses/develop/process/00-overview.md -->
+<!-- artifact: playbook ch.06 | mode: enablement | updated: 2026-10-23 | evidence: harnesses/*/process/*.md, harnesses/base/process/00-cross-cutting.md, harnesses/design/CLAUDE.md, harnesses/develop/process/00-overview.md -->
 
 # 6 · The Embedded Design Method
 
@@ -72,7 +72,8 @@ never by joining a spreadsheet.
 
 These references are exactly what the **compiled knowledge graph** turns into typed edges:
 `scripts/graph-compile` reads the corpus and emits `depends-on`, `moves-data`, `renders-on`,
-`constrained-by(BR)`, `handles-exception(EXC)`, `serves`, `collects`, `cites`, and `supersedes` edges
+`constrained-by(BR)`, `handles-exception(EXC)`, `serves`, `serves-job`, `collects`, `cites`, and
+`supersedes` edges
 (with a `mentions` fallback for prose the schema doesn't model), against the vocabulary in
 [`harnesses/base/GRAPH-SCHEMA.md`](../../harnesses/base/GRAPH-SCHEMA.md). The story spine you author is
 the graph; the compiler just makes it explicit and checks it. See [Chapter 3](03-architecture.md) for

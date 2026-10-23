@@ -57,7 +57,8 @@ secret), and attaches the snapshot `.tgz` to the GitHub Release. Snapshot versio
 
 ```sh
 # the real thing — build a snapshot and scaffold from it
-scripts/package-installer && npx --yes dist/create-agentic-workspace-*.tgz /tmp/aw-test
+# (the file: prefix is required: a bare dist/… path parses as a GitHub owner/repo shorthand)
+scripts/package-installer && npx --yes "file:./$(ls dist/create-agentic-workspace-*.tgz)" /tmp/aw-test
 
 # raw-bin escape hatches
 git archive --prefix x/ -o /tmp/aw.tar.gz HEAD

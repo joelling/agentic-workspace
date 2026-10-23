@@ -1,4 +1,4 @@
-<!-- artifact: playbook ch.09 | mode: management | updated: 2026-10-22 | evidence: harnesses/base/CLAUDE.md, harnesses/base/ROLE.md, scripts/*, harnesses/*/process/00-overview.md, harnesses/base/hooks/audit-log.sh, harnesses/base/hooks/git-scope-guard.sh, .github/workflows/ci.yml -->
+<!-- artifact: playbook ch.09 | mode: management | updated: 2026-10-23 | evidence: harnesses/base/CLAUDE.md, harnesses/base/ROLE.md, scripts/*, harnesses/*/process/00-overview.md, harnesses/base/hooks/audit-log.sh, harnesses/base/hooks/git-scope-guard.sh, .github/workflows/ci.yml -->
 
 # 9 · Operating & Management Playbook
 
@@ -29,10 +29,10 @@ Run them as a cadence:
 
 | Check | Frequency | Catches |
 |---|---|---|
-| `scripts/doctor` | any time something looks off; after setup changes | broken repo isolation, stray `.git`, bad symlink glue, missing write-scope git hook, adapter/scope drift |
-| `scripts/sync-status` | after any synthesis pass or build | stale artefacts (provenance drift) |
-| `scripts/sync-traceability` | after any synthesis pass or build | broken research → requirement → spec → code links |
-| `scripts/sync-retirement` | after retiring/superseding artefacts | retired artefacts with dangling pointers |
+| `scripts/doctor` | any time something looks off; after setup changes | broken repo isolation, stray `.git`, bad symlink glue, missing write-scope git hook, scopes ↔ settings drift, unwired hooks, MCP server mismatch between adapters |
+| `scripts/sync-status` | after any synthesis pass or build | files with no provenance header (it compares no dates) |
+| `scripts/sync-traceability` | after any synthesis pass or build | specs whose text cites no requirement, requirements whose text cites no research (loose text match) |
+| `scripts/sync-retirement` | after retiring/superseding artefacts | retired or superseded files that name no successor |
 | `scripts/sync-composition` | during Figma sprints (Design) | composition-log ↔ spec ↔ inventory drift |
 | `scripts/graph-compile --check` | after edits to registers/stories/specs | dangling references, FK↔wikilink drift, retired-still-cited, missing provenance |
 | `design-lint` (mode) | before specs / a Figma session; after research or governance synthesis | persona-confidence gaps, orphaned rules, uncovered states, a11y gaps, principle drift, broken chain links (folds in graph diagnostics) |
@@ -90,11 +90,12 @@ an operator, enforce the discipline that makes it meaningful:
 Three doctrines keep a growing corpus navigable:
 
 - **Retire, don't delete.** Anything with incoming references is marked retired (frontmatter,
-  heading, or registry row), never deleted, never ID-reused. `scripts/sync-retirement` checks the
-  pointers.
+  heading, or a marker on the register row), never deleted, never ID-reused.
+  `scripts/sync-retirement` lists retired or superseded files that name no successor, and
+  `graph-compile --check` flags citations of retired IDs.
 - **Provenance headers make staleness visible.** Every artefact carries
   `<!-- artifact: … | mode: … | updated: … | evidence: …@vN -->`; re-processing updates the delta;
-  `scripts/sync-status` sweeps for drift.
+  `scripts/sync-status` lists files that lack the header.
 - **Principles need evidence.** `design-governance` never codifies a `GP-NNN` principle on fewer than
   3 independent sources — recurring patterns are elevated to principles only when the evidence is
   there ([`harnesses/design/process/00-overview.md`](../../harnesses/design/process/00-overview.md)).
@@ -170,8 +171,8 @@ approvals + git history — [`CODEX-PORT.md`](../../harnesses/CODEX-PORT.md) gap
 ## An operator's weekly rhythm (suggested)
 
 1. `scripts/doctor` — is the workspace structurally healthy?
-2. `scripts/sync-status && scripts/sync-traceability && scripts/sync-retirement` — is the chain
-   walkable and fresh?
+2. `scripts/sync-status && scripts/sync-traceability && scripts/sync-retirement`: does every
+   artefact carry a provenance header, cite its upstream, and name a successor when retired?
 3. `design-lint` — any semantic gaps, orphans, or principle drift to queue?
 4. Review pending **spec approvals** and **PR merges** — the two gates only you can pass.
 5. `/spec-now` on the next slice — is it build-ready, or does it report blockers?

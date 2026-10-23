@@ -1,4 +1,4 @@
-<!-- artifact: playbook ch.04 | mode: onboarding | updated: 2026-07-21 | evidence: README.md, installer/bin/create-agentic-workspace.js, harnesses/base/commands/setup.md, scripts/bootstrap, scripts/install-git-hooks, scripts/harness, scripts/doctor, .env.example, workspace.manifest.yaml -->
+<!-- artifact: playbook ch.04 | mode: onboarding | updated: 2026-10-23 | evidence: README.md, installer/bin/create-agentic-workspace.js, harnesses/base/commands/setup.md, scripts/bootstrap, scripts/install-git-hooks, scripts/harness, scripts/doctor, .env.example, workspace.manifest.yaml -->
 
 # 4 · Getting Started (Onboarding)
 
@@ -82,11 +82,12 @@ Fork first (don't clone upstream directly) so you can PR harness improvements ba
 ```sh
 # 2. Add credentials for the harnesses' MCP servers (never committed):
 cp .env.example .env
-#    edit .env → set GITHUB_TOKEN (and FIGMA_TOKEN if you use the Design harness)
+#    edit .env → set GITHUB_TOKEN (and FIGMA_TOKEN if you use the Design or Develop harness)
 ```
-`.env` is git-ignored everywhere and unreadable to the agent (`Read(.env)` is denied). Only two
-variables exist — `GITHUB_TOKEN` (all harnesses) and `FIGMA_TOKEN` (Design; optional, REST fallback
-only). Scope the GitHub token minimally to the repos this workspace uses.
+`.env` is git-ignored everywhere and unreadable to the agent (`Read(.env)` is denied). Two
+variables are defined: `GITHUB_TOKEN` (all harnesses) and `FIGMA_TOKEN` (Design and Develop;
+optional, used only for the Figma REST fallback). The file also has commented, optional slots for
+Develop's code-plane MCP servers. Scope the GitHub token minimally to the repos this workspace uses.
 ([`.env.example`](../../.env.example))
 
 ```sh
@@ -105,7 +106,7 @@ repo you already have, or a new empty repo you create first (e.g. with
 # 4. Clone your content into place:
 scripts/bootstrap                # or: scripts/bootstrap --check   (dry run, no network)
 ```
-`bootstrap` clones each content repo at its pinned `ref`; it is a no-op for repos already present.
+`bootstrap` clones each content repo at its pinned `ref` and skips repos already present.
 Use `--check` to see what *would* be cloned without touching the network. A new empty repo has no
 commits, so no branch exists for `ref` yet. Git reports `Remote branch main not found` for it, and
 `bootstrap` then clones it without a branch, puts the clone on `ref` and sets its upstream. Your
@@ -121,8 +122,10 @@ that script any time if `doctor` says the hook is missing.
 scripts/harness use design       # discovery | definition | design | develop
 scripts/doctor                   # exits 0 when everything is wired correctly
 ```
-Step 5 symlinks the active harness's machinery at the root and regenerates the composed `CLAUDE.md`
-(base rules + role brain + your knowledge-base map + your codebase conventions).
+Step 5 composes both agent surfaces at the root, whichever agent you use. It symlinks the active
+harness's machinery into `.claude/`, `.codex/` and `.agents/`, regenerates the composed `CLAUDE.md`
+(base rules + role brain + your knowledge-base map + your codebase conventions), and generates
+`AGENTS.md` for Codex.
 
 ```sh
 # 6. Launch your CLI agent from the workspace root.
@@ -132,7 +135,9 @@ Step 5 symlinks the active harness's machinery at the root and regenerates the c
 
 If your content repos are empty, `scripts/scaffold-context` lays the destination folder structure
 (with `.gitkeep`s) into `product-context` / `product-codebase` so each role has somewhere to write.
-It is optional and idempotent.
+It also seeds the starter entry files where they are absent: `INDEX.md`, `README.md`, the
+architecture files, `product-codebase/CLAUDE.md` and each repo's `.gitignore`. It is optional and
+idempotent, and never overwrites an existing file.
 
 ## Your first session
 
@@ -161,15 +166,15 @@ It is optional and idempotent.
 | `doctor: FAIL  root CLAUDE.md ... does not name active role` | `CLAUDE.md` hand-edited or stale | Re-run `scripts/harness use <role>` — it regenerates `CLAUDE.md` |
 | `bootstrap: '<path>' still has a placeholder URL` | Manifest not pointed at your repos | Edit `workspace.manifest.local.yaml` with real URLs |
 | Cross-cutting skill missing | Root surfaces stale | `scripts/harness use <role>` (recomposes base ∪ role) |
-| Agent can't read `.env` | By design | Secrets are denied to the agent; pass credentials via env vars in `.mcp.json` |
+| Agent can't read `.env` | By design | Secrets are denied to the agent. The MCP launchers in `scripts/mcp/` read `.env` themselves; `scripts/env-check` reports which variables are set without printing them |
 | `doctor: note  stray empty dir(s) in product-context` | An external tool left empty PARA dirs | Advisory only; prune with the `rmdir` command doctor prints |
 | `doctor: FAIL  <repo>: git-layer scope hook missing` | Content repo cloned before the guard existed, or hook removed | `scripts/install-git-hooks` (idempotent) |
 | `git-scope-guard: commit blocked` in an agent session | The agent staged a path outside the active role's write-scope | Working as designed — switch roles or file `/handoff`; see [Chapter 7](07-using-it-daily.md#when-a-commit-is-blocked--the-write-scope-guard) |
 | `git-scope-guard: warning` on your own commit | You committed a path outside the *active role's* scope from a normal shell | Allowed (humans are advised, not blocked) — just confirm the path is intentional |
-| CI red on a framework PR | An invariant or fixture broke | Reproduce locally: `scripts/doctor && scripts/tests/run && scripts/tests/run-scope && scripts/tests/run-compose` |
+| CI red on a framework PR | An invariant or fixture broke | Run locally the step that failed; [`.github/workflows/ci.yml`](../../.github/workflows/ci.yml) lists every step: `doctor`, each `scripts/tests/run*` suite, `scripts/evals/run --quiet` and `scripts/quality-gate` |
 
-> **Golden rule when anything looks off:** run `scripts/doctor`. It is safe, read-only, and its
-> messages tell you the exact fix.
+> **Golden rule when anything looks off:** run `scripts/doctor`. It is safe, leaves the workspace
+> unchanged, and its messages name the fix.
 
 ---
 
