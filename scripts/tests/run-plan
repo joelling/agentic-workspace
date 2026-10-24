@@ -18,6 +18,10 @@
 #   5. --delta vs the frozen v1 classifies added / removed / invalidated correctly
 #   6. retired ACs (struck through, number kept) generate no task
 #   7. attrs come from the compiler: an unnumbered AC is flagged, not silently keyed
+#   8. a frozen `## Build order` is the order of record: --status follows a human reorder, and
+#      notes a frozen task no longer in the closure and a closure task missing from the order
+#   9. a library task is evidenced by its `lib:<slug>` key in a commit, and the frontier (tasks
+#      not yet evidenced whose prerequisites all are) moves past it
 # Exits 0 when all pass.
 set -u
 
@@ -230,6 +234,62 @@ d = json.load(sys.stdin)["delta"]
 sys.exit(0 if "SPEC-APP-2:AC-02" in d["removed"] else 1)'; then
   ok "--delta: dropped AC classified removed"
 else bad "--delta: SPEC-APP-2:AC-02 should be removed"; fi
+
+# --- 8. a frozen build order is the order of record -------------------------
+sed -e 's/manifest_id: SPRINT-0/manifest_id: SPRINT-1/' -e 's/status: draft/status: frozen/' \
+  "$vault/specs/SPRINT-0.md" > "$vault/specs/SPRINT-1.md"
+cat >> "$vault/specs/SPRINT-1.md" <<'EOF'
+
+## Build order
+
+### Phase 1 — library (serial)
+
+| # | Task | Needed by |
+|---|------|-----------|
+| L1 | `lib:date-picker` | SPEC-APP-1 |
+
+### Phase 2 — screens (walking-skeleton order)
+
+| # | ∥ | Task | After | Screen | Stories | ACs |
+|---|---|------|-------|--------|---------|-----|
+| 1 | P | `SPEC-APP-3:screen` | — | SCR-003 | DS-003 | AC-01 |
+| 2 |  | `SPEC-APP-1:screen` | `lib:date-picker` | SCR-001 | DS-001 | AC-01 AC-02 |
+| 3 |  | `SPEC-APP-9:screen` | — | SCR-009 | DS-009 | — |
+EOF
+frozen="$("$plan" 1 --vault "$vault" --codebase "$code" --status)"
+three="$(printf '%s\n' "$frozen" | grep -n 'SPEC-APP-3:screen' | cut -d: -f1 | head -1)"
+one="$(printf '%s\n' "$frozen" | grep -n 'SPEC-APP-1:screen' | cut -d: -f1 | head -1)"
+if [ -n "$three" ] && [ -n "$one" ] && [ "$three" -lt "$one" ]; then
+  ok "--status follows the frozen order (APP-3 reordered first by a human)"
+else bad "--status ignored the frozen order (APP-3 line $three, APP-1 line $one)"; fi
+if printf '%s\n' "$frozen" | grep -q 'SPEC-APP-9:screen is in the frozen build order but no longer in the closure' \
+   && printf '%s\n' "$frozen" | grep -q 'SPEC-APP-2:screen is not in the frozen build order'; then
+  ok "drift between the frozen order and the closure is noted both ways"
+else bad "frozen-order drift not noted"; fi
+
+# --- 9. library evidence and the frontier ------------------------------------
+before="$("$plan" 1 --vault "$vault" --codebase "$code" --status --json)"
+if printf '%s' "$before" | python3 -c '
+import json, sys
+d = json.load(sys.stdin)
+lib = next(t for t in d["tasks"] if t["key"] == "lib:date-picker")
+sys.exit(0 if lib["state"] == "todo" and d["frontier"][0] == "lib:date-picker" else 1)'; then
+  ok "an unevidenced library task is todo and heads the frontier"
+else bad "library task state or frontier wrong before evidence: $before"; fi
+git -C "$code" -c user.email=t@t -c user.name=t commit -q --allow-empty -m "feat(ui): date picker
+
+lib:date-picker"
+after="$("$plan" 1 --vault "$vault" --codebase "$code" --status --json)"
+if printf '%s' "$after" | python3 -c '
+import json, sys
+d = json.load(sys.stdin)
+lib = next(t for t in d["tasks"] if t["key"] == "lib:date-picker")
+sys.exit(0 if lib["state"] == "evidenced" and d["frontier"] == ["SPEC-APP-3:screen", "SPEC-APP-2:screen"] else 1)'; then
+  ok "a lib:<slug> key in a commit evidences the library task; the frontier moves on"
+else bad "library evidence or frontier wrong after the commit: $after"; fi
+if "$plan" 1 --vault "$vault" --codebase "$code" --status | grep -q 'Frontier (every prerequisite evidenced): SPEC-APP-3:screen, SPEC-APP-2:screen'; then
+  ok "the board prints the frontier"
+else bad "the board does not print the frontier"; fi
 
 [ "$fail" -eq 0 ] && echo "run-plan: all pass" || echo "run-plan: FAILURES"
 exit "$fail"

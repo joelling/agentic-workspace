@@ -23,19 +23,35 @@ over screens or verticals that aren't ready. These steps are the only copy of th
 
 ## 2. Walk the closure (deterministic, not hand-picked)
 
-For each in-slice story file under `requirements/stories/`, walk its foreign keys to their transitive
-closure — `[BR-NN]`/`[EXC-NN]` on AC, `depends-on(INT-NN)`, `moves-data(DF-NN)`, `renders-on(SCR-NNN)`,
-`depends-on(DS-NNN)`. Run **`scripts/snapshot-slice <slice> --json`** — the deterministic walker (+
-coverage audit); hand-walk only if the tool is unavailable. This selection is a graph walk — if you
-hand-picked, you produced an inventory, not a manifest.
+For each in-slice story file under `requirements/stories/`, walk its foreign keys one hop:
+`[BR-NN]`/`[EXC-NN]` on AC, `depends-on(INT-NN)`, `moves-data(DF-NN)`, `renders-on(SCR-NNN)`, and the
+fields those screens collect. Run **`scripts/snapshot-slice <slice> --json`**, the deterministic
+walker and coverage audit; hand-walk only if the tool is unavailable. This selection is a graph
+walk: if you hand-picked, you produced an inventory, not a manifest.
+
+**Stories outside the slice.** If the JSON has `outside_slice_dependencies`, some in-slice story
+`depends-on(DS-NNN)` a story the slice did not select. Stop and ask the human, with this choice:
+
+- **Run the full walk** (`--transitive`). Those stories, and the stories they depend on, join the
+  closure: their rules, exceptions, integrations, data flows and screens are frozen with the sprint,
+  and the readiness gate checks them too. Choose it when the dependency is not built yet, so the
+  sprint builds on everything its stories rely on. It grows the sprint beyond the selected slice,
+  and a pulled story that fails the gate blocks the freeze.
+- **Keep the slice** (the default). Record each dependency in the manifest's build-readiness audit
+  as an assumption, for example "DS-001 is built in Slice 0". Choose it when the dependency already
+  exists or ships in an earlier sprint.
+
+Re-run with `--transitive` if the human picks the full walk; the JSON then lists them under
+`pulled_in`.
 
 ## 3. Readiness gate — three checks
 
 - **Screens ready.** Every screen a story `renders-on` must be **`figma-readiness: ready`** on its
   `requirements/ia/screen-inventory.md` row. That field is the single readiness SSOT; it is set by the
   `design-canvas` readiness handshake (verified through the figma-console bridge), never inferred here.
-- **Verticals resolved.** Every story's EXC / INT / DF analysis must resolve. The gate is on the
-  analysis, not on a file of a given name; each edge resolves to the first of these that exists:
+- **Verticals resolved.** Each of every story's EXC, INT and DF dimensions must resolve on its own.
+  The gate is on the analysis, not on a file of a given name; each edge resolves to the first of
+  these that exists:
 
   | Edge | Resolves to |
   |---|---|
@@ -47,8 +63,8 @@ hand-picked, you produced an inventory, not a manifest.
   Absence must be **declared**, as exactly one line `N/A — <reason>`, never merely missing: a silent
   gap reads as covered. The line stands alone in the story file and names its dimension (`INT: none`,
   `EXC: N/A — <reason>`). `snapshot-slice` counts it as resolving that dimension (`declared_na` in
-  the JSON, `int: none (declared)` in the report), so a story it lists under `happy_path_only` has
-  neither an edge nor a declaration.
+  the JSON, `int: none (declared)` in the report). `unanalysed` lists each story's dimensions that
+  have neither an edge nor a declaration; `happy_path_only` is the stories that resolve none.
 - **Reference integrity.** Run **`scripts/graph-gate`**.
   **Armed (stage 1) and failing → the slice is NOT ready**: a manifest must not be frozen over
   dangling references, FK↔wikilink drift, unknown tokens, or a superseded

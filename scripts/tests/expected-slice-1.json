@@ -35,6 +35,13 @@
   "happy_path_only": [
     "DS-002"
   ],
+  "unanalysed": {
+    "DS-002": [
+      "EXC",
+      "INT",
+      "DF"
+    ]
+  },
   "screens_not_ready": [],
   "freeze": {
     "requirements/stories/release-slices.md": "2026-06-05",

@@ -15,6 +15,9 @@
 #   5. a declared N/A (`INT: none`, `EXC: N/A — <reason>`) resolves its dimension:
 #      graph-compile captures it as the story attr declared_na, snapshot-slice counts
 #      it, prose mentions don't, and a declaration an edge contradicts is flagged
+#   6. each dimension must resolve: a story with only EXC analysed is not build-ready and names
+#      INT and DF; a dependency on a story outside the slice is a warning, not a blocker; and
+#      --transitive pulls that story into the closure and the audit
 # Exits 0 when all pass.
 set -u
 
@@ -183,6 +186,42 @@ if "$gc" --vault "$tmp/decl" --check 2>&1 | grep -q 'advisory  declared-na-with-
   ok "a declaration contradicted by an edge raises an advisory diagnostic"
 else
   bad "declared-na-with-edge not raised for DS-006"
+fi
+
+# 6. each dimension, out-of-slice dependencies, --transitive
+cat > "$st/DS-007.md" <<'EOF'
+<!-- artifact: story | mode: design-stories | updated: 2026-06-06 | evidence: STU-001@v1 -->
+
+# DS-007 — Retry a failed sign-in
+
+## Acceptance criteria
+
+- AC1: a locked account follows the recovery path [EXC-01] [[EXC-01]]
+
+## Edges
+
+**Depends on:** DS-001 [[DS-001]]
+**Renders on:** SCR-001 [[SCR-001]]
+EOF
+check_ready DS-007 "only EXC resolved → not build-ready, INT and DF named as unanalysed" \
+  "not d['build_ready'] and d['unanalysed']=={'DS-007':['INT','DF']} and d['happy_path_only']==[]"
+check_ready DS-007 "a dependency outside the slice is reported, not counted against readiness" \
+  "d['outside_slice_dependencies']=={'DS-007':['DS-001']} and 'pulled_in' not in d"
+out="$("$ss" DS-007 --json --transitive --vault "$tmp/decl")"
+if printf '%s' "$out" | python3 -c "
+import json, sys
+d = json.load(sys.stdin)
+ok = (d['pulled_in'] == ['DS-001'] and 'DS-001' in d['closure']['DS'] and 'INT-01' in d['closure']['INT']
+      and 'outside_slice_dependencies' not in d)
+sys.exit(0 if ok else 1)"; then
+  ok "--transitive pulls the dependency and its verticals into the closure"
+else
+  bad "--transitive did not pull DS-001 in: $out"
+fi
+if "$ss" DS-007 --vault "$tmp/decl" | grep -q 'depends on stories outside the slice.*DS-007 → DS-001'; then
+  ok "text report warns about the out-of-slice dependency"
+else
+  bad "text report does not warn about DS-007 → DS-001"
 fi
 
 if [ "$fail" -eq 0 ]; then
