@@ -223,6 +223,7 @@ class Compiler:
         current, current_is_block = owner, False
         in_comment = in_fence = False
         self._readiness_col = None   # per-file; set by the header row of a readiness table
+        self._col_keys = {}          # column index -> edge label, from the current table's header
         for i, raw in enumerate(lines, start=1):
             if raw.lstrip().startswith(("```", "~~~")):
                 in_fence = not in_fence   # fenced code/diagram: contents are not references
@@ -232,6 +233,8 @@ class Compiler:
             line, in_comment = strip_comments(raw, in_comment)
             self._note_readiness_header(line)
             block_id, is_heading = self._defining_block(rel, line)
+            if not block_id:
+                self._note_column_header(line)
             if block_id:
                 self._define_block(block_id, rel, i, line, is_heading)
                 current, current_is_block = block_id, True
@@ -383,6 +386,38 @@ class Compiler:
                 self._readiness_col = idx
                 return
 
+    def _note_column_header(self, line):
+        """Record which columns of the current table name a relationship, by header name.
+
+        A header cell that folds to an `edge_labels` key (`Promoted to`, `Blocked by`,
+        `triggering_screen`, `Stories served` …) types every ID in that column of the rows
+        below, the way a `**Label:**` line types the IDs on its line. A parenthesised qualifier
+        in the header (`Source screens (SCR-NNN)`) is dropped first. The map lasts until the
+        table ends, so each table is read by its own header.
+        """
+        stripped = line.strip()
+        if not stripped.startswith("|"):
+            self._col_keys = {}
+            return
+        if re.fullmatch(r"[|\s:-]+", stripped):
+            return                    # the separator row under a header
+        keys = {}
+        for idx, cell in enumerate(line.split("|")):
+            text = re.sub(r"\s*\([^()]*\)", "", re.sub(r"[*`~]", "", cell)).strip()
+            key = self._norm_label(text) if text else ""
+            if key in self.schema["edge_labels"]:
+                keys[idx] = key
+        if keys:
+            self._col_keys = keys
+
+    def _column_key(self, line, target):
+        """The edge label of the header column a table row holds `target` in, or None."""
+        for idx, cell in enumerate(line.split("|")):
+            if idx in self._col_keys and re.search(
+                    r"(?<![\w-])%s(?![\w-])" % re.escape(target), cell):
+                return self._col_keys[idx]
+        return None
+
     def _defining_block(self, rel, line):
         """The entity a heading/table-row line defines in its home register, or None.
         -> (block_id | None, is_heading)."""
@@ -475,15 +510,20 @@ class Compiler:
         # The edge is always recorded; the paired-form check is deferred to finish() (below), once
         # every line's representations for the file are known.
         label_kind = self.label_kind(line)
+        line_key = self._line_label_key(line)
         retire_flip = any(f in line for f in ("superseded_by", "merged_into"))
         in_table_row = line.lstrip().startswith("|")
+        reverse_keys = set(self.schema.get("reverse_labels", ()))
         for t, reps in sorted(targets.items()):
             rep = "both" if len(reps) == 2 else next(iter(reps))
-            kind = (label_kind or self.bracket_kind(line, t)
+            key = (self._column_key(line, t) if in_table_row and self._col_keys else None) or line_key
+            kind = (self.schema["edge_labels"].get(key) or label_kind or self.bracket_kind(line, t)
                     or self.cites_kind(rel, t) or self.schema["fallback_edge_kind"])
             src, dst = source, t
-            if kind == "supersedes" and retire_flip:
-                src, dst = t, source      # `superseded_by: X` — the successor X supersedes us
+            if (kind == "supersedes" and retire_flip) or key in reverse_keys:
+                # `superseded_by: X`: the successor X supersedes us. `Blocked by: OQ-3`: the
+                # question blocks us, so `blocks` always runs question -> candidate.
+                src, dst = t, source
             self.ensure_entity(t)
             self.referenced.setdefault(t, []).append((rel, lineno))
             self.edges.append({"source": src, "target": dst, "kind": kind, "rep": rep,
@@ -516,6 +556,15 @@ class Compiler:
         label still resolves to nothing, so widening the accepted spelling never invents an edge.
         """
         return re.sub(r"[\s_-]+", " ", raw).strip().lower()
+
+    def _line_label_key(self, line):
+        """The `edge_labels` key of a `**Label:**` on this line, or None."""
+        m = LABEL_LINE.search(line)
+        if m:
+            key = self._norm_label(m.group(1))
+            if key in self.schema["edge_labels"]:
+                return key
+        return None
 
     def label_kind(self, line):
         m = LABEL_LINE.search(line)

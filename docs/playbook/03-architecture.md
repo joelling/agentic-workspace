@@ -233,6 +233,10 @@ Node kinds, edge kinds, diagnostics, and severity are declared once, in a human/
 | `serves-job` | a `**Serves job:**` line | process-flow / story → job |
 | `collects` | a screen ID on a `FLD-NN` data-dictionary row | screen → field |
 | `cites` | any `STU-`/`RF-`/`ELI-`/`RC-` reference, or a link into `research/`, from `requirements/` or `specs/` | requirement/spec → research |
+| `promotes` | a `Promoted to` column or line on a candidate | requirement-candidate → requirement |
+| `blocks` | a `Blocks` column or line on a question, or `Blocked by` on a candidate | open-question → requirement-candidate |
+| `requested-by` | a `triggering_screen` column on an inventory row | component → screen |
+| `for-persona` | a `**Persona(s):**` line in a job block | job → persona |
 | `supersedes` | `superseded_by` / `merged_into` / `supersedes` pointers | successor → retired |
 | `mentions` | **fallback** — any other ID reference | anything → anything |
 

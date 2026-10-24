@@ -114,10 +114,19 @@ diagnostics from inside a fence.
 | `serves-job` | a `**Serves job:**` line | process-flow / story → job |
 | `collects` | `SCR-NN` appearing on a `\| FLD-NN \|` data-dictionary row | screen → field |
 | `cites` | any `STU-`/`ELI-`/`RF-`/`RC-` reference, or a link into `research/` | requirement/spec → research |
-| `promotes` | a `Promoted to` cell on an `RC-NNN` register row | requirement-candidate → story/rule/integration/… |
-| `blocks` | a `Blocked by` cell on an `RC-NNN` row, or a `Blocks` cell on an `OQ-NNN` row | open-question → requirement-candidate |
+| `promotes` | a `Promoted to` column or `**Promoted to:**` line on a candidate | requirement-candidate → story/rule/integration/… |
+| `blocks` | a `Blocks` column or line on an open question, or a `Blocked by` column or line on a candidate (reversed) | open-question → requirement-candidate |
+| `requested-by` | a `triggering_screen` column (or `**Triggering screen:**` line) on an inventory row | component/token/style → screen |
+| `for-persona` | a `**Persona(s):**` line in a job block | job → persona |
 | `supersedes` | `superseded_by` / `merged_into` / `supersedes` retirement pointers | successor → retired |
 | `mentions` | **fallback** — any other ID reference | anything → anything |
+
+**A table column can carry a label too.** A header cell that folds to an `edge_labels` key
+types every ID in that column of the rows below, exactly as a `**Label:**` line types the IDs on
+its line: `| ID | … | Blocked by | Promoted to |`. A parenthesised qualifier in the header is
+dropped first, and the header holds until the table ends. A label listed in `reverse_labels`
+(`blocked by`) points the edge back at the row, so `blocks` always runs from the question to the
+candidate, whichever side records it.
 
 **A label's separators are folded before it is matched.** `**Renders on:**`, `**renders-on:**`
 and `**Renders_On:**` are one anchor, because authors reach for the edge's own name as readily as

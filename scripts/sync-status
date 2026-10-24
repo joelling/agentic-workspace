@@ -1,27 +1,268 @@
-#!/bin/sh
-# sync-status — provenance-header presence check over the product-context markdown.
-#
-# Lists artefacts missing a provenance header (<!-- artifact: ... | mode: ... -->). That header is
-# what makes staleness visible across the pipeline. Report-only; safe on an empty/partial corpus.
-set -u
+#!/usr/bin/env python3
+"""sync-status — provenance headers and staleness over the product-context markdown.
 
-script_dir="$(cd "$(dirname "$0")" && pwd)"
-root="$(cd "$script_dir/.." && pwd)"
-pc="$root/product-context"
-[ -d "$pc" ] || { echo "sync-status: no product-context — nothing to check"; exit 0; }
+Two checks, one pass:
 
-total=0
-missing=0
-# Artefact markdown only — skip vault chrome and templates. (Heredoc while-read,
-# not for-over-find: counters must survive the loop, and paths stay line-safe.)
-while IFS= read -r f; do
-  [ -n "$f" ] || continue
-  total=$((total + 1))
-  grep -qE '<!-- artifact:.*mode:.*-->' "$f" || { echo "  no provenance header: ${f#"$root"/}"; missing=$((missing + 1)); }
-done <<EOF
-$(find "$pc" -name '*.md' -not -path '*/.*' -not -path '*/node_modules/*' \
-    ! -name 'INDEX.md' ! -name 'README.md' ! -name 'CLAWVAULT.md' ! -name 'Board.md' ! -name '_*' 2>/dev/null)
-EOF
+  1. Header presence: lists artefacts with no provenance header
+     (`<!-- artifact: … | mode: … | updated: … | evidence: … -->`).
+  2. Staleness: an artefact is stale when a file its `evidence:` list cites was updated
+     after it was. Both dates come from the `updated: YYYY-MM-DD` fields of the two
+     headers, so a stale artefact is one built on an input that has since changed.
 
-echo "sync-status: $((total - missing))/$total artefacts carry a provenance header"
-exit 0
+How an evidence entry is matched to a file (the `@vN` suffix and any trailing note are
+dropped first):
+  * a stable ID (`STU-001`, `DS-012`) resolves to the file that defines it, read from the
+    compiled graph (`graph-compile`, loaded as a module, the single parser). An ID that owns
+    a folder, such as a study (`STU-001_<slug>/`), resolves to that folder, and the newest
+    dated file in it is the date compared: a study changed if any of its files did;
+  * an ID-prefixed path (`STU-001/qualitative-synthesis.md`, `ELI-003/session-record.md`)
+    resolves inside that ID's folder (`STU-001_<slug>/`);
+  * a path is tried relative to the vault root, then to the citing file's folder and each
+    folder above it; a name with no extension also tries `.md`;
+  * failing those, a file name that is unique in the vault matches.
+Placeholders (`—`, `…`, `<…>`, `[…]`, `NNN`) are skipped, and so is an artefact marked
+`status: retired` or `superseded`, since it is a frozen record. An entry that matches nothing
+is counted, and listed with --verbose; it is not an error, since evidence lists also name
+things outside the vault (a Figma library version, a transcript held elsewhere).
+
+Report-only: always exits 0 (2 on a usage error). Safe on an empty or partial corpus.
+
+Usage: scripts/sync-status [--vault DIR] [--verbose]     (default vault: ./product-context)
+"""
+import importlib.machinery
+import importlib.util
+import os
+import re
+import sys
+
+ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+HEADER = re.compile(r"<!--\s*artifact:(.*?)-->", re.S)
+HAS_MODE = re.compile(r"mode:")
+UPDATED = re.compile(r"updated:\s*(\d{4}-\d{2}-\d{2})")
+EVIDENCE = re.compile(r"evidence:\s*(.*?)\s*(?:\||$)", re.S)
+VERSION = re.compile(r"@v[\w.]*.*$")
+PLACEHOLDER = re.compile(r"^(?:[—–\-…]+|n/?a|none)$|<|\[|NNN|^\.\.\.$", re.I)
+CHROME = {"INDEX.md", "README.md", "CLAWVAULT.md", "Board.md"}
+RETIRED = re.compile(r"^status:\s*(?:retired|superseded)\b", re.M)
+
+
+def usage():
+    print("usage: scripts/sync-status [--vault DIR] [--verbose]", file=sys.stderr)
+    return 2
+
+
+def vault_arg(argv):
+    """The vault from argv, the default when --vault is absent, or None when it has no value."""
+    if "--vault" not in argv:
+        return os.path.join(ROOT, "product-context")
+    i = argv.index("--vault") + 1
+    if i >= len(argv) or argv[i].startswith("--"):
+        return None
+    return os.path.abspath(argv[i])
+
+
+def markdown_files(vault):
+    """Every .md under the vault, skipping hidden folders and node_modules."""
+    out = []
+    for dirpath, dirnames, filenames in os.walk(vault):
+        dirnames[:] = sorted(d for d in dirnames if not d.startswith(".") and d != "node_modules")
+        for name in sorted(filenames):
+            if name.endswith(".md"):
+                out.append(os.path.relpath(os.path.join(dirpath, name), vault).replace(os.sep, "/"))
+    return out
+
+
+def is_artefact(rel):
+    name = rel.rsplit("/", 1)[-1]
+    return name not in CHROME and not name.startswith("_")
+
+
+def read_header(path):
+    """(has_header, updated, evidence entries, retired) from a file's head."""
+    try:
+        with open(path, encoding="utf-8", errors="replace") as fh:
+            head = fh.read(4096)
+    except OSError:
+        return False, None, [], False
+    retired = bool(RETIRED.search(head))
+    m = HEADER.search(head)
+    if not m or not HAS_MODE.search(m.group(1)):
+        return False, None, [], retired
+    body = m.group(1)
+    mu = UPDATED.search(body)
+    me = EVIDENCE.search(body)
+    return True, (mu.group(1) if mu else None), split_entries(me.group(1) if me else ""), retired
+
+
+def split_entries(text):
+    """Comma-separated entries, ignoring commas inside parentheses."""
+    out, cur, depth = [], "", 0
+    for ch in text:
+        depth += ch == "("
+        depth -= ch == ")"
+        if ch == "," and depth <= 0:
+            out.append(cur.strip())
+            cur = ""
+        else:
+            cur += ch
+    if cur.strip():
+        out.append(cur.strip())
+    return out
+
+
+def clean(entry):
+    """The reference part of an entry: no `@vN`, no trailing note, no wrapping backticks."""
+    ref = VERSION.sub("", entry).strip().strip("`").strip()
+    ref = re.sub(r"\s*\(.*\)\s*$", "", ref).strip()
+    return ref.split(" ")[0] if ref else ""
+
+
+def load_graph(vault):
+    """graph-compile as a module, for ID → defining file. None if it cannot run."""
+    try:
+        path = os.path.join(ROOT, "scripts", "graph-compile")
+        loader = importlib.machinery.SourceFileLoader("graph_compile", path)
+        spec = importlib.util.spec_from_loader("graph_compile", loader)
+        mod = importlib.util.module_from_spec(spec)
+        loader.exec_module(mod)
+        schema = mod.load_schema()
+        compiler = mod.Compiler(vault, schema)
+        compiler.run()
+    except Exception as exc:
+        print(f"  note: graph unavailable ({exc.__class__.__name__}); stable IDs not resolved")
+        return None, None
+    kinds = schema.get("node_kinds", {})
+    id_pattern = re.compile(r"^(?:%s)$" % "|".join(v["pattern"] for v in kinds.values()))
+    return compiler, id_pattern
+
+
+class Resolver:
+    def __init__(self, vault, files, compiler, id_pattern):
+        self.vault = vault
+        self.files = set(files)
+        self.compiler = compiler
+        self.id_pattern = id_pattern
+        self.by_name = {}
+        for rel in files:
+            self.by_name.setdefault(rel.rsplit("/", 1)[-1], []).append(rel)
+
+    def node_path(self, ref):
+        """The file defining an ID, or its folder (ending in '/') when the ID owns a folder
+        such as a study (`STU-001_<slug>/`) or an elicitation session."""
+        if not (self.compiler and self.id_pattern and self.id_pattern.match(ref)):
+            return None
+        node = self.compiler.nodes.get(ref)
+        path = node.get("path") if node else None
+        if path and "/" in path:
+            folder = path.rsplit("/", 1)[0]
+            if folder.rsplit("/", 1)[-1].startswith(ref + "_"):
+                return folder + "/"
+        return path
+
+    def id_folder(self, ref):
+        """`STU-001/x.md` → the x.md inside the folder named `STU-001_<slug>`."""
+        head, _, rest = ref.partition("/")
+        if not rest or not re.match(r"^[A-Z]{2,6}-\d+$", head):
+            return None
+        hits = [rel for rel in self.files
+                if rel.endswith("/" + rest) and ("/" + head + "_") in ("/" + rel)]
+        return hits[0] if len(hits) == 1 else None
+
+    def relative(self, ref, citing):
+        names = [ref] if ref.endswith(".md") else [ref, ref + ".md"]
+        base = citing.rsplit("/", 1)[0] if "/" in citing else ""
+        dirs = [""]
+        while True:
+            dirs.append(base)
+            if not base:
+                break
+            base = base.rsplit("/", 1)[0] if "/" in base else ""
+        for d in dirs:
+            for n in names:
+                cand = os.path.normpath(os.path.join(d, n)).replace(os.sep, "/")
+                if cand in self.files:
+                    return cand
+        return None
+
+    def unique_name(self, ref):
+        name = ref.rsplit("/", 1)[-1]
+        for n in ([name] if name.endswith(".md") else [name, name + ".md"]):
+            hits = self.by_name.get(n, [])
+            if len(hits) == 1:
+                return hits[0]
+        return None
+
+    def resolve(self, entry, citing):
+        """The vault-relative file an entry cites, '' for a placeholder, None if unmatched."""
+        ref = clean(entry)
+        if not ref or PLACEHOLDER.search(ref):
+            return ""
+        if ref.startswith("product-context/"):
+            ref = ref[len("product-context/"):]
+        return (self.node_path(ref) or self.id_folder(ref)
+                or self.relative(ref, citing) or self.unique_name(ref))
+
+
+def newest(target, headers):
+    """(file, updated) for a cited file, or for the newest dated file in a cited folder."""
+    if not target.endswith("/"):
+        return target, headers.get(target, (False, None, [], False))[1]
+    dated = [(h[1], rel) for rel, h in headers.items() if rel.startswith(target) and h[1]]
+    if not dated:
+        return target, None
+    updated, rel = max(dated)
+    return rel, updated
+
+
+def find_stale(artefacts, headers, resolver):
+    """(stale, unmatched): artefacts citing a newer input, and entries matching no file."""
+    stale, unmatched = [], []
+    for rel in artefacts:
+        has, updated, entries, retired = headers[rel]
+        if not has or not updated or retired:
+            continue          # a retired or superseded artefact is a frozen record
+        for entry in entries:
+            target = resolver.resolve(entry, rel)
+            if target is None:
+                unmatched.append((rel, entry))
+            elif target and target != rel and not rel.startswith(target):
+                source, upstream = newest(target, headers)
+                if upstream and upstream > updated:
+                    stale.append((rel, updated, source, upstream))
+    return stale, unmatched
+
+
+def main(argv):
+    vault = vault_arg(argv)
+    if vault is None or any(a.startswith("--") and a not in ("--vault", "--verbose") for a in argv):
+        return usage()
+    if not os.path.isdir(vault):
+        print("sync-status: no product-context — nothing to check")
+        return 0
+    verbose = "--verbose" in argv
+    inside = vault == ROOT or vault.startswith(ROOT + os.sep)
+    shown = os.path.relpath(vault, ROOT) if inside else vault
+
+    files = markdown_files(vault)
+    headers = {rel: read_header(os.path.join(vault, rel)) for rel in files}
+    artefacts = [rel for rel in files if is_artefact(rel)]
+    missing = [rel for rel in artefacts if not headers[rel][0]]
+    for rel in missing:
+        print(f"  no provenance header: {shown}/{rel}")
+
+    compiler, id_pattern = load_graph(vault)
+    stale, unmatched = find_stale(artefacts, headers, Resolver(vault, files, compiler, id_pattern))
+    for rel, updated, target, upstream in stale:
+        print(f"  stale: {shown}/{rel} (updated {updated}) cites {target} (updated {upstream})")
+    for rel, entry in (unmatched if verbose else []):
+        print(f"  evidence not matched to a file: {shown}/{rel} cites '{entry}'")
+
+    hint = " (--verbose lists them)" if unmatched and not verbose else ""
+    print(f"sync-status: {len(artefacts) - len(missing)}/{len(artefacts)} artefacts carry a provenance header")
+    print(f"sync-status: {len(stale)} stale (a cited input was updated later); "
+          f"{len(unmatched)} evidence entries not matched to a file{hint}")
+    return 0
+
+
+if __name__ == "__main__":
+    sys.exit(main(sys.argv[1:]))

@@ -60,7 +60,7 @@ otherwise.
 Run the workspace sync scripts and collect their issues:
 
 ```bash
-scripts/sync-status          # product-context artefacts missing a provenance header
+scripts/sync-status          # artefacts missing a provenance header, or older than their evidence
 scripts/sync-traceability    # specs citing no requirement; requirements citing no research (loose text match)
 scripts/sync-spec-conformance   # material: colour literals (hex, rgb[a], hsl[a]) in specs/ and design/
 scripts/sync-token-conformance  # material: hex colours in CSS outside var() fallbacks; Tailwind

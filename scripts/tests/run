@@ -11,6 +11,7 @@
 #   4. --check exits non-zero on the seeded defects, zero once they are fixed
 #   5. --index rewrites only between the markers and is idempotent
 #   6. a requirement citing RC-NNN gets a typed cites edge
+#   (later cases) register columns typed by their header: promotes, blocks, requested-by, for-persona
 #   7. node_modules under a coded prototype never enters the graph
 #   8. a multi-segment ID in wikilink or path form raises no unknown-token for its tail,
 #      while a genuinely unknown wikilinked ID still does
@@ -223,6 +224,62 @@ if missing or typed_ds002:
 ' "$tpl/.graph/graph.json"
 then ok "template-qualified labels (renders-on (screens), depends-on (integrations)) compile typed"
 else bad "a template-shaped story's qualified edge labels degraded to mentions"; fi
+
+# Register columns and labels that name a relationship type their edges: `Promoted to`,
+# `Blocked by` (reversed, so blocks always runs question -> candidate), `Blocks`,
+# `triggering_screen` and `**Persona(s):**`. A column with no relationship header keeps the
+# usual typing (`Raised in` stays a mention from a research register).
+colv="$tmp/col-vault"
+mkdir -p "$colv/research/elicitation/sessions/ELI-001_kickoff" "$colv/research/user-models/personas" \
+  "$colv/requirements/stories" "$colv/requirements/ia" "$colv/design/foundation-library"
+P='<!-- artifact: x | mode: m | updated: 2026-10-24 | evidence: — -->'
+printf '%s\n# ELI-001 — Kickoff [[ELI-001]]\n' "$P" > "$colv/research/elicitation/sessions/ELI-001_kickoff/session-record.md"
+cat > "$colv/research/elicitation/requirement-candidates.md" <<MD
+$P
+| ID | Candidate | Raised in | Blocked by | Promoted to |
+|---|---|---|---|---|
+| RC-001 | Refunds need sign-off | [[ELI-001]] | OQ-001 | DS-001 |
+| RC-002 | Export to CSV | [[ELI-001]] | | |
+
+### RC-002 notes
+**Blocked by:** OQ-002 [[OQ-002]]
+MD
+cat > "$colv/research/elicitation/open-questions.md" <<MD
+$P
+| ID | Question | Raised in | Blocks | Status |
+|---|---|---|---|---|
+| OQ-001 | Who signs off? | [[ELI-001]] | RC-001 | open |
+| OQ-002 | Which format? | [[ELI-001]] | RC-002 | open |
+MD
+printf '%s\n# DS-001 — Sign-off [[DS-001]]\n' "$P" > "$colv/requirements/stories/DS-001.md"
+printf '%s\n### SCR-001 — Refund review\n' "$P" > "$colv/requirements/ia/screen-inventory.md"
+cat > "$colv/design/foundation-library/inventory.md" <<MD
+$P
+| ID | Name | Type | Status | triggering_screen | requested_by |
+|---|---|---|---|---|---|
+| CMP-001 | Card/Refund | component | draft | SCR-001 | figma-screen-compose |
+MD
+printf '%s\n# PER-01 — Approver [[PER-01]]\n' "$P" > "$colv/research/user-models/personas/PER-01.md"
+cat > "$colv/research/user-models/jtbd.md" <<MD
+$P
+### JOB-001 — Approve refunds [[JOB-001]]
+**Persona(s):** PER-01 [[PER-01]]
+MD
+GRAPH_COMPILE_STAMP=fixture "$compile" --vault "$colv" >/dev/null 2>&1
+if python3 -c '
+import json, sys
+edges = {(e["source"], e["target"], e["kind"]) for e in json.load(open(sys.argv[1]))["edges"]}
+want = {("RC-001", "DS-001", "promotes"), ("OQ-001", "RC-001", "blocks"),
+        ("OQ-002", "RC-002", "blocks"), ("CMP-001", "SCR-001", "requested-by"),
+        ("JOB-001", "PER-01", "for-persona"), ("RC-001", "ELI-001", "mentions")}
+wrong = {e for e in edges if e[2] == "blocks" and not e[0].startswith("OQ-")}
+missing = want - edges
+if missing or wrong:
+    print("missing:", sorted(missing), "wrong direction:", sorted(wrong), file=sys.stderr)
+    sys.exit(1)
+' "$colv/.graph/graph.json"
+then ok "register columns and labels type promotes, blocks (question -> candidate), requested-by, for-persona"
+else bad "a relationship column or label did not produce its typed edge"; fi
 
 if [ "$fail" -eq 0 ]; then
   echo "tests/run: OK — graph-compile matches the fixture expectations"
