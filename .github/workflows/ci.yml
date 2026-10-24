@@ -22,6 +22,7 @@
 #                 every graph-schema kind routes to an owning role
 #   audit tests   scripts/tests/run-audit    — audit lines are redacted, trimmed, private
 #   composition   scripts/tests/run-composition — composition logs vs specs and inventory
+#   status        scripts/tests/run-status      — sync-status headers + staleness vs a temp vault
 #   retirement    scripts/tests/run-retirement  — sync-retirement vs a temp vault
 #   token names   scripts/tests/run-token-names — token names follow the figma-tokens schema
 #   quality gate  scripts/quality-gate       — the ISO 5055 weakness gate over the sh+python
@@ -92,6 +93,9 @@ jobs:
 
       - name: composition-log checks (spec, inventory, proposals, spec commit)
         run: scripts/tests/run-composition
+
+      - name: sync-status checks (provenance headers, staleness against cited evidence)
+        run: scripts/tests/run-status
 
       - name: retirement checks (retired/superseded files name a successor)
         run: scripts/tests/run-retirement

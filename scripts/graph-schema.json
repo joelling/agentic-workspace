@@ -1,5 +1,5 @@
 {
-  "schema_version": 11,
+  "schema_version": 12,
   "comment": "Machine twin of harnesses/base/GRAPH-SCHEMA.md. Loaded by scripts/graph-compile — the ONLY consumer of these regexes. Evolve by aliasing, never by removing; bump schema_version on any shape change.",
   "node_kinds": {
     "DS": {
@@ -171,8 +171,15 @@
     "story served": "serves",
     "serves job": "serves-job",
     "promoted to": "promotes",
-    "blocked by": "blocks"
+    "blocked by": "blocks",
+    "blocks": "blocks",
+    "triggering screen": "requested-by",
+    "persona": "for-persona",
+    "personas": "for-persona"
   },
+  "reverse_labels": [
+    "blocked by"
+  ],
   "bracket_edge_kinds": {
     "BR": "constrained-by",
     "EXC": "handles-exception"

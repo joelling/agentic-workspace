@@ -1,0 +1,100 @@
+#!/bin/sh
+# tests/run-status — scripts/sync-status against a temp vault.
+#
+# Checks:
+#   1. a file with no provenance header is listed
+#   2. a file citing a study ID is stale when any file in the study folder is newer (via the graph)
+#      and a story ID resolves to the file that defines it
+#   3. a bare file name is matched relative to the citing file's folder or a folder above it
+#   4. an ID-prefixed path (STU-001/x.md) is matched inside that ID's folder
+#   5. a product-context/-prefixed path is matched from the vault root
+#   6. a citation of an older or same-day input is not stale
+#   7. placeholders are skipped, and a retired artefact is never reported stale
+#   8. an entry matching no file is counted, and listed with --verbose
+#   9. a bare --vault exits 2; a missing vault reports nothing to check
+# Exits 0 when all pass.
+set -u
+
+script_dir="$(cd "$(dirname "$0")" && pwd)"
+sync="$script_dir/../sync-status"
+
+tmp="$(mktemp -d)"
+trap 'rm -rf "$tmp"' EXIT
+v="$tmp/vault"
+mkdir -p "$v/research/studies/STU-001_onboarding" "$v/research/user-models/personas" \
+  "$v/requirements/stories" "$v/design"
+
+fail=0
+ok()  { printf '  ok    %s\n' "$1"; }
+bad() { printf '  FAIL  %s\n' "$1"; fail=1; }
+hdr() { printf '<!-- artifact: %s | mode: m | updated: %s | evidence: %s -->\n' "$1" "$2" "$3"; }
+
+{ hdr study-outcome 2026-07-01 '—'; printf '# STU-001 — Onboarding [[STU-001]]\n'; } \
+  > "$v/research/studies/STU-001_onboarding/study-outcome.md"
+{ hdr synthesis 2026-07-02 '—'; printf '# Synthesis\n'; } \
+  > "$v/research/studies/STU-001_onboarding/qualitative-synthesis.md"
+{ hdr stakeholder-map 2026-06-15 '—'; printf '# Stakeholders\n'; } > "$v/research/stakeholder-map.md"
+{ hdr brief 2026-05-01 '—'; printf '# Brief\n'; } > "$v/research/design-brief.md"
+
+# 2: cites STU-001 (outcome 07-01) → stale
+{ hdr persona 2026-06-01 'STU-001@v1'; printf '# PER-01 — Reviewer [[PER-01]]\n'; } \
+  > "$v/research/user-models/personas/PER-01.md"
+# 3: bare name two folders up (stakeholder-map 06-15) → stale
+{ hdr persona 2026-06-10 'stakeholder-map.md@v2'; printf '# PER-02 — Approver [[PER-02]]\n'; } \
+  > "$v/research/user-models/personas/PER-02.md"
+# 4: ID-prefixed path (synthesis 07-02) → stale
+{ hdr story 2026-07-01 'STU-001/qualitative-synthesis.md@v3'; printf '# DS-001 — Story [[DS-001]]\n'; } \
+  > "$v/requirements/stories/DS-001.md"
+# 5: product-context/ prefix (stakeholder-map 06-15) → stale
+{ hdr story 2026-06-14 'product-context/research/stakeholder-map.md@v1'; printf '# DS-002 — Story [[DS-002]]\n'; } \
+  > "$v/requirements/stories/DS-002.md"
+# 6: older and same-day inputs → not stale
+{ hdr story 2026-07-02 'design-brief@v1, STU-001@v2'; printf '# DS-003 — Story [[DS-003]]\n'; } \
+  > "$v/requirements/stories/DS-003.md"
+# 7: placeholders only; and a retired file citing a newer input
+{ hdr story 2026-01-01 '…@vN, <upstream>@vN, —'; printf '# DS-004 — Story [[DS-004]]\n'; } \
+  > "$v/requirements/stories/DS-004.md"
+{ printf -- '---\nstatus: retired\n---\n'; hdr story 2026-01-01 'STU-001@v1'; printf '# DS-005 — Old [retired]\n'; } \
+  > "$v/requirements/stories/DS-005.md"
+# 8: matches nothing
+{ hdr spec 2026-06-01 'figma-foundation@v12'; printf '# Spec\n'; } > "$v/design/spec.md"
+# 2b: a register-defined ID (DS-001, updated 07-01) cited by an older spec → stale
+{ hdr spec 2026-06-20 'DS-001@v1'; printf '# SPEC-auth-1\n'; } > "$v/design/spec-auth.md"
+# 1: no header
+printf '# Scratch\n' > "$v/design/scratch.md"
+
+out="$("$sync" --vault "$v")"
+verbose="$("$sync" --vault "$v" --verbose)"
+has()  { printf '%s\n' "$out" | grep -q "$1"; }
+
+if has "no provenance header: .*design/scratch.md"; then ok "a file with no header is listed"; else bad "missing header not listed"; fi
+if has "stale: .*PER-01.md (updated 2026-06-01) cites research/studies/STU-001_onboarding/qualitative-synthesis.md (updated 2026-07-02)"; then
+  ok "a stable ID owning a folder compares against its newest file"; else bad "ID citation not resolved: $out"; fi
+if has "stale: .*spec-auth.md .*cites requirements/stories/DS-001.md (updated 2026-07-01)"; then
+  ok "a register-defined ID resolves to its defining file"; else bad "register-defined ID not resolved"; fi
+if has "stale: .*PER-02.md .*cites research/stakeholder-map.md"; then
+  ok "a bare name matches in a folder above the citing file"; else bad "bare name not matched"; fi
+if has "stale: .*DS-001.md .*cites research/studies/STU-001_onboarding/qualitative-synthesis.md"; then
+  ok "an ID-prefixed path matches inside the ID's folder"; else bad "ID-prefixed path not matched"; fi
+if has "stale: .*DS-002.md .*cites research/stakeholder-map.md"; then
+  ok "a product-context/ prefix matches from the vault root"; else bad "product-context prefix not matched"; fi
+if has "stale: .*DS-003.md"; then bad "an older or same-day input was reported stale"; else ok "older and same-day inputs are not stale"; fi
+if has "stale: .*DS-004.md" || has "stale: .*DS-005.md"; then
+  bad "a placeholder or a retired artefact was reported"; else ok "placeholders and retired artefacts are skipped"; fi
+case "$out" in
+  *"5 stale"*"1 evidence entries not matched"*) ok "totals: 5 stale, 1 unmatched" ;;
+  *) bad "unexpected totals: $out" ;;
+esac
+if printf '%s\n' "$verbose" | grep -q "not matched to a file: .*spec.md cites 'figma-foundation@v12'"; then
+  ok "--verbose lists the unmatched entry"; else bad "--verbose did not list it"; fi
+"$sync" --vault >/dev/null 2>&1
+if [ $? -eq 2 ]; then ok "a bare --vault exits 2"; else bad "bare --vault did not exit 2"; fi
+case "$("$sync" --vault "$tmp/missing")" in
+  *"nothing to check"*) ok "a missing vault reports nothing to check" ;;
+  *) bad "missing vault not handled" ;;
+esac
+
+if [ "$fail" -eq 0 ]; then
+  echo "tests/run-status: OK — sync-status reports headers and staleness as it should"
+fi
+exit "$fail"

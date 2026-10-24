@@ -170,7 +170,7 @@ resolves at the sprint gate is in [`/spec-now`](../commands/spec-now.md).
 After producing or updating artefacts, run the workspace scripts:
 
 ```bash
-scripts/sync-status            # list product-context artefacts missing a provenance header
+scripts/sync-status            # artefacts missing a provenance header, or older than their evidence
 scripts/sync-traceability      # specs that cite no requirement; requirements that cite no research
 scripts/sync-composition       # composition log ↔ spec ↔ inventory (screen-compose)
 scripts/graph-compile --check  # build the graph in memory (writes nothing); report references that resolve to nothing

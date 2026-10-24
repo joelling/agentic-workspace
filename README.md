@@ -319,7 +319,7 @@ scripts/doctor                 # assert structural invariants + adapter parity (
 scripts/install-git-hooks      # (re)wire the git-layer write-scope hook into the content repos
 scripts/scaffold-context       # (optional) lay folders + starter entry files into your content repos
 scripts/package-installer      # build the pass-around snapshot installer into dist/
-scripts/sync-status            # list product-context files with no provenance header
+scripts/sync-status            # files with no provenance header, and files older than the evidence they cite
 scripts/sync-traceability      # flag specs and requirements whose text cites no upstream
 scripts/parity-diff a.png b.png  # frame-vs-screen pixel diff (implement-screen evidence; stdlib-only)
 scripts/plan-tasks 0 --status  # sprint build-order board: --markdown seeds the freeze, --delta names a revision's changes
@@ -333,6 +333,7 @@ scripts/tests/run-quality      # fixture-test the weakness scanner + quality gat
 scripts/tests/run-handoff      # fixture-test handoff commits (own record only) and routing
 scripts/tests/run-audit        # fixture-test audit-log redaction, truncation, and file mode
 scripts/tests/run-composition  # fixture-test sync-composition against a temp product-context repo
+scripts/tests/run-status       # fixture-test sync-status headers and staleness against a temp vault
 scripts/tests/run-retirement   # fixture-test sync-retirement against a temp vault
 scripts/tests/run-token-names  # every token name in harnesses/ and docs/ follows the figma-tokens schema
 scripts/tests/run-scope        # fixture-test both write-scope enforcement layers

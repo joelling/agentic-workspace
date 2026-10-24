@@ -30,7 +30,7 @@ Run them as a cadence:
 | Check | Frequency | Catches |
 |---|---|---|
 | `scripts/doctor` | any time something looks off; after setup changes | broken repo isolation, stray `.git`, bad symlink glue, missing write-scope git hook, scopes ↔ settings drift, unwired hooks, MCP server mismatch between adapters |
-| `scripts/sync-status` | after any synthesis pass or build | files with no provenance header (it compares no dates) |
+| `scripts/sync-status` | after any synthesis pass or build | files with no provenance header; files built on an input updated after them (stale) |
 | `scripts/sync-traceability` | after any synthesis pass or build | specs whose text cites no requirement, requirements whose text cites no research (loose text match) |
 | `scripts/sync-retirement` | after retiring/superseding artefacts | retired or superseded files that name no successor |
 | `scripts/sync-composition` | during Figma sprints (Design) | composition-log ↔ spec ↔ inventory drift |
@@ -95,7 +95,8 @@ Three doctrines keep a growing corpus navigable:
   `graph-compile --check` flags citations of retired IDs.
 - **Provenance headers make staleness visible.** Every artefact carries
   `<!-- artifact: … | mode: … | updated: … | evidence: …@vN -->`; re-processing updates the delta;
-  `scripts/sync-status` lists files that lack the header.
+  `scripts/sync-status` lists files that lack the header, and files whose evidence was updated
+  after them.
 - **Principles need evidence.** `design-governance` never codifies a `GP-NNN` principle on fewer than
   3 independent sources — recurring patterns are elevated to principles only when the evidence is
   there ([`harnesses/design/process/00-overview.md`](../../harnesses/design/process/00-overview.md)).
@@ -172,7 +173,8 @@ approvals + git history — [`CODEX-PORT.md`](../../harnesses/CODEX-PORT.md) gap
 
 1. `scripts/doctor` — is the workspace structurally healthy?
 2. `scripts/sync-status && scripts/sync-traceability && scripts/sync-retirement`: does every
-   artefact carry a provenance header, cite its upstream, and name a successor when retired?
+   artefact carry a provenance header and postdate its evidence, cite its upstream, and name a
+   successor when retired?
 3. `design-lint` — any semantic gaps, orphans, or principle drift to queue?
 4. Review pending **spec approvals** and **PR merges** — the two gates only you can pass.
 5. `/spec-now` on the next slice — is it build-ready, or does it report blockers?

@@ -101,7 +101,7 @@ Traceability is worthless if links silently vanish. Two rules protect the graph 
 
 Together they mean a reader can see when an artefact was last processed, and no reference ever
 points at a deleted file. Three scripts check parts of this. `scripts/sync-status` lists files
-with no provenance header; it compares no dates. `scripts/sync-retirement` lists retired or
+with no provenance header, and files citing an input that was updated after them. `scripts/sync-retirement` lists retired or
 superseded files that name no successor. `scripts/graph-compile --check` flags citations of
 retired IDs (`retired-still-cited`) and of superseded IDs that do not name the successor
 (`superseded-without-successor`).

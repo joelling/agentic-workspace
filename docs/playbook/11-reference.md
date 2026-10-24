@@ -53,7 +53,7 @@ exit 0, even on an empty or partial corpus.
 | `install-git-hooks` | setup | (Re)wire the write-scope pre-commit guard into both content repos (idempotent; never overwrites a foreign hook; run by `bootstrap`) |
 | `env-check` | setup | Report which `.env` credentials are set, without printing their values |
 | `mcp/github-mcp`, `mcp/figma-console-mcp` | launcher | Start a pinned MCP server version with credentials read from the workspace `.env`. Both adapters call these; neither config interpolates variables |
-| `sync-status` | check | List `product-context` markdown files that have no `<!-- artifact: … mode: … -->` provenance header, and print how many carry one. Compares no dates or versions. Report-only |
+| `sync-status` | check | Two checks over `product-context` markdown. (1) Files with no `<!-- artifact: … mode: … -->` provenance header. (2) Stale files: one is stale when a file its `evidence:` list cites has a later `updated:` date. Entries resolve as a stable ID (through the graph; an ID owning a folder, such as a study, compares its newest file), an ID-prefixed path, a path relative to the vault or the citing file, or a unique file name. Placeholders and retired files are skipped; unmatched entries are counted, listed with `--verbose`. `--vault DIR`. Report-only |
 | `sync-traceability` | check | Flag specs whose text matches no requirement-citation pattern and requirements whose text matches no research-citation pattern. A loose text match: it resolves no ID and never reads code. Report-only |
 | `sync-retirement` | check | List files marked `status: retired`, `status: superseded` or with a `[retired]` heading that name no successor (a non-empty `superseded_by:` or `merged_into:`, or "superseded by <ID>" in the text). It does not resolve the pointer; citations of retired IDs are `graph-compile --check`'s job. Report-only; `--vault DIR` |
 | `sync-composition` | check | Check each Figma composition log: its spec exists, each cited `CMP-` has an inventory row, spec proposals are still commented out, and the recorded spec commit is real with no later spec commits. Report-only; `--vault DIR` |
@@ -87,6 +87,7 @@ exit 0, even on an empty or partial corpus.
 | `tests/run-handoff` | test | Fixture tests for `handoff`: a filed record is committed alone, anything already staged stays staged, and every schema node kind routes to an owning role |
 | `tests/run-audit` | test | Fixture tests for the audit hook: credentials masked, long bodies cut, log file mode 600 |
 | `tests/run-composition` | test | Fixture tests for `sync-composition`: missing specs, unlisted components, applied proposals, stale spec commits |
+| `tests/run-status` | test | Fixture tests for `sync-status`: header presence, staleness through each way an evidence entry resolves (ID, study folder, relative path, ID-prefixed path, `product-context/` prefix), placeholders and retired files skipped, `--verbose` |
 | `tests/run-retirement` | test | Fixture tests for `sync-retirement`: successor forms accepted, empty pointers and bare `[retired]` reported, `supersedes:` alone not counted |
 | `tests/run-token-names` | test | Every token name in `harnesses/`, `docs/` and `README.md` follows the `figma-tokens` grammar and name tree; no legacy names |
 
@@ -95,11 +96,14 @@ exit 0, even on an empty or partial corpus.
 **Edge kinds** (typed by `graph-compile`): `depends-on`, `moves-data`, `renders-on`,
 `constrained-by` (`[BR-NN]`), `handles-exception` (`[EXC-NN]`), `serves`, `serves-job`,
 `collects`, `cites` (a `STU-`/`RF-`/`ELI-`/`RC-` ID or a `research/` link, cited from
-`requirements/` or `specs/`), `supersedes`, and `mentions` (untyped fallback).
+`requirements/` or `specs/`), `promotes` (candidate → the requirement authored from it),
+`blocks` (open question → candidate), `requested-by` (inventory item → screen), `for-persona`
+(job → persona), `supersedes`, and `mentions` (untyped fallback).
 
 **Label spelling is forgiving; label wording is not.** A trigger label folds case and separators,
 so `**Renders on:**` and `**renders-on:**` are the same anchor. A label the schema does not list
-still produces no typed edge. Screen readiness is read from the inventory column whose header
+still produces no typed edge. A table column whose header is a label (`Promoted to`, `Blocked by`,
+`triggering_screen`) types every ID in that column. Screen readiness is read from the inventory column whose header
 names *readiness*, not from a fixed column number.
 
 **Diagnostics:** `dangling-target`, `fk-without-wikilink`, `wikilink-without-fk`, `unknown-token`,

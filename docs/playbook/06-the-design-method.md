@@ -72,8 +72,8 @@ never by joining a spreadsheet.
 
 These references are exactly what the **compiled knowledge graph** turns into typed edges:
 `scripts/graph-compile` reads the corpus and emits `depends-on`, `moves-data`, `renders-on`,
-`constrained-by(BR)`, `handles-exception(EXC)`, `serves`, `serves-job`, `collects`, `cites`, and
-`supersedes` edges
+`constrained-by(BR)`, `handles-exception(EXC)`, `serves`, `serves-job`, `collects`, `cites`,
+`promotes`, `blocks`, `requested-by`, `for-persona` and `supersedes` edges
 (with a `mentions` fallback for prose the schema doesn't model), against the vocabulary in
 [`harnesses/base/GRAPH-SCHEMA.md`](../../harnesses/base/GRAPH-SCHEMA.md). The story spine you author is
 the graph; the compiler just makes it explicit and checks it. See [Chapter 3](03-architecture.md) for
