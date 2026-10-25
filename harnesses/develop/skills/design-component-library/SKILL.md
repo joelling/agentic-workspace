@@ -52,6 +52,9 @@ description: >
   component, revises a token or a graphic, migrates the library, or someone reports drift. Read
   [`phase-b-sync.md`](phase-b-sync.md) and follow it.
 
+When a sprint's build order names the component as a library task, put its key (`lib:<slug>`) in
+the commit body: `scripts/plan-tasks --status` marks the task done from that reference.
+
 ## What you write (all under `product-codebase/src/design-system/`)
 
 | Path | Holds | How it is made |

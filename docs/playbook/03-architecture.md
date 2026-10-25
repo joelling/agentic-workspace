@@ -324,8 +324,10 @@ parser produced — it re-parses nothing.
   closure, and the research neighbourhood (`STU-`/`PER-`, which the full walk reaches via `cites`)
   stays out of a build manifest by design. Policy lives in the walker; parsing lives in the
   compiler.
-- The **build-readiness audit** is unchanged doctrine: a story with no EXC/INT/DF edges is flagged
-  *happy-path only* (unanalysed, not "clean"); a screen whose `figma_readiness` node attr isn't
+- The **build-readiness audit**: each of a story's EXC, INT and DF dimensions must resolve, by an
+  edge or a declared N/A; an unresolved one is *unanalysed*, not "clean" (*happy-path only* when
+  all three are). A dependency on a story outside the slice is a warning; `--transitive` walks it
+  in. A screen whose `figma_readiness` node attr isn't
   `ready` (the compiler captures both the inline field and the readiness-index table row) is not
   build-ready.
 - It emits human text or `--json` — but **never writes a manifest**. A human freezes the slice.

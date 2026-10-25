@@ -77,7 +77,15 @@ an edge resolves to a dedicated register where one exists, else the inline table
 analysis, else an explicit one-line `N/A — <reason>`. A declared absence is a resolution; a silent one
 reads as covered when it is not, and a declaration longer than a line is ceremony. The line names its
 dimension (`INT: none`, `EXC: N/A — <reason>`), so `graph-compile` can capture it and `snapshot-slice`
-can count it: the tool and the gate agree on what resolved means.
+can count it: the tool and the gate agree on what resolved means. Each dimension is checked on its
+own, because a story whose exceptions are analysed while its integrations are silently missing would
+otherwise read as covered.
+
+**Why one hop, and why a dependency outside the slice is a question.** The sprint freezes the
+stories the slice selected, so the walk goes one hop from each of them. A story that depends on one
+outside the slice is a decision only the human can make: build the dependency in this sprint
+(`--transitive`, which grows the sprint), or keep the slice and record the dependency as an
+assumption. Silently pulling it in would change the scope; silently ignoring it would hide a gap.
 
 **Why it freezes.** Recording the register versions and readiness states means a later edit shows up
 as drift against the snapshot instead of quietly changing a sprint mid-flight. Fixes gated to a later
@@ -94,7 +102,8 @@ artefacts become canonical.
 The manifest freezes what a sprint builds; its `## Build order` freezes the sequence. `plan-tasks
 --markdown` seeds it from the closure: library tasks first, then screens in walking-skeleton order,
 with `∥` marking rows that may be built in parallel. The default order is derivable, but the
-approved order is a decision, which is why it is committed at all.
+approved order is a decision, which is why it is committed at all. `plan-tasks --status` then follows the
+committed order, not its own, and notes any task the closure has since gained or lost.
 
 It stores **no status**. Progress is derived from codebase evidence (`plan-tasks --status`), never
 recorded in the manifest: checkboxes there would be a second copy of a truth git already owns, and

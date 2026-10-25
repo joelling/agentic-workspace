@@ -94,8 +94,9 @@ Before a release slice can be snapshotted for implementation, `/spec-now` (backe
 `snapshot-slice`) gates on two conditions per pulled story
 ([`harnesses/design/process/00-overview.md`](../../harnesses/design/process/00-overview.md)):
 
-- every story's **EXC/INT/DF analysis resolves** — a register row, an inline process-flow exception
-  table, data-dictionary coverage, or an explicit `INT: none`; **and**
+- each of every story's **EXC, INT and DF dimensions resolves**, separately: a register row, an
+  inline process-flow exception table, data-dictionary coverage, or an explicit `INT: none` /
+  `N/A — <reason>`; **and**
 - every screen it renders on is **`figma-readiness: ready`**.
 
 A story that fails either is flagged **not build-ready** — absence must be *declared*, never assumed

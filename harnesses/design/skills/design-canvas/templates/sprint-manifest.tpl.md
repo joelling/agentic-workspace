@@ -2,10 +2,10 @@
 
 <!--
   ┌─ HOW TO USE THIS TEMPLATE ────────────────────────────────────────────────┐
-  │ A sprint manifest is a FROZEN transitive closure over the requirement       │
+  │ A sprint manifest is a FROZEN one-hop closure over the requirement          │
   │ foreign-key graph, cut from ONE release slice. It is NOT a hand-picked list.│
   │ It SELECTS + FREEZES the per-screen leaf specs a sprint builds, and it is a  │
-  │ READINESS GATE: a pulled story whose EXC/INT/DF analysis cannot be RESOLVED  │
+  │ READINESS GATE: a pulled story with ANY of EXC/INT/DF not RESOLVED           │
   │ (register row, inline flow exception table, data-dictionary, or a declared   │
   │ INT: none) is flagged not build-ready — absence must be DECLARED, not missing.│
   │                                                                            │
@@ -82,12 +82,22 @@ frozen_at: [DATE the register versions below were closed over]
 |-------|:---:|:---:|:---:|:---:|:---:|
 | DS-NNN | ✓ reg\|inline · ✗ | ✓ reg\|`none` · ✗ | ✓ reg\|dict · ✗ | ✓ all `ready` · ✗ SCR-NNN | **yes / NO — reason** |
 
+### Dependencies outside the slice
+
+<!-- From snapshot-slice's `outside_slice_dependencies`. The human chose, per dependency, to pull it
+     in (`--transitive`: it is then a row in the table above) or to keep the slice and record it
+     here as an assumption. Delete this section when there are none. -->
+
+| Story | Depends on | Decision |
+|-------|-----------|----------|
+| DS-NNN | DS-NNN | assumed built in Slice N · pulled in |
+
 ## Build order
 
 <!-- [GATE] Seeded by  scripts/plan-tasks <slice> --markdown  from the frozen closure; a human
      may reorder before freezing — the frozen section is then the decision of record. It carries
-     NO status (run  scripts/plan-tasks <slice> --status  for the live board — evidence is
-     derived from codebase commits and the parity ledger, never stored here). Task keys are
+     NO status (run  scripts/plan-tasks <slice> --status  for the live board and the frontier —
+     evidence is derived from codebase commits and the parity ledger, never stored here). Task keys are
      stable and content-keyed: lib:<slug> · SPEC-<area>-<n>:screen · SPEC-<area>-<n>:AC-NN.
      AC text stays in the leaf spec — referenced by key, never copied. -->
 

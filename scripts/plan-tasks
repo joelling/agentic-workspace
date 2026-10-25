@@ -16,9 +16,17 @@ Doctrine:
   * The one file it reads directly is the **SPRINT manifest**, and deliberately so: a frozen
     manifest is a pinned decision record, outside the graph (`SPRINT` is an ignore-prefix).
     Reading its closure from the live graph would defeat the freeze it exists to hold.
-  * Status is DERIVED, never stored. Evidence comes from the codebase: commits and files
-    referencing a task key, and the parity ledger. The manifest carries no checkboxes to
-    rot. The verdict stays advisory — the gate remains the test suite and human PR review.
+  * Once frozen, the manifest's `## Build order` is the order of record: --status and the board
+    follow its task order, `After` lists and ∥ marks as the human approved them, and note any
+    task the closure has since gained or lost (a revision is due). Without a frozen section the
+    computed order is shown.
+  * Status is DERIVED, never stored. Evidence comes from the codebase: an AC or library task
+    is evidenced when its key (`SPEC-<area>-<n>:AC-NN`, `lib:<slug>`) appears in a commit or a
+    tracked file; a screen task when its spec or screen ID is in the parity ledger (started
+    when its spec ID is in a commit). The manifest carries no checkboxes to rot. The verdict
+    stays advisory — the gate remains the test suite and human PR review.
+  * The frontier is the tasks not yet evidenced whose every prerequisite (`After`) is: the work
+    that can start now.
   * Task keys are stable and content-keyed (`lib:<slug>`, `SPEC-<area>-<n>:screen`,
     `SPEC-<area>-<n>:AC-NN`), never sequential — a re-walk cannot renumber them, so a
     revision delta (`--delta`) can classify added / removed / invalidated work.
@@ -28,7 +36,8 @@ Usage:
                      [--vault DIR] [--codebase DIR]
 
   <slice>       "0" | "SPRINT-0" — resolves to <vault>/specs/SPRINT-<slice>.md
-  --status      derive live evidence per task (✓ evidenced · › started · · todo)
+  --status      derive live evidence per task (✓ evidenced · › started · · todo) and the
+                frontier, following the frozen `## Build order` when there is one
   --markdown    emit the `## Build order` section for the manifest (freeze-time seed)
   --json        machine output (tasks with keys, order, deps, and status when derived)
   --delta [REV] compare against the manifest + leaf specs at REV (default: the last
@@ -50,6 +59,8 @@ ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 SPEC_RE = re.compile(r"\bSPEC-[A-Za-z0-9]+-\d+\b")
 SCR_RE = re.compile(r"\bSCR-\d+\b")
 DS_RE = re.compile(r"\bDS-\d+\b")
+TASK_KEY_RE = re.compile(r"`(lib:[a-z0-9][a-z0-9-]*|SPEC-[A-Za-z0-9]+-\d+:screen)`")
+LIB_KEY_RE = re.compile(r"\blib:[a-z0-9][a-z0-9-]*")
 
 
 def fail(msg):
@@ -109,6 +120,74 @@ def table_rows(body):
             continue  # rule row
         rows.append(cells)
     return rows
+
+
+def section_tables(body):
+    """The markdown tables in a section body, each as a list of cell rows (rule rows dropped)."""
+    tables, cur = [], []
+    for line in body.splitlines():
+        line = line.strip()
+        if not line.startswith("|"):
+            if cur:
+                tables.append(cur)
+                cur = []
+            continue
+        cells = [c.strip() for c in line.strip("|").split("|")]
+        if not all(set(c) <= set("-: ") for c in cells):
+            cur.append(cells)
+    if cur:
+        tables.append(cur)
+    return tables
+
+
+def frozen_order(text):
+    """[(key, after or None, parallel or None)] from the manifest's `## Build order`, in order.
+    Each table is read by its own header (`Task`, `After`, `∥`); `After` and `∥` stay None
+    where a table has no such column (the library phase)."""
+    rows = []
+    for table in section_tables(section(text, "Build order")):
+        header = table[0]
+        col = {name: header.index(name) for name in ("Task", "After", "∥") if name in header}
+        if "Task" not in col:
+            continue
+        for cells in table[1:]:
+            m = TASK_KEY_RE.search(cells[col["Task"]]) if col["Task"] < len(cells) else None
+            if not m:
+                continue
+            after = (TASK_KEY_RE.findall(cells[col["After"]])
+                     if "After" in col and col["After"] < len(cells) else None)
+            par = (cells[col["∥"]] == "P") if "∥" in col and col["∥"] < len(cells) else None
+            rows.append((m.group(1), after, par))
+    return rows
+
+
+def apply_frozen(tasks, frozen, warnings):
+    """Tasks in the frozen order, with the frozen `After` and ∥, noting any drift."""
+    by_key = {t["key"]: t for t in tasks}
+    ordered = []
+    for key, after, par in frozen:
+        t = by_key.pop(key, None)
+        if t is None:
+            warnings.append("%s is in the frozen build order but no longer in the closure — "
+                            "revise the manifest" % key)
+            continue
+        if after is not None and t["phase"] == 2:
+            t["after"] = [a for a in after if a != key]
+        if par is not None and t["phase"] == 2:
+            t["parallel"] = par
+        ordered.append(t)
+    for t in tasks:
+        if t["key"] in by_key:
+            warnings.append("%s is not in the frozen build order — revise the manifest" % t["key"])
+            ordered.append(t)
+    return ordered
+
+
+def frontier(tasks, status):
+    """Keys of the tasks not yet evidenced whose every prerequisite is: the work that can start."""
+    done = {k for k, v in status.items() if v == "evidenced"}
+    return [t["key"] for t in tasks
+            if t["key"] not in done and all(a in done for a in t["after"])]
 
 
 def parse_manifest(text):
@@ -292,11 +371,13 @@ def derive_status(tasks, spec_ids, codebase):
     pattern = r"\b(?:%s):AC-[0-9]+\b" % "|".join(re.escape(s) for s in spec_ids or ["SPEC-x-0"])
     grep = git(["grep", "-h", "-o", "-E", pattern], codebase) or ""
     keys_seen = set(re.findall(pattern, log + "\n" + grep))
+    lib_grep = git(["grep", "-h", "-o", "-E", LIB_KEY_RE.pattern.replace("\\b", "")], codebase) or ""
+    lib_seen = set(LIB_KEY_RE.findall(log + "\n" + lib_grep))
     ledger = read_file(os.path.join(codebase, "src", "screens", "parity-ledger.md")) or ""
     status = {}
     for t in tasks:
         if t["phase"] == 1:
-            status[t["key"]] = "todo"
+            status[t["key"]] = "evidenced" if t["key"] in lib_seen else "todo"
             continue
         spec, screen = t["spec"], t["screen"]
         if spec in ledger or screen in ledger:
@@ -455,6 +536,8 @@ def emit_board(man, tasks, status, warnings):
     for w in warnings:
         print("  note: %s" % w)
     if status:
+        ready = frontier(tasks, status)
+        print("Frontier (every prerequisite evidenced): %s" % (", ".join(ready) or "none"))
         print("status is advisory evidence (commits/ledger) — the gate remains the test suite and PR review")
 
 
@@ -538,6 +621,11 @@ def main(argv):
         load_compiler(opts["vault"]), [sp["id"] for sp in man["specs"]], warnings
     )
     tasks = compile_tasks(man, info, warnings)
+    frozen = frozen_order(text)
+    if frozen:
+        tasks = apply_frozen(tasks, frozen, warnings)
+    elif man["status"] == "frozen":
+        warnings.append("the manifest is frozen but has no `## Build order` — showing the computed order")
 
     if opts["delta"]:
         run_delta(opts, rel, man, info, tasks)
@@ -554,7 +642,10 @@ def main(argv):
             if flags["status"]:
                 t["state"] = status.get(t["key"], "todo")
                 t["ac_states"] = {a: status.get("%s:%s" % (t.get("spec", ""), a), "todo") for a in t.get("acs", [])}
-        print(json.dumps({"manifest": man["id"], "version": man["version"], "tasks": tasks}, indent=2))
+        doc = {"manifest": man["id"], "version": man["version"], "tasks": tasks}
+        if flags["status"]:
+            doc["frontier"] = frontier(tasks, status)
+        print(json.dumps(doc, indent=2))
         return 0
     if flags["markdown"]:
         sys.stdout.write(emit_markdown(tasks))

@@ -77,9 +77,10 @@ Everything the agent proposes stops at one of these before it becomes real:
 The build-ready gate (Chapter 8) is the mechanism that keeps half-analysed work out of a sprint. As
 an operator, enforce the discipline that makes it meaningful:
 
-- **Absence must be declared, not merely missing.** A story with no exception analysis is
-  *unanalysed* (`happy-path only`), not "clean." An `INT: none` is a *resolution*; a silent absence
-  is a *gap*. `snapshot-slice` flags the difference.
+- **Absence must be declared, not merely missing.** A story missing any of its EXC, INT or DF
+  analysis is *unanalysed* for that dimension, not "clean" (`happy-path only` when all three are
+  missing). An `INT: none` is a *resolution*; a silent absence is a *gap*. `snapshot-slice` names
+  each unresolved dimension.
 - **`figma-readiness: ready` is a claim you can audit.** It is set on a screen-inventory row only via
   the `design-canvas` readiness handshake, which verifies the frame in Figma through the bridge.
 - **Slices are cumulative** — Slice N pulls slices 0..N; later-slice fixes are excluded from an

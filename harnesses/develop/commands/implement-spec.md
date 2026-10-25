@@ -14,8 +14,8 @@ imagination. Building UI from the spec markdown alone is the exact mistake this 
    run **`scripts/plan-tasks <slice> --status`** and work the **frontier** — the first tasks whose
    `After` entries are all evidenced: library tasks first, then screens in the manifest's frozen
    `## Build order`. A contiguous run of `∥` rows is safe to parallelise (separate worktrees).
-   **Reference the driving task key** (`SPEC-<area>-<n>:AC-NN`) in each commit body beside the spec
-   id — status derivation reads those references; a commit without its key is invisible to the
+   **Reference the driving task key** (`SPEC-<area>-<n>:AC-NN`, or `lib:<slug>` for a library
+   component) in each commit body beside the spec id — status derivation reads those references; a commit without its key is invisible to the
    board. On a **revised** manifest (`version:` > 1), start from `scripts/plan-tasks <slice>
    --delta`: implement **added**, re-verify **invalidated** (the existing test proves the old
    wording), and clean up after **removed**. A manifest without a `## Build order` section
