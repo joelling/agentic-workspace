@@ -67,6 +67,7 @@ exit 0, even on an empty or partial corpus.
 | `snapshot-slice` | compute | Release-slice walker feeding `/spec-now`. From each seed story's edges in the compiled graph it collects BR/EXC/INT/DF/FLD/NOTIF, screens via `renders-on` or the inventory's `serves`, and those screens' fields. It flags each EXC/INT/DF dimension a story resolves by neither an edge nor a declared N/A (`unanalysed`; `happy_path_only` when none resolve), screens not `ready`, and dependencies on stories outside the slice (a warning); `--transitive` pulls those stories in. Pins the freeze set. Computes, never writes |
 | `plan-tasks` | compute | Build-order compiler over a sprint manifest; reads spec inputs from the compiled graph and only the frozen manifest as a file. `--markdown` seeds the frozen `## Build order`; `--status` follows the frozen `## Build order` when there is one (noting tasks the closure has since gained or lost), derives each task's state from codebase evidence (an AC's or library task's key in a commit or tracked file, a screen's ID in the parity ledger; never stored) and prints the frontier: tasks not yet evidenced whose prerequisites all are; `--delta` classifies a revision's added, removed and invalidated tasks. Computes, never writes |
 | `handoff` | control | The cross-role finding queue: `file`, `list`, `claim`, `close`, and `route`, which names the owning role for an ID |
+| `cross-role` | control | The approved route for changing another role's file. `check <path>` says whether the active role may write it, who owns it and which rules to read. `commit -m … --why … <path>` commits only those paths with a `Cross-role:` label and files the owner a `context` handoff. Refuses new artefacts (except in `decisions/`), deletions, mixed owners or repos, an approved artefact changed without returning to draft (`--meaning-unchanged` for a typo), and rewriting a settled decision |
 | `parity-diff` | evidence | Frame-vs-screen pixel diff for `implement-screen`. Writes `<screen-stem>.parity-diff.png` and prints numeric drift, with OS-chrome bands excluded visibly; `--ledger` appends the evidence row. Stdlib-only; the verdict stays human |
 | `iso5055-scan` | check | ISO 5055 weakness scan over every python and POSIX-sh file outside its excluded dirs: shellcheck at info severity plus stdlib-AST checks, tagged CWE × characteristic. `--json` for tooling; waive with `# iso5055: allow CWE-<n> <reason>` ([`docs/ISO-5055.md`](../ISO-5055.md)) |
 | `quality-gate` | gate | Armed wrapper over `iso5055-scan`: exit 1 on any error-severity weakness. `--status`; `AW_QUALITY_STRICT=0` holds it advisory. CI runs it blocking |
@@ -77,6 +78,7 @@ exit 0, even on an empty or partial corpus.
 | `evals/run` | eval | Trigger evals over the skill routing surface (tier 1 deterministic, CI-gated; `--model` advisory) |
 | `tests/run` | test | Fixture-vault regression tests for `graph-compile` |
 | `tests/run-scope` | test | Fixture tests for both write-scope enforcement layers (tool payloads + real commits) |
+| `tests/run-cross-role` | test | Fixture tests for `cross-role` through the real pre-commit guard: the commit's contents, label and handoff, every refusal, and that every role's settings still ask |
 | `tests/run-compose` | test | 17 checks against committed HEAD (commit first): 4 roles × 2 agents compose with `doctor` green, the `/setup` gate, role-switch file safety, and `doctor`'s scope-drift check |
 | `tests/run-evals` | test | Meta-tests for the trigger-eval harness (synthetic skills, mock model) |
 | `tests/run-parity` | test | Fixture tests for `parity-diff`: synthetic PNGs for filter types 0-4 and colour types 0/2/3/4/6, exact counts, exit codes |
@@ -226,15 +228,15 @@ something it must add. Don't file when the graph would surface the change anyway
   `scripts/doctor` hunts for stray `.git`. Never initialise; content repos are *cloned*.
 - **Committing across repo boundaries** — framework changes go to root; content to
   product-context/product-codebase. One repo per commit.
-- **Widening a role's write-scope to unblock a task** — the signal is to *switch roles*, not widen
-  scope.
+- **Widening a role's write-scope to unblock a task** — change the one file with approval
+  through `scripts/cross-role`, or file `/handoff`.
 - **Expecting an agent to maintain a content-plane ROOT file** — `product-context/.gitignore`,
   `INDEX.md`, `README.md` and `product-codebase/README.md` sit outside every role's `allow` globs, so
   they land on **default deny**: no agent can edit them in *any* role, and switching roles will not
   help. That is deliberate — the boundary is **agents can't, scripts can**, which is how
   `graph-compile` rewrites `INDEX.md`'s generated block and `sync-templates --apply` refreshes a
   managed template. Root-level content files are owned by humans and scripts, never by a role.
-- **Diverging in code from the spec** — if the spec is wrong, switch to Design and amend it; a silent
+- **Diverging in code from the spec** — if the spec is wrong, amend it first, with approval; a silent
   code divergence breaks traceability (the asymmetry rule).
 - **Mirroring a value into Markdown** — token values live in code, UI in Figma; prose points, never
   copies. A copied value is a value that will drift.
@@ -271,7 +273,7 @@ something it must add. Don't file when the graph would surface the change anyway
   new node/edge kinds go in the schema pair, not a new script.
 - **Self-merging a PR or self-ratifying a spec/slice** — the two human gates are not optional.
 - **Bypassing a blocked commit with `--no-verify` in an agent session** — the block means the path
-  belongs to another role: switch roles or file `/handoff`. `--no-verify` is the *human* override
+  belongs to another role: use `scripts/cross-role` with approval, or file `/handoff`. `--no-verify` is the *human* override
   only.
 
 ## FAQ
@@ -292,8 +294,9 @@ commits but no such branch: fix the `ref` in `workspace.manifest.local.yaml`. Se
 **How do I switch what the agent can do?** `scripts/harness use <role>`. Only one role is active at a
 time. See [Chapter 7](07-using-it-daily.md).
 
-**Why can't the Develop agent fix the spec?** By design — that would hide a change. Switch to Design
-and amend the spec (traceable), then implement. See [Chapter 5](05-the-four-roles.md).
+**Can the Develop agent fix the spec?** Yes, with your approval. It commits the amendment separately
+with `scripts/cross-role`, returns the spec to draft if its meaning changed, and builds once you
+approve the new wording. It never changes the spec unasked, because that would hide a change. See [Chapter 5](05-the-four-roles.md).
 
 **Why did the agent refuse to write something and "flag a gap"?** Because it couldn't trace the
 output to an upstream source. That is the core discipline working. See [Chapter 2](02-why-it-exists.md).
@@ -316,8 +319,8 @@ it's missing. Your **corpus** has no CI server;
 surface. See [Chapter 9](09-operating-and-management.md).
 
 **Why was my commit blocked (or why did a warning print)?** The content repos carry a pre-commit
-guard that checks staged paths against the active role's write-scope. Agents are blocked (switch
-roles or file `/handoff`); humans get a warning and proceed. See
+guard that checks staged paths against the active role's write-scope. Agents are blocked (they use
+`scripts/cross-role` with your approval, or file `/handoff`); humans get a warning and proceed. See
 [Chapter 7](07-using-it-daily.md#when-a-commit-is-blocked--the-write-scope-guard).
 
 **Why compile the graph instead of using a graph database?** Because the primary data is markdown in

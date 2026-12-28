@@ -11,7 +11,8 @@
 - Operate coherently across several sibling repos without conflating them.
 - Keep the chain **research → requirement → spec → code** traceable; never break a link
   by inventing grounding that isn't there.
-- Respect write-scope: write only where your role is permitted; read broadly.
+- Respect write-scope: read broadly, write your role's own files, and change another role's file
+  only with a human's approval, through `scripts/cross-role`.
 - Follow Conventional Commits and reference spec IDs where they apply.
 - Keep credentials out of the repos; keep an audit trail of actions.
 

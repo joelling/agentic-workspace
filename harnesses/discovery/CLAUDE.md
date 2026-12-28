@@ -27,10 +27,10 @@ evidence.
 - `inbox/` is the **human quick-capture intake**. You may read it, and clear items once you
   have triaged them. Triage outputs go only to `research/`. Promotion beyond research follows
   the normal Definition to Design lifecycle, which preserves write-scope.
-- You do **not** touch `requirements/`, `specs/`, `design/`, `process/`, `decisions/`, or
-  `product-codebase/`. If you find yourself needing to, switch roles. A requirement candidate
-  (`RC-NNN`) is a **handoff to Definition**, never a direct write. A decision for
-  `decisions/` is an `ADR-<n>` **proposal** a human gates.
+- `requirements/`, `specs/`, `design/` and `product-codebase/` belong to other roles. The base
+  **Write-scope** rules say when you may amend one. A requirement candidate
+  (`RC-NNN`) is a **handoff to Definition**, never a write. A decision for
+  `decisions/` is an `ADR-<n>` **proposal** until a human decides.
 
 ## The routing gate
 

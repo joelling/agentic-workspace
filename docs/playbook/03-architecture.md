@@ -99,7 +99,7 @@ command, and the hooks therefore exist
 
 ## Write-scope enforced at the permission layer — and at the git layer
 
-The traceability wall from [Chapter 2](02-why-it-exists.md) is not a convention — it is deny-lists in
+The traceability wall from [Chapter 2](02-why-it-exists.md) is not a convention — it is ask and deny lists in
 each harness's `scopes` manifest + `adapters/claude/settings.json`, backed by a
 **git pre-commit hook** in each content repo
 ([`git-scope-guard.sh`](../../harnesses/base/hooks/git-scope-guard.sh),
@@ -109,21 +109,24 @@ caught at commit time, on every agent runtime. The hook blocks agent sessions an
 humans (whose flows, like ADRs into `decisions/`, are sanctioned). The codex `scope-guard.sh`
 PreToolUse wiring is declared intent until codex loads project-scope hooks
 ([`CODEX-PORT.md`](../../harnesses/CODEX-PORT.md) gap 4). The Design harness, for example, allows writes to `specs/`
-and `design/` and **denies** everything else, including all of `product-codebase/`
+and `design/` and **asks you** before it changes another role's files, including `product-codebase/`
 ([`harnesses/design/adapters/claude/settings.json`](../../harnesses/design/adapters/claude/settings.json)):
 
 ```json
 "allow": [ "Write(product-context/specs/**)", "Edit(product-context/specs/**)",
            "Write(product-context/design/**)", "Edit(product-context/design/**)" ],
-"deny":  [ "Read(.env)", "Read(**/.env)", "Read(.audit/**)",
+"ask":   [ "Bash(scripts/cross-role commit:*)",
            "Write(product-context/research/**)",       "Edit(product-context/research/**)",
-           "Write(product-context/requirements/**)",    "Edit(product-context/requirements/**)",
-           "Write(product-codebase/**)",                "Edit(product-codebase/**)", … ]
+           "Write(product-codebase/**)",                "Edit(product-codebase/**)", … ],
+"deny":  [ "Read(.env)", "Read(**/.env)", "Read(.audit/**)",
+           "Write(product-context/process/**)",         "Edit(product-context/process/**)", … ]
 ```
 
-Each role follows the same shape: Discovery → `research/**` only; Definition → `requirements/**`
-only; Design → `specs/**` + `design/**`; Develop → `product-codebase/**` only and **no**
-product-context writes. The base settings also deny reading secrets to *every* role: `Read(.env)`,
+Each role follows the same shape. It writes its own files freely: Discovery → `research/**`;
+Definition → `requirements/**`; Design → `specs/**` + `design/**`; Develop → `product-codebase/**`.
+Other roles' files and `decisions/` are `ask`, and an agent can commit one only through
+[`scripts/cross-role`](../../scripts/cross-role)
+([Chapter 7](07-using-it-daily.md#changing-another-roles-file)). The base settings also deny reading secrets to *every* role: `Read(.env)`,
 `Read(**/.env)`, `Read(.audit/**)`
 (mirrored from each role's `scopes` manifest). Write-scope is
 therefore a property of the tool layer, not of the model's goodwill.
@@ -131,13 +134,13 @@ therefore a property of the tool layer, not of the model's goodwill.
 Two details make the layers agree with each other. The shared matcher resolves `..` segments and
 ignores case before it matches, so `product-codebase/../product-context/x.md` and
 `Product-Context/x.md` (the same folder on macOS) are judged as `product-context/x.md`. And
-`scripts/doctor` compares allow globs with allow lines and deny globs with deny lines, so moving a
-glob from `deny` to `allow` in `settings.json` fails the parity check.
+`scripts/doctor` compares the allow, ask and deny globs with the matching lines, so moving a
+glob from `ask` to `allow` in `settings.json` fails the parity check.
 
 **What this does not guarantee.** The layers keep an agent in its lane; they are not a security
 boundary against one trying to get out. The git hook only blocks when it sees an agent's environment
 variables, and any git hook can be skipped. So every role's `settings.json` also denies the common
-bypasses: `git … --no-verify`, `git commit -n`, `core.hooksPath` overrides, clearing `CLAUDECODE`
+bypasses: `git … --no-verify`, `git commit -n`, `core.hooksPath` overrides, setting `AW_CROSS_ROLE_COMMIT` by hand, clearing `CLAUDECODE`
 (`env -u`, `env -i`, `unset`, `CLAUDECODE=`), and `gh api`, which writes to a remote without a
 local commit. Claude Code matches
 these rules against the command text, so a roundabout invocation can still get through. When the

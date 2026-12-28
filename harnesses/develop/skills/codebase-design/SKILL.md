@@ -91,7 +91,7 @@ complexity inside?
 ## Rules
 
 - Restructuring inside a module is sanctioned within the spec's implementation. Behaviour or
-  architecture the spec does not cover goes to the Design harness: amend the spec, never diverge in
+  architecture the spec does not cover goes to the spec first, never straight into
   code (the asymmetry rule).
 - Shallow-module smells that `code-reviewer` flags on its Standards axis come back here for a
   design, not a patch.

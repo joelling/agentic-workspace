@@ -14,9 +14,13 @@
 # by environment (Claude Code exports CLAUDECODE; codex sandboxed commands
 # export CODEX_SANDBOX); a human committing directly gets a warning and the
 # commit proceeds — sanctioned human flows, like committing an ADR into
-# decisions/ (denied to every role by design), stay friction-free. Set
+# decisions/ (owned by no role), stay friction-free. Set
 # AW_SCOPE_ENFORCE=1 to opt a human shell into strict mode; agents blocked
-# here must switch roles or file a handoff, never bypass.
+# here use the approved route or file a handoff, never bypass.
+#
+# Approved cross-role changes: a path the manifest marks `ask` passes only when
+# scripts/cross-role makes the commit (it sets AW_CROSS_ROLE_COMMIT). That
+# command labels the commit and tells the owning role. A deny is never lifted.
 #
 # Infrastructure carve-outs (checked before the manifest, deliberately NOT in
 # the manifests — those also govern the agent Write/Edit tools, where these
@@ -92,9 +96,16 @@ while IFS= read -r path; do
   case "$wpath" in
     product-context/INDEX.md) continue ;;      # generated graph block (any graph-compile write)
   esac
-  scope_check "$wpath" "$scopes" && continue
+  sc_rc=0
+  scope_check "$wpath" "$scopes" || sc_rc=$?
+  [ "$sc_rc" -eq 0 ] && continue
+  [ "$sc_rc" -eq 3 ] && [ "${AW_CROSS_ROLE_COMMIT:-}" = "1" ] && continue
   violations=$((violations + 1))
-  echo "git-scope-guard: '$wpath' is outside the $role role's write-scope (harnesses/$role/scopes) — switch roles or file a handoff (scripts/handoff)" >&2
+  if [ "$sc_rc" -eq 3 ]; then
+    echo "git-scope-guard: '$wpath' belongs to another role. With the human's approval, commit it with scripts/cross-role commit; otherwise file a handoff (scripts/handoff)" >&2
+    continue
+  fi
+  echo "git-scope-guard: '$wpath' is outside the $role role's write-scope (harnesses/$role/scopes) and closed to agents — leave it to a human, or report it with scripts/handoff" >&2
 done <<EOF
 $staged
 EOF
@@ -103,7 +114,7 @@ if [ "$violations" -gt 0 ]; then
   if [ "$enforce" -eq 1 ]; then
     # No bypass hint here: this message is read by the agent being blocked.
     # Humans who set AW_SCOPE_ENFORCE=1 already know how to unset it.
-    echo "git-scope-guard: commit blocked — $violations staged path(s) outside the $role write-scope. Switch roles or file a handoff (scripts/handoff); do not bypass this hook." >&2
+    echo "git-scope-guard: commit blocked — $violations staged path(s) outside the $role write-scope. Use scripts/cross-role commit or scripts/handoff as named above; do not bypass this hook." >&2
     exit 1
   fi
   echo "git-scope-guard: warning — $violations staged path(s) outside the $role write-scope (human commit allowed; AW_SCOPE_ENFORCE=1 makes this blocking)." >&2

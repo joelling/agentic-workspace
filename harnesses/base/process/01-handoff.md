@@ -11,11 +11,22 @@
 
 A session in one role routinely finds work owned by another — Develop hits a wrong spec (Design)
 or a missing `EXC`/`INT`/`DF` (Definition); Design finds a requirement gap (Definition); a code
-finding can even implicate research (Discovery). The base rule is *flag the gap, switch roles* —
+finding can even implicate research (Discovery). The first rule was *flag the gap, switch roles* —
 but a flag dropped in chat is forgettable, and switching mid-thread is expensive (role is
 per-workspace filesystem state; brain and MCP only reload at session start). Handoff makes the
 flag **durable**: file it as a ticket, keep working the current thread, and let the owning role
 pick it up when it is next composed.
+
+### Why there is a second route
+
+Filing was once the only sanctioned route, and other instructions still said to switch roles. When a
+conversation needed one line changed in another role's file, the human could ask for it and the
+agent still could not do it, so sessions improvised. The separation protects against changes nobody
+sees. An approved change with its own label and a note to the owner is seen, so it is allowed; new
+artefacts still go to the role whose method produces them.
+
+If one pair of roles crosses often (`git log --grep '^Cross-role:'`), the boundary between them is
+probably in the wrong place.
 
 ## The model — append-only records, status derived at read
 
@@ -98,7 +109,7 @@ today's schema and scopes the result is:
 | `SCR` | `requirements/ia/screen-inventory.md` | Definition, flagged shared-write with Design (which sets `figma-readiness`) |
 | `SPEC`, `RF`, `SCN`, `GP`, `PA` | `specs/` · `design/` | Design |
 | `CMP`, `TKC`, `TKN`, `STY`, `ICN`, `ILL` | `design/foundation-library/inventory.md` | Design |
-| `ADR` | `decisions/` | **human** — propose-only sink; `decisions/` is denied to every role, so this is never an actionable role ticket |
+| `ADR` | `decisions/` | **human** — no role owns `decisions/`, so this is never an actionable role ticket |
 | _no ref, a code path, or an unknown prefix_ | `product-codebase/` | Develop |
 
 ## Verbs (`/handoff` → `scripts/handoff`)
@@ -113,11 +124,13 @@ today's schema and scopes the result is:
   actor's own repo.
 - `route --ref <ids>` — dry-run: print the role each ref resolves to.
 
-## The rule — file, don't switch
+## The rule — amend with approval, or file; don't switch
 
-When a session finds work outside its role's write-scope:
-**file a handoff, then continue the current thread** — do not switch roles mid-task. Batch the
-switch later; the target role's
+Work outside the role's write-scope takes one of two routes, and the base rules
+([`base/CLAUDE.md`](../CLAUDE.md), *Write-scope*) say which. A small amendment the current task
+needs is a **cross-role write**: the human approves it, and `scripts/cross-role` commits it and
+files the owner a `context` handoff. Everything else is filed here:
+**file a handoff, then continue the current thread**. Never switch roles mid-task. The target role's
 compose-time nudge surfaces its queue. This is the durable form of the base "flag the gap, surface
 the consequence" rule — the finding becomes a record that cannot be forgotten, not a line in chat.
 

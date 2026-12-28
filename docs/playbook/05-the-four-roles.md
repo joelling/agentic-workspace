@@ -52,8 +52,8 @@ Write-scope shifts left-to-right, from knowledge base toward code
 > [`harnesses/discovery/CLAUDE.md`](../../harnesses/discovery/CLAUDE.md)
 
 - **Write-scope:** `product-context/research/` only. `inbox/` is human quick-capture you may read and
-  clear, but triage outputs land in `research/`. Anything touching requirements, specs, design,
-  decisions, or code is a hand-off, never a direct write.
+  clear, but triage outputs land in `research/`. Requirements, specs, design and code belong to
+  other roles ([below](#the-rule-that-ties-the-roles-together)).
 - **Reads:** everything (read-only). It is the **origin** of the artefact chain — it has no upstream
   design mode ([`harnesses/discovery/process/00-overview.md`](../../harnesses/discovery/process/00-overview.md)).
 - **Modes:** `design-discovery` (study-driven processing of raw inputs into structured research —
@@ -93,8 +93,8 @@ Write-scope shifts left-to-right, from knowledge base toward code
 > requirements: deciding what the problem actually is and what must be true of any solution." —
 > [`harnesses/definition/CLAUDE.md`](../../harnesses/definition/CLAUDE.md)
 
-- **Write-scope:** `product-context/requirements/` only. `research/` is read-only — you derive from
-  it, never edit it.
+- **Write-scope:** `product-context/requirements/` only. You derive from `research/`; you
+  never edit it to fit a requirement.
 - **Modes:** `design-journeys` (tech/UI-agnostic journey maps, service blueprints, task flows);
   `design-process-flows` (business-process logic + the `BR-NN` business-rules register and its twin
   the `EXC-NN` exception register); `design-stories` (per-story `DS-NNN` SSOT files with AC, edges,
@@ -127,8 +127,7 @@ Write-scope shifts left-to-right, from knowledge base toward code
 > accompany them. Figma is available in this harness." —
 > [`harnesses/design/CLAUDE.md`](../../harnesses/design/CLAUDE.md)
 
-- **Write-scope:** `product-context/specs/` and `product-context/design/`. `research/` and
-  `requirements/` are read-only. **Shared-write exception:** the `figma-readiness` field on
+- **Write-scope:** `product-context/specs/` and `product-context/design/`. **Shared-write exception:** the `figma-readiness` field on
   `screen-inventory.md` rows, set by the `design-canvas` readiness handshake.
 - **Modes — four groups** ([`harnesses/design/process/00-overview.md`](../../harnesses/design/process/00-overview.md)):
   - *Craft* (→ `design/`): `design-interaction`, `design-visual`, `design-content`,
@@ -158,8 +157,8 @@ Write-scope shifts left-to-right, from knowledge base toward code
 > [`harnesses/develop/CLAUDE.md`](../../harnesses/develop/CLAUDE.md)
 
 - **Write-scope:** `product-codebase/` only; the design-system mode scopes itself further to
-  `product-codebase/src/design-system/`. **No** product-context write access — it consumes specs, it
-  does not rewrite them.
+  `product-codebase/src/design-system/`. It consumes specs, and amends one
+  only with your approval.
 - **Modes:** `design-component-library` — the code-side mirror of the Figma design system (Style
   Dictionary tokens generated from Figma variables, framework components, the `figma-mapping.json`
   bridge, optional Code Connect) — and `implement-screen` — each screen built 1:1 from its Figma
@@ -174,8 +173,8 @@ Write-scope shifts left-to-right, from knowledge base toward code
   plus the `code-reviewer` / `test-author` sub-agents; `code-reviewer` reviews along two axes
   (Spec ∥ Standards + the classic code-smell baseline)
   ([`harnesses/develop/process/00-overview.md`](../../harnesses/develop/process/00-overview.md)).
-- **Signature rule — the asymmetry rule (enforced):** if a spec is wrong, switch to Design and amend
-  it; do not diverge silently in code.
+- **Signature rule — the asymmetry rule (enforced):** if a spec is wrong, amend the spec first,
+  with your approval; do not diverge silently in code.
 - **Signature gates:** no bootstrap/generation without a `SPEC-<area>-<n>` fixing the stack and first
   slice; branch per spec (`spec/SPEC-<area>-<n>`); a **human gates the PR merge** — never self-merge
   to a protected branch; tokens are generated from Figma, never authored.
@@ -195,11 +194,11 @@ Write-scope shifts left-to-right, from knowledge base toward code
 
 ## The rule that ties the roles together
 
-If you find yourself needing to write outside your role's scope, that is not a reason to widen the
-scope — it is the signal to **switch roles**:
-
-> "If you need to write outside your scope, that is the signal to **switch roles**. Do not widen
-> your own." — [`harnesses/base/CLAUDE.md`](../../harnesses/base/CLAUDE.md)
+Every file has one owning role. When a task needs a small change in another role's file, the agent
+asks you, makes the change, commits it on its own with a `Cross-role:` label and leaves the owner a
+note. New artefacts and larger work go to the owner as a handoff. The full rule is *Write-scope* in
+[`harnesses/base/CLAUDE.md`](../../harnesses/base/CLAUDE.md), and
+[Chapter 7](07-using-it-daily.md#changing-another-roles-file) shows it in use.
 
 This is what keeps each artefact owned by exactly one role, and the chain
 research → requirement → spec → code walkable end to end.

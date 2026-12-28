@@ -9,7 +9,7 @@ behavioural contract; it is thin on visuals **by design** (it *references* a Fig
 transcribe layout). So the frame is the **visual source of truth** — you build to it, not to your
 imagination. Building UI from the spec markdown alone is the exact mistake this loop exists to stop.
 
-1. **Read the intent.** The spec `product-context/specs/$ARGUMENTS.md` (**read-only**), plus
+1. **Read the intent.** The spec `product-context/specs/$ARGUMENTS.md` (never edited to fit the code), plus
    `product-codebase/CLAUDE.md` and the relevant existing code. For a `SPRINT-<slice>` manifest,
    run **`scripts/plan-tasks <slice> --status`** and work the **frontier** — the first tasks whose
    `After` entries are all evidenced: library tasks first, then screens in the manifest's frozen
@@ -22,14 +22,14 @@ imagination. Building UI from the spec markdown alone is the exact mistake this 
    (pre-revision vintage) falls back to walking-skeleton order as before.
 2. **Branch:** `git -C product-codebase switch -c spec/$ARGUMENTS`.
 3. **Build each screen with the `implement-screen` skill.** It opens the Figma frame first (no
-   resolvable frame pointer → stop and switch to Design), grows the code library through
+   resolvable frame pointer → stop; the spec needs one), grows the code library through
    `design-component-library` for any missing part, composes the screen from the library, and
    produces the parity diff. Never hand-write screen markup from the ACs.
 4. **Implement only what the spec sanctions, test-first, with the `tdd` skill:** seams agreed
    against the ACs (`codebase-design` for the module shape), then one failing test and the
    minimal code to pass it, slice by slice. For server-mutating operations, consume the spec's
    offline-write class and idempotency guard. If the spec is wrong or incomplete, including a red
-   test that shows the spec itself is wrong, stop and switch to the Design harness to amend it.
+   test that shows the spec itself is wrong, stop and follow the asymmetry rule.
 5. **Verify.** Every AC has a legibly named test (`test-author` helps) and the full suite is
    green. A failure you cannot explain, or parity drift that neither a token re-sync nor a frame
    fix accounts for, goes to the `diagnosing-bugs` skill.

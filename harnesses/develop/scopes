@@ -2,6 +2,14 @@
 # Mirrored in adapters/claude/settings.json (Write/Edit globs); scripts/doctor
 # fails on drift between the two. Enforced on codex by
 # harnesses/base/hooks/scope-guard.sh (PreToolUse).
-# Precedence: exact-path allow > deny > glob allow > default deny.
+# Precedence: exact-path allow > deny > ask > glob allow > default deny.
+# ask = another role's file, or decisions/: a human approves each change and it is
+# committed with scripts/cross-role. The rule: harnesses/base/CLAUDE.md, Write-scope.
 allow product-codebase/**
-deny product-context/**
+ask product-context/research/**
+ask product-context/requirements/**
+ask product-context/specs/**
+ask product-context/design/**
+ask product-context/decisions/**
+ask product-context/inbox/**
+deny product-context/process/**

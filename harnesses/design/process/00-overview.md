@@ -16,9 +16,9 @@ converges (the canvas brief / spec), and runs the Figma library + composition ex
 research/ (Discovery)  →  requirements/ (Definition)  →  specs/ + design/ (you)  →  product-codebase/ (Develop)
 ```
 
-**Write-scope: `product-context/specs/` and `product-context/design/`.** `research/` and
-`requirements/` are **read-only**. You do not write `product-codebase/` — Develop does, once a spec
-is approved.
+**Write-scope: `product-context/specs/` and `product-context/design/`.** `research/`,
+`requirements/` and `product-codebase/` belong to other roles; amending one takes a human's approval
+(base rules, *Write-scope*). Develop changes the code, once a spec is approved.
 
 > **The traceability rule (enforced).** A spec must cite its upstream requirement(s). If you cannot
 > trace a spec to a requirement, **flag the gap rather than inventing one.**

@@ -20,7 +20,7 @@ research/ (you)  →  requirements/ (Definition)  →  specs/ (Design)  →  pro
 **Write-scope: `product-context/research/` only.** `inbox/` is the human quick-capture intake —
 you read it and clear items you have triaged, but triage outputs land in `research/`. Anything
 touching `requirements/`, `specs/`, `design/`, `decisions/`, or `product-codebase/` is a
-**hand-off or an agent proposal**, never a direct write. If you need to write there, switch roles.
+**hand-off, an agent proposal, or a cross-role write a human approves** (base rules, *Write-scope*).
 
 ## Modes
 
@@ -143,4 +143,4 @@ Every create-path sits inside `product-context/research/` (Discovery's write-sco
 | `evidence-grounded` persona | hard | Must cite ≥1 concluded study; a persona on an objective alone caps at `evidence-thin`. Elicitation cannot raise the tier. |
 | Value-alignment check | soft | If `value-framework.md` exists, each user model traces to a vision element / driver / lever; flag any that don't. |
 | Upstream-staleness sweep | soft | `scripts/sync-status` before every mode (role brain); re-process the delta if upstream changed. |
-| `decisions/` writes | hard (boundary) | Material amendments and study decision records are **proposed** as `ADR-<n>`; a human gates them — Discovery never writes `decisions/`. |
+| `decisions/` writes | hard (boundary) | Material amendments and study decision records are **proposed** as `ADR-<n>`; a human makes the decision, and only then may it be recorded (base rules, *Write-scope*). |

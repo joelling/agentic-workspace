@@ -126,17 +126,17 @@ case "$(readlink "$ws/.claude/agents" 2>/dev/null || true)" in
   *) bad "agents link did not follow the active role" ;;
 esac
 
-# --- doctor scope parity respects allow vs deny -------------------------------
-# Moving a Write glob from deny to allow widens the role; doctor must call it drift.
+# --- doctor scope parity respects allow vs ask vs deny -------------------------------
+# Moving a Write glob from ask to allow widens the role; doctor must call it drift.
 dev_settings="$ws/harnesses/develop/adapters/claude/settings.json"
 cp "$dev_settings" "$tmp/settings.bak"
-sed -e '/"Write(product-context\/\*\*)",/d' \
-    -e 's#"Write(product-codebase/\*\*)",#"Write(product-codebase/**)", "Write(product-context/**)",#' \
+sed -e '/"Write(product-context\/specs\/\*\*)",/d' \
+    -e 's#"Write(product-codebase/\*\*)",#"Write(product-codebase/**)", "Write(product-context/specs/**)",#' \
     "$tmp/settings.bak" > "$dev_settings"
 if "$ws/scripts/doctor" 2>&1 | grep -q "develop: scope drift"; then
-  ok "doctor flags a glob moved from deny to allow as scope drift"
+  ok "doctor flags a glob moved from ask to allow as scope drift"
 else
-  bad "doctor missed a deny→allow polarity flip in develop's settings.json"
+  bad "doctor missed an ask→allow flip in develop's settings.json"
 fi
 cp "$tmp/settings.bak" "$dev_settings"
 

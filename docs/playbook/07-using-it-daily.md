@@ -35,6 +35,28 @@ Switching is instant and reversible — nothing is built or merged. After switch
 launched or reloaded) boots with base rules → the new role's brain → your knowledge map → your code
 conventions.
 
+## Changing another role's file
+
+You do not need to switch roles for a small change that the current task depends on, such as fixing
+a wrong rule in a spec while you build it. Ask for it, or say yes when the agent proposes it:
+
+1. The agent shows you the change and the reason. Claude Code prompts you on the edit.
+2. If the meaning of an approved spec changes, the agent sets it back to `status: draft`. You can
+   approve the new wording in the same conversation.
+3. The agent commits with `scripts/cross-role commit`, which prompts you once more. The second
+   prompt shows the reason and catches changes made through the shell. The commit holds only the
+   files you approved and ends with a line such as `Cross-role: develop -> design`.
+4. The owning role gets a `context` handoff, so its next session knows what changed.
+
+A decision you make in conversation can be recorded in `decisions/` the same way, whatever role is
+active. The agent records only decisions you made; it proposes the rest. A settled record is not
+rewritten: a new ADR supersedes it.
+
+`scripts/cross-role` refuses new artefacts and deletions in another role's area. Those are filed with
+`/handoff`, or you switch roles when you want to work as that role. To see how often roles cross, run
+`git -C product-context log --grep '^Cross-role:'`. If one pair keeps crossing, the boundary between
+them is probably in the wrong place.
+
 ## Invoking modes by natural language
 
 You do not call skills by name with a special syntax — you describe what you want, and the matching
@@ -67,7 +89,7 @@ composed into **every** role, the rest are role-specific:
 |---|---|---|
 | `/setup` | all (base), **until onboarded** | First run in a fresh scaffold — the guided onboarding conversation (env check, content repos, credentials walk-through, role choice, green doctor). Safely re-runnable; it resumes where it stopped. Composed out once onboarding is complete (see below); if the workspace regresses, it returns on the next `scripts/harness use` or `refresh`. |
 | `/commit` | all (base) | A unit of work is done — Conventional Commits, single-repo, never commits `.env`/`.audit/` |
-| `/handoff` | all (base) | You found work another role owns — file a durable ticket instead of switching roles mid-task (`file` / `list` / `claim` / `close`; auto-routes from the `--ref` id). `--kind context` files an advisory note instead of a task |
+| `/handoff` | all (base) | You found work another role owns — file a durable ticket and keep working (`file` / `list` / `claim` / `close`; auto-routes from the `--ref` id). `--kind context` files an advisory note instead of a task |
 | `/audio` | all (base) | Toggle/route the chiptune alert cues — `/audio off`, `/audio on`, `/audio status`, `/audio device <name>`, `/audio volume <0-100>` (Claude surface, macOS device pinning) |
 | `/synthesise-research` | Discovery | Write or refresh a study's per-type synthesis and the project rollups |
 | `/triage-inbox` | Discovery | File human quick-captures from `inbox/` through the routing gate into a study or an elicitation session |
@@ -251,7 +273,7 @@ What you'll see, and what it means:
 
 | You are | Out-of-scope staged path → | What to do |
 |---|---|---|
-| **The agent** (any runtime) | `git-scope-guard: commit blocked` (exit 1) | Working as designed. Unstage, then **switch roles** (`scripts/harness use <owner>`) or **file a handoff** (`/handoff`). Never bypass. |
+| **The agent** (any runtime) | `git-scope-guard: commit blocked` (exit 1) | Working as designed. The message names the route: `scripts/cross-role commit` for a change you approve ([above](#changing-another-roles-file)), otherwise `/handoff`. Never bypass. |
 | **A human in a normal shell** | `git-scope-guard: warning — … (human commit allowed)` (commit proceeds) | Nothing, if intentional — human flows like committing an `ADR-<n>` into `decisions/` are sanctioned. The warning is a nudge to double-check the path. |
 | **A human who wants strictness** | set `AW_SCOPE_ENFORCE=1` in your shell | The hook blocks you like an agent; unset to return to advisory. |
 

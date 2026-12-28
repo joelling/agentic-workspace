@@ -130,7 +130,7 @@ spaces stay cheap.
 ## Two kinds of "roles" — don't conflate them
 
 - **Harness roles** — Discovery/Definition/Design/Develop — govern *the agent's* write-scope. This is
-  the framework's access model, enforced in `settings.json` deny-lists at the tool layer and by the
+  the framework's access model, enforced in `settings.json` ask and deny lists at the tool layer and by the
   content-repo pre-commit guard (`git-scope-guard.sh`) at the git layer — agents blocked, humans
   advised.
 - **Product RBAC** — the role-based access control *of the product being built* — screen inventory,

@@ -26,5 +26,5 @@ humans commit.
 | `diagnosing-bugs` (ch. 22) | The regression test lands at a **correct seam**; "no correct seam exists" is a design finding that comes back here. |
 | `code-reviewer` (sub-agent) | Its Standards axis names the shallow-module smells (Middle Man, Message Chains, Speculative Generality…); this chapter is the fix vocabulary. |
 | ISO 5055 Maintainability | Deep modules are the method-level complement of the mechanical checks (`py-complexity`, dead code) — see [`docs/ISO-5055.md`](../../../docs/ISO-5055.md). |
-| **The asymmetry rule** | Module-internal restructuring is sanctioned within a spec's implementation. Behaviour or architecture the spec doesn't cover routes to **Design** (amend the spec — never diverge in code). This boundary is the recorded reason upstream's `improve-codebase-architecture` was skipped (see the port ledger). |
+| **The asymmetry rule** | Module-internal restructuring is sanctioned within a spec's implementation. Behaviour or architecture the spec doesn't cover goes to the **spec** first (never diverge in code). This boundary is the recorded reason upstream's `improve-codebase-architecture` was skipped (see the port ledger). |
 

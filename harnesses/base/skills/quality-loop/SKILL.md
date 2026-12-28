@@ -24,7 +24,7 @@ description: >
 >
 > The loop has one shape on both planes: measure, then fix or reasoned-waive, then re-measure.
 > What differs is dispatch. Any role may fix a framework finding. A product finding is
-> **Develop's to fix**, so any other role files `/handoff` and carries on, because each
+> **Develop's to fix**, so any other role follows the base **Write-scope** rules, because each
 > plane's producing role owns the fix. One method, two planes, separate gates.
 
 ISO/IEC 5055:2021 measures software quality by counting CWE-catalogued structural

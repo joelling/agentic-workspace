@@ -84,7 +84,7 @@ accepted debt stays visible in review, exactly matching `scripts/iso5055-scan`'s
 
 | Neighbour | Relationship |
 |---|---|
-| `quality-loop` (base) | The same loop, two planes: framework surface via `scripts/quality-gate` (any role may fix); product surface via `audit:code` — **Develop owns the fix**, any other role files `/handoff` (each plane's producing role owns the fix, the design-conformance doctrine). |
+| `quality-loop` (base) | The same loop, two planes: framework surface via `scripts/quality-gate` (any role may fix); product surface via `audit:code` — **Develop owns the fix**, any other role follows the base *Write-scope* rules (each plane's producing role owns the fix, the design-conformance doctrine). |
 | `design-conformance` (base) | The material-conformance sibling — `lint:design` and `audit:code` sit side by side in product CI. |
 | `code-reviewer` (sub-agent) | The human-method complement: its Standards axis skips anything `audit:code` now enforces and keeps judgement where tooling can't reach. |
 | `scripts/doctor` | Advisory presence check — notes when `product-codebase/package.json` lacks `audit:code`, mirroring the `lint:design` check. |

@@ -18,7 +18,7 @@
 | Upstream reference | House equivalent |
 |---|---|
 | `CONTEXT.md` (domain glossary / mental model) | `product-context/INDEX.md` + the registers/data-dictionary + `harnesses/base/GRAPH-SCHEMA.md` vocabulary; vault artefacts cited as `[[wikilinks]]` |
-| `docs/adr/`, "check ADRs" | `product-context/decisions/` — **read-only** to every role (ADRs are human-committed) |
+| `docs/adr/`, "check ADRs" | `product-context/decisions/` — owned by no role; an agent records only a decision the human made, with approval |
 | Issue tracker / labels / `docs/agents/issue-tracker.md` | stories/slices (`DS-`, `SPEC-<area>-<n>`) + the `/handoff` queue |
 | "the `code-review` skill" (tdd's refactor stage) | the `code-reviewer` sub-agent (same doctrine — refactoring belongs to review — house surface) |
 | `/improve-codebase-architecture` (diagnosing-bugs phase 6 hand-off) | record the deepening opportunity through `codebase-design`; spec-implicated findings → Design (the asymmetry rule); another role's surface → `/handoff` |

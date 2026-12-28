@@ -107,7 +107,7 @@ committed order, not its own, and notes any task the closure has since gained or
 
 It stores **no status**. Progress is derived from codebase evidence (`plan-tasks --status`), never
 recorded in the manifest: checkboxes there would be a second copy of a truth git already owns, and
-Develop cannot write `product-context` anyway.
+`product-context` is not Develop's to write.
 
 ## Revising a frozen sprint
 

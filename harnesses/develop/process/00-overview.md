@@ -15,10 +15,10 @@ research/ (Discovery)  →  requirements/ (Definition)  →  specs/ (Design)  �
 ```
 
 **Write-scope: `product-codebase/` only** (the ported design-system mode scopes itself further to
-`product-codebase/src/design-system/`). You **consume** specs; you do not rewrite them.
+`product-codebase/src/design-system/`). You **consume** specs.
 
-> **The asymmetry rule (enforced).** If a spec is wrong or incomplete, **switch to the Design
-> harness and amend it** — a traceable change. Do not diverge silently in code; implementation that
+> **The asymmetry rule (enforced).** If a spec is wrong or incomplete, **amend the spec
+> first**, with a human's approval — a traceable change. The role rules say how. Do not diverge silently in code; implementation that
 > quietly contradicts the spec breaks the `research → requirement → spec → code` chain.
 
 ## Modes, in build order

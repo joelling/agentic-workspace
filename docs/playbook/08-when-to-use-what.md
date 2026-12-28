@@ -19,8 +19,9 @@ requirements, but no specs / design yet           → design
 an approved spec, ready to build                  → develop
 ```
 
-If you are mid-task and need to write somewhere your current role can't, **switch roles** — don't try
-to widen scope ([`harnesses/base/CLAUDE.md`](../../harnesses/base/CLAUDE.md)).
+If you are mid-task and need a small change in another role's file, stay in your role and approve
+the change ([Chapter 7](07-using-it-daily.md#changing-another-roles-file)). Switch when you want to
+do that role's work ([`harnesses/base/CLAUDE.md`](../../harnesses/base/CLAUDE.md)).
 
 ## Step 2 — pick the mode by the artefact you need
 

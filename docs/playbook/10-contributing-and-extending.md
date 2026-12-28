@@ -155,12 +155,12 @@ the single parser honest; run it after any change to `graph-compile` or the sche
   Add a server to the role that needs it; keep secrets out of the file. Prefer local servers for
   sensitive data.
 - **Write-scope** is canonical in each role's `scopes` manifest, mirrored in
-  `adapters/claude/settings.json` allow/deny lists (doctor fails on drift) and enforced for every
+  `adapters/claude/settings.json` allow/ask/deny lists (doctor fails on drift) and enforced for every
   runtime by the git-layer pre-commit hook (`git-scope-guard.sh`, shared matcher `scope-lib.sh`);
   the codex `scope-guard.sh` PreToolUse wiring is declared intent until codex loads project hooks
   (`CODEX-PORT.md` gap 4). Widening a role's scope is a deliberate, reviewable
-  control-plane change — not something to do to unblock a task (the base rule is "switch roles,
-  don't widen scope").
+  control-plane change — not something to do to unblock a task: one change to another
+  role's file goes through `scripts/cross-role`.
 - **Hooks** live once in `harnesses/base/hooks/` and are wired by both adapters
   (`settings.json` hooks for Claude Code, `hooks.json` for Codex — the latter parity-checked
   declared intent, per `CODEX-PORT.md` gap 4). A new cross-cutting hook belongs

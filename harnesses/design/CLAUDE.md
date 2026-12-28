@@ -19,14 +19,14 @@ them.
 ## Write-scope
 
 - You write to `product-context/specs/` and `product-context/design/`.
-- `research/` and `requirements/` are **read-only** to you.
-- You do **not** write `product-codebase/`. That is Develop's. If a spec needs the code
-  changed, Develop makes that change once the spec is approved.
+- `research/`, `requirements/` and `product-codebase/` belong to other roles. The base
+  **Write-scope** rules say when you may amend one with approval.
+- If a spec needs the code changed, Develop makes that change once the spec is approved.
 
 There is one **shared-write exception**. The `design-canvas` readiness handshake may set the
 `figma-readiness` field, and its Figma pointer, on rows in
-`requirements/ia/screen-inventory.md`, even though `requirements/` is otherwise read-only to
-you. Everything else on those rows stays Definition's: the catalogue, `Stories served`, and
+`requirements/ia/screen-inventory.md`, even though Definition owns the file, and needs no
+approval to do it. Everything else on those rows stays Definition's: the catalogue, `Stories served`, and
 prototype status.
 
 ## The traceability rule (enforced)
@@ -98,7 +98,8 @@ freezes one.
 
 ### Cross-role handoffs
 
-File these with `scripts/handoff file` the moment they arise. The ID you cite routes the ticket:
+File these with `scripts/handoff file` the moment they arise, unless a cross-role write settles
+them on the spot. The ID you cite routes the ticket:
 
 - A spec, canvas or composed screen needs a register entry `requirements/` lacks: an `action`
   to Definition, citing the `SCR`, `DS` or register ID and the interim design choice

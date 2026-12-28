@@ -7,7 +7,9 @@
 # calls that fall outside it.
 #
 # Scope semantics (matching the manifest header):
-#   exact-path allow > deny > glob allow > default deny
+#   exact-path allow > deny > ask > glob allow > default deny
+# This hook can only block or pass, so it passes an `ask` path with a reminder to
+# get approval. The git layer then holds the commit to scripts/cross-role.
 # The default-deny applies inside the governed content planes
 # (product-context/, product-codebase/); paths outside them fall through to
 # the agent's own sandbox + approval policy, mirroring Claude Code's
@@ -71,10 +73,14 @@ check_path() {
   p="$(scope_normalize "$1" "$root")"
   scope_check "$p" "$scopes" && return 0
   cp_rc=$?
+  if [ "$cp_rc" -eq 3 ]; then
+    echo "scope-guard: '$p' belongs to another role. Have the human approve this change, then commit it with scripts/cross-role commit" >&2
+    return 0
+  fi
   if [ "$cp_rc" -eq 1 ]; then
     echo "scope-guard: '$p' is outside the $role role's write-scope ($scope_reason in harnesses/$role/scopes)" >&2
   else
-    echo "scope-guard: '$p' is not in the $role role's write-scope (harnesses/$role/scopes) — switch roles rather than widening scope" >&2
+    echo "scope-guard: '$p' is not in the $role role's write-scope (harnesses/$role/scopes) — no role owns it; leave it to a human" >&2
   fi
   return 2
 }
