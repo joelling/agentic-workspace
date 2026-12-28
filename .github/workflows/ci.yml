@@ -20,6 +20,8 @@
 #   quality tests scripts/tests/run-quality  — iso5055-scan/quality-gate vs seeded fixtures
 #   handoff tests scripts/tests/run-handoff  — a handoff commits only its own record, and
 #                 every graph-schema kind routes to an owning role
+#   cross-role    scripts/tests/run-cross-role — the approved cross-role commit, its refusals,
+#                 and the settings that make it ask a human
 #   audit tests   scripts/tests/run-audit    — audit lines are redacted, trimmed, private
 #   composition   scripts/tests/run-composition — composition logs vs specs and inventory
 #   status        scripts/tests/run-status      — sync-status headers + staleness vs a temp vault
@@ -87,6 +89,9 @@ jobs:
 
       - name: handoff fixture tests (commit isolation, routing)
         run: scripts/tests/run-handoff
+
+      - name: cross-role fixture tests (approved route, refusals, human is asked)
+        run: scripts/tests/run-cross-role
 
       - name: audit-log fixture tests (redaction, truncation, file mode)
         run: scripts/tests/run-audit

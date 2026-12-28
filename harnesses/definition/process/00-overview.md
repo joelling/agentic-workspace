@@ -15,11 +15,10 @@ any solution must satisfy, then hands a structured, UI-aware requirements view t
 research/ (Discovery)  →  requirements/ (you)  →  specs/ (Design)  →  product-codebase/ (Develop)
 ```
 
-**Write-scope: `product-context/requirements/` only.** `research/` is **read-only** — you derive
-from it, you never edit it. You do not touch `specs/`, `design/`, `decisions/`, `inbox/`, or
-`product-codebase/`. A requirement with no upstream research is a **gap to flag**, not a blank to
+**Write-scope: `product-context/requirements/` only.** You derive from
+`research/`. It, `specs/`, `design/`, `inbox/` and `product-codebase/` belong to other roles. A requirement with no upstream research is a **gap to flag**, not a blank to
 fill. Where a deeper change is needed (a new persona, a journey stage), that is a hand-off to the
-owning role — propose it; don't cross scope.
+owning role. A small amendment the task needs can be a cross-role write (base rules, *Write-scope*).
 
 ## Modes
 

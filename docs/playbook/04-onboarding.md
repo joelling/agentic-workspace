@@ -169,7 +169,7 @@ idempotent, and never overwrites an existing file.
 | Agent can't read `.env` | By design | Secrets are denied to the agent. The MCP launchers in `scripts/mcp/` read `.env` themselves; `scripts/env-check` reports which variables are set without printing them |
 | `doctor: note  stray empty dir(s) in product-context` | An external tool left empty PARA dirs | Advisory only; prune with the `rmdir` command doctor prints |
 | `doctor: FAIL  <repo>: git-layer scope hook missing` | Content repo cloned before the guard existed, or hook removed | `scripts/install-git-hooks` (idempotent) |
-| `git-scope-guard: commit blocked` in an agent session | The agent staged a path outside the active role's write-scope | Working as designed — switch roles or file `/handoff`; see [Chapter 7](07-using-it-daily.md#when-a-commit-is-blocked--the-write-scope-guard) |
+| `git-scope-guard: commit blocked` in an agent session | The agent staged a path outside the active role's write-scope | Working as designed — the message names the route: `scripts/cross-role commit` with your approval, or `/handoff`; see [Chapter 7](07-using-it-daily.md#when-a-commit-is-blocked--the-write-scope-guard) |
 | `git-scope-guard: warning` on your own commit | You committed a path outside the *active role's* scope from a normal shell | Allowed (humans are advised, not blocked) — just confirm the path is intentional |
 | CI red on a framework PR | An invariant or fixture broke | Run locally the step that failed; [`.github/workflows/ci.yml`](../../.github/workflows/ci.yml) lists every step: `doctor`, each `scripts/tests/run*` suite, `scripts/evals/run --quiet` and `scripts/quality-gate` |
 

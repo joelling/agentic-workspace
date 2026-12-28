@@ -1,0 +1,189 @@
+#!/bin/sh
+# tests/run-cross-role — fixture tests for scripts/cross-role, the approved route
+# for changing a file another role owns.
+#
+# Builds a throwaway workspace with the real scopes manifests, both content repos
+# and the real pre-commit guard, then drives the command as an agent would
+# (CLAUDECODE=1). Covers what it commits, how it labels and reports it, and every
+# refusal. The last block reads the real settings.json files: the route is only
+# safe while a human is asked. Exits 0 when all pass.
+set -u
+
+script_dir="$(cd "$(dirname "$0")" && pwd)"
+root="$(cd "$script_dir/../.." && pwd)"
+
+tmp="$(mktemp -d)"
+trap 'rm -rf "$tmp"' EXIT
+
+fail=0
+ok()  { printf '  ok    %s\n' "$1"; }
+bad() { printf '  FAIL  %s\n' "$1"; fail=1; }
+
+ws="$tmp/ws"
+mkdir -p "$ws/harnesses/base" "$ws/scripts"
+cp -R "$root/harnesses/base/hooks" "$ws/harnesses/base/hooks"
+for r in discovery definition design develop; do
+  mkdir -p "$ws/harnesses/$r"
+  cp "$root/harnesses/$r/scopes" "$ws/harnesses/$r/scopes"
+done
+for f in cross-role handoff graph-schema.json install-git-hooks; do
+  cp "$root/scripts/$f" "$ws/scripts/$f"
+done
+pc="$ws/product-context"
+cb="$ws/product-codebase"
+for d in "$pc" "$cb"; do
+  git init -q "$d"
+  git -C "$d" config user.email test@example.invalid
+  git -C "$d" config user.name run-cross-role
+done
+mkdir -p "$pc/specs" "$pc/requirements/stories" "$pc/decisions" "$pc/process" "$cb/src"
+printf -- '---\nid: SPEC-A-1\nstatus: approved\n---\n# Spec\nold rule\n' > "$pc/specs/SPEC-A-1.md"
+printf -- '---\nstatus: draft\n---\ndraft spec\n' > "$pc/specs/SPEC A-2.md"
+printf 'story\n' > "$pc/requirements/stories/DS-001.md"
+printf -- '---\nstatus: accepted\n---\nWe use Postgres.\n' > "$pc/decisions/ADR-1.md"
+printf 'x\n' > "$pc/process/p.md"
+printf 'code\n' > "$cb/src/app.ts"
+git -C "$pc" add . && git -C "$pc" commit -q -m seed
+git -C "$cb" add . && git -C "$cb" commit -q -m seed
+"$ws/scripts/install-git-hooks" >/dev/null
+printf 'develop claude\n' > "$ws/.harness"
+
+out="$tmp/out"
+# as_agent <args> — run cross-role as an agent session, output in $out.
+as_agent() {
+  (cd "$ws" && env -u CODEX_SANDBOX -u AW_SCOPE_ENFORCE -u AW_CROSS_ROLE_COMMIT CLAUDECODE=1 \
+    scripts/cross-role "$@") > "$out" 2>&1
+}
+# refused <label> <expected text> <args> — it must fail, say why, and commit nothing.
+refused() {
+  rf_label="$1"; rf_text="$2"; shift 2
+  rf_before="$(git -C "$pc" rev-parse HEAD)$(git -C "$cb" rev-parse HEAD)"
+  if as_agent "$@"; then bad "$rf_label: was accepted"; return; fi
+  if [ "$rf_before" != "$(git -C "$pc" rev-parse HEAD)$(git -C "$cb" rev-parse HEAD)" ]; then
+    bad "$rf_label: refused but committed"; return
+  fi
+  if grep -qF -- "$rf_text" "$out"; then ok "$rf_label"; else bad "$rf_label: $(cat "$out")"; fi
+}
+reset() { git -C "$pc" reset -q --hard; git -C "$pc" clean -fdq; git -C "$cb" reset -q --hard; }
+
+# ---- check -----------------------------------------------------------------
+as_agent check product-context/specs/SPEC-A-1.md product-context/decisions/ADR-1.md \
+  product-codebase/src/app.ts product-context/process/p.md product-context/README.md \
+  product-context/requirements/ia/screen-inventory.md
+for want in "ask      product-context/specs/SPEC-A-1.md — owner: design" \
+            "read first: harnesses/design/CLAUDE.md" \
+            "ask      product-context/decisions/ADR-1.md — owner: human" \
+            "allow    product-codebase/src/app.ts" \
+            "deny     product-context/process/p.md" \
+            "deny     product-context/README.md — no role owns it" \
+            "screen-inventory.md — owner: definition"; do
+  if grep -qF -- "$want" "$out"; then ok "check: $want"; else bad "check: missing '$want'"; fi
+done
+
+# ---- an approved amendment --------------------------------------------------
+printf -- '---\nid: SPEC-A-1\nstatus: draft\n---\n# Spec\nnew rule\n' > "$pc/specs/SPEC-A-1.md"
+printf 'other work\n' >> "$pc/requirements/stories/DS-001.md"
+git -C "$pc" add requirements/stories/DS-001.md
+if as_agent commit -m "docs(specs): correct the rule" --why "code showed it was wrong" \
+     --ref SPEC-A-1 product-context/specs/SPEC-A-1.md; then
+  ok "commit: an approved amendment goes through the real pre-commit guard"
+else bad "commit: approved amendment failed: $(cat "$out")"; fi
+if [ "$(git -C "$pc" show --name-only --format= HEAD)" = specs/SPEC-A-1.md ]; then
+  ok "commit: contains only the named file"
+else bad "commit: swept in other files"; fi
+if [ "$(git -C "$pc" diff --cached --name-only)" = requirements/stories/DS-001.md ]; then
+  ok "commit: other staged work stays staged"
+else bad "commit: other staged work was lost"; fi
+if git -C "$pc" show -s --format=%B HEAD | grep -qx 'Cross-role: develop -> design'; then
+  ok "commit: labelled Cross-role: develop -> design"
+else bad "commit: label missing"; fi
+note="$(cat "$cb"/handoffs/HANDOFF-*.md 2>/dev/null || true)"
+case "$note" in
+  *"to: design"*"kind: context"*"SPEC-A-1"*) ok "commit: leaves the owner a context handoff" ;;
+  *) bad "commit: no context handoff for the owner: $(cat "$out")" ;;
+esac
+reset
+
+printf 'more\n' >> "$pc/specs/SPEC A-2.md"
+if as_agent commit -m s --why w "product-context/specs/SPEC A-2.md"; then
+  ok "commit: a path with a space works"
+else bad "commit: path with a space failed: $(cat "$out")"; fi
+
+printf 'design claude\n' > "$ws/.harness"
+printf 'more\n' >> "$cb/src/app.ts"
+if as_agent commit -m s --why w "$cb/src/app.ts"; then
+  ok "commit: works across repos, with an absolute path (design -> develop)"
+else bad "commit: design -> develop failed: $(cat "$out")"; fi
+printf 'develop claude\n' > "$ws/.harness"
+
+# ---- refusals ---------------------------------------------------------------
+printf 'typo\n' >> "$pc/specs/SPEC-A-1.md"
+sed 's/^status: draft/status: approved/' "$pc/specs/SPEC-A-1.md" > "$tmp/s" && cp "$tmp/s" "$pc/specs/SPEC-A-1.md"
+if as_agent commit -m "docs(specs): re-approve" --why "human approved" product-context/specs/SPEC-A-1.md; then
+  ok "commit: a human's re-approval (draft to approved) goes through"
+else bad "commit: re-approval failed: $(cat "$out")"; fi
+printf 'new meaning\n' >> "$pc/specs/SPEC-A-1.md"
+refused "refuse: approved spec changed but still approved" "Set 'status: draft'" \
+  commit -m s --why w product-context/specs/SPEC-A-1.md
+if as_agent commit -m s --why w --meaning-unchanged product-context/specs/SPEC-A-1.md; then
+  ok "commit: --meaning-unchanged keeps the approval"
+else bad "commit: --meaning-unchanged failed: $(cat "$out")"; fi
+
+printf 'new\n' > "$pc/specs/SPEC-A-9.md"
+refused "refuse: a new artefact for another role" "scripts/handoff" commit -m s --why w product-context/specs/SPEC-A-9.md
+rm -f "$pc/specs/SPEC-A-9.md" "$pc/specs/SPEC-A-1.md"
+refused "refuse: a deletion" "Deleting or moving" commit -m s --why w product-context/specs/SPEC-A-1.md
+reset
+printf 'x\n' >> "$cb/src/app.ts"
+refused "refuse: the role's own file" "own scope" commit -m s --why w product-codebase/src/app.ts
+printf 'x\n' >> "$pc/process/p.md"
+refused "refuse: a denied path" "closed to agents" commit -m s --why w product-context/process/p.md
+refused "refuse: ../ into a denied path" "closed to agents" \
+  commit -m s --why w product-context/specs/../process/p.md
+refused "refuse: an unchanged file" "no changes" commit -m s --why w product-context/specs/SPEC-A-1.md
+refused "refuse: no reason given" "--why" commit -m s product-context/specs/SPEC-A-1.md
+printf 'x\n' >> "$pc/requirements/stories/DS-001.md"
+printf 'x\n' >> "$pc/specs/SPEC A-2.md"
+refused "refuse: two owners in one commit" "one owner per commit" \
+  commit -m s --why w "product-context/specs/SPEC A-2.md" product-context/requirements/stories/DS-001.md
+reset
+
+# ---- decisions --------------------------------------------------------------
+printf -- '---\nstatus: accepted\n---\nWe use SQLite.\n' > "$pc/decisions/ADR-1.md"
+refused "refuse: rewriting a settled decision" "settled decision" commit -m s --why w product-context/decisions/ADR-1.md
+printf -- '---\nstatus: superseded\nsuperseded_by: ADR-2\n---\nWe use Postgres.\n' > "$pc/decisions/ADR-1.md"
+printf -- '---\nstatus: accepted\nsupersedes: ADR-1\n---\nWe use SQLite.\n' > "$pc/decisions/ADR-2.md"
+if as_agent commit -m "docs(decisions): ADR-2" --why "human decided" \
+     product-context/decisions/ADR-1.md product-context/decisions/ADR-2.md \
+   && grep -q "every role it constrains" "$out"; then
+  ok "commit: a new decision that supersedes an old one is recorded"
+else bad "commit: superseding decision failed: $(cat "$out")"; fi
+
+# ---- the plain route stays shut, and a deny is never lifted ------------------
+printf 'x\n' >> "$pc/specs/SPEC-A-1.md"
+if env -u CODEX_SANDBOX -u AW_CROSS_ROLE_COMMIT CLAUDECODE=1 \
+     git -C "$pc" commit -q -m s -- specs/SPEC-A-1.md >/dev/null 2>&1; then
+  bad "guard: a plain agent commit of another role's file was allowed"
+else ok "guard: a plain agent commit of another role's file is blocked"; fi
+printf 'x\n' >> "$pc/process/p.md"
+if CLAUDECODE=1 AW_CROSS_ROLE_COMMIT=1 git -C "$pc" commit -q -m s -- process/p.md >/dev/null 2>&1; then
+  bad "guard: the cross-role route lifted a deny"
+else ok "guard: the cross-role route does not lift a deny"; fi
+
+# ---- the human is asked (real settings) --------------------------------------
+if command -v jq >/dev/null 2>&1; then
+  for r in discovery definition design develop; do
+    s="$root/harnesses/$r/adapters/claude/settings.json"
+    if jq -e '(.permissions.ask | index("Bash(scripts/cross-role commit:*)"))
+              and (.permissions.deny | index("Bash(*AW_CROSS_ROLE_COMMIT*)"))' "$s" >/dev/null; then
+      ok "$r: committing asks, and setting the guard's variable by hand is denied"
+    else bad "$r: settings.json lost the cross-role ask or the variable deny"; fi
+  done
+fi
+
+if [ "$fail" -eq 0 ]; then
+  echo "tests/run-cross-role: OK"
+  exit 0
+fi
+echo "tests/run-cross-role: FAILED — see above" >&2
+exit 1

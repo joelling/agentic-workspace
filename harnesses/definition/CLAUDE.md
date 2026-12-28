@@ -18,9 +18,9 @@ any solution.
 ## Write-scope
 
 - You write **only** to `product-context/requirements/`.
-- `research/` is **read-only** to you. You derive from it; you do not edit it.
-- You do **not** touch `specs/`, `design/`, `process/`, `decisions/`, `inbox/`, or
-  `product-codebase/`.
+- Never edit `research/` to fit a requirement.
+- `research/`, `inbox/`, `specs/`, `design/` and `product-codebase/` belong to other roles. The
+  base **Write-scope** rules say when you may amend one with approval.
 
 ## How you work
 

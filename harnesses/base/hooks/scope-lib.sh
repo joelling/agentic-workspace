@@ -6,13 +6,14 @@
 # Sourced (never executed) by:
 #   scope-guard.sh      agent-tool layer (codex PreToolUse hook)
 #   git-scope-guard.sh  git layer (content-repo pre-commit hook)
+#   scripts/cross-role  the approved route for a path marked ask
 #
 # One matcher = one semantics: a path allowed at commit time is the same path
 # allowed at tool time (the scope twin of the "only graph-compile parses the
 # corpus" rule). Manifest format and precedence are documented in each
 # harnesses/<role>/scopes header:
 #
-#   exact-path allow > deny > glob allow > default deny within the content planes
+#   exact-path allow > deny > ask > glob allow > default deny within the content planes
 #
 # The manifests use ** which POSIX case treats as * (matches across /) — the
 # intended semantics. Comment lines and blanks are skipped by the kind filter.
@@ -72,8 +73,9 @@ scope_fold() {
 
 # scope_check <workspace-relative-path> <scopes-file> — match the path against
 # the manifest. Returns 0 allow / no opinion; 1 denied by an explicit deny rule;
-# 2 default-denied (inside a governed content plane with no allow). Sets
-# scope_reason to "deny: <pattern>" or "default-deny" for callers' messages.
+# 2 default-denied (inside a governed content plane with no allow); 3 ask (another
+# role's path, open once a human approves). Sets scope_reason to "deny: <pattern>",
+# "ask: <pattern>" or "default-deny" for callers' messages.
 scope_check() {
   sc_p="$(scope_fold "$1")"
   sc_scopes="$2"
@@ -101,7 +103,15 @@ scope_check() {
     case "$sc_p" in $sc_pat) scope_reason="deny: $pattern"; return 1 ;; esac
   done < "$sc_scopes"
 
-  # 3. glob allow
+  # 3. ask
+  while read -r kind pattern; do
+    case "$kind" in ask) ;; *) continue ;; esac
+    sc_pat="$(scope_fold "$pattern")"
+    # shellcheck disable=SC2254
+    case "$sc_p" in $sc_pat) scope_reason="ask: $pattern"; return 3 ;; esac
+  done < "$sc_scopes"
+
+  # 4. glob allow
   while read -r kind pattern; do
     case "$kind" in allow) ;; *) continue ;; esac
     sc_pat="$(scope_fold "$pattern")"
@@ -109,7 +119,7 @@ scope_check() {
     case "$sc_p" in $sc_pat) return 0 ;; esac
   done < "$sc_scopes"
 
-  # 4. default deny inside the governed content planes
+  # 5. default deny inside the governed content planes
   case "$sc_p" in
     product-context/*|product-codebase/*) scope_reason="default-deny"; return 2 ;;
   esac

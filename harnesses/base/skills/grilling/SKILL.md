@@ -24,7 +24,8 @@ If a fact can be found in the corpus, the graph or the files, look it up with `d
 After each answer, re-map the branches that remain, because an answer can retire or reorder
 whole branches. When a question exposes missing grounding, such as an uncited claim or a
 requirement with no research behind it, record it as a gap instead of inventing an answer.
-When a consequence lands in another role's write-scope, file `/handoff` and keep grilling.
+When a consequence lands in another role's write-scope, note it, keep grilling, and settle it at
+the close as the base **Write-scope** rules say.
 
 Close with each decision, its answer and any consequence it created, then confirm shared
 understanding. Running out of questions is not the same as confirmation. Do not act on the

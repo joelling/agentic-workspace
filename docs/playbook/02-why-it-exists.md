@@ -40,25 +40,22 @@ below is machinery to keep that sentence true.
 If one agent could write both the knowledge base and the codebase, it could quietly close any gap by
 editing whichever end was convenient. So write-scope is **split by role and shifted left-to-right**:
 Discovery writes only research, Definition only requirements, Design only specs/design, Develop only
-code. Reading is broad; writing is narrow.
+code. Reading is broad; writing is narrow. A change to another role's file is possible, but only
+with your approval, in its own labelled commit.
 
 > "**Write-scope** is the set of paths a role is allowed to write to. Each role has its own, and
-> they are deliberately narrow. Reading the product context is unrestricted; writing it is not.
-> If you need to write outside your scope, that is the signal to **switch roles**. Do not widen
-> your own." —
+> they are deliberately narrow. Reading the product context is unrestricted; writing it is not." —
 > [`harnesses/base/CLAUDE.md`](../../harnesses/base/CLAUDE.md)
 
-The sharpest edge of this is the **asymmetry rule** in Develop: code can be written, but the spec
-that governs it cannot.
+The sharpest edge of this is the **asymmetry rule** in Develop: code can be written freely, but the
+spec that governs it cannot.
 
-> "If a spec is wrong, switch to the Design harness to amend it — do not diverge silently in code.
-> The spec is the source of truth; implementation that quietly contradicts it breaks traceability.
-> Amending the spec creates a traceable change; diverging in code hides one." —
+> "If a spec is wrong, amend the spec before the code. Never diverge silently in code." —
 > [`harnesses/develop/CLAUDE.md`](../../harnesses/develop/CLAUDE.md)
 
 **Why not just prompt the agent to behave?** Because a prompt is a hope. Here the scope is a
 mechanical guarantee — enforced by each role's `scopes` manifest, mirrored in the claude adapter's
-settings deny-lists, and re-checked at commit time by a git pre-commit hook in each content repo
+settings ask and deny lists, and re-checked at commit time by a git pre-commit hook in each content repo
 (Chapter 3), so the wall holds even when the model would rather cut through it — including through
 a shell redirect the tool layer never sees.
 

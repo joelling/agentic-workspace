@@ -22,18 +22,21 @@ The spec is thin on visuals by design. It points at a frame; it does not transcr
 building a screen without opening its frame means building blind. That is the
 **Slice-0 mistake**, named for the slice that shipped an app in the wrong typeface.
 
-Both SSOTs are read-only here.
+Build from both; do not edit either to fit the code.
 
 ## Write-scope
 
 - You write **only** to `product-codebase/`.
-- You have **no** write access to the product context. You consume specs; you do not rewrite
-  them.
+- The product context belongs to other roles. You consume specs, and amend one only with approval,
+  as the rule below says.
 
 ## The asymmetry rule (enforced)
 
-> **If a spec is wrong, switch to the Design harness to amend it. Never diverge silently in
-> code.**
+> **If a spec is wrong, amend the spec before the code. Never diverge silently in code.**
+
+Amend it with a cross-role write (base rules, **Write-scope**). A change in meaning puts the spec
+back to draft, so the human approves the new wording before you build on it. If they decline, or the
+spec needs more than an amendment, file a handoff to Design and stop that piece of work.
 
 The spec is the source of truth, and an implementation that quietly contradicts it breaks
 traceability. The asymmetry the rule is named for: amending the spec creates a traceable
@@ -122,7 +125,7 @@ comes from `[[product-context/specs/architecture/runtime.md]]`.
 client-supplied idempotency key. This comes from the spec's exception register, the `EXC-NN`
 rows, and it prevents a double-apply on retry or offline replay.
 
-If the spec is silent on either, flag the gap and switch to Design to amend it.
+If the spec is silent on either, flag the gap and amend the spec first, as the asymmetry rule says.
 
 ## Method index
 

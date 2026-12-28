@@ -34,12 +34,13 @@ recalled.
 
 ## Writes
 
-`product-codebase/` — the only write target. **No** product-context write access.
+`product-codebase/` — the only write target. Changing a
+product-context file takes a human's approval.
 
 ## Does not
 
 Rewrite specs, or implement behaviour the spec doesn't sanction. If the spec is wrong,
-switch to Design to amend it.
+amend it first, with a human's approval.
 
 ## Workflows
 

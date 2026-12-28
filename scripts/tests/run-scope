@@ -53,19 +53,26 @@ if run_guard '{"tool_name":"Write","tool_input":{"file_path":"product-codebase/s
   ok "tool: in-scope Write allowed (develop → product-codebase)"
 else bad "tool: in-scope Write was denied"; fi
 
-if run_guard '{"tool_name":"Write","tool_input":{"file_path":"product-context/specs/SPEC-x.md"}}'; then
-  bad "tool: out-of-scope Write was allowed"
-else ok "tool: out-of-scope Write denied (develop cannot write product-context)"; fi
+if run_guard '{"tool_name":"Write","tool_input":{"file_path":"product-context/process/x.md"}}'; then
+  bad "tool: denied Write was allowed"
+else ok "tool: denied Write blocked (process/ is closed to every role)"; fi
 
-if run_guard '{"tool_name":"apply_patch","tool_input":{"patch":"*** Update File: product-context/requirements/stories/DS-001.md\nx"}}'; then
+ask_msg="$(printf '%s' '{"tool_name":"Write","tool_input":{"file_path":"product-context/specs/SPEC-x.md"}}' \
+  | CLAUDE_PROJECT_DIR="$ws" "$guard" 2>&1 >/dev/null)" && ask_rc=0 || ask_rc=$?
+case "$ask_rc:$ask_msg" in
+  0:*"human approve"*) ok "tool: another role's path passes with an approval reminder (ask)" ;;
+  *) bad "tool: ask path did not pass with a reminder (exit $ask_rc: $ask_msg)" ;;
+esac
+
+if run_guard '{"tool_name":"apply_patch","tool_input":{"patch":"*** Update File: product-context/process/a.md\nx"}}'; then
   bad "tool: apply_patch smuggled a denied target"
 else ok "tool: apply_patch targets extracted and denied"; fi
 
-if run_guard '{"tool_name":"Write","tool_input":{"file_path":"product-codebase/../product-context/specs/a.md"}}'; then
+if run_guard '{"tool_name":"Write","tool_input":{"file_path":"product-codebase/../product-context/process/a.md"}}'; then
   bad "tool: ../ traversal out of an allowed plane was allowed"
 else ok "tool: ../ traversal resolved before matching (codebase/../context denied)"; fi
 
-if run_guard "{\"tool_name\":\"Write\",\"tool_input\":{\"file_path\":\"$ws/product-codebase/src/../../product-context/a.md\"}}"; then
+if run_guard "{\"tool_name\":\"Write\",\"tool_input\":{\"file_path\":\"$ws/product-codebase/src/../../product-context/process/a.md\"}}"; then
   bad "tool: absolute path with ../ escaped the matcher"
 else ok "tool: absolute path with ../ resolved and denied"; fi
 
@@ -73,11 +80,11 @@ if run_guard '{"tool_name":"Write","tool_input":{"file_path":"./product-codebase
   ok "tool: ./ and // segments collapse to an in-scope path"
 else bad "tool: ./ and // segments broke an in-scope Write"; fi
 
-if run_guard '{"tool_name":"Write","tool_input":{"file_path":"Product-Context/specs/a.md"}}'; then
+if run_guard '{"tool_name":"Write","tool_input":{"file_path":"Product-Context/process/a.md"}}'; then
   bad "tool: differently-cased plane name slipped past the deny"
 else ok "tool: matching ignores case (Product-Context/ denied like product-context/)"; fi
 
-if run_guard '{"tool_name":"apply_patch","tool_input":{"patch":"*** Update File: product-codebase/src/a.ts\n*** Move to: product-context/specs/a.md\nx"}}'; then
+if run_guard '{"tool_name":"apply_patch","tool_input":{"patch":"*** Update File: product-codebase/src/a.ts\n*** Move to: product-context/process/a.md\nx"}}'; then
   bad "tool: apply_patch Move to smuggled a denied target"
 else ok "tool: apply_patch Move to target extracted and denied"; fi
 
@@ -87,11 +94,11 @@ else bad "tool: non-file tool was blocked"; fi
 
 printf 'design claude\n' > "$ws/.harness"
 if run_guard '{"tool_name":"Write","tool_input":{"file_path":"product-context/requirements/ia/screen-inventory.md"}}'; then
-  ok "tool: design exact-allow beats the sibling ia/* denies"
+  ok "tool: design screen-inventory exact-allow passes"
 else bad "tool: design screen-inventory exact-allow broken"; fi
-if run_guard '{"tool_name":"Write","tool_input":{"file_path":"product-context/requirements/ia/data-dictionary.md"}}'; then
-  bad "tool: design sibling ia deny not applied"
-else ok "tool: design sibling ia/* still denied"; fi
+if run_guard '{"tool_name":"Write","tool_input":{"file_path":"product-context/requirements/ia/new-register.md"}}'; then
+  bad "tool: design wrote an unlisted requirements file"
+else ok "tool: a path no rule lists is default-denied"; fi
 
 rm -f "$ws/.harness"
 if run_guard '{"tool_name":"Write","tool_input":{"file_path":"product-context/anything.md"}}'; then
@@ -152,7 +159,7 @@ else bad "git: agent in-scope commit was blocked"; unstage product-codebase; fi
 stage product-context specs/SPEC-1.md
 if commit_as agent product-context t2; then
   bad "git: agent out-of-scope commit was allowed"
-else ok "git: agent out-of-scope commit blocked (develop cannot commit product-context)"; fi
+else ok "git: plain agent commit of another role's file blocked"; fi
 
 if commit_as human product-context t3; then
   ok "git: human commit of the same staged paths passes (advisory posture)"

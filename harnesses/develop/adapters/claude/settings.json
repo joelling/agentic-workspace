@@ -18,6 +18,7 @@
       "Bash(git -C:*)",
       "Bash(gh:*)",
       "Bash(scripts/handoff:*)",
+      "Bash(scripts/cross-role check:*)",
       "Bash(npm:*)",
 "mcp__figma-console__figma_get_status",
 "mcp__figma-console__figma_take_screenshot",
@@ -30,6 +31,21 @@
 "mcp__figma-console__figma_get_file_data",
       "Write(product-codebase/**)",
       "Edit(product-codebase/**)"
+    ],
+    "ask": [
+      "Bash(scripts/cross-role commit:*)",
+      "Write(product-context/research/**)",
+      "Edit(product-context/research/**)",
+      "Write(product-context/requirements/**)",
+      "Edit(product-context/requirements/**)",
+      "Write(product-context/specs/**)",
+      "Edit(product-context/specs/**)",
+      "Write(product-context/design/**)",
+      "Edit(product-context/design/**)",
+      "Write(product-context/decisions/**)",
+      "Edit(product-context/decisions/**)",
+      "Write(product-context/inbox/**)",
+      "Edit(product-context/inbox/**)"
     ],
     "deny": [
       "Read(.env)",
@@ -45,8 +61,9 @@
       "Bash(unset *CLAUDECODE*)",
       "Bash(*CLAUDECODE= *)",
       "Bash(gh api *)",
-      "Write(product-context/**)",
-      "Edit(product-context/**)"
+      "Bash(*AW_CROSS_ROLE_COMMIT*)",
+      "Write(product-context/process/**)",
+      "Edit(product-context/process/**)"
     ]
   },
   "hooks": {

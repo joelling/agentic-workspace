@@ -22,7 +22,7 @@ The product context (`INDEX.md` first), especially `research/`; the codebase (re
 
 ## Writes
 
-`product-context/requirements/` — the only write target. `research/` is read-only.
+`product-context/requirements/`. Changing another role's file takes a human's approval.
 
 ## Does not
 

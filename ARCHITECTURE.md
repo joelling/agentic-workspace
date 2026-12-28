@@ -40,12 +40,12 @@ The agent always wears exactly one hat: **Discovery** (research), **Definition**
 "double diamond" of problem-finding then solution-building.
 
 The mechanism that keeps this honest is **write-scope asymmetry**: each role may *read*
-almost everything but *write* only its own territory, enforced by the harness's permission
-rules (not by trust). The researcher can't edit code; the developer can't rewrite the spec.
-If code disagrees with a spec, the agent must switch to the Design role and amend the spec —
-a visible, reviewable change — rather than silently diverging. That asymmetry is what makes
-the chain *research → requirement → spec → code* trustworthy: no link can be edited by the
-role that merely consumes it.
+almost everything but freely *write* only its own territory, enforced by the harness's permission
+rules (not by trust). Changing another role's file takes a human's approval, a separate labelled
+commit and a note to the owner (`scripts/cross-role`). If code disagrees with a spec, the agent
+amends the spec that way rather than silently diverging. That asymmetry is what makes the chain
+*research → requirement → spec → code* trustworthy: no link can be edited unseen by the role that
+merely consumes it.
 
 ## 4. Why everything is markdown in git
 
@@ -152,8 +152,8 @@ Now activation assembles the union directly, so cross-cutting machinery exists e
 in `harnesses/base/` and cannot drift between roles.
 
 **Write-scope has one source of truth, two working enforcement layers, and a stated limit.** Each role's `scopes`
-manifest is canonical (precedence: exact-path allow > deny > glob allow > default deny within the
-content planes). Claude Code enforces it natively via the mirrored `Write(...)`/`Edit(...)` globs
+manifest is canonical (precedence: exact-path allow > deny > ask > glob allow > default deny within
+the content planes). Claude Code enforces it natively via the mirrored `Write(...)`/`Edit(...)` globs
 in `adapters/claude/settings.json`; `harnesses/base/hooks/scope-guard.sh` (a PreToolUse hook)
 enforces the same manifest wherever an agent runtime fires project hooks. Beneath both tool
 layers, `harnesses/base/hooks/git-scope-guard.sh` — a pre-commit hook installed into each content
@@ -165,17 +165,24 @@ ignores case before matching, so `product-codebase/../product-context/…` and
 chokepoint every runtime shares, so shell writes (redirects, `tee`, npm scripts) that slip past
 the tool layer are caught when they are committed. It blocks **agent** sessions (detected by
 environment: `CLAUDECODE` / `CODEX_SANDBOX`, or opt-in `AW_SCOPE_ENFORCE=1`) and only advises
-**humans**, whose sanctioned flows — like committing an ADR into `decisions/`, denied to every
-role by design — stay friction-free. `scripts/doctor` fails when the settings mirror drifts
-(comparing allow globs with allow lines and deny globs with deny lines, so a glob moved from
-deny to allow is caught) or the git hook is missing, and also asserts adapter parity for MCP
+**humans**, whose sanctioned flows — like committing an ADR into `decisions/`, which no role
+owns — stay friction-free. `scripts/doctor` fails when the settings mirror drifts
+(comparing the allow, ask and deny globs with the matching lines, so a glob moved from
+one list to another is caught) or the git hook is missing, and also asserts adapter parity for MCP
 server ids and hook wiring.
+
+**An `ask` path is another role's file, or `decisions/`.** Claude Code prompts on the edit, because
+an ask rule wins over any allow rule and still applies in auto mode. It prompts again on
+`scripts/cross-role commit`, which catches a change made through the shell that never met the first
+prompt. The pre-commit hook refuses an `ask` path from any other agent commit. The command also
+refuses new artefacts, deletions, mixed owners and an approved artefact whose meaning changed but
+whose status did not. The rule itself is in `harnesses/base/CLAUDE.md`, *Write-scope*.
 
 **The limit.** These layers are guard-rails against an agent drifting out of its lane, not a
 security boundary against one trying to escape. A git hook can be skipped and an environment
 variable unset, so every Claude role also denies the common bypass commands: `git … --no-verify`,
 `git commit -n`, `core.hooksPath` overrides, clearing `CLAUDECODE` (`env -u`, `env -i`, `unset`,
-`CLAUDECODE=`), and `gh api` (which writes to the remote without a commit). Claude Code's own docs say such rules match the command
+`CLAUDECODE=`), setting `AW_CROSS_ROLE_COMMIT` by hand, and `gh api` (which writes to the remote without a commit). Claude Code's own docs say such rules match the command
 text Claude writes, not every way of invoking a program, so a determined workaround (a script
 that runs git itself, for example) is still possible. Where the boundary must hold, run the
 agent in Claude Code's sandbox, which enforces file access at the OS level.

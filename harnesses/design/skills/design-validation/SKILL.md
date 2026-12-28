@@ -26,7 +26,7 @@ deeper the review.
   scenarios in `scenario-scripts.md`, which `design-research` owns. If they are missing, run its
   Phase A; never write a second plan or scenario file here.
 - **Fix the cause upstream.** A finding goes to the mode that owns the fault (table below); the
-  fix then flows down. Cross-role faults are handoffs, never edits.
+  fix then flows down. A fault in another role's file follows the base **Write-scope** rules.
 - **Mechanical Figma hygiene is not this skill's job.** Hardcoded values, detached components and
   auto-layout belong to `figma-audit`; orphans, staleness and broken traceability to `design-lint`.
 

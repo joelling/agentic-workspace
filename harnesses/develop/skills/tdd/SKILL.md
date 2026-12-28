@@ -63,6 +63,6 @@ Standards axis.
 ## Rules
 
 - Never assert behaviour the spec does not sanction. A test that wants it is scope creep.
-- A red test that shows the *spec* is wrong is the asymmetry rule firing: switch to the Design
-  harness and amend the spec. Never bend the test to the code, or the code away from the spec.
+- A red test that shows the *spec* is wrong is the asymmetry rule firing: amend the spec
+  first, with approval. Never bend the test to the code, or the code away from the spec.
 - An unexplained red after the loop closes is a bug: hand it to `diagnosing-bugs`.

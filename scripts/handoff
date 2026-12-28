@@ -67,7 +67,8 @@ def _read_scopes(role):
 
 def _scope_access(path, rules):
     """'exact', 'glob' or None for one workspace-relative path. Mirrors scope-lib.sh: exact-path
-    allow > deny > glob allow > default deny, matched case-insensitively, `**` crossing `/`."""
+    allow > deny > ask > glob allow > default deny, matched case-insensitively, `**` crossing `/`.
+    An `ask` path is another role's, so it reads as None here like any other unowned path."""
     path = path.lower()
     if any(k == "allow" and "*" not in pat and path == pat for k, pat in rules):
         return "exact"

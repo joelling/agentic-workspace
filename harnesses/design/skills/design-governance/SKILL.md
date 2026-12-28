@@ -27,8 +27,8 @@ explicit principles.
 - **`GP-NNN` and `PA-NNN` IDs are stable.** A retired principle keeps its ID, gains `[RETIRED]` and
   a reason, and is never deleted or reused.
 - **A one-off decision with a rationale is an ADR, not a principle**: a naming ruling, a
-  breaking-change policy. `decisions/` is outside Design's write-scope, so propose the `ADR-<n>`
-  for a human to record.
+  breaking-change policy. Propose the `ADR-<n>`; record it only once the
+  human has made the decision (base rules, **Write-scope**).
 - **A breaking change needs a major version and migration guidance**, recorded as an ADR.
 - **Naming is centralised**: `Category/ComponentName`, for components and tokens alike.
 - **Present the classification before codifying.** The designer sees the candidates first.

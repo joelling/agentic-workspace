@@ -2,25 +2,27 @@
 # Mirrored in adapters/claude/settings.json (Write/Edit globs); scripts/doctor
 # fails on drift between the two. Enforced on codex by
 # harnesses/base/hooks/scope-guard.sh (PreToolUse).
-# Precedence: exact-path allow > deny > glob allow > default deny.
+# Precedence: exact-path allow > deny > ask > glob allow > default deny.
+# ask = another role's file, or decisions/: a human approves each change and it is
+# committed with scripts/cross-role. The rule: harnesses/base/CLAUDE.md, Write-scope.
 allow product-context/specs/**
 allow product-context/design/**
 allow product-context/requirements/ia/screen-inventory.md
-deny product-context/research/**
-deny product-context/requirements/PRD.md
-deny product-context/requirements/stories/**
-deny product-context/requirements/journeys/**
-deny product-context/requirements/service-blueprints/**
-deny product-context/requirements/process-flows/**
-deny product-context/requirements/ia/data-dictionary.md
-deny product-context/requirements/ia/data-flows.md
-deny product-context/requirements/ia/integration-register.md
-deny product-context/requirements/ia/navigation-model.md
-deny product-context/requirements/ia/notifications.md
-deny product-context/requirements/ia/prototype-validation.md
-deny product-context/requirements/ia/rbac.md
-deny product-context/requirements/ia/sitemap.md
+ask product-context/research/**
+ask product-context/requirements/PRD.md
+ask product-context/requirements/stories/**
+ask product-context/requirements/journeys/**
+ask product-context/requirements/service-blueprints/**
+ask product-context/requirements/process-flows/**
+ask product-context/requirements/ia/data-dictionary.md
+ask product-context/requirements/ia/data-flows.md
+ask product-context/requirements/ia/integration-register.md
+ask product-context/requirements/ia/navigation-model.md
+ask product-context/requirements/ia/notifications.md
+ask product-context/requirements/ia/prototype-validation.md
+ask product-context/requirements/ia/rbac.md
+ask product-context/requirements/ia/sitemap.md
+ask product-context/decisions/**
+ask product-context/inbox/**
+ask product-codebase/**
 deny product-context/process/**
-deny product-context/decisions/**
-deny product-context/inbox/**
-deny product-codebase/**

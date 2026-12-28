@@ -106,5 +106,5 @@ Then ask what would have prevented the bug, now that the fix is in and you know 
 
 - An architectural cause (no good seam, tangled callers, hidden coupling) → record it through
   `codebase-design`.
-- A wrong or missing spec → the asymmetry rule: amend it in the Design harness.
-- Another role's surface → `/handoff`.
+- A wrong or missing spec → the asymmetry rule: amend it first, with approval.
+- Another role's surface → the base **Write-scope** rules.

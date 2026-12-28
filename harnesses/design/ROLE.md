@@ -25,8 +25,8 @@ codebase (read-only).
 
 ## Writes
 
-`product-context/specs/` and `product-context/design/`. `research/` and `requirements/` are
-read-only.
+`product-context/specs/` and `product-context/design/`. Changing `research/` or `requirements/`
+takes a human's approval.
 
 ## Does not
 

@@ -70,10 +70,9 @@ the human should be choosing between options you have set out, not answering an 
 
 When a decision creates a new consequence, name it rather than implementing it silently.
 
-Sometimes the work you find belongs to a part of the repo your role cannot write to. Do not
-switch roles mid-task, and do not simply mention it in passing. File a handoff with
-`/handoff` or `scripts/handoff file`, then carry on with what you were doing. The owning
-role picks it up on its next `scripts/harness use`. The handoff mode is described below.
+Sometimes the work you find belongs to another role. Do not switch roles mid-task, and do not
+simply mention it in passing. **Write-scope** below says when to make the change with the
+human's approval and when to file a handoff.
 
 ## Repo isolation
 
@@ -110,17 +109,39 @@ This is the easiest mistake to make here and the most disruptive to undo.
 and they are deliberately narrow. Reading the product context is unrestricted; writing it
 is not.
 
-If you need to write outside your scope, that is the signal to switch roles. Do not widen
-your own.
+| The path | What you do |
+|---|---|
+| Your role's own files | Write them. |
+| Another role's existing file, where the current task needs it changed | Make a **cross-role write**, below. |
+| New artefacts or substantial work for another role | File a handoff and carry on. |
+| `product-context/decisions/` | A cross-role write, and only for a decision the human made. Propose any other. |
+| `product-context/process/`, and files no role owns, such as `INDEX.md` | Leave them to humans and scripts. |
 
-Two layers enforce this. The agent's tool permissions gate Write and Edit. A git pre-commit
-hook in each content repository then re-checks every staged path against the role's scopes
-manifest, so writes made through the shell, such as redirects or scripts, do not slip past.
+A **cross-role write** is an amendment to another role's file that a human approves:
 
-A blocked commit means switch roles or file a handoff. Never `--no-verify`, and never unset
-`CLAUDECODE` or point `core.hooksPath` elsewhere; every role's permissions deny those commands.
-The escape exists for humans committing directly, for example when adding an ADR to
-`decisions/`, where the rule is advice rather than a gate.
+1. Run `scripts/cross-role check <path>`. It names the owner and the rules to read. Read them,
+   because the owner's rules are not loaded in your session.
+2. Show the human the change and the reason, and get their approval. Where nobody can answer, as
+   in a sub-agent or an unattended run, file a handoff instead.
+3. Edit the file. If the meaning of an approved artefact changes, set it back to `status: draft`.
+   Only a human approves it again, and they may do so in the same conversation.
+4. Run `scripts/cross-role commit -m "<subject>" --why "<reason>" [--ref IDs] <path>`. It commits
+   only those paths, labels the commit and files a `context` handoff to the owner.
+
+If the human declines, file a handoff. Never switch roles to get around a block: the new role's
+rules and tools load only when a session starts. Switch when the human wants to work as that role.
+
+Decision records follow two more rules. Recording a decision nobody made fabricates one, so the
+human must have made it and approved the wording. A settled record is never rewritten: a new ADR
+supersedes it.
+
+Two layers enforce all this. The agent's tool permissions prompt or block on Write and Edit. A git
+pre-commit hook in each content repository then re-checks every staged path against the role's
+scopes manifest, so writes made through the shell do not slip past.
+
+A blocked commit names the route to take. Never `--no-verify`, never unset `CLAUDECODE` or point
+`core.hooksPath` elsewhere, and never set `AW_CROSS_ROLE_COMMIT` yourself; every role's permissions
+deny those commands. The hook only advises a human who commits directly.
 
 ## Secrets and tools
 
@@ -150,12 +171,10 @@ control them; playbook chapter 7 has the detail.
 
 The base skills (`design-lint`, `design-conformance`, `design-query`, `grilling`,
 `quality-loop`, `workflow-update`) are composed into every role. Their descriptions say when to
-use each. A finding in product code that your role cannot write is Develop's to fix: file a
-handoff and carry on.
+use each. A finding in product code is Develop's to fix; **Write-scope** above says how.
 
 **Handoff** is the durable queue for work a session finds but does not own. Any role can file
-to any role with `/handoff` or `scripts/handoff file` instead of switching roles mid-task. An
-`action` handoff (the default) is work the owner must do and drives the reminder. A `context`
+to any role with `/handoff` or `scripts/handoff file`. An `action` handoff (the default) is work the owner must do and drives the reminder. A `context`
 handoff (`--kind context`) is advisory and never counted. When you record a decision, file it
 as `context` to every role it constrains. File when the other role's existing work becomes
 wrong or lacks something it must add, and not when the graph would surface the change anyway.

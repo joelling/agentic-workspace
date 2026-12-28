@@ -281,7 +281,8 @@ this repo never contains your content (it's git-ignored). `product-context/` dou
 | **Develop** | Solution · converge | `product-codebase/` | specs (context read-only) | GitHub |
 
 Write-scope shifts left-to-right, from the knowledge base toward the codebase. Switch role any
-time with `scripts/harness use <role>`; `scripts/doctor` asserts the wiring.
+time with `scripts/harness use <role>`; `scripts/doctor` asserts the wiring. When one task needs a
+small change in another role's file, the agent asks you and commits it with `scripts/cross-role`.
 
 ---
 
@@ -316,6 +317,7 @@ scripts/harness use <role> [--agent claude|codex]   # recompose the workspace fo
 scripts/harness agent <agent>  # swap agent mid-project, keep the active role
 scripts/harness status         # show the active role/agent + resolved glue
 scripts/doctor                 # assert structural invariants + adapter parity (exits 0 when healthy)
+scripts/cross-role check <path>  # may the active role change this file, and who owns it?
 scripts/install-git-hooks      # (re)wire the git-layer write-scope hook into the content repos
 scripts/scaffold-context       # (optional) lay folders + starter entry files into your content repos
 scripts/package-installer      # build the pass-around snapshot installer into dist/
@@ -337,6 +339,7 @@ scripts/tests/run-status       # fixture-test sync-status headers and staleness 
 scripts/tests/run-retirement   # fixture-test sync-retirement against a temp vault
 scripts/tests/run-token-names  # every token name in harnesses/ and docs/ follows the figma-tokens schema
 scripts/tests/run-scope        # fixture-test both write-scope enforcement layers
+scripts/tests/run-cross-role   # fixture-test the approved cross-role commit and everything it refuses
 scripts/tests/run-compose      # smoke every role × agent composition, the /setup gate, role switch, scope drift (committed HEAD)
 ```
 

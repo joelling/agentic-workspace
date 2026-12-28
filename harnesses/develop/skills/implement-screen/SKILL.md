@@ -18,8 +18,8 @@ description: >
 ## Hard rules
 
 - **Open the frame before you build.** The spec is thin on visuals by design, so a screen built from
-  the spec alone has nothing to match. No resolvable frame pointer means a spec gap: switch to the
-  Design harness to set the `figma-readiness` pointer or amend the spec. Never build from imagination.
+  the spec alone has nothing to match. No resolvable frame pointer means a spec gap: follow the
+  asymmetry rule to add the `figma-readiness` pointer or amend the spec. Never build from imagination.
 - **Assemble from the library; never fabricate.** Every button, field, card, icon and illustration
   comes from `src/design-system/components/` or `src/design-system/assets/`. A missing part is
   grown in the library first through `design-component-library`, then composed. Never hand-write

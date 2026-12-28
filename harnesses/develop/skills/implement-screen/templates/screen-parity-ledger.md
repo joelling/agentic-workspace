@@ -21,6 +21,6 @@ Verdict:
 Resolution routes for drift:
   token mismatch (font/colour/size)     → design-component-library re-sync from live Figma (ch.18) — NOT a per-screen patch
   missing/wrong component               → design-component-library grows/fixes the atom/molecule first, then recompose
-  frame itself wrong                    → switch to the Design harness, amend the spec/frame (asymmetry rule)
+  frame itself wrong                    → Design amends the frame; amend a wrong spec first (asymmetry rule)
   layout/composition error in this code → fix here, re-diff, update the row
 -->

@@ -1,0 +1,239 @@
+#!/bin/sh
+# cross-role — commit an approved change to a file another role owns.
+#
+#   cross-role check <path>...
+#       Say what the active role may do with each path, who owns it, and which
+#       rules to read before editing it. Writes nothing.
+#   cross-role commit -m "<subject>" --why "<reason>" [--ref IDs]
+#                     [--meaning-unchanged] <path>...
+#       Commit exactly these paths as one labelled commit, then leave the owning
+#       role a context handoff. Paths are workspace-relative or absolute.
+#
+# The rule lives in harnesses/base/CLAUDE.md (Write-scope). A path the active
+# role's scopes manifest marks `ask` may be changed once a human approves. On
+# Claude the approval is a permission prompt, on the edit and again on this
+# command (adapters/claude/settings.json, "ask"). Codex has no per-path prompt,
+# so there the agent asks in chat first. The pre-commit guard refuses an `ask`
+# path from any agent commit that does not come through here.
+#
+# What it refuses, so the shortcut stays an amendment and not a second way to
+# do another role's job:
+#   - a path in the role's own scope (commit it normally), a denied path, or one
+#     no role owns
+#   - a new file, except in decisions/, and any deletion (file a handoff)
+#   - paths with different owners, or in different repos, in one commit
+#   - an approved artefact left `status: approved`, unless --meaning-unchanged
+#   - rewriting the body of a decision record that is no longer a draft
+set -eu
+
+script_dir="$(cd "$(dirname "$0")" && pwd)"
+root="$(cd "$script_dir/.." && pwd)"
+# shellcheck source=../harnesses/base/hooks/scope-lib.sh
+. "$root/harnesses/base/hooks/scope-lib.sh"
+roles="discovery definition design develop"
+
+usage() { sed -n '4,11s/^# \{0,1\}//p' "$0"; }
+
+die() {
+  echo "cross-role: $1" >&2
+  exit "${2:-1}"
+}
+
+role=""
+if [ -f "$root/.harness" ]; then
+  read -r role _agent < "$root/.harness" || :
+fi
+case " $roles " in
+  *" ${role:-none} "*) ;;
+  *) role="" ;;
+esac
+
+# level_of <workspace-path> — print allow, deny, ask or unowned for the active role.
+level_of() {
+  case "$1" in
+    product-context/*|product-codebase/*) ;;
+    *) echo outside; return ;;
+  esac
+  lo_rc=0
+  scope_check "$1" "$root/harnesses/$role/scopes" || lo_rc=$?
+  case "$lo_rc" in
+    0) echo allow ;;
+    1) echo deny ;;
+    3) echo ask ;;
+    *) echo unowned ;;
+  esac
+}
+
+# owner_of <workspace-path> — the role whose manifest allows the path, or human.
+# Role order matters once: definition precedes design, so the screen inventory
+# they share goes to Definition, which owns the file.
+owner_of() {
+  for oo_role in $roles; do
+    if scope_check "$1" "$root/harnesses/$oo_role/scopes"; then
+      echo "$oo_role"
+      return
+    fi
+  done
+  echo human
+}
+
+# status_of — the first `status:` value in the markdown on stdin.
+status_of() {
+  sed -n 's/^status:[[:space:]]*\([A-Za-z-]*\).*/\1/p' | sed -n 1p
+}
+
+# body_of — the markdown on stdin without its frontmatter block.
+body_of() {
+  awk 'NR == 1 && $0 == "---" { fm = 1; next } fm && $0 == "---" { fm = 0; next } !fm'
+}
+
+cmd_check() {
+  [ "$#" -gt 0 ] || die "check needs at least one path" 2
+  for arg in "$@"; do
+    p="$(scope_normalize "$arg" "$root")"
+    level="$(level_of "$p")"
+    case "$level" in
+      allow) echo "allow    $p — in the $role role's own scope" ;;
+      ask)
+        owner="$(owner_of "$p")"
+        echo "ask      $p — owner: $owner"
+        if [ "$owner" = human ]; then
+          echo "         record only a decision the human made, in words they approve"
+        else
+          echo "         read first: harnesses/$owner/CLAUDE.md, and the skill that writes this file"
+        fi ;;
+      deny) echo "deny     $p — closed to every agent, in any role" ;;
+      unowned) echo "deny     $p — no role owns it; humans and scripts maintain it" ;;
+      *) echo "outside  $p — not in product-context/ or product-codebase/" ;;
+    esac
+  done
+}
+
+# check_decision <repo-dir> <repo-path> — a settled record is replaced, never rewritten.
+check_decision() {
+  git -C "$1" cat-file -e "HEAD:$2" 2>/dev/null || return 0
+  case "$(git -C "$1" show "HEAD:$2" | status_of)" in
+    draft|proposed) return 0 ;;
+  esac
+  old_body="$(git -C "$1" show "HEAD:$2" | body_of)"
+  new_body="$(body_of < "$1/$2")"
+  [ "$old_body" = "$new_body" ] \
+    || die "'$2' is a settled decision. Write a new ADR that supersedes it, and change only this one's frontmatter (status, superseded_by)."
+}
+
+# check_amendment <repo-dir> <repo-path> <meaning-unchanged> — another role's file.
+check_amendment() {
+  git -C "$1" cat-file -e "HEAD:$2" 2>/dev/null \
+    || die "'$2' is not a committed file. Creating another role's artefact is that role's work: file it with scripts/handoff."
+  [ "$3" = no ] || return 0
+  if [ "$(git -C "$1" show "HEAD:$2" | status_of)" = approved ] \
+     && [ "$(status_of < "$1/$2")" = approved ]; then
+    die "'$2' is approved. Set 'status: draft' so a human re-approves the new meaning, or pass --meaning-unchanged for a typo or a broken link."
+  fi
+}
+
+# check_path <workspace-path> <meaning-unchanged> — every refusal for one path.
+# Sets repo and owner; dies when a path disagrees with the ones before it.
+check_path() {
+  level="$(level_of "$1")"
+  case "$level" in
+    ask) ;;
+    allow) die "'$1' is in the $role role's own scope. Commit it normally, on its own." ;;
+    outside) die "'$1' is not in product-context/ or product-codebase/." ;;
+    *) die "'$1' is closed to agents in every role." ;;
+  esac
+  cp_repo="${1%%/*}"
+  cp_path="${1#*/}"
+  cp_owner="$(owner_of "$1")"
+  [ -z "$repo" ] || [ "$repo" = "$cp_repo" ] || die "one repo per commit: got $repo and $cp_repo."
+  [ -z "$owner" ] || [ "$owner" = "$cp_owner" ] || die "one owner per commit: got $owner and $cp_owner."
+  repo="$cp_repo"
+  owner="$cp_owner"
+  cp_dir="$root/$repo"
+  [ -f "$cp_dir/$cp_path" ] \
+    || die "'$1' is not a file. Deleting or moving another role's artefact is that role's work: file it with scripts/handoff."
+  [ -n "$(git -C "$cp_dir" status --porcelain -- "$cp_path")" ] || die "'$1' has no changes to commit."
+  if [ "$owner" = human ]; then
+    check_decision "$cp_dir" "$cp_path"
+  else
+    check_amendment "$cp_dir" "$cp_path" "$2"
+  fi
+}
+
+# leave_note <hash> <why> <ref> <files> — tell the owner what changed under them.
+leave_note() {
+  if [ "$owner" = human ]; then
+    echo "cross-role: decision recorded. File a context handoff to every role it constrains (scripts/handoff file --kind context --to <role>)."
+    return
+  fi
+  "$root/scripts/handoff" file --kind context --to "$owner" --ref "$3" \
+    --what "$role amended $4 with human approval (commit $1)" --why "$2" \
+    || echo "cross-role: committed, but the note to $owner failed. File it with scripts/handoff." >&2
+}
+
+cmd_commit() {
+  subject="" why="" ref="" unchanged=no paths=""
+  while [ "$#" -gt 0 ]; do
+    case "$1" in
+      -m|--why|--ref)
+        [ "$#" -ge 2 ] || die "$1 needs a value" 2
+        case "$1" in
+          -m) subject="$2" ;;
+          --why) why="$2" ;;
+          --ref) ref="$2" ;;
+        esac
+        shift ;;
+      --meaning-unchanged) unchanged=yes ;;
+      -*) die "unknown option '$1'" 2 ;;
+      *) paths="$paths$(scope_normalize "$1" "$root")
+" ;;
+    esac
+    shift
+  done
+  [ -n "$subject" ] || die "commit needs -m \"<subject>\"" 2
+  [ -n "$why" ] || die "commit needs --why \"<reason>\"" 2
+  [ -n "$paths" ] || die "commit needs at least one path" 2
+
+  # One path per line from here on, so names with spaces survive.
+  old_ifs="$IFS"
+  IFS='
+'
+  set -f
+  # shellcheck disable=SC2086  # deliberate split on newlines
+  set -- $paths
+  set +f
+  IFS="$old_ifs"
+
+  repo="" owner=""
+  for p in "$@"; do
+    check_path "$p" "$unchanged"
+  done
+  files=""
+  for p in "$@"; do
+    shift
+    set -- "$@" "${p#*/}"
+    files="${files:+$files, }$p"
+  done
+
+  target="$owner"
+  [ "$owner" != human ] || target=decisions
+  dir="$root/$repo"
+  git -C "$dir" add -- "$@"
+  # The pathspec keeps anything else already staged out of this commit. The
+  # variable tells git-scope-guard.sh the commit came through this command.
+  AW_CROSS_ROLE_COMMIT=1 git -C "$dir" commit -q \
+    -m "$subject" -m "Why: $why" -m "Cross-role: $role -> $target" -- "$@" \
+    || die "git refused the commit. The files are left staged in $repo."
+  hash="$(git -C "$dir" rev-parse --short HEAD)"
+  echo "cross-role: committed $files ($repo $hash, $role -> $target)"
+  leave_note "$hash" "$why" "$ref" "$files"
+}
+
+cmd="${1:-help}"
+[ "$#" -eq 0 ] || shift
+case "$cmd" in
+  help|-h|--help) usage; exit 0 ;;
+  check|commit) [ -n "$role" ] || die "no active role. Run: scripts/harness use <role>" ;;
+  *) usage >&2; exit 2 ;;
+esac
+"cmd_$cmd" "$@"
